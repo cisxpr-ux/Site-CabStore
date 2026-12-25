@@ -23,7 +23,6 @@
 		grille.append(...(ordre[choix.tri] ? [...cartes].sort(ordre[choix.tri]) : cartes));
 		const phrase = `${visibles.length} modèle${visibles.length > 1 ? 's' : ''}`;
 		page.querySelector('[data-nombre]').textContent = phrase;
-		page.querySelector('[data-voir]').textContent = `Voir ${phrase}`;
 		page.querySelector('[data-rien]').hidden = visibles.length > 0;
 		boutons.forEach((b) => {
 			const actif = LISTES.includes(b.dataset.filtre) ? choix[b.dataset.filtre].includes(b.dataset.valeur) : choix[b.dataset.filtre] === b.dataset.valeur;
@@ -45,6 +44,8 @@
 	}
 
 	page.addEventListener('click', (e) => {
+		const deplie = e.target.closest('[data-deplier]');
+		if (deplie) { const zone = document.getElementById(deplie.dataset.deplier); zone.hidden = !zone.hidden; deplie.setAttribute('aria-expanded', !zone.hidden); return; }
 		if (e.target.closest('[data-effacer]')) { choix = { budget: '', usage: '', dispo: '', promo: '', tri: choix.tri, capacite: [], couleur: [], etat: [] }; changer(); return; }
 		const bouton = e.target.closest('[data-filtre]');
 		if (!bouton) return;

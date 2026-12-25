@@ -1,7 +1,8 @@
 /* Les valeurs du design. Changer l'identité de la boutique = changer ce fichier. */
-@font-face { font-family: Geist; src: url(../assets/polices/Geist-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Inter; src: url(../assets/polices/Inter-Variable-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
-@font-face { font-family: Inter; src: url(../assets/polices/Inter-Variable-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
+@font-face { font-family: "Bricolage Grotesque"; src: url(../assets/polices/bricolage-grotesque-latin.woff2) format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: "Bricolage Grotesque"; src: url(../assets/polices/bricolage-grotesque-latin-ext.woff2) format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
+@font-face { font-family: "Instrument Sans"; src: url(../assets/polices/instrument-sans-latin.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: "Instrument Sans"; src: url(../assets/polices/instrument-sans-latin-ext.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
 
 :root {
 	color-scheme: light dark;
@@ -17,6 +18,10 @@
 	--sur-nuit: #f4effe;
 	--doux-nuit: #b9accf;
 	--lilas: #cdb4ff;
+	--action: #1d1238;
+	--sur-action: #cdb4ff;
+	--marqueur: #d9c5ff;
+	--visuel: #f4f2f8;
 	--alerte: #b3261e;
 	--trait: #e4dff0;
 	--rayon: 16px;
@@ -28,8 +33,8 @@
 	--large: 1160px;
 	--moyen: 1096px;
 	--entre: 52px;
-	--titre: Geist, system-ui, sans-serif;
-	--courant: Inter, system-ui, sans-serif;
+	--titre: "Bricolage Grotesque", system-ui, sans-serif;
+	--courant: "Instrument Sans", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
 	:root {
@@ -43,6 +48,10 @@
 		--teinte: #2c2043;
 		--trait: #30283f;
 		--nuit: #1f143b;
+		--action: #cdb4ff;
+		--sur-action: #1d1238;
+		--marqueur: #5a3aa0;
+		--visuel: #211b2c;
 		--alerte: #ff9c94;
 	}
 }

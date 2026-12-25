@@ -19,6 +19,9 @@
 		if (!image || image.src === adresse) return;
 		image.removeAttribute('srcset');
 		image.src = adresse;
+		page.querySelectorAll('[data-recap-photo] img').forEach((i) => { i.removeAttribute('srcset'); i.src = adresse; });
+		image.parentElement.style.animation = 'none';
+		requestAnimationFrame(() => { image.parentElement.style.animation = ''; });
 	}
 	tous('.galerie__mini').forEach((mini) => mini.addEventListener('click', () => {
 		page.querySelector('.galerie__mini.est-active')?.classList.remove('est-active');

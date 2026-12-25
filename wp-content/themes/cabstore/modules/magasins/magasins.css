@@ -25,3 +25,16 @@
 .magasin__horaires summary::-webkit-details-marker { display: none; }
 .magasin__horaires .icone { width: 16px; height: 16px; }
 @media (min-width: 861px) { .magasins { grid-template-columns: repeat(3, 1fr); } .chercher-magasin { grid-template-columns: 480px auto 1fr; gap: 28px; } }
+.lieu-tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 34px 56px; }
+.lieu-tete__sur { color: var(--vif); font-size: 13px; font-weight: 700; }
+.lieu-tete h1 { margin: 8px 0 14px; font-size: clamp(28px, 8.900vw, 38px); font-weight: 750; white-space: nowrap; }
+.lieu-tete .bouton { margin-top: 22px; }
+.lieu-tete__nombre { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.lieu-tete__nombre .icone { width: 17px; }
+.lieu-tete__images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lieu-tete > * { min-width: 0; }
+.lieu-tete__images img { width: 100%; height: auto; }
+.lieu-tete__images span { display: grid; place-items: center; aspect-ratio: .800; padding: 10%; border-radius: 18px; }
+.lieu-tete__images span:nth-child(2) { translate: 0 16px; }
+[data-magasins] { scroll-margin-top: 90px; }
+@media (min-width: 861px) { .lieu-tete { grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; padding-block: 48px 88px; } .lieu-tete h1 { font-size: 55px; } }

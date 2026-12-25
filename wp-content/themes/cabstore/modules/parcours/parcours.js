@@ -4,7 +4,7 @@ const creer = (balise, reglages = {}, ...enfants) => {
 	e.append(...enfants.filter(Boolean));
 	return e;
 };
-/* Les dessins viennent du thème, jamais du visiteur. */
+/* Les images et les icônes viennent du thème, jamais du visiteur. */
 const dessin = (svg, classe) => creer('span', { className: classe, innerHTML: svg });
 
 document.querySelectorAll('[data-parcours]').forEach((boite) => {
@@ -62,7 +62,7 @@ document.querySelectorAll('[data-parcours]').forEach((boite) => {
 			const prix = e.tarifs ? tarif(reponses['Modèle'], c.nom) : null;
 			const b = creer('button', { type: 'button', className: 'parcours__bouton', role: e.plusieurs ? 'checkbox' : 'radio' },
 				e.source === 'types' && appareils[c.nom] && dessin(appareils[c.nom], 'parcours__appareil'),
-				e.dessin && dessin(dessins[e.dessin][c.niveau], 'parcours__dessin'),
+				e.dessin && dessin(dessins[c.image], 'parcours__dessin'),
 				c.icone && icone(c.icone),
 				creer('span', { className: 'parcours__nom' }, creer('strong', { textContent: c.nom }), (c.texte || e.tarifs) && creer('span', { className: 'doux petit', textContent: c.texte || (prix ? `dès ${prix} €` : 'sur devis') })),
 				attend ? creer('i', { className: e.plusieurs ? 'carre' : 'rond' }) : e.source === 'types' && icone('chevron'));

@@ -13,10 +13,10 @@
 		const adresse = String(demande?.url ?? demande);
 		const json = (corps) => new Response(JSON.stringify(corps), { headers: { 'Content-Type': 'application/json' } });
 		if (adresse.includes('/cab/v1/demandes')) return json({ recu: true, message: NOTE });
-		if (adresse.includes('/wc/store/v1/products')) {
-			const mots = new URL(adresse).searchParams.get('search').toLowerCase();
+		if (adresse.includes('/cab/v1/chercher')) {
+			const mots = new URL(adresse).searchParams.get('mots').toLowerCase();
 			const produits = await (await vraiFetch(`${window.VITRINE}/produits.json`)).json();
-			return json(produits.filter((p) => p.nom.toLowerCase().includes(mots)).slice(0, 6).map((p) => ({ name: p.nom, permalink: p.lien, prices: { price: p.prix, currency_code: 'EUR', currency_minor_unit: 0 } })));
+			return json(produits.filter((p) => `${p.nom} ${p.mots}`.toLowerCase().includes(mots)).slice(0, 8));
 		}
 		return vraiFetch(demande, options);
 	};
@@ -56,6 +56,19 @@
 		dire(`« ${nom} » est dans votre panier.`, { nom: 'Voir le panier', href: `${window.VITRINE}/panier/` });
 	}
 
+	function ajouterOffre(form) {
+		const o = JSON.parse(form.dataset.offre);
+		const carte = form.closest('.offre');
+		const choix = Object.entries(o.choix);
+		const cle = JSON.stringify([o.nom, choix]);
+		const p = panier.lire();
+		const deja = p.lignes.find((l) => l.cle === cle);
+		if (deja) deja.nombre += 1;
+		else p.lignes.push({ cle, nom: o.nom, choix, nombre: 1, prix: o.prix, lien: carte.querySelector('a').href, visuel: carte.querySelector('.produit__visuel').firstElementChild.outerHTML, magasin: o.magasin });
+		panier.garder(p);
+		dire(`« ${o.nom} » est dans votre panier.`, { nom: 'Voir le panier', href: `${window.VITRINE}/panier/` });
+	}
+
 	const details = (l) => l.choix.map(([n, v]) => `<dt>${n} :</dt><dd><p>${v}</p></dd>`).join('');
 	/* Les modes d'envoi du modèle, sans la livraison quand un état se retire en magasin. */
 	function envois(zone, p, change) {
@@ -89,6 +102,7 @@
 				ligne.querySelector('.product-price').textContent = euros(l.prix);
 				ligne.querySelector('.product-subtotal').textContent = euros(l.prix * l.nombre);
 				const quantite = ligne.querySelector('.qty');
+				ligne.querySelector('.quantity label').textContent = `Quantité de ${l.nom}`;
 				quantite.value = l.nombre;
 				quantite.min = 1;
 				quantite.addEventListener('change', () => { l.nombre = Math.max(1, Math.round(quantite.value) || 1); panier.garder(p); dessiner(); });
@@ -133,7 +147,8 @@
 		document.addEventListener('submit', (e) => {
 			if (e.defaultPrevented) return;
 			if (e.target.matches('form.cart')) { e.preventDefault(); ajouter(e.target); return; }
-			if (e.target.matches('.chercheur')) { e.preventDefault(); return; }
+			if (e.target.matches('[data-offre]')) { e.preventDefault(); ajouterOffre(e.target); return; }
+			if (e.target.matches('.recherche__champ')) { e.preventDefault(); return; }
 			e.preventDefault();
 			dire(NOTE);
 		});

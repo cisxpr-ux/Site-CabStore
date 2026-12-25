@@ -1,26 +1,21 @@
 /* Mesures relevées à 390 px, puis à 1440 px dans le dernier bloc. */
-.heros { position: relative; height: 579px; background: radial-gradient(80% 90% at 76% 48%, #5b35ab 0, transparent 66%), var(--nuit); color: var(--sur-nuit); overflow: hidden; }
+.heros { position: relative; height: 579px; background: #180f30; color: #f4effe; overflow: hidden; }
+.heros__image { position: absolute; inset: 0 0 41px; overflow: hidden; }
+.heros__image img { position: absolute; right: -58px; bottom: 24px; width: auto; max-width: none; height: 350px; animation: respire 16s ease-in-out infinite alternate; }
+.heros__image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#180f30 28%, transparent 52%); }
 .heros__rang { position: relative; height: 538px; }
-.heros__titre { position: absolute; z-index: 1; top: 28px; font-size: 53px; font-weight: 750; letter-spacing: -.05em; line-height: .98; }
+.heros__titre { position: absolute; z-index: 1; top: 28px; font-size: 55px; font-weight: 800; letter-spacing: -.055em; line-height: .94; }
 .heros__titre span { display: block; white-space: nowrap; }
-.heros__titre .vif { color: var(--lilas); background: none; }
-.heros__scene { position: absolute; right: 8px; bottom: 62px; width: 330px; aspect-ratio: 1.140; }
-.heros__scene .appareil { position: absolute; animation: flotte 7s ease-in-out infinite alternate; }
-.heros__scene .appareil:nth-child(1) { width: 88%; right: -12%; top: -2%; }
-.heros__scene .appareil:nth-child(2) { width: 74%; left: 0; top: 18%; animation-delay: -2.500s; }
-.heros__scene .appareil:nth-child(3) { width: 38%; right: -2%; bottom: 0; animation-delay: -4.500s; }
-.heros.est-calme * { animation-play-state: paused; }
-@keyframes flotte { from { translate: 0 -7px; } to { translate: 0 9px; } }
+.heros__titre .vif { color: #1d1238; }
+.heros__titre .vif::before { background: var(--lilas); }
+.heros.est-calme *, .heros.est-calme img { animation-play-state: paused; }
+@keyframes respire { from { scale: 1; } to { scale: 1.060; translate: -8px -4px; } }
 .heros__boutons { position: absolute; z-index: 1; inset: auto var(--marge) 20px; display: flex; gap: 12px; }
 .heros__boutons .bouton { flex: 1; min-height: 52px; font-size: 17px; }
-.heros__pause { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(255 255 255 / .12); }
-.defilant { height: 41px; background: var(--lilas); color: #1d1238; font: 700 15px/41px var(--titre); white-space: nowrap; overflow: hidden; }
-.defilant div { width: max-content; animation: defile 60s linear infinite; }
-.defilant span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 26px 2px; border-radius: 2px; background: #6e40c9; }
-@keyframes defile { to { transform: translateX(-50%); } }
+.heros__pause { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(255 255 255 / .14); backdrop-filter: blur(8px); }
 .rapides { padding: 10px 0; border-bottom: 1px solid var(--trait); }
 .rapides .capsule { min-height: 38px; padding: 0 15px; border-color: transparent; background: var(--carte); font-weight: 600; }
-.rapides .capsule:hover { background: var(--vif); color: var(--sur-vif); }
+.rapides .capsule:hover, .rapides .capsule:first-child { background: var(--action); color: var(--sur-action); }
 .section--haut { margin-top: 28px; }
 .section__lien { margin-top: 14px; min-height: 44px; }
 
@@ -51,20 +46,22 @@
 
 .rayons { gap: 10px; }
 .rayon { display: grid; gap: 10px; width: 80px; text-align: center; font-weight: 600; font-size: 13px; }
-.rayon__case { display: grid; place-items: center; aspect-ratio: 1; padding: 10%; border-radius: var(--rayon-visuel); background: var(--carte); transition: background .2s; }
+.rayon__case { display: grid; place-items: center; aspect-ratio: 1; padding: 12%; border-radius: var(--rayon-visuel); background: var(--visuel); transition: background .2s; }
 .rayon:hover .rayon__case { background: var(--carte-2); }
-.rayon .appareil { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
-.rayon:hover .appareil { transform: scale(1.060); }
+.rayon img { width: 100%; height: 100%; object-fit: contain; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.rayon:hover img { transform: scale(1.060); }
 .budget { margin-top: 40px; }
 .budget h3 { font-size: 22px; font-weight: 700; white-space: nowrap; }
 .budget .capsules { margin-block: 14px 26px; }
 .budget .capsule { min-height: 44px; }
+.budget .est-active { border-color: transparent; background: var(--lilas); color: #1d1238; }
 .budget__tout { display: flex; width: max-content; margin: 32px auto 0; }
 
 .etats { gap: 14px; }
 .etat { width: 272px; }
 .etat__photo { position: relative; display: block; width: 100%; aspect-ratio: 1.340; border-radius: var(--rayon-visuel); overflow: hidden; }
-.etat__photo svg:not(.icone) { width: 100%; height: 100%; }
+.etat__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.etat__photo:hover img { transform: scale(1.050); }
 .etat__photo span { position: absolute; top: 10px; left: 10px; padding: 5px 10px; border-radius: 999px; background: #fff; color: #1d1238; font-size: 12px; font-weight: 600; }
 .etat__photo i { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #1d1238; }
 .etat__photo i .icone { width: 18px; height: 18px; }
@@ -97,8 +94,9 @@
 @media (min-width: 861px) {
 	.heros { height: 599px; }
 	.heros__rang { height: 558px; }
-	.heros__titre { top: 66px; font-size: 103px; }
-	.heros__scene { right: 0; bottom: 34px; width: 540px; }
+	.heros__titre { top: 58px; font-size: 108px; }
+	.heros__image img { inset: auto 0 auto auto; top: 50%; right: max(-40px, calc(50% - 760px)); height: 640px; transform: translateY(-50%); }
+	.heros__image::after { background: linear-gradient(90deg, #180f30 22%, transparent 46%); }
 	.heros__boutons { inset: auto auto 68px var(--marge); }
 	.heros__boutons .bouton { min-width: 232px; padding-inline: 36px; }
 	.section__tete { margin-bottom: 28px; }
