@@ -1,41 +1,36 @@
 .catalogue { padding-block: 28px var(--entre); }
 .catalogue__rayons { margin-top: 22px; }
-.catalogue__outils { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 30px 0 18px; }
-/* Filtrer : le bouton plein, son dessin, et combien de choix sont posés. */
-.filtrer { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 16px; border-radius: var(--capsule); background: var(--action); color: var(--sur-action); font-size: 14px; font-weight: 500; transition: transform .2s var(--elan); }
-.filtrer:active { transform: scale(.98); }
-.filtrer .icone { width: 18px; height: 18px; }
-.filtrer [data-actifs]:not([hidden]) { display: grid; place-items: center; min-width: 20px; height: 20px; margin-right: -6px; border-radius: 10px; background: var(--sur-action); color: var(--action); font-size: 12px; }
-/* Trier : le choix se lit en toutes lettres, le menu s'ouvre dessous. */
-.tri { position: relative; }
-.tri__mot { display: flex; align-items: center; gap: 6px; height: 44px; font-size: 14px; font-weight: 500; white-space: nowrap; }
-.tri__mot .doux { font-weight: 400; }
-.tri__mot .icone { width: 16px; height: 16px; transition: rotate .3s var(--elan); }
-.tri__mot[aria-expanded=true] .icone { rotate: 180deg; }
-.tri__menu { position: absolute; z-index: 12; top: calc(100% + 4px); right: 0; width: 232px; padding: 6px 16px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); transform-origin: 100% 0; animation: menu .25s var(--elan); }
-@keyframes menu { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
-.tri__menu button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 44px; font-size: 14px; text-align: left; }
-.tri__menu button + button { border-top: 1px solid color-mix(in srgb, var(--sur-action) 14%, transparent); }
-.tri__menu button:focus-visible { outline-color: var(--sur-action); outline-offset: -2px; border-radius: 6px; }
-.tri__menu .icone { width: 16px; height: 16px; opacity: 0; }
-.tri__menu [aria-checked=true] .icone { opacity: 1; }
-.budget-filtre { margin-bottom: var(--ecart); padding: 16px 16px 18px; border-radius: var(--rayon); background: var(--pose); }
-.depliant summary > .doux { flex: 1; min-width: 0; font-size: 14px; font-weight: 400; text-align: right; white-space: nowrap; }
-.options { display: grid; padding: 0 16px 8px; }
-.option { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid color-mix(in srgb, var(--texte) 10%, transparent); text-align: left; }
-.option i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--texte) 10%, transparent); }
+/* La barre de filtres : des cases assemblées, la question en gris, la réponse dessous. Une réponse posée se voit de loin. */
+.barre-filtres { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 26px 0 20px; border-radius: var(--rayon); }
+.case-filtre { display: grid; align-content: center; gap: 1px; height: 60px; padding: 0 14px; background: var(--carte); line-height: 1.35; text-align: left; white-space: nowrap; overflow: hidden; transition: background-color .2s, color .2s; }
+.case-filtre .doux { font-size: 12px; }
+.case-filtre strong { font-size: 14px; }
+.case-filtre.est-pris { background: var(--action); color: var(--sur-action); }
+.case-filtre.est-pris .doux { color: inherit; opacity: .65; }
+.case-filtre:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+.tout-effacer { margin: -12px 0 8px; font-size: 14px; }
+/* Une ligne de choix, assemblée aux autres. */
+.option { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 16px; background: var(--pose); text-align: left; }
+.option:disabled { opacity: .4; }
+.option__photo { flex: none; width: 64px; height: 64px; margin-left: -8px; border-radius: var(--rayon-petit); overflow: hidden; }
+.option__photo img { width: 100%; height: 100%; object-fit: cover; }
+.option__texte { flex: 1; display: grid; min-width: 0; line-height: 1.4; }
+.option i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--touche); }
 .option .icone { width: 14px; height: 14px; stroke-width: 2.4; opacity: 0; }
 .option[aria-pressed=true] .icone { opacity: 1; }
 .option[aria-pressed=true] .option__coche { background: var(--action); color: var(--sur-action); }
 .option .option__teinte { background: var(--teinte-point); outline: 1px solid color-mix(in srgb, var(--texte) 22%, transparent); outline-offset: -1px; }
 .option[aria-pressed=true] .option__teinte { outline: 2px solid var(--action); outline-offset: 2px; }
 .option .option__teinte .icone { color: white; filter: drop-shadow(0 0 1px black); }
-.filtres__pied { grid-template-columns: auto 1fr; gap: var(--ecart); }
+.filtres__pied { grid-auto-flow: column; grid-auto-columns: auto; grid-template-columns: auto; gap: var(--ecart); }
+.filtres__pied:has(> :nth-child(2)) { grid-template-columns: auto 1fr; }
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }
 @media (min-width: 861px) {
 	.catalogue { padding-top: 44px; }
 	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
-	.catalogue__outils { margin: 40px 0 24px; }
+	.barre-filtres { grid-template-columns: repeat(var(--cases), minmax(0, 1fr)); margin: 36px 0 24px; }
+	.case-filtre:last-child:nth-child(3n+1) { grid-column: auto; }
+	.case-filtre { height: 66px; padding: 0 18px; }
 }
