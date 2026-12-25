@@ -38,9 +38,11 @@
 	--elan: cubic-bezier(.23, 1, .32, 1);
 	--titre: "Funnel Display", system-ui, sans-serif;
 	--courant: Geist, system-ui, sans-serif;
-	/* Le curseur de CIS : l'image d'origine, sa pointe à 6 px et 4 px. */
-	--curseur: image-set(url(../assets/curseur/curseur-48.png) 1x, url(../assets/curseur/curseur-96.png) 2x) 6 4, auto;
+	/* Le curseur de CIS : la flèche arrondie du Mac de Clément (S-RET, CIS.cursor), 32 points dessinés en 128. Jamais l'ancienne, pointue. */
+	--curseur: image-set(url(../assets/curseur/curseur-cis.png) 4x) 3 2, auto;
 }
 @media (min-width: 861px) { :root { --entre: 104px; } }
 /* Une zone toujours anthracite, quel que soit le réglage de l'appareil. */
 .nuit { color-scheme: dark; background-color: var(--fond); color: var(--texte); }
+/* Au doigt, pas de flèche. */
+@media (hover: none) { :root { --curseur: auto; } }
