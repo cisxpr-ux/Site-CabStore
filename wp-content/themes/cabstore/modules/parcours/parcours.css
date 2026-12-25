@@ -1,0 +1,112 @@
+/* Mesures relevées à 390 px, puis à 1440 px dans le dernier bloc. */
+.parcours-page { width: min(100%, var(--parcours)); margin-inline: auto; }
+.parcours-page:not(.est-debut) .parcours__intro { display: none; }
+.parcours-page--reparation .parcours__intro, .parcours-page--reparation:not(.est-debut) .parcours__intro { display: grid; justify-items: center; text-align: center; }
+.parcours__intro { margin-bottom: 24px; }
+.parcours__titre { font-size: 26px; font-weight: 700; white-space: nowrap; }
+.parcours__intro .doux { margin-top: 8px; }
+.parcours__promesses { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; color: var(--vif); font-size: 14px; font-weight: 550; }
+.parcours__promesses li { display: flex; align-items: center; gap: 6px; }
+.parcours__promesses .icone { width: 17px; height: 17px; }
+.parcours { min-height: 380px; }
+.parcours__progres { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-bottom: 26px; font-size: 13px; font-weight: 600; }
+.parcours__progres div { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--carte-2); overflow: hidden; }
+.parcours__progres i { display: block; height: 100%; border-radius: 2px; background: var(--vif); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.parcours-page--reprise.est-debut .parcours__progres { display: none; }
+.parcours__cercles { display: flex; justify-content: space-between; margin-bottom: 32px; }
+.parcours__cercles li { position: relative; display: grid; justify-items: center; gap: 8px; flex: 1; color: var(--doux); font-size: 12px; font-weight: 550; }
+.parcours__cercles li + li::before { content: ""; position: absolute; top: 17px; right: calc(50% + 26px); left: calc(-50% + 26px); height: 2px; background: var(--carte-2); }
+.parcours__cercles i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--carte); font: 650 14px/1 var(--titre); }
+.parcours__cercles .est-la { color: var(--texte); }
+.parcours__cercles .est-la i, .parcours__cercles .est-fait i { background: var(--vif); color: var(--sur-vif); }
+.parcours__cercles .est-la i { box-shadow: 0 0 0 4px var(--teinte); }
+.parcours__cercles .est-fait + li::before { background: var(--vif); }
+.parcours__etape { display: grid; gap: 14px; animation: etape .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes etape { from { opacity: 0; transform: translateX(16px); } }
+.parcours__etape:focus { outline: 0; }
+.parcours__question { font-size: 26px; font-weight: 700; white-space: nowrap; }
+.parcours__texte { margin-top: -6px; font-size: 15px; }
+.parcours__retour { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 40px; color: var(--doux); font-size: 14px; font-weight: 550; }
+.parcours__aide { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--vif); font-size: 14px; font-weight: 600; }
+.parcours__aide span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.parcours__icone { flex: none; color: var(--vif); }
+
+.parcours__choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.parcours__bouton { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 58px; padding: 10px 14px; border: 1px solid var(--trait); border-radius: 10px; font-size: 15px; text-align: left; transition: border-color .2s, background .2s; }
+.parcours__bouton:hover { border-color: var(--lilas); }
+.parcours__bouton[aria-checked=true] { border-color: var(--vif); background: color-mix(in srgb, var(--teinte) 45%, transparent); outline: 1px solid var(--vif); outline-offset: -2px; }
+.parcours__nom { display: grid; min-width: 0; }
+.parcours__nom strong { font-weight: 600; }
+.parcours__bouton > :last-child:not(.parcours__nom) { margin-left: auto; }
+.carre { flex: none; width: 22px; height: 22px; border: 1.500px solid var(--trait); border-radius: 7px; }
+[aria-checked=true] .carre { border-color: var(--vif); background: var(--vif) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4L18 8'/%3E%3C/svg%3E"); }
+.rond { flex: none; }
+.parcours .rond { width: 22px; height: 22px; border: 1.500px solid var(--trait); border-radius: 50%; }
+.parcours [aria-checked=true] .rond { border: 6px solid var(--vif); }
+.parcours__choix--types .parcours__bouton { min-height: 76px; padding: 10px; gap: 8px; }
+.parcours__choix--types .parcours__icone { display: none; }
+.parcours__choix--types .parcours__icone .icone { width: 16px; }
+.parcours__appareil { flex: none; width: 52px; height: 52px; padding: 5px; border-radius: 8px; background: var(--teinte); }
+.parcours__appareil svg { width: 100%; height: 100%; }
+.parcours__choix--marques .parcours__bouton { justify-content: center; min-height: 92px; font: 650 18px/1 var(--titre); }
+.parcours__choix--marques .parcours__nom strong { font-weight: 650; }
+.parcours__choix--modeles .parcours__bouton { min-height: 52px; }
+.parcours__choix--pilules { grid-template-columns: 1fr; gap: 12px; }
+.parcours__choix--pilules .parcours__bouton { min-height: 58px; padding: 16px 24px; border-radius: 999px; font-size: 16px; }
+.parcours__choix--dessins { gap: 12px; }
+.parcours__choix--dessins .parcours__bouton { display: grid; grid-template-columns: 1fr auto; gap: 0; padding: 0 0 12px; overflow: hidden; }
+.parcours__dessin { grid-column: 1 / -1; aspect-ratio: 1.520; margin-bottom: 10px; }
+.parcours__dessin svg { width: 100%; height: 100%; }
+.parcours__choix--dessins .parcours__nom { padding-left: 12px; }
+.parcours__choix--dessins .petit { font-size: 13px; line-height: 1.350; }
+.parcours__choix--dessins .rond { align-self: start; margin: 0 12px 0 6px; }
+.parcours__chercher { position: relative; }
+.parcours__chercher .parcours__icone { position: absolute; top: 16px; left: 16px; color: var(--doux); }
+.parcours__chercher .saisie { padding-left: 46px; }
+.parcours__autre { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 74px; padding: 12px 16px; border: 1px solid var(--lilas); border-radius: var(--case); background: color-mix(in srgb, var(--teinte) 45%, transparent); font-size: 14px; text-align: left; }
+.parcours__autre > span:last-child { display: grid; }
+.parcours__libre { display: flex; gap: 10px; }
+.parcours__libre .bouton { flex: none; }
+.parcours__resume { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--trait); font-size: 14px; }
+.parcours__resume .parcours__appareil { width: 42px; height: 42px; }
+.parcours__resume > span:not(.parcours__appareil) { display: grid; line-height: 1.350; }
+.parcours__resume button { margin-left: auto; min-height: 40px; color: var(--vif); text-decoration: underline; text-underline-offset: 3px; }
+
+.parcours__pied { position: fixed; z-index: 14; inset: auto 0 0; padding: 12px var(--marge) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--trait); background: var(--fond); }
+.parcours__pied > div { display: flex; gap: 10px; max-width: var(--parcours); margin-inline: auto; }
+.parcours__pied .parcours__retour { min-height: 50px; padding: 0 16px; border: 1px solid var(--trait); border-radius: 10px; color: var(--texte); font-size: 15px; }
+.parcours__continuer.bouton { flex: 1; justify-content: space-between; min-height: 50px; padding: 0 20px; border-radius: 10px; }
+.parcours__continuer .parcours__icone { color: inherit; }
+.parcours__continuer:disabled { opacity: 1; background: var(--carte-2); color: var(--doux); }
+.a-pied { padding-bottom: 60px; }
+body:has(.a-pied) .ecrire { bottom: 92px; }
+
+.parcours__estime { display: grid; gap: 4px; padding: 24px; border-radius: 20px; background: var(--nuit); color: var(--sur-nuit); }
+.parcours__estime > strong { font: 750 44px/1.1 var(--titre); letter-spacing: -.03em; }
+.parcours__estime > span { color: var(--doux-nuit); }
+.parcours__estime ul { display: grid; gap: 6px; margin-top: 12px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .14); font-size: 15px; }
+.parcours__estime li { display: flex; justify-content: space-between; }
+.parcours__form { display: grid; gap: 14px; }
+.parcours__piege { position: absolute; left: -9999px; }
+.parcours__savoir { color: var(--vif); }
+.parcours__form [type=file] { padding: 14px; font-size: 14px; }
+.parcours__erreur { color: var(--alerte); }
+.parcours__merci { display: grid; justify-items: center; gap: 14px; padding: 64px 24px; border-radius: 20px; background: var(--carte); text-align: center; }
+.parcours__merci .icone { width: 40px; height: 40px; }
+@media (min-width: 861px) {
+	.parcours-page { padding-top: 32px; }
+	.parcours-page--reprise.est-debut { width: min(100%, 916px); }
+	.parcours__titre { font-size: 30px; }
+	.parcours-page--reparation .parcours__titre { font-size: 36px; }
+	.parcours__question { font-size: 30px; }
+	.parcours__choix--types { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+	.parcours__choix--types .parcours__bouton { min-height: 90px; padding: 12px 16px; gap: 14px; font-size: 16px; }
+	.parcours__choix--types .parcours__icone { display: block; }
+	.parcours__choix--types .parcours__appareil { width: 60px; height: 60px; }
+	.parcours__choix--marques { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+	.parcours__choix--marques .parcours__bouton { min-height: 120px; }
+	.parcours__form { grid-template-columns: 1fr 1fr; }
+	.parcours__form > .large { grid-column: 1 / -1; }
+	.parcours-page--reparation .parcours__choix--cases { gap: 14px; }
+	.parcours-page--reparation .parcours__choix--cases .parcours__bouton { min-height: 92px; padding: 16px 22px; }
+}

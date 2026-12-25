@@ -1,0 +1,49 @@
+.bandeau { padding: 8px var(--marge); background: var(--lilas); color: #1d1238; text-align: center; font-size: 13px; line-height: 20px; font-weight: 500; }
+.barre { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--fond) 88%, transparent); backdrop-filter: blur(16px); }
+.admin-bar .barre { top: var(--wp-admin--admin-bar--height, 0); }
+.barre__rang { max-width: calc(var(--moyen) + 2 * var(--marge)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 67px; }
+.barre__bouton { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background .2s; }
+.barre__bouton:hover { background: var(--carte); }
+.barre__bouton .icone { width: 23px; height: 23px; }
+.barre__rang > .barre__bouton { margin-left: -10px; }
+.barre__actions { display: flex; justify-content: end; gap: 4px; margin-right: -10px; }
+.barre__compteur { position: absolute; top: 2px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--vif); color: var(--sur-vif); font-size: 12px; font-weight: 650; line-height: 19px; text-align: center; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 750 21px/1 var(--titre); letter-spacing: -.03em; white-space: nowrap; }
+.logo img { width: auto; height: 30px; }
+/* Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
+.logo__signe { width: 24px; height: 24px; border-radius: 8px; background: radial-gradient(circle at 100% 0, var(--fond) 0 7px, transparent 7.500px), var(--vif); }
+
+.volet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fond); color: var(--texte); overflow-y: auto; }
+.volet[open] { animation: volet .28s cubic-bezier(.2, .8, .2, 1); }
+.volet::backdrop { background: rgb(0 0 0 / .4); }
+@keyframes volet { from { opacity: 0; transform: translateY(-14px); } }
+.volet__rang { padding-block: 14px 48px; }
+.volet__tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.volet__services { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.service { display: flex; align-items: center; gap: 16px; height: 100%; padding: 18px 20px; border-radius: var(--rayon); background: var(--carte); transition: background .2s; }
+.service:hover { background: var(--carte-2); }
+.service > .icone { width: 24px; height: 24px; color: var(--vif); }
+.service span span { display: block; }
+.volet__listes { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; margin-top: 36px; }
+.volet__rayon { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font: 650 26px/1.2 var(--titre); letter-spacing: -.02em; cursor: pointer; }
+.volet__rayon::-webkit-details-marker { display: none; }
+.volet__rayon:hover { color: var(--vif); }
+.volet__rayon .icone { transition: transform .2s; }
+.volet__groupe[open] .volet__rayon .icone { transform: rotate(180deg); }
+.volet__enfants { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 0 18px; }
+.volet__page { display: block; padding: 10px 0; font-weight: 550; }
+.volet__page:hover { color: var(--vif); }
+.volet--recherche { height: auto; min-height: 88px; max-height: 100dvh; }
+.volet--recherche .volet__rang { padding-block: 18px 24px; }
+.chercheur { display: flex; align-items: center; gap: 14px; }
+.chercheur__champ { flex: 1; min-width: 0; height: 52px; border: 0; background: none; color: inherit; font: 600 clamp(20px, 3vw, 28px)/1 var(--titre); outline: 0; }
+.chercheur__champ::-webkit-search-cancel-button { display: none; }
+.chercheur__liste:not(:empty) { display: grid; gap: 8px; margin-top: 16px; }
+.chercheur__ligne { display: flex; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: var(--case); background: var(--carte); font-weight: 550; }
+.chercheur__ligne:hover { background: var(--carte-2); }
+@media (max-width: 720px) {
+	.barre__rang { height: 59px; }
+	.barre__compte { display: none; }
+	.volet__services { grid-template-columns: 1fr; }
+	.volet__listes { grid-template-columns: 1fr; gap: 20px; }
+}

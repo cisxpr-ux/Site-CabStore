@@ -1,0 +1,49 @@
+/* Les valeurs du design. Changer l'identité de la boutique = changer ce fichier. */
+@font-face { font-family: Geist; src: url(../assets/polices/Geist-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inter; src: url(../assets/polices/Inter-Variable-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: Inter; src: url(../assets/polices/Inter-Variable-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
+
+:root {
+	color-scheme: light dark;
+	--fond: #ffffff;
+	--carte: #f6f4fa;
+	--carte-2: #ece7f6;
+	--texte: #17131f;
+	--doux: #625c70;
+	--vif: #6e40c9;
+	--sur-vif: #ffffff;
+	--teinte: #ebe2fc;
+	--nuit: #1d1238;
+	--sur-nuit: #f4effe;
+	--doux-nuit: #b9accf;
+	--lilas: #cdb4ff;
+	--alerte: #b3261e;
+	--trait: #e4dff0;
+	--rayon: 16px;
+	--rayon-visuel: 20px;
+	--rayon-grand: 28px;
+	--capsule: 999px;
+	--case: 12px;
+	--marge: 20px;
+	--large: 1160px;
+	--moyen: 1096px;
+	--entre: 52px;
+	--titre: Geist, system-ui, sans-serif;
+	--courant: Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--fond: #0e0b14;
+		--carte: #18141f;
+		--carte-2: #241d31;
+		--texte: #f1eef6;
+		--doux: #a49cb3;
+		--vif: #b594f5;
+		--sur-vif: #1d1238;
+		--teinte: #2c2043;
+		--trait: #30283f;
+		--nuit: #1f143b;
+		--alerte: #ff9c94;
+	}
+}
+@media (min-width: 861px) { :root { --entre: 96px; } }

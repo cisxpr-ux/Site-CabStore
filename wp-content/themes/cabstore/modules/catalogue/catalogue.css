@@ -1,0 +1,32 @@
+.catalogue { padding-block: 26px var(--entre); }
+.catalogue .titre-1 { padding-bottom: 8px; }
+.catalogue__rayons { margin-top: 10px; }
+.catalogue__rayons .capsule { min-height: 38px; padding: 0 15px; }
+.catalogue__budgets { margin-top: 8px; }
+.catalogue__budgets .est-active { border-color: transparent; background: var(--lilas); color: #1d1238; }
+.catalogue__filtres [data-actifs]:not([hidden]) { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--vif); color: var(--sur-vif); font-size: 12px; }
+.catalogue__outils { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 16px; }
+.tri { display: flex; align-items: center; gap: 4px; }
+.tri select { appearance: none; padding: 4px 0; border: 0; background: none; color: inherit; font: 600 14px/1.2 var(--courant); text-align: right; cursor: pointer; }
+.tri select option { background: var(--fond); }
+.tri .icone { width: 16px; height: 16px; }
+.volet.volet--cote { width: min(440px, 100%); margin-left: auto; padding: 14px 24px 0; }
+.volet--cote[open] { animation-name: cote; }
+@keyframes cote { from { opacity: 0; transform: translateX(40px); } }
+.volet--cote h2 { font-size: 26px; }
+.filtre { margin-bottom: 28px; }
+.filtre h3 { margin-bottom: 12px; }
+.filtre__choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtre__point { width: 16px; height: 16px; border-radius: 50%; outline: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.filtre__pied { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 16px; background: var(--fond); }
+.filtre__pied .bouton { padding: 0 12px; }
+.vide { display: grid; justify-items: center; gap: 20px; padding: 72px 20px; border-radius: var(--rayon-grand); background: var(--carte); text-align: center; }
+.woocommerce-pagination ul { display: flex; justify-content: center; gap: 10px; margin-top: 40px; }
+.woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--carte); font-weight: 550; }
+.woocommerce-pagination .page-numbers.current:not(ul) { background: var(--vif); color: var(--sur-vif); }
+@media (min-width: 861px) {
+	.catalogue { padding-top: 44px; }
+	.catalogue__rayons { margin-top: 14px; }
+	.catalogue__budgets { margin-top: 10px; }
+	.catalogue__filtres { margin-left: auto; }
+}

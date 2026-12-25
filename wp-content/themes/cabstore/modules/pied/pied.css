@@ -1,0 +1,16 @@
+.pied { padding-block: 48px 32px; background: var(--carte); }
+.lettre { display: grid; gap: 14px; margin-bottom: 40px; padding-bottom: 36px; border-bottom: 1px solid var(--trait); }
+.lettre h2 { font-size: 22px; white-space: nowrap; }
+.lettre__rang { display: flex; gap: 10px; }
+.lettre__rang .bouton { flex: none; min-height: 52px; }
+.lettre__piege { position: absolute; left: -9999px; }
+.pied__rang { display: grid; grid-template-columns: 1.600fr 1fr 1fr 1fr; gap: 40px; }
+.pied__marque { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.pied li a { display: block; padding: 7px 0; color: var(--doux); font-size: 15px; }
+.pied li a:hover, .pied__bas a:hover { color: var(--vif); }
+.pied nav ul { margin-top: 8px; }
+.pied__bas { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; }
+.ecrire { position: fixed; right: 20px; bottom: 20px; z-index: 15; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #1fa855; color: #fff; }
+.ecrire .icone { width: 26px; height: 26px; }
+@media (max-width: 820px) { .pied__rang { grid-template-columns: 1fr 1fr; } .pied__marque { grid-column: 1 / -1; } }
+@media (min-width: 861px) { .lettre { grid-template-columns: 1fr minmax(0, 480px); align-items: center; } .lettre > [data-reponse] { grid-column: 2; } }
