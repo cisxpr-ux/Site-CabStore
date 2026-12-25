@@ -49,6 +49,15 @@
 	const trouver = (voulu) => versions.find((v) => Object.entries(voulu).every(([nom, valeur]) => !v.attributes[nom] || v.attributes[nom] === valeur));
 	const supplement = () => Number(form.querySelector('[name=cab_batterie]:checked')?.dataset.supplement || 0);
 
+	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide. */
+	function direPrix(v, actif, entier) {
+		if (!v) return '';
+		if (!v.is_in_stock) return 'Épuisé';
+		if (entier) return euros(v.display_price);
+		const ecart = actif || !version ? 0 : v.display_price - version.display_price;
+		return ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : actif ? 'Choisi' : 'Même prix';
+	}
+
 	function dessiner() {
 		const voulu = choisis();
 		groupes.forEach((groupe) => {
@@ -60,7 +69,8 @@
 				bouton.disabled = !v;
 				bouton.classList.toggle('est-absent', Boolean(v && !v.is_in_stock));
 				const prix = bouton.querySelector('.choix__prix');
-				if (prix) prix.textContent = v ? euros(v.display_price) : '';
+				if (prix) prix.textContent = direPrix(v, actif, groupe.classList.contains('choix--etat'));
+				if (actif && 'texte' in bouton.dataset) { const dit = groupe.nextElementSibling; dit.textContent = bouton.dataset.texte; dit.hidden = !bouton.dataset.texte; }
 				if (actif && groupe.classList.contains('choix--couleur')) etiquette.dataset.choisi = bouton.dataset.nom;
 			});
 		});
@@ -88,7 +98,7 @@
 		tous('[data-choix]').forEach((e) => { e.textContent = phrase; });
 		form.querySelector('[data-envoi]').textContent = version.is_in_stock ? (mode?.dataset.nom ?? 'Livraison ou retrait') : 'Cette version est épuisée';
 		form.querySelector('[data-delai-dit]').textContent = version.is_in_stock ? (mode?.dataset.delai ?? '') : 'Essayez une autre couleur ou un autre état.';
-		vrai.textContent = version.is_in_stock ? `Ajouter au panier · ${euros(prix)}` : 'Indisponible';
+		vrai.textContent = version.is_in_stock ? 'Ajouter au panier' : 'Indisponible';
 	}
 
 	/* « Uniquement en magasin » et la livraison s'accordent : choisir l'un corrige l'autre. */

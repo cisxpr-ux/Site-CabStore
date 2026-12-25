@@ -24,22 +24,20 @@
 	});
 
 	const page = document.querySelector('[data-magasins]');
-	if (!page) return;
+	const mots = page?.querySelector('[type=search]');
+	if (!mots) return;
 	const cartes = [...page.querySelectorAll('.magasin')];
-	const mots = page.querySelector('[type=search]');
-	const ouverts = page.querySelector('[type=checkbox]');
 	let zone = '';
 	function trier() {
-		cartes.forEach((c) => { c.hidden = (zone && c.dataset.ville !== zone) || !c.dataset.texte.includes(mots.value.trim().toLowerCase()) || (ouverts.checked && !c.querySelector('.est-ouvert')); });
+		cartes.forEach((c) => { c.hidden = (zone && c.dataset.ville !== zone) || !c.dataset.texte.includes(mots.value.trim().toLowerCase()); });
 		page.querySelector('[data-rien]').hidden = cartes.some((c) => !c.hidden);
 	}
-	page.addEventListener('input', trier);
+	mots.addEventListener('input', trier);
 	page.addEventListener('click', (e) => {
 		const bouton = e.target.closest('[data-zone]');
 		if (!bouton) return;
 		zone = bouton.dataset.zone;
-		page.querySelector('.capsules .est-active').classList.remove('est-active');
-		bouton.classList.add('est-active');
+		CabRail(bouton.parentElement, bouton);
 		trier();
 	});
 })();

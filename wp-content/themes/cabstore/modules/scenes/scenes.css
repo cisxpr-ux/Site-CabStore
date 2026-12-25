@@ -1,0 +1,30 @@
+/* Les services : une image qui montre ce qu'on y fait, son nom dessus. */
+.scenes { grid-template-columns: 1fr 1fr; border-radius: var(--rayon); }
+.scene { position: relative; display: flex; flex-direction: column; height: 124px; padding: 13px 14px; background: var(--visuel); overflow: hidden; line-height: 1.35; }
+.scene > strong, .scene > .doux { position: relative; }
+.scene strong { font-family: var(--titre); font-size: 14px; }
+.scene--photo .scene__image img:only-child { inset: 0; width: 100%; height: 100%; translate: none; object-fit: cover; object-position: 0 100%; }
+.scene__image { position: absolute; inset: 0; }
+.scene__image img { position: absolute; top: 44%; left: 50%; width: 92px; height: auto; translate: -50% 0; }
+.scene__image img:nth-child(1):not(:only-child) { left: 24%; top: 54%; rotate: -9deg; }
+.scene__image img:nth-child(2) { left: 76%; top: 54%; rotate: 9deg; }
+.scene__image img:only-child { top: 18%; width: 124px; }
+.plan { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* En grand : à l'accueil et sur la page du magasin. */
+.scenes.scenes--grandes { grid-template-columns: 1fr; border-radius: var(--rayon-grand); }
+.scenes--grandes .scene { height: 190px; padding: 18px 20px; }
+.scenes--grandes .scene strong { font-size: 17px; }
+.scenes--grandes .scene__image img { width: 150px; }
+.scenes--grandes .scene__image img:only-child { top: 30%; width: 230px; }
+/* La photo s'assombrit sous le titre, pour qu'il se lise. */
+.scenes--grandes .scene--photo { background: none; color-scheme: dark; color: var(--texte); }
+.scenes--grandes .scene--photo .scene__image img { top: 0; width: 100%; }
+.scenes--grandes .scene--photo .scene__image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--touche) 14%, transparent 62%); }
+@media (min-width: 861px) {
+	.scenes.scenes--grandes { grid-template-columns: repeat(3, 1fr); }
+	.scenes--grandes .scene { height: 300px; padding: 24px; }
+	.scenes--grandes .scene__image img { width: 200px; }
+	.scenes--grandes .scene__image img:only-child { top: 18%; width: 300px; }
+	.scenes--grandes .scene--photo .scene__image img { top: 0; width: 100%; }
+}

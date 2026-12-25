@@ -7,11 +7,12 @@
 	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 	const nombre = (t) => Number(t.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
 
-	/* Les deux routes que le thème appelle. */
+	/* Les trois routes que le thème appelle. */
 	const vraiFetch = window.fetch.bind(window);
 	window.fetch = async (demande, options) => {
 		const adresse = String(demande?.url ?? demande);
 		const json = (corps) => new Response(JSON.stringify(corps), { headers: { 'Content-Type': 'application/json' } });
+		if (adresse.includes('cab_panier')) return json(repondre(options.body));
 		if (adresse.includes('/cab/v1/demandes')) return json({ recu: true, message: NOTE });
 		if (adresse.includes('/cab/v1/chercher')) {
 			const mots = new URL(adresse).searchParams.get('mots').toLowerCase();
@@ -25,48 +26,56 @@
 		lire() { try { return JSON.parse(localStorage.getItem('cabstore-panier')) ?? { lignes: [], envoi: '' }; } catch { return { lignes: [], envoi: '' }; } },
 		garder(p) { try { localStorage.setItem('cabstore-panier', JSON.stringify(p)); } catch { /* Navigation privée : le panier vit le temps de la page. */ } compter(p); },
 	};
-	function compter(p = panier.lire()) {
-		const total = p.lignes.reduce((n, l) => n + l.nombre, 0);
-		document.querySelectorAll('.barre__compteur').forEach((c) => { c.hidden = !total; c.textContent = total; });
+	/* L'état du panier, sous la forme que rend modules/tiroir-panier/module.php. */
+	function etat(p = panier.lire()) {
+		return {
+			lignes: p.lignes.map((l) => ({ cle: l.cle, nom: l.nom, details: l.choix.map(([, v]) => v).join(' · '), nombre: l.nombre, max: 9, prix: l.prix * l.nombre, lien: l.lien, visuel: l.visuel })),
+			nombre: p.lignes.reduce((n, l) => n + l.nombre, 0),
+			total: p.lignes.reduce((n, l) => n + l.prix * l.nombre, 0),
+		};
 	}
-	function dire(texte, lien) {
+	const compter = (p) => document.dispatchEvent(new CustomEvent('cab:panier', { detail: etat(p) }));
+	function dire(texte) {
 		document.querySelector('[data-vitrine-note]')?.remove();
-		const note = Object.assign(document.createElement('div'), { className: 'woocommerce-message', role: 'status' });
+		const note = Object.assign(document.createElement('div'), { className: 'woocommerce-message', role: 'status', textContent: texte });
 		note.dataset.vitrineNote = '';
-		note.append(texte);
-		if (lien) note.append(Object.assign(document.createElement('a'), { className: 'bouton', href: lien.href, textContent: lien.nom }));
 		document.querySelector('main .cadre').prepend(note);
 		scrollTo({ top: 0, behavior: 'smooth' });
 	}
 
-	function ajouter(form) {
+	/* Ce que la fiche montre au moment de l'ajout. */
+	function depuisFiche(form) {
 		const fiche = document.querySelector('.fiche-page');
 		const choix = [...form.querySelectorAll('.choix')].map((g) => [g.getAttribute('aria-label'), g.querySelector('[aria-checked=true]')?.dataset.nom]);
-		if (choix.some(([, valeur]) => !valeur) || form.querySelector('.single_add_to_cart_button.disabled')) return;
+		if (choix.some(([, valeur]) => !valeur)) return null;
 		if (form.querySelector('[name=cab_batterie][value=neuve]:checked')) choix.push(['Batterie', 'Neuve']);
-		const nom = fiche.querySelector('.fiche__titre').textContent;
-		const cle = JSON.stringify([nom, choix]);
-		const p = panier.lire();
-		const deja = p.lignes.find((l) => l.cle === cle);
-		const quantite = Number(form.querySelector('.qty')?.value) || 1;
-		if (deja) deja.nombre += quantite;
-		else p.lignes.push({ cle, nom, choix, nombre: quantite, prix: nombre(fiche.querySelector('[data-prix]').textContent), lien: location.href, visuel: fiche.querySelector('.galerie__vue > :not([hidden])').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) });
-		p.envoi = form.querySelector('[name=cab_envoi]:checked')?.value ?? p.envoi;
-		panier.garder(p);
-		dire(`« ${nom} » est dans votre panier.`, { nom: 'Voir le panier', href: `${window.VITRINE}/panier/` });
+		return { nom: fiche.querySelector('.fiche__titre').textContent, choix, nombre: Number(form.querySelector('.qty')?.value) || 1, prix: nombre(fiche.querySelector('[data-prix]').textContent), lien: location.href, visuel: fiche.querySelector('.galerie__vue > :not([hidden])').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) };
 	}
-
-	function ajouterOffre(form) {
+	function depuisOffre(form) {
 		const o = JSON.parse(form.dataset.offre);
 		const carte = form.closest('.offre');
-		const choix = Object.entries(o.choix);
-		const cle = JSON.stringify([o.nom, choix]);
+		return { nom: o.nom, choix: Object.entries(o.choix), nombre: 1, prix: o.prix, lien: carte.querySelector('a').href, visuel: carte.querySelector('.produit__visuel').firstElementChild.outerHTML, magasin: o.magasin };
+	}
+	/* Un ajout, une quantité, un retrait, ou rien : le panier tel qu'il devient. */
+	function repondre(saisie) {
 		const p = panier.lire();
-		const deja = p.lignes.find((l) => l.cle === cle);
-		if (deja) deja.nombre += 1;
-		else p.lignes.push({ cle, nom: o.nom, choix, nombre: 1, prix: o.prix, lien: carte.querySelector('a').href, visuel: carte.querySelector('.produit__visuel').firstElementChild.outerHTML, magasin: o.magasin });
+		const produit = saisie.get('add-to-cart');
+		if (produit) {
+			const memes = (f) => f.querySelector('[name=add-to-cart]')?.value === produit && (f.querySelector('[name=variation_id]')?.value ?? null) === saisie.get('variation_id');
+			const form = [...document.querySelectorAll('form.cart, [data-offre]')].find(memes);
+			const ligne = form.matches('[data-offre]') ? depuisOffre(form) : depuisFiche(form);
+			if (!ligne) return { ...etat(p), erreur: 'Choisissez une version.' };
+			ligne.cle = JSON.stringify([ligne.nom, ligne.choix]);
+			const deja = p.lignes.find((l) => l.cle === ligne.cle);
+			if (deja) deja.nombre += ligne.nombre;
+			else p.lignes.push(ligne);
+			p.envoi = saisie.get('cab_envoi') ?? p.envoi;
+		}
+		const touchee = p.lignes.find((l) => l.cle === saisie.get('cle'));
+		if (touchee) touchee.nombre = Number(saisie.get('nombre'));
+		p.lignes = p.lignes.filter((l) => l.nombre > 0);
 		panier.garder(p);
-		dire(`« ${o.nom} » est dans votre panier.`, { nom: 'Voir le panier', href: `${window.VITRINE}/panier/` });
+		return etat(p);
 	}
 
 	const details = (l) => l.choix.map(([n, v]) => `<dt>${n} :</dt><dd><p>${v}</p></dd>`).join('');
@@ -146,8 +155,6 @@
 		/* Aucun formulaire ne part : ceux du thème ont déjà leur réponse, les autres reçoivent la note. */
 		document.addEventListener('submit', (e) => {
 			if (e.defaultPrevented) return;
-			if (e.target.matches('form.cart')) { e.preventDefault(); ajouter(e.target); return; }
-			if (e.target.matches('[data-offre]')) { e.preventDefault(); ajouterOffre(e.target); return; }
 			if (e.target.matches('.recherche__champ')) { e.preventDefault(); return; }
 			e.preventDefault();
 			dire(NOTE);

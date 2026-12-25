@@ -1,26 +1,22 @@
-/* La pause de la scène, le budget sans recharger, et les vidéos chargées seulement au toucher. */
-const pause = document.querySelector('.heros__pause');
-pause.addEventListener('click', () => {
-	const calme = document.querySelector('.heros').classList.toggle('est-calme');
-	pause.setAttribute('aria-pressed', calme);
+/* Le budget sans recharger : quatre téléphones au plus, et le bouton mène au rayon avec la même plage. */
+document.querySelectorAll('[data-budget]').forEach((bloc) => {
+	const cartes = [...bloc.querySelectorAll('.produit')];
+	const suite = bloc.querySelector('[data-suite]');
+	const trancher = (budget) => {
+		const bonnes = cartes.filter((carte) => CabFiltre.convient(carte, { budget })).slice(0, 4);
+		cartes.forEach((carte) => { carte.hidden = !bonnes.includes(carte); });
+		bloc.querySelector('.six').classList.add('est-pret');
+		bloc.querySelector('[data-rien]').hidden = bonnes.length > 0;
+		const adresse = new URL(suite.href);
+		if (budget) adresse.searchParams.set('budget', budget);
+		else adresse.searchParams.delete('budget');
+		suite.href = adresse;
+	};
+	CabPrix(bloc.querySelector('[data-prix-choix]'), cartes, trancher).poser('');
+	trancher('');
 });
 
-function trancher(bloc, budget) {
-	const cartes = [...bloc.querySelectorAll('.produit')];
-	const bonnes = cartes.filter((carte) => CabFiltre.convient(carte, { budget })).slice(0, 6);
-	cartes.forEach((carte) => { carte.hidden = !bonnes.includes(carte); });
-	bloc.querySelector('.six').classList.add('est-pret');
-	bloc.querySelector('[data-rien]').hidden = bonnes.length > 0;
-}
-document.querySelectorAll('[data-budget]').forEach((bloc) => trancher(bloc, ''));
-document.querySelectorAll('[data-budget]').forEach((bloc) => bloc.addEventListener('click', (e) => {
-	const bouton = e.target.closest('[data-tranche]');
-	if (!bouton) return;
-	bloc.querySelector('.est-active').classList.remove('est-active');
-	bouton.classList.add('est-active');
-	trancher(bloc, bouton.dataset.tranche);
-}));
-
+/* Les vidéos, chargées seulement au toucher. */
 document.querySelectorAll('[data-video]').forEach((bouton) => bouton.addEventListener('click', () => {
 	const cadre = document.createElement('iframe');
 	cadre.src = `https://www.tiktok.com/player/v1/${bouton.dataset.video}?autoplay=1`;
