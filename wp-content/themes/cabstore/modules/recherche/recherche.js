@@ -16,13 +16,9 @@
 	/* La même ligne que cab_rang (module.php). */
 	function rang(p) {
 		const lien = Object.assign(poser('a', 'rang'), { href: p.lien });
-		const texte = poser('span', 'rang__texte');
-		texte.append(poser('strong', '', p.nom), Object.assign(poser('span', ''), { innerHTML: p.version }));
 		const image = document.createElement('i');
 		image.innerHTML = p.visuel;
-		const prix = document.createElement('template');
-		prix.innerHTML = p.etiquette;
-		lien.append(texte, prix.content, image);
+		lien.append(poser('strong', '', p.nom), image);
 		const li = document.createElement('li');
 		li.append(lien);
 		return li;

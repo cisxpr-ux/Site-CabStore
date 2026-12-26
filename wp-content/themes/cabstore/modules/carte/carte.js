@@ -14,9 +14,9 @@ window.CabFiltre = {
 	},
 	convient: (carte, choix) => Boolean(CabFiltre.version(carte, choix)),
 	prix: (carte) => Number(carte.dataset.prix ?? Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix))),
-	/* La carte montre cette version-là : son prix exact, ses mots, sa photo, et la fiche s'ouvrira dessus. */
+	/* La carte montre cette version-là : son prix exact, sa photo, et la fiche s'ouvrira dessus. */
 	montrer(carte, version) {
-		const [prix, stock, valeurs, mots, court, garantie, ajout, avant] = version;
+		const [prix, stock, valeurs, mots, , , ajout, avant] = version;
 		const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 		carte.dataset.prix = prix;
 		carte.querySelector('.prix-etiquette').textContent = euros(prix);
@@ -28,13 +28,9 @@ window.CabFiltre = {
 		economie.lastElementChild.textContent = euros(barre);
 		const promotion = carte.querySelector('.produit__etiquette--promo');
 		if (promotion) promotion.hidden = !avant;
-		if (mots) {
-			const dit = carte.querySelector('[data-mots]');
-			dit.dataset.mots = mots;
-			dit.textContent = court;
-		}
+		carte.dataset.mots = mots;
 		const sur = carte.querySelector('[data-sur]');
-		sur.textContent = !stock ? 'Sur commande' : sur.dataset.reste || (garantie ? `Garanti ${garantie} mois` : '');
+		sur.textContent = stock ? sur.dataset.reste : 'Sur commande';
 		/* « Ajouter » prend la version montrée ; un choix resté ouvert se fait sur la fiche. */
 		const form = carte.querySelector('[data-offre]');
 		form.hidden = !stock || !ajout;
@@ -43,10 +39,6 @@ window.CabFiltre = {
 			form.querySelectorAll('input').forEach((i) => i.remove());
 			form.prepend(...Object.entries(ajout.champs).map(([name, value]) => Object.assign(document.createElement('input'), { type: 'hidden', name, value })));
 		}
-		/* Le sceau du grade ; un état commun à plusieurs versions n'en a pas. */
-		const etats = [valeurs.etat].flat().filter(Boolean);
-		const sceau = etats.length === 1 && document.getElementById('sceaux').content.querySelector(`[data-etat="${etats[0]}"]`)?.firstChild;
-		carte.querySelector('[data-sceau]').replaceChildren(...(sceau ? [sceau.cloneNode(true)] : []));
 		const pastilles = [...carte.querySelectorAll('[data-photo]')];
 		const rang = pastilles.findIndex((p) => p.dataset.photo === valeurs.couleur);
 		if (rang >= 0) {
@@ -161,7 +153,7 @@ document.addEventListener('click', (e) => {
 		if (!pastilles[rang] || pastilles[rang].getAttribute('aria-pressed') === 'true') return;
 		/* La même version dans cette couleur ; sinon la moins chère qui existe. */
 		const couleur = [pastilles[rang].dataset.photo];
-		const { mots } = carte.querySelector('[data-mots]').dataset;
+		const { mots } = carte.dataset;
 		const meme = JSON.parse(carte.dataset.versions).find((v) => v[1] && v[2].couleur === couleur[0] && v[3] === mots);
 		CabFiltre.montrer(carte, meme ?? CabFiltre.version(carte, { couleur }));
 	}, { capture: true, passive: true });

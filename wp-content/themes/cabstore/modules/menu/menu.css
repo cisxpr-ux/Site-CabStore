@@ -52,7 +52,6 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 	.menu__suite { height: var(--pas); border-bottom: 0; font-weight: 500; }
 	/* Un modèle tient sur une ligne : son nom, à l'aplomb des rayons ; la marque est déjà choisie à côté. */
 	.menu__colonne .rang { gap: 8px; height: var(--pas); border-bottom: 0; }
-	.menu__colonne .rang__texte span { display: none; }
 	.menu__photo, .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: auto; }
 	.menu__photo i { padding: 24% 16% 8%; }
 	.menu__photo > picture img { object-position: 50% 100%; }

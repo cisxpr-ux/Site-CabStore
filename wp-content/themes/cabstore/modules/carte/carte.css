@@ -25,8 +25,9 @@
 .produit__dit > :not(:empty) ~ :not(:empty)::before { content: "·"; margin-inline: 4px; }
 .produit__note { flex: none; display: flex; align-items: center; gap: 4px; color: var(--texte); font-variant-numeric: tabular-nums; }
 .produit__note .icone { width: 16px; height: 16px; fill: currentColor; stroke: none; }
-/* Le prix à gauche, ce que l'appareil coûte neuf à côté s'il y a la place ; l'ajout est au bout de la même ligne. */
+/* Le prix à gauche, dans son étiquette, ce que l'appareil coûte neuf à côté s'il y a la place ; l'ajout est au bout de la même ligne. */
 .produit__prix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; height: 32px; margin: 16px 36px 0 0; line-height: 32px; overflow: hidden; }
+.produit__prix .prix-etiquette { --h: 32px; font-size: 17px; }
 .produit .coeur { position: absolute; top: 8px; right: calc(var(--bord) - 12px); }
 .produit__geste { position: absolute; right: calc(var(--bord) - 12px); bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; }
 @media (max-width: 1080px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -35,7 +36,7 @@
 	.produit { --bord: 12px; padding-bottom: 12px; }
 	.produit__visuel, .produit__photos > span { padding-top: 48px; }
 	.produit .titre-3 { --plein: 15px; }
-	.produit__prix .prix-grade { --h: 28px; font-size: 15px; }
+	.produit__prix .prix-etiquette { --h: 28px; font-size: 15px; }
 	.produit__prix { gap: 0 4px; margin: 12px 32px 0 0; }
 	.produit .coeur { top: 2px; }
 	.produit__geste { bottom: 6px; }
@@ -46,7 +47,9 @@
 /* Dans un rayon, la carte se couche, deux par ligne, une seule sur un écran étroit : les couleurs l'une sous l'autre, l'objet, puis ce qui se lit. En haut le nom,
    en bas le prix, de l'air entre les deux. --pastilles : la colonne des couleurs ; sans couleurs, l'objet la prend et reste au même endroit d'une carte à l'autre. */
 .catalogue .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.catalogue .produit:not([hidden]) { --bord: 24px; --objet: 200px; --pastilles: 24px; --vide: 24px; --texte-a: calc(var(--bord) + var(--pastilles) + var(--objet) + var(--vide)); display: grid; grid-template: minmax(0, 1fr) / var(--pastilles) var(--objet) minmax(0, 1fr); min-height: 256px; padding: 24px; }
+.catalogue .produit { --bord: 24px; --objet: 200px; --pastilles: 24px; --vide: 24px; --texte-a: calc(var(--bord) + var(--pastilles) + var(--objet) + var(--vide)); grid-template: minmax(0, 1fr) / var(--pastilles) var(--objet) minmax(0, 1fr); min-height: 256px; padding: 24px; }
+/* Une carte que le filtre écarte reste cachée. */
+.catalogue .produit:not([hidden]) { display: grid; }
 .catalogue .produit__visuel { grid-area: 1 / 2; align-self: center; }
 .catalogue .produit__visuel, .catalogue .produit__photos > span { padding: 0 4%; }
 .catalogue .produit__visuel:has(.produit__photos) { padding: 0; }
@@ -61,7 +64,7 @@
 .produit__technique { grid-area: 1 / 3; place-self: start; z-index: 1; display: flex; align-items: center; gap: 4px; height: 44px; margin: 68px 0 0 var(--vide); color: var(--doux); white-space: nowrap; }
 .produit__technique .icone { width: 16px; height: 16px; }
 /* « [hidden] » : la version montrée n'est pas en promotion. */
-.catalogue .produit__etiquette:not([hidden]) { --teinte: var(--choix); position: absolute; z-index: 1; top: 12px; left: -6px; display: flex; align-items: center; height: 26px; padding: 0 10px 0 12px; border-radius: var(--rayon) var(--rayon) var(--rayon) 0; background: var(--teinte); color: #ffffff; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.catalogue .produit__etiquette:not([hidden]) { --teinte: var(--choix); position: absolute; z-index: 1; top: 10px; left: -6px; display: flex; align-items: center; height: 26px; padding: 0 10px 0 12px; border-radius: var(--rayon) var(--rayon) var(--rayon) 0; background: var(--teinte); color: #ffffff; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
 .catalogue .produit__etiquette::after { content: ""; position: absolute; top: 100%; left: 0; width: 6px; height: 6px; background: color-mix(in srgb, var(--teinte) 62%, black); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .catalogue .produit__etiquette--peu:not([hidden]) { --teinte: var(--carton); }
 .catalogue .produit__etiquette--promo:not([hidden]) { --teinte: var(--promo); }
