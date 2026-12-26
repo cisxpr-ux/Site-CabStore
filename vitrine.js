@@ -13,7 +13,10 @@
 		const adresse = String(demande?.url ?? demande);
 		const json = (corps) => new Response(JSON.stringify(corps), { headers: { 'Content-Type': 'application/json' } });
 		if (adresse.includes('cab_panier')) return json(repondre(options.body));
-		if (adresse.includes('/cab/v1/demandes')) return json({ recu: true, message: NOTE });
+		/* Un dossier d'exemple, le même pour tous : le code donné en fin de demande l'ouvre, et le devis s'y accepte. */
+		const exemple = async () => (await vraiFetch(`${window.VITRINE}/suivi.json`)).json();
+		if (adresse.includes('/cab/v1/demandes')) return json({ recu: true, message: NOTE, code: options.body instanceof FormData && ['reparation', 'reprise'].includes(options.body.get('type')) ? (await exemple()).code : '' });
+		if (adresse.includes('/cab/v1/suivi')) return json({ html: (await exemple()).vues[JSON.parse(options.body).reponse ?? ''] });
 		if (adresse.includes('/cab/v1/chercher')) {
 			const mots = new URL(adresse).searchParams.get('mots').toLowerCase();
 			const produits = await (await vraiFetch(`${window.VITRINE}/produits.json`)).json();
@@ -54,8 +57,8 @@
 	}
 	function depuisOffre(form) {
 		const o = JSON.parse(form.dataset.offre);
-		const carte = form.closest('article');
-		return { nom: o.nom, choix: Object.entries(o.choix), nombre: 1, prix: o.prix, lien: carte.querySelector('a').href, visuel: carte.querySelector('img, svg').outerHTML, magasin: o.magasin };
+		const carte = form.produit ?? form.closest('article');
+		return { nom: o.nom, choix: Object.entries(o.choix), nombre: 1, prix: o.prix, lien: (carte.matches('a') ? carte : carte.querySelector('a')).href, visuel: (carte.querySelector('img') ?? carte.querySelector('svg')).outerHTML, magasin: o.magasin };
 	}
 	/* Un ajout, une quantité, un retrait, ou rien : le panier tel qu'il devient. */
 	function repondre(saisie) {

@@ -55,7 +55,11 @@
 		const bouton = e.submitter;
 		const saisie = new FormData(e.target, bouton?.name ? bouton : undefined);
 		if (bouton) bouton.disabled = true;
-		await demander(saisie);
+		/* Pendant que le serveur répond, le produit se range dans sa boîte (modules/emballage). */
+		const lieu = e.target.produit ?? e.target.closest('.fiche, .accord, .offre, .produit');
+		const offre = JSON.parse(e.target.dataset.offre ?? '{}');
+		const image = [...(lieu?.querySelectorAll('img') ?? [])].find((i) => i.offsetWidth > 40 && i.getBoundingClientRect().bottom > 0) ?? lieu?.querySelector('img');
+		await Promise.all([demander(saisie), CabEmballer({ image, nom: offre.nom ?? lieu?.querySelector('h1')?.textContent.trim() })]);
 		if (bouton) bouton.disabled = false;
 		tiroir.showModal();
 	});

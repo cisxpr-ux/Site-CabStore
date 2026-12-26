@@ -11,6 +11,11 @@ a { color: inherit; text-decoration: none; }
 a, button, summary, label { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 img, svg { display: block; max-width: 100%; }
+/* Rien ne se surligne ni ne s'emporte, comme dans une application : le bleu du navigateur n'existe pas ici. Seuls un champ, une adresse et un numéro se copient, en violet. */
+body { -webkit-user-select: none; user-select: none; }
+img, svg, a, video, canvas { -webkit-user-drag: none; -webkit-touch-callout: none; }
+input, textarea, address, a[href^="tel:"], a[href^="mailto:"], .texte { -webkit-user-select: text; user-select: text; }
+::selection { background: var(--violet-doux); color: var(--texte); }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 /* Au clavier, la pièce visée se teinte et son texte se souligne. Jamais de bordure. */
@@ -20,7 +25,6 @@ summary::-webkit-details-marker { display: none; }
 [hidden][hidden] { display: none; }
 
 .cadre { width: 100%; max-width: calc(var(--large) + 2 * var(--marge)); margin-inline: auto; padding-inline: var(--marge); }
-.cadre--moyen { max-width: calc(var(--moyen) + 2 * var(--marge)); }
 .section { margin-top: var(--entre); }
 .section__tete { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
 .ecran { padding-block: 28px var(--entre); }
@@ -72,6 +76,25 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .lien { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-weight: 500; line-height: 1; white-space: nowrap; }
 /* Le chevron se centre sur la hauteur des minuscules, pas sur la ligne. */
 .lien .icone { width: 16px; height: 16px; margin-top: 1px; color: var(--doux); }
+/* Les dessins de pannes (modules/outils/dessins.php) : cinq aplats, un trait blanc pour la fêlure. */
+.dessin { flex: none; width: 48px; height: 48px; }
+.d-encre { fill: #26272c; }
+.d-noir { fill: #3a3b42; }
+.d-lilas { fill: var(--dessin-clair); }
+.d-violet { fill: var(--dessin-violet); }
+.d-gris { fill: #b9bac1; }
+.d-blanc { fill: #ffffff; }
+.d-chaud { fill: var(--dessin-chaud); }
+.d-trait { fill: none; stroke: #ffffff; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
+.d-onde { fill: none; stroke: var(--dessin-violet); stroke-width: 3; stroke-linecap: round; }
+/* Le sceau d'un grade (modules/attributs). */
+.sceau { flex: none; width: 24px; height: 24px; }
+.sceau path { fill: var(--sceau-a); }
+.sceau text { fill: light-dark(#ffffff, #17181a); font: 500 12px/1 var(--titre); }
+.sceau--b path { fill: var(--sceau-b); }
+.sceau--c path { fill: var(--sceau-c); }
+.sceau--c text { fill: var(--texte); }
+.sceau-bouton { display: grid; place-items: center; }
 .prix-etiquette { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: var(--rayon-dans); background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--courant); white-space: nowrap; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }

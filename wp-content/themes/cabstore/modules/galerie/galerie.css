@@ -1,9 +1,9 @@
 /* La galerie : la photo, ses vignettes, la grande vue. Sur ordinateur, les vignettes montent en colonne, quatre à la fois ; au doigt, on glisse et des points disent où l'on est. */
 .galerie { position: relative; }
 .galerie__vue { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: var(--visuel); overflow: hidden; }
-/* L'objet tient dans les six dixièmes de sa photo : l'air autour fait la qualité. */
+/* L'objet tient dans la moitié de sa photo : l'air autour fait la qualité. */
 .galerie__vue > span { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; width: 100%; height: 100%; }
-.galerie__vue :is(img, svg, video) { width: 60%; height: 60%; object-fit: contain; }
+.galerie__vue :is(img, svg, video) { width: 50%; height: 50%; object-fit: contain; }
 .galerie__ouvrir { position: absolute; inset: 0; }
 .galerie--liste .galerie__vue { touch-action: pan-y; user-select: none; }
 .galerie__liste { scrollbar-width: none; }
@@ -13,7 +13,7 @@
 .galerie__mini video + .icone { color: #ffffff; }
 .galerie__mini:has(video) { background: #1f2023; }
 
-main .galerie__vue { height: 340px; border-radius: var(--rayon-grand); }
+main .galerie__vue { height: 280px; border-radius: var(--rayon-grand); }
 
 @media (max-width: 860px) {
 	.galerie__liste { display: flex; justify-content: center; gap: 6px; }
@@ -21,21 +21,23 @@ main .galerie__vue { height: 340px; border-radius: var(--rayon-grand); }
 	.galerie__liste .galerie__mini.est-active { width: 20px; background: var(--texte); }
 	.galerie__liste .galerie__mini > * { display: none; }
 	main .galerie__liste { margin-top: 12px; }
-	.apercu .galerie__vue { height: 46dvh; padding-bottom: 16px; }
+	.apercu .galerie__vue { height: 38dvh; padding-bottom: 16px; }
 	.apercu .galerie__liste { position: absolute; inset: auto 0 16px; }
 }
 @media (min-width: 861px) {
 	.galerie__liste { --haut: 76px; position: relative; display: grid; align-content: start; gap: var(--filet); width: 68px; max-height: calc(4 * var(--haut) + 3 * var(--filet)); border-radius: var(--rayon-petit); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; }
 	.galerie__liste.a-suivre { mask-image: linear-gradient(#000000 calc(100% - 36px), transparent); }
-	.galerie__liste .galerie__mini { width: 68px; height: var(--haut); padding: 10px; background: var(--touche); scroll-snap-align: start; }
+	.galerie__liste .galerie__mini { width: 68px; height: var(--haut); padding: 10px; background: var(--case, var(--carte)); scroll-snap-align: start; }
 	.galerie__liste .galerie__mini.est-active { background: var(--choisi); }
 	.galerie__liste .galerie__mini:has(video) { padding: 0; }
 	.galerie__liste .galerie__mini video { object-fit: cover; opacity: .5; }
 
 	main .galerie--liste { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 0 var(--ecart); align-items: start; }
 	main .galerie--liste .galerie__vue { order: 1; }
-	main .galerie__vue { height: 520px; }
+	main .galerie__vue { height: 600px; }
 	.apercu .galerie, .apercu .galerie__vue { height: 100%; }
+	/* Sur la photo blanche, les vignettes gardent le ton du fond. */
+	.apercu .galerie__liste { --case: var(--fond); }
 	/* La colonne se pose dans l'air laissé à gauche de l'objet : la photo reste au milieu, et ne bouge pas quand elle arrive. */
 	.apercu .galerie__liste { position: absolute; top: 50%; left: 18px; translate: 0 -50%; }
 }

@@ -17,10 +17,25 @@ window.CabFiltre = {
 	prix: (carte) => Number(carte.dataset.prix ?? Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix))),
 	/* La carte montre cette version-là : son prix exact, ses mots, sa photo, et la fiche s'ouvrira dessus. */
 	montrer(carte, version) {
-		const [prix, , valeurs, mots] = version;
+		const [prix, , valeurs, mots, court] = version;
+		const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 		carte.dataset.prix = prix;
-		carte.querySelector('.prix-etiquette').textContent = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: prix % 1 ? 2 : 0 }).format(prix);
-		if (mots) carte.querySelector('[data-mots]').textContent = mots;
+		carte.querySelector('.prix-etiquette').textContent = euros(prix);
+		/* L'écart avec le prix barré suit la version ; sans écart, rien n'est barré. */
+		const economie = carte.querySelector('[data-economie]');
+		if (economie) {
+			economie.hidden = carte.dataset.avant <= prix;
+			economie.querySelector('[data-gain]').textContent = euros(carte.dataset.avant - prix);
+		}
+		if (mots) {
+			const dit = carte.querySelector('[data-mots]');
+			dit.dataset.mots = mots;
+			dit.textContent = court;
+		}
+		/* Le sceau du grade ; un état commun à plusieurs versions n'en a pas. */
+		const etats = [valeurs.etat].flat().filter(Boolean);
+		const sceau = etats.length === 1 && document.getElementById('sceaux').content.querySelector(`[data-etat="${etats[0]}"]`)?.firstChild;
+		carte.querySelector('[data-sceau]').replaceChildren(...(sceau ? [sceau.cloneNode(true)] : []));
 		const pastilles = [...carte.querySelectorAll('[data-photo]')];
 		const rang = pastilles.findIndex((p) => p.dataset.photo === valeurs.couleur);
 		if (rang >= 0) {
@@ -126,7 +141,7 @@ window.CabPrix = (boite, cartes, dire) => {
 		if (!pastilles[rang] || pastilles[rang].getAttribute('aria-pressed') === 'true') return;
 		/* La même version dans cette couleur ; sinon la moins chère qui existe. */
 		const couleur = [pastilles[rang].dataset.photo];
-		const mots = carte.querySelector('[data-mots]').textContent;
+		const { mots } = carte.querySelector('[data-mots]').dataset;
 		const meme = JSON.parse(carte.dataset.versions).find((v) => v[1] && v[2].couleur === couleur[0] && v[3] === mots);
 		CabFiltre.montrer(carte, meme ?? CabFiltre.version(carte, { couleur }));
 	}, { capture: true, passive: true });

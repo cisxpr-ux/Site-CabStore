@@ -25,6 +25,6 @@
 	82% { transform: scale(.994, 1.01); animation-timing-function: ease-in-out; }
 }
 .poche__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; }
-.poche__total strong { color: var(--prix); }
+.poche :is([data-poche-total], [data-prix-ligne]) { color: var(--prix); }
 .poche__total + p { margin-top: -10px; }
 .poche__erreur { margin-bottom: 12px; padding: 12px 16px; border-radius: var(--rayon-petit); background: var(--touche); color: var(--alerte); font-size: 14px; }

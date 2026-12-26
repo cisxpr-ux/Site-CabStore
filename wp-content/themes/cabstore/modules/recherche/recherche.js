@@ -12,7 +12,6 @@
 	/* La même ligne que cab_une (modules/rayons). */
 	function ligne(p) {
 		const lien = Object.assign(poser('a', 'une'), { href: p.lien });
-		lien.style.cssText = p.zone;
 		const image = document.createElement('i');
 		image.innerHTML = p.visuel;
 		const texte = poser('span', 'une__texte');

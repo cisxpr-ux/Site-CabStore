@@ -123,7 +123,7 @@
 	function apercevoir(lien) {
 		const carte = lien.closest('.produit, .offre, .modele, .ligne') ?? lien;
 		const photos = carte.querySelector('.produit__photos');
-		const vue = photos ? photos.children[Math.round(photos.scrollLeft / photos.clientWidth)] : carte;
+		const vue = photos ? photos.children[Math.round(photos.scrollLeft / photos.clientWidth) || 0] : carte;
 		const image = vue.querySelector('img, svg:not(.icone)')?.cloneNode(true);
 		if (image?.localName === 'img') { image.removeAttribute('loading'); image.removeAttribute('sizes'); }
 		return { nom: carte.querySelector('h2, h3, strong, .ligne__nom')?.textContent.trim() ?? '', photo: image?.outerHTML ?? '' };

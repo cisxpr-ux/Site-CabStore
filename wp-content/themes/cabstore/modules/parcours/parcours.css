@@ -1,6 +1,8 @@
 .parcours-page { width: min(100%, var(--parcours)); margin-inline: auto; }
 /* Sous des blocs en pleine largeur, le formulaire garde leurs marges et leur colonne. */
-main > .parcours-page { width: min(100% - 2 * var(--marge), var(--moyen)); padding-bottom: var(--entre); }
+main > .parcours-page { width: min(100% - 2 * var(--marge), var(--large)); padding-bottom: var(--entre); }
+/* Tant qu'on répond, la page ne montre que la question. */
+main:has(> .parcours-page:not(.est-debut)) > :not(.parcours-page) { display: none; }
 main > .parcours-page:first-child { padding-top: 28px; }
 .parcours-page:not(.est-debut) .parcours__intro { display: none; }
 .parcours__intro { margin-bottom: 24px; }
@@ -10,8 +12,8 @@ main > .parcours-page:first-child { padding-top: 28px; }
 /* Où on en est : un trait par étape. */
 .parcours__progres { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 28px; font-size: 13px; }
 .parcours__progres div { display: flex; gap: 6px; width: 100%; }
-.parcours__progres i { flex: 1; height: 3px; border-radius: 2px; background: var(--choisi); }
-.parcours__progres .est-fait { background: var(--action); }
+.parcours__progres i { flex: 1; height: 3px; border-radius: 2px; background: var(--touche); }
+.parcours__progres .est-fait { background: var(--violet); }
 .est-debut .parcours__progres { display: none; }
 .parcours__etape { display: grid; gap: 16px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; transform: translateX(12px); } }
@@ -26,13 +28,22 @@ main > .parcours-page:first-child { padding-top: 28px; }
 .parcours__bouton, .parcours__autre { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; min-height: 56px; padding: 10px 16px; background: var(--pose); text-align: left; transition: background .2s, color .2s; }
 .parcours__autre, .parcours__choix--dessins .parcours__bouton { border-radius: var(--rayon); }
 .parcours__nom { display: grid; min-width: 0; line-height: 1.35; }
-.parcours__bouton[aria-checked=true] { background: var(--action); color: var(--sur-action); }
-.parcours__bouton[aria-checked=true] .doux { color: color-mix(in srgb, var(--sur-action) 68%, var(--action)); }
-.parcours__coche { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--choisi); }
+.parcours__bouton[aria-checked=true] { background: var(--violet-doux); }
+.parcours__bouton[aria-checked=true] strong { color: var(--violet); }
+.parcours__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
+.parcours__coche { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--touche); }
 .parcours__coche .icone { width: 14px; height: 14px; stroke-width: 2.4; opacity: 0; }
-[aria-checked=true] .parcours__coche { background: var(--sur-action); color: var(--action); }
+[aria-checked=true] .parcours__coche { background: var(--violet); color: var(--sur-action); }
 [aria-checked=true] .parcours__coche .icone, .parcours__merci .icone { opacity: 1; }
-.parcours__choix:is(.parcours__choix--lignes, .parcours__choix--cases) { grid-template-columns: 1fr; }
+.parcours__choix--lignes { grid-template-columns: 1fr; }
+/* Une panne : sa case, et son dessin à cheval sur le bord du haut, dans une petite case de la même couleur. Sans dessin, la case s'aligne en bas. */
+.parcours__choix--pannes { gap: 46px var(--ecart); padding-top: 34px; }
+.parcours__choix--pannes .parcours__bouton { position: relative; align-items: end; justify-content: center; min-height: 92px; padding: 36px 4px 14px; border-radius: var(--rayon); text-align: center; }
+.parcours__panne { position: absolute; top: -34px; left: 50%; display: grid; place-items: center; width: 68px; height: 68px; border-radius: var(--rayon); background: inherit; translate: -50% 0; }
+.parcours__panne .dessin { width: 44px; height: 44px; transition: scale .3s var(--elan); }
+[aria-checked=true] .parcours__panne .dessin { scale: 1.1; }
+.parcours__choix--pannes .parcours__nom { min-height: 42px; align-content: center; font-size: 14px; }
+.parcours__choix--pannes .parcours__bouton:not(:has(.parcours__panne)) { align-items: center; min-height: 56px; padding-block: 7px; align-self: end; }
 .parcours__choix--types .parcours__bouton { position: relative; align-items: flex-start; height: 128px; padding: 14px 16px; background: var(--visuel); color: var(--texte); overflow: hidden; }
 :is(.parcours__choix--types, .parcours__choix--modeles) .parcours__bouton:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .parcours__choix--types .parcours__nom { order: -1; }
@@ -52,24 +63,25 @@ main > .parcours-page:first-child { padding-top: 28px; }
 .parcours__autre .icone { width: 16px; height: 16px; color: var(--doux); }
 .parcours__libre { display: flex; gap: var(--ecart); }
 .parcours__libre .bouton { flex: none; }
-.parcours__resume { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--trait); }
-.parcours__resume .parcours__appareil { flex: none; width: 46px; height: 46px; padding: 5px; border-radius: var(--rayon-petit); background: var(--visuel); }
+.parcours__resume { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 14px 10px 10px; border-radius: var(--rayon); background: var(--carte); }
+.parcours__resume .parcours__appareil { flex: none; width: 46px; height: 46px; padding: 5px; border-radius: var(--rayon-petit); background: var(--fond); }
 .parcours__resume > span:not(.parcours__appareil) { display: grid; line-height: 1.35; }
 .parcours__resume button { margin-left: auto; min-height: 40px; color: var(--doux); font-size: 14px; }
 
-.parcours__pied { position: fixed; z-index: 16; inset: auto 0 0; padding: 12px var(--marge) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--trait); background: var(--fond); }
+.parcours__pied { position: fixed; z-index: 16; inset: auto 0 0; padding: 12px var(--marge) calc(12px + env(safe-area-inset-bottom)); background: var(--carte); }
 .parcours__pied > div { display: grid; grid-template-columns: auto 1fr; gap: var(--ecart); max-width: var(--parcours); margin-inline: auto; }
 .parcours__pied .parcours__retour { min-height: 48px; padding: 0 20px 0 16px; border-radius: var(--capsule); background: var(--touche); color: var(--texte); font-size: 15px; font-weight: 500; }
 .a-pied { padding-bottom: 60px; }
 body:has(.a-pied) .ecrire { bottom: 92px; }
 
-.parcours__estime { display: grid; gap: 2px; padding: 22px 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.parcours__estime > strong { font: 500 36px/1.15 var(--titre); letter-spacing: -.03em; }
+.parcours__estime { position: relative; display: grid; gap: 2px; padding: 22px 20px; border-radius: var(--rayon-grand); background: var(--carte); }
+.parcours__estime > .parcours__appareil { position: absolute; top: 20px; right: 16px; width: 96px; height: 96px; }
+.parcours__estime > :not(ul, .parcours__appareil) { padding-right: 104px; }
+.parcours__estime > strong { font: 500 36px/1.15 var(--courant); letter-spacing: -.03em; }
 .parcours__estime .titre-3 { margin-bottom: 12px; }
 .parcours__estime .petit { margin-top: 4px; }
-.parcours__estime ul { margin-top: 12px; }
-.parcours__estime li { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--trait); }
-.parcours__estime li:last-child { padding-bottom: 0; }
+.parcours__estime ul { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: var(--rayon); background: var(--fond); }
+.parcours__estime li { display: flex; justify-content: space-between; }
 .parcours__form { position: relative; display: grid; gap: 16px; padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
 .parcours__piege { position: absolute; left: -9999px; }
 .parcours__savoir { color: var(--texte); white-space: nowrap; }
@@ -78,19 +90,28 @@ body:has(.a-pied) .ecrire { bottom: 92px; }
 .parcours__photos:has(:focus-visible) { background-image: linear-gradient(var(--focus), var(--focus)); }
 .parcours__erreur { color: var(--alerte); }
 .parcours__erreur:empty { display: none; }
-.parcours__merci { display: grid; justify-items: center; gap: 16px; padding: 64px 24px; border-radius: var(--rayon-grand); background: var(--carte); text-align: center; }
-.parcours__merci .parcours__coche { width: 44px; height: 44px; background: var(--action); color: var(--sur-action); }
+.parcours__merci { display: grid; justify-items: center; gap: 16px; padding: 48px 20px; border-radius: var(--rayon-grand); background: var(--carte); text-align: center; animation: etage .5s var(--elan); }
+.parcours__merci h2 + .doux { margin-top: -12px; }
+.parcours__merci .parcours__coche { width: 44px; height: 44px; background: var(--violet); color: var(--sur-action); }
 .parcours__merci .icone { width: 22px; height: 22px; }
+.parcours__code { padding: 16px 20px; border-radius: var(--rayon); background: var(--fond); font: 500 28px/1.2 var(--titre); white-space: nowrap; -webkit-user-select: text; user-select: text; }
+.parcours__gestes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); width: 100%; max-width: 320px; }
+.parcours__gestes .bouton { min-height: 48px; padding-inline: 12px; }
+.est-fini .parcours__intro { display: none; }
 @media (min-width: 861px) {
 	.parcours__question { font-size: 28px; }
 	.parcours__choix--types { grid-template-columns: repeat(6, 1fr); }
 	.parcours__choix--types .parcours__bouton { grid-column: span 2; height: 168px; padding: 18px 20px; }
 	.parcours__choix--types .parcours__bouton:is(:nth-child(n+4), :last-child:nth-child(odd)) { grid-column: span 3; }
 	.parcours__choix--types .parcours__appareil { right: 12px; width: 146px; height: 146px; }
-	.parcours__choix:is(.parcours__choix--cases, .parcours__choix--lignes) { grid-template-columns: 1fr 1fr; }
+	.parcours__choix--lignes { grid-template-columns: 1fr 1fr; }
+	.parcours__choix--pannes { grid-template-columns: repeat(3, 1fr); }
+	.parcours__choix--pannes .parcours__nom { font-size: 15px; }
 	.parcours__form { grid-template-columns: 1fr 1fr; padding: 28px; }
 	.parcours__estime { padding: 28px; }
 	.parcours__form > .large { grid-column: 1 / -1; }
-	main > .parcours-page { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
+	/* Le titre à gauche à la première question ; ensuite, la question seule, au milieu. */
+	main > .parcours-page.est-debut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; }
+	main > .parcours-page:not(.est-debut) .parcours { max-width: var(--parcours); margin-inline: auto; }
 	main > .parcours-page .parcours { min-height: 0; }
 }

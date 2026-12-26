@@ -1,47 +1,79 @@
 .catalogue { padding-block: 10px var(--entre); }
 .catalogue__rayons { margin: 22px 0; }
-/* La barre de filtres : une case par question, la réponse dessous. Les cases se suivent, jointes par la vague. */
-.barre-filtres { --pas: calc(66px / 18); display: grid; grid-template-columns: 72px repeat(var(--cases), minmax(0, 1fr)); margin: 36px 0 24px; border-radius: var(--rayon-carte); overflow: hidden; }
-.case-filtre { --droite: var(--vague-droite); --gauche: var(--vague-remonte); display: grid; align-content: center; gap: 1px; height: calc(18 * var(--pas)); margin-inline: calc(-3 * var(--pas)); padding: 0 calc(10px + 6 * var(--pas)); background: var(--carte); line-height: 1.35; text-align: left; white-space: nowrap; clip-path: polygon(var(--droite), var(--gauche)); transition: background-color .2s, color .2s; }
-.case-filtre:first-child { --gauche: 0 100%, 0 0; margin-left: 0; padding-left: 16px; }
-.case-filtre:last-child { --droite: 100% 0, 100% 100%; margin-right: 0; }
-.case-filtre .doux { font-size: 12px; }
-.case-filtre strong { font-size: 14px; }
-.case-filtre.est-pris { background: var(--action); color: var(--sur-action); }
-.case-filtre.est-pris .doux { color: inherit; opacity: .65; }
-/* Une ligne de choix, assemblée aux autres. */
-.option { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 16px; background: var(--pose); text-align: left; }
+/* La barre va d'un bord à l'autre de la fenêtre pour cacher les cartes qui passent dessous ; ses capsules restent dans le cadre. */
+.barre-filtres { position: sticky; z-index: 10; top: 60px; display: flex; gap: var(--ecart); margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
+.admin-bar .barre-filtres { top: calc(60px + var(--wp-admin--admin-bar--height, 0px)); }
+/* Une capsule : le nom de la question, puis la réponse. Répondue, elle passe au violet clair. */
+.capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 12px 0 14px; border-radius: var(--capsule); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
+.capsule-filtre.est-pris, .capsule-filtre[aria-expanded=true] { background: var(--choisi); }
+.capsule-filtre strong:empty { display: none; }
+.capsule-filtre .icone { width: 16px; height: 16px; }
+.capsule-filtre__mot { display: none; }
+.capsule-filtre--tout, .capsule-filtre--vider { min-width: 42px; padding: 0 11px; }
+.capsule-filtre--vider { display: none; }
+.capsule-filtre:is(.capsule-filtre--tout, .capsule-filtre--vider) .icone { width: 20px; height: 20px; }
+.capsule-filtre__nombre { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--rayon-fin); background: var(--violet); color: var(--carte); font-size: 12px; }
+/* La bande fond du côté où il en reste. */
+.bande-filtres { --avant: 0px; --apres: 0px; position: relative; flex: 1; min-width: 0; }
+.bande-filtres:has(.fleches > :first-child:enabled) { --avant: 32px; }
+.bande-filtres:has(.fleches > :last-child:enabled) { --apres: 32px; }
+.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; border-radius: var(--capsule); mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
+/* La boîte d'une seule question, et celle du tri. Au téléphone : une feuille en bas de l'écran. */
+.panneau { --dedans: var(--rayon-petit); width: calc(100% - 16px); max-width: none; max-height: 80dvh; margin: auto 8px 8px; padding: 0; border-radius: var(--rayon-grand); background: var(--carte); overflow: hidden; }
+.panneau[open] { display: flex; flex-direction: column; animation: feuille .35s var(--elan); }
+@keyframes feuille { from { transform: translateY(104%); } }
+.panneau .tiroir__corps { padding: 0 8px 8px; }
+.filtres__pied { flex: none; padding: 12px 20px 20px; }
+.panneau .filtres__pied { padding: 8px 20px 20px; }
+/* Une question du tiroir : son nom, sa réponse, puis ses choix quand on la déplie. */
+.question { background: var(--carte); }
+.question summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; font-weight: 500; }
+.question summary [data-dit] { margin-left: auto; font-size: 13px; font-weight: 400; }
+.question summary .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
+.question[open] summary .icone { rotate: 180deg; }
+.question__corps { display: grid; gap: var(--filet); padding: 0 4px 4px; }
+.question__corps .prix { padding: 8px 12px 12px; }
+.panneau .question__corps { padding: 0; }
+/* Seule dans sa boîte, la question a déjà son nom : sur la capsule, ou en tête de la feuille. */
+.panneau .question summary { display: none; }
+/* Une ligne de choix. */
+.option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: var(--rayon-petit); text-align: left; white-space: nowrap; transition: background-color .2s; }
+.option:is([aria-pressed=true], [aria-selected=true]) { background: var(--choisi); }
 .option:disabled { opacity: .4; }
-.option__photo { flex: none; width: 64px; height: 64px; margin-left: -8px; border-radius: var(--rayon-petit); overflow: hidden; }
-.option__photo img { width: 100%; height: 100%; object-fit: cover; }
-.option__texte { flex: 1; display: grid; min-width: 0; line-height: 1.4; }
-.option i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--touche); }
+.option__nom { flex: 1; min-width: 0; }
+/* Une pointe de noir dans la teinte : même le blanc se voit sur la carte, sans contour. */
+.option__teinte { flex: none; width: 20px; height: 20px; margin-inline: 2px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); }
+.option__case { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--rayon-fin); background: var(--touche); }
 .option .icone { width: 14px; height: 14px; stroke-width: 2.4; opacity: 0; }
-.option[aria-pressed=true] .icone { opacity: 1; }
-.option[aria-pressed=true] .option__coche { background: var(--action); color: var(--sur-action); }
-.option .option__teinte { background: var(--teinte-point); outline: 1px solid color-mix(in srgb, var(--texte) 22%, transparent); outline-offset: -1px; }
-.option .option__teinte .icone { color: white; filter: drop-shadow(0 0 1px black); }
+.option:is([aria-pressed=true], [aria-selected=true]) .icone { opacity: 1; }
+.option[aria-pressed=true] .option__case { background: var(--violet); color: var(--carte); }
+.option[aria-selected=true] .icone { color: var(--violet); }
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }
-/* La première case dit que c'est un filtre. */
-.case-filtre.case-filtre--signe { justify-items: center; padding: 0 calc(3 * var(--pas)) 0 0; background: var(--choisi); }
-/* La corbeille est la dernière case, présente seulement quand une réponse est posée. */
-.corbeille { justify-items: center; padding: 0 0 0 calc(3 * var(--pas)); }
-@media (max-width: 860px) {
-	.barre-filtres { display: none; }
-}
-/* Au téléphone : un bouton qui reste sous le pouce, puis la liste des questions. */
-.filtrer { position: fixed; z-index: 14; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; min-height: 48px; padding: 0 20px 0 16px; translate: -50% 0; }
-.filtrer [data-poses]:not([hidden]) { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--rayon-fin); background: var(--sur-action); color: var(--action); font-size: 12px; }
-body:has(.cookies:not([hidden])) .filtrer { visibility: hidden; }
-.filtres__gestes { display: flex; }
-.question { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 16px; background: var(--pose); text-align: left; white-space: nowrap; }
-.question strong { margin-left: auto; }
-.question .icone { width: 16px; height: 16px; color: var(--doux); }
 @media (min-width: 861px) {
 	.catalogue { padding-top: 22px; }
 	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
-	.filtrer { display: none; }
-	.barre-filtres:has(.corbeille) { grid-template-columns: 72px repeat(var(--cases), minmax(0, 1fr)) 72px; }
+	.barre-filtres { top: 68px; margin-block: 24px 12px; }
+	.admin-bar .barre-filtres { top: calc(68px + var(--wp-admin--admin-bar--height, 0px)); }
+	.capsule-filtre__mot { display: inline; }
+	.capsule-filtre--tout { padding-right: 14px; }
+	.capsule-filtre--vider { display: flex; }
+	.bande-filtres { margin-inline: 24px; }
+	.bande-filtres:has(.fleches > :first-child:enabled) { --avant: 64px; }
+	.bande-filtres:has(.fleches > :last-child:enabled) { --apres: 64px; }
+	.bande-filtres__rang { scroll-padding-inline: 64px; }
+	/* Les deux chevrons, posés sur le fondu ; celui qui ne mène nulle part disparaît. */
+	.bande-filtres__fleches { display: contents; }
+	.bande-filtres__fleches button { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 32px; height: 42px; border-radius: var(--capsule); }
+	.bande-filtres__fleches button:last-child { left: auto; right: 0; }
+	.bande-filtres__fleches :disabled { display: none; }
+	/* La boîte sous sa capsule (catalogue.js donne sa place). Un voile léger la détache des cartes, blanches elles aussi. */
+	.panneau { --boite: 320px; inset: var(--haut) auto var(--bas) min(var(--gauche), var(--bord) - var(--boite)); width: var(--boite); max-height: var(--place); margin: 0; border-radius: var(--rayon); }
+	.panneau--court { --boite: 240px; }
+	.panneau[open] { animation: etage .25s var(--elan); }
+	.panneau::backdrop { background: rgb(28 29 32 / .16); }
+	.panneau .tiroir__tete { display: none; }
+	.panneau .tiroir__corps { padding: 8px; }
+	.panneau .filtres__pied { padding: 0 8px 8px; }
 }

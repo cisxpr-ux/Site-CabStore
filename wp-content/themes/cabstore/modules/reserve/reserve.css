@@ -6,8 +6,8 @@
 .reserve__suite { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
 .reserve__dit .icone { display: none; }
 .catalogue .reserve { margin-bottom: 28px; }
-/* À l'accueil : une salle anthracite. */
-.reserve-accueil { margin-top: var(--entre); padding-block: 24px 28px; }
+/* À l'accueil : toute la largeur, en blanc. */
+.reserve-accueil { margin-top: var(--entre); padding-block: 24px 28px; background: var(--carte); }
 .reserve-accueil .six { margin-bottom: 28px; }
 @media (min-width: 861px) {
 	.reserve__dit :is(h1, h2) { font-size: clamp(58px, 6.900vw, 112px); }

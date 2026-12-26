@@ -8,55 +8,52 @@ window.CabFiche = (page) => {
 	const tous = (selecteur) => page.querySelectorAll(selecteur);
 	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 
-
 	const galerie = CabGalerie(page);
 
 	/* La note mène aux avis, dans leur fenêtre. */
 	page.querySelector('.woocommerce-review-link')?.addEventListener('click', (e) => { e.preventDefault(); page.querySelector('dialog.avis').showModal(); });
 
-	/* Le nom est-il passé, le vrai bouton est-il à l'écran ? La mise en page décide laquelle des deux barres d'achat se montre. */
+	/* Le prix est-il passé, le vrai bouton est-il à l'écran ? La mise en page décide laquelle des deux barres d'achat se montre. */
 	const vrai = page.querySelector('.single_add_to_cart_button');
 	/* Hors des pages de WooCommerce, son bouton n'a pas notre dessin : il en prend la classe. */
 	vrai?.classList.add('bouton');
 	const acheter = page.querySelector('[data-acheter]');
 	if (vrai && acheter) {
 		const fiche = page.querySelector('.fiche');
+		/* Dans la fenêtre, ce qui défile : la colonne des choix sur ordinateur, toute la fiche au téléphone. */
+		const defile = page.closest('dialog') && (matchMedia('(max-width: 860px)').matches ? fiche : page.querySelector('.fiche__droite'));
 		new IntersectionObserver(([vu]) => fiche.classList.toggle('bouton-vu', vu.isIntersecting)).observe(vrai);
-		/* Sous la bande du haut, le nom ne se lit plus ; une fiche encore cachée n'a pas de hauteur. */
-		new IntersectionObserver(([vu]) => fiche.classList.toggle('titre-passe', !vu.isIntersecting && vu.boundingClientRect.height > 0), { root: page.closest('dialog') && page.querySelector('.fiche__droite'), rootMargin: '-64px 0px 0px' }).observe(page.querySelector('.fiche__titre'));
+		/* Passé en haut, sous la bande ; pas encore atteint, en bas, ne compte pas. */
+		new IntersectionObserver(([vu]) => fiche.classList.toggle('prix-passe', !vu.isIntersecting && vu.boundingClientRect.height > 0 && vu.boundingClientRect.top < vu.rootBounds.top), { root: defile, rootMargin: '-64px 0px 0px' }).observe(page.querySelector('.fiche__prix'));
 		acheter.addEventListener('click', () => vrai.click());
 	}
 
-	/* Les chevrons d'une bande de la fiche. */
-	const bande = page.querySelector('.verifie .bande');
-	if (bande) {
-		const chevrons = [...tous('[data-glisse]')];
+	/* Les chevrons des bandes de la fiche. */
+	tous('.glisse').forEach((zone) => {
+		const bande = zone.querySelector('.bande');
+		const chevrons = [...zone.querySelectorAll('[data-glisse]')];
 		const regler = () => {
 			chevrons[0].disabled = bande.scrollLeft < 4;
 			chevrons[1].disabled = bande.scrollLeft + bande.clientWidth > bande.scrollWidth - 4;
-			chevrons.forEach((c) => { c.hidden = chevrons.every((x) => x.disabled); });
+			const inutiles = chevrons.every((c) => c.disabled);
+			chevrons.forEach((c) => { c.hidden = inutiles; });
 		};
 		chevrons.forEach((c) => c.addEventListener('click', () => bande.scrollBy({ left: c.dataset.glisse * bande.clientWidth * .8, behavior: 'smooth' })));
 		bande.addEventListener('scroll', regler, { passive: true });
 		new ResizeObserver(regler).observe(bande);
-	}
+	});
 
-	/* Le prix, ce qu'on gagne, et les choix en étiquettes : la même caisse pour une version et pour un produit simple, options comprises. */
+	/* Le prix de l'envoi choisi se relit dans les détails. */
+	page.addEventListener('change', (e) => { if (e.target.name === 'cab_envoi') direEnvoi(e.target); });
+	const direEnvoi = (envoi) => tous('[data-envoi-prix]').forEach((b) => { b.textContent = envoi.dataset.cout; });
+
+	/* Le prix, options comprises, partout où il se lit : la même règle pour une version et pour un produit simple. */
 	const recap = page.querySelector('.recap');
 	if (!recap) return;
-	const options = () => [...tous('[data-option]:checked')];
-	function compter(base, choix = []) {
-		const prix = options().reduce((somme, o) => somme + Number(o.dataset.supplement), base);
-		const neuf = Number(recap.dataset.neuf);
+	function compter(base) {
+		const prix = [...tous('[data-option]:checked')].reduce((somme, o) => somme + Number(o.dataset.supplement), base);
 		tous('[data-prix]').forEach((e) => { e.textContent = euros(prix); });
-		tous('[data-economie]').forEach((e) => { e.hidden = neuf <= prix; e.textContent = `${euros(neuf - prix)} d'économie`; });
-		tous('[data-avant]').forEach((e) => { e.hidden = neuf <= prix; });
-		tous('[data-choix]').forEach((e) => { e.textContent = choix.map(([mot]) => mot).join(' · '); });
-		page.querySelector('[data-etiquettes]').replaceChildren(...[...choix, ...options().map((o) => [o.dataset.court, o.closest('fieldset')])].map(([mot, question]) => {
-			const etiquette = Object.assign(document.createElement('button'), { type: 'button', textContent: mot });
-			etiquette.addEventListener('click', () => question.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
-			return etiquette;
-		}));
+		tous('[data-avant]').forEach((e) => { e.hidden = Number(recap.dataset.neuf) <= prix; });
 	}
 	if (!form) {
 		const dire = () => compter(Number(recap.dataset.base));
@@ -80,16 +77,21 @@ window.CabFiche = (page) => {
 		galerie.montrerChoix(nom, valeur);
 	});
 
+	/* Rien de choisi : la version la moins chère en stock, celle dont le prix est affiché. */
+	if (versions.length && groupes.every((g) => !menu(g).value)) {
+		const [moindre] = [...versions].sort((a, b) => b.is_in_stock - a.is_in_stock || a.display_price - b.display_price);
+		groupes.forEach((g) => { menu(g).value = moindre.attributes[g.dataset.pour] || g.firstElementChild.dataset.valeur; });
+	}
+
 	const choisis = () => Object.fromEntries(groupes.map((g) => [g.dataset.pour, menu(g).value]));
 	const trouver = (voulu) => versions.find((v) => Object.entries(voulu).every(([nom, valeur]) => !v.attributes[nom] || v.attributes[nom] === valeur));
 
-	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide. */
-	function direPrix(v, actif, entier) {
-		if (!v) return '';
-		if (!v.is_in_stock) return 'Épuisé';
-		if (entier) return euros(v.display_price);
-		const ecart = actif || !version ? 0 : v.display_price - version.display_price;
-		return ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : actif ? 'Choisi' : 'Même prix';
+	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide. Tant que rien n'est choisi, chacune dit son prix. */
+	function direPrix(ou, v, actif, entier) {
+		const ecart = !v || actif || !version ? 0 : v.display_price - version.display_price;
+		const montant = !v?.is_in_stock ? '' : entier || !version ? euros(v.display_price) : ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : '';
+		ou.classList.toggle('est-prix', Boolean(montant));
+		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? 'Choisi' : 'Même prix');
 	}
 
 	function dessiner() {
@@ -102,7 +104,7 @@ window.CabFiche = (page) => {
 				bouton.disabled = !v;
 				bouton.classList.toggle('est-absent', Boolean(v && !v.is_in_stock));
 				const prix = bouton.querySelector('.choix__prix');
-				if (prix) prix.textContent = direPrix(v, actif, groupe.classList.contains('choix--etat'));
+				if (prix) direPrix(prix, v, actif, groupe.classList.contains('choix--etat'));
 				if (actif && 'texte' in bouton.dataset) { const dit = groupe.nextElementSibling; dit.textContent = bouton.dataset.texte; dit.hidden = !bouton.dataset.texte; }
 			});
 		});
@@ -113,14 +115,16 @@ window.CabFiche = (page) => {
 			vues.forEach((v) => { v.hidden = v !== vue; });
 			tous('[data-recap-photo]').forEach((e) => { e.innerHTML = vue.innerHTML; });
 		}
+		if (acheter) acheter.disabled = !version?.is_in_stock;
 		if (version) recapituler();
 	}
 
 	function recapituler() {
-		/* L'état d'abord : c'est lui qui fait le prix. */
-		compter(version.display_price, [...groupes].sort((a, b) => b.matches('.choix--etat') - a.matches('.choix--etat')).map((g) => [g.querySelector('[aria-checked=true]')?.dataset.court, g.closest('tr')]).filter(([mot]) => mot));
+		compter(version.display_price);
+		tous('[data-stock]').forEach((e) => { e.textContent = version.is_in_stock ? 'En stock' : 'Épuisé'; });
+		tous('[data-ville]').forEach((e) => { e.hidden = !version.is_in_stock; });
 		vrai.textContent = version.is_in_stock ? 'Ajouter au panier' : 'Indisponible';
-		if (acheter) acheter.disabled = !version.is_in_stock;
+		tous('[data-garantie]').forEach((e) => { e.textContent = version.cab_garantie ? `${version.cab_garantie} mois` : '2 ans'; });
 	}
 
 	/* « Uniquement en magasin » et la livraison s'accordent : choisir l'un corrige l'autre. */
@@ -128,7 +132,7 @@ window.CabFiche = (page) => {
 		const retrait = envois.find((e) => e.dataset.retrait === '1');
 		if (!version?.cab_magasin || !retrait || retrait.checked) return;
 		if (depuisEnvoi) form.querySelector('.choix--etat .choix__bouton:not([data-magasin], :disabled)')?.click();
-		else retrait.checked = true;
+		else { retrait.checked = true; direEnvoi(retrait); }
 	}
 
 	groupes.forEach((groupe) => groupe.addEventListener('click', (e) => {

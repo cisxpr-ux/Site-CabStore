@@ -5,6 +5,9 @@ document.addEventListener('click', (e) => {
 	if (e.target.closest('[data-ferme]') || e.target.matches('dialog')) e.target.closest('dialog').close();
 });
 
+/* Une image ou un lien ne se détache jamais de la page. */
+document.addEventListener('dragstart', (e) => e.preventDefault());
+
 /* Les flèches d'une bande : un écran à la fois, éteintes aux deux bouts. */
 document.querySelectorAll('.fleches').forEach((fleches) => {
 	const bande = document.getElementById(fleches.dataset.bande);

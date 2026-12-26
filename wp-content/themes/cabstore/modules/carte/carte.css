@@ -1,29 +1,44 @@
+/* Quatre par rangée sur ordinateur, trois sur une tablette, deux au téléphone. */
 .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-/* Mat : une seule couleur, celle du rayon, sans dégradé. */
-/* L'objet reste petit dans sa carte : l'air autour fait la qualité. */
-.produit, .offre { --air: 25% 25% 20%; }
-.mat { background: var(--zone, var(--zone-reserve)); }
+/* L'objet tient au plus la moitié de la carte, et commence sous l'étiquette du prix. */
+.produit, .offre { --air: 24% 26% 14%; }
+/* Mat : la carte blanche, sans dégradé ni ombre. */
+.mat { background: var(--carte); }
 /* Une seule surface : l'objet, puis ce qu'on en dit. L'offre, elle, n'en donne qu'à sa photo. */
-.produit { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-radius: var(--rayon-carte); overflow: hidden; }
-.produit__lien { display: grid; gap: 2px; }
-.produit__lien, .produit__couleurs { margin-inline: 18px; }
-.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: .94; padding: var(--air); overflow: hidden; }
+.produit { --bord: 16px; position: relative; display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-radius: var(--rayon-carte); overflow: hidden; }
+.produit__lien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.produit__lien, .produit__couleurs { margin-inline: var(--bord); }
+.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1; padding: var(--air); overflow: hidden; }
 .produit__visuel :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
 /* Une photo par couleur : elles glissent dans la case, et la pastille suit. */
 .produit__visuel:has(.produit__photos) { padding: 0; }
 .produit__photos { display: flex; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .produit__photos > span { flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; padding: var(--air); scroll-snap-align: start; scroll-snap-stop: always; }
-.produit__prix { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; white-space: nowrap; }
-.produit__couleurs { display: flex; align-items: center; min-height: 30px; margin-top: auto; --bord: color-mix(in srgb, var(--texte) 22%, transparent); }
+.produit__prix { position: absolute; top: 12px; right: 12px; display: flex; }
+/* Le sceau du grade, puis la capacité, puis ce qu'il en reste. */
+.produit__version { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-height: 20px; line-height: 20px; white-space: nowrap; }
+.produit__version > :empty { display: none; }
+.produit__sceau .sceau { width: 20px; height: 20px; }
+.produit__version [data-mots]:not(:empty) + span::before { content: "· "; }
+.produit__avant { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.produit__gain { color: var(--prix); }
+/* Une pointe de noir dans la teinte : même le blanc se voit, sans contour. */
+.produit__couleurs { display: flex; align-items: center; min-height: 30px; margin-top: auto; }
 .produit__couleurs:empty { display: none; }
-.produit__couleurs i { width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: var(--teinte-point); outline: 1px solid var(--bord); outline-offset: -1px; }
+.produit__couleurs i { width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); }
 /* Une cible de 30 px autour d'une pastille de 12 : le doigt ne se trompe pas de couleur. */
 .produit__couleurs button { display: grid; place-items: center; width: 24px; height: 30px; }
 .produit__couleurs button:first-child { margin-left: -6px; }
-.produit__couleurs button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--teinte-point); outline: 1px solid var(--bord); outline-offset: -1px; transition: scale .2s var(--elan); }
+.produit__couleurs button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); transition: scale .2s var(--elan); }
 .produit__couleurs [aria-pressed=true]::before { scale: 1.6; }
-@media (max-width: 960px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .produit__lien, .produit__couleurs { margin-inline: 14px; } }
+@media (max-width: 1080px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+	.grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+	.produit { --bord: 10px; }
+	.produit .titre-3 { font-size: 15px; }
+	.produit__prix { top: 8px; right: 8px; }
+	.produit__prix .prix-etiquette { height: 24px; padding: 0 7px; font-size: 13px; }
+}
 /* Le sélecteur de prix : le diagramme, la piste dessous avec ses deux petits carrés arrondis, les deux montants. */
 .prix { min-width: 0; --hors: color-mix(in srgb, var(--texte) 18%, transparent); --poignee: 16px; }
 .prix__barres { display: flex; align-items: flex-end; gap: 3px; height: 76px; padding-inline: 2px; }

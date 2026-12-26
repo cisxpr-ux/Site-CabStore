@@ -3,23 +3,25 @@
 .menu .tiroir__tete { padding-left: 7px; }
 .menu__gestes { display: flex; gap: 4px; }
 .menu__corps { flex: 1; display: grid; grid-template-columns: 66px minmax(0, 1fr); min-height: 0; }
-/* L'index : au téléphone l'image suffit, en grand le nom la suit. Le rayon lu prend la couleur de sa zone, sur une languette qui sort du bord gauche du tiroir. */
+/* L'index : au téléphone l'image suffit, en grand le nom la suit. Le rayon lu passe au violet, sur une languette qui sort du bord gauche du tiroir. */
 .menu__index { padding: 0 8px 20px 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
 .menu__index button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; height: 60px; border-radius: 0 var(--rayon) var(--rayon) 0; color: var(--doux); font-size: 12px; line-height: 1.2; transition: background-color .2s, color .2s; }
-.menu__index [aria-current] { background: var(--zone, var(--touche)); color: var(--texte); }
+.menu__index [aria-current] { background: var(--violet-doux); color: var(--texte); }
 .menu__index i { display: grid; place-items: center; width: 42px; height: 42px; }
 .menu__mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .menu__index :is(img, svg:not(.icone)) { width: 100%; height: 100%; object-fit: contain; }
 .menu__tout { position: relative; margin: 0 8px 8px 0; padding-bottom: 12px; border-radius: var(--rayon); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.zone { --dedans: var(--rayon-carte); margin-top: var(--ecart); padding: 14px 12px 12px; border-radius: var(--rayon); background: var(--zone); }
+.menu__rayon { --dedans: var(--rayon-carte); margin-top: var(--ecart); padding: 14px 12px 12px; border-radius: var(--rayon); background: var(--pose); }
 .menu__nom { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .menu__nom h2 { font-size: 17px; }
-/* Dans sa zone, l'objet n'a plus de boîte : il est posé sur la couleur, son nom dans la bande. */
+/* Sur la carte du rayon, l'objet n'a plus de boîte : il est posé dessus, son nom dans la bande. */
 .menu .vue { background: none; border-radius: 0; }
 .menu .vue__nom { margin: 0; }
 .menu .unes { grid-template-columns: 1fr; }
 .menu .vues + .unes { margin-top: 14px; }
-.menu__titre { padding: 14px 4px 0 16px; font-size: 17px; }
+.menu__titre { padding: 14px 4px 12px 16px; font-size: 17px; }
+/* Dans le tiroir, les outils vont d'un bord à l'autre de la colonne. */
+#menu-outils { --marge: 0px; }
 .menu__pages { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; padding: 0 4px; font-size: 13px; }
 .menu__pages a { padding: 8px 0; }
 
@@ -32,7 +34,7 @@
 	.menu__index i { width: 34px; height: 34px; }
 	.menu__mot { position: static; width: auto; height: auto; clip-path: none; }
 	.menu__tout { margin-right: 12px; }
-	.zone { padding: 20px 18px 18px; }
+	.menu__rayon { padding: 20px 18px 18px; }
 	.tiroir.menu .vues { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.tiroir.menu .vue__case { aspect-ratio: 1.150; }
 	.menu .vue__nom { grid-template-columns: minmax(0, 1fr) 26px; font-size: 12px; }

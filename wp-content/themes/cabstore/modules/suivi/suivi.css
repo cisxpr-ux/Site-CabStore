@@ -1,0 +1,91 @@
+/* Suivre un appareil : l'entrée, puis le dossier. Le violet dit l'étape en cours ; le vert, le prix. */
+.suivi__entree { display: grid; gap: 24px; }
+.suivi__intro > .doux { margin-top: 4px; }
+.suivi__form { display: grid; gap: 16px; padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
+.suivi__form .bouton { min-height: 48px; }
+.suivi__code { letter-spacing: .04em; text-transform: uppercase; }
+.suivi__erreur { color: var(--alerte); }
+.suivi__erreur:empty { display: none; }
+/* Le dossier reçoit le focus pour être lu, pas pour être touché. */
+[data-dossier-ouvert]:focus { background: none; text-decoration: none; }
+
+.dossier { display: grid; gap: 12px; animation: etage .5s var(--elan); }
+.dossier__gauche, .dossier__droite { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.dossier__gauche:empty { display: none; }
+.suivi__carte { min-width: 0; padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
+.appareil-image { flex: none; display: grid; place-items: center; width: 84px; height: 84px; padding: 10px; border-radius: var(--rayon); background: var(--fond); }
+.appareil-image img { width: 100%; height: 100%; object-fit: contain; }
+.dossier__qui { display: flex; align-items: center; gap: 16px; }
+.dossier__qui > div { min-width: 0; }
+.dossier__phrase { margin-top: 4px; }
+.texte-code { white-space: nowrap; -webkit-user-select: text; user-select: text; }
+.dossier__mot { margin: 24px 0 0; padding: 14px 16px; border-radius: var(--rayon); background: var(--fond); }
+.dossier__mot footer { margin-top: 2px; }
+
+/* La ligne d'étapes : un trait qui se remplit jusqu'au point en cours. */
+.etapes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 24px; }
+.etapes li { position: relative; display: grid; justify-items: center; gap: 8px; color: var(--pale); font-size: 13px; line-height: 1.3; text-align: center; }
+.etapes li + li::before { content: ""; position: absolute; top: 12px; right: calc(50% + 17px); left: calc(-50% + 17px); height: 3px; border-radius: 2px; background: var(--touche); }
+.etapes :is(.est-faite, .est-la)::before { background: var(--violet); }
+.etapes i { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
+.etapes i::before { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--choisi); }
+.etapes .est-faite i::before { width: 26px; height: 26px; background: var(--violet); }
+.etapes .icone { position: relative; width: 15px; height: 15px; color: var(--sur-action); stroke-width: 2.4; }
+.etapes .est-faite { color: var(--doux); }
+.etapes .est-la { color: var(--texte); font-weight: 500; }
+.etapes .est-la i::before { width: 14px; height: 14px; background: var(--violet); }
+.etapes .est-la i::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: var(--choisi); animation: respire 2.2s ease-in-out infinite; }
+.etapes li { isolation: isolate; }
+@keyframes respire { 50% { transform: scale(1.35); opacity: .55; } }
+
+.devis { margin-top: 8px; }
+.devis li { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.devis i { flex: none; width: 28px; }
+.devis b { margin-left: auto; color: var(--prix); }
+.devis__total { justify-content: space-between; margin-top: 8px; padding: 10px 16px; border-radius: var(--rayon); background: var(--fond); }
+.devis__total strong { color: var(--prix); font-size: 28px; line-height: 1.3; letter-spacing: -.02em; }
+.devis__choix { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); margin-top: 16px; }
+.devis__choix .bouton { min-height: 48px; }
+.devis__reponse { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 500; }
+.suivi__fenetre { max-width: 380px; text-align: center; }
+.suivi__fenetre h2 { margin: 12px 0 24px; font-size: 20px; }
+.suivi__fenetre .suivi__erreur { margin: -12px 0 16px; }
+.suivi__fenetre > div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
+
+.diagnostic { margin-top: 8px; }
+.diagnostic li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.diagnostic b { color: var(--doux); font-weight: 400; white-space: nowrap; }
+.diagnostic .est-defaut b { color: var(--alerte); font-weight: 500; }
+
+.histoire { display: grid; gap: 18px; margin-top: 14px; }
+.histoire li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; }
+.histoire li:not(:first-child) strong { font-weight: 400; }
+.histoire p { grid-column: 1 / -1; }
+.suivi__joindre { display: flex; gap: var(--ecart); }
+.suivi__joindre .bouton { flex: 1; min-height: 48px; }
+.suivi__autre { margin-top: 12px; color: var(--doux); }
+
+@media (max-width: 560px) {
+	/* Étroit : seul le nom de l'étape en cours s'écrit, sous la ligne. */
+	.etapes { position: relative; padding-bottom: 28px; }
+	.etapes li { position: relative; }
+	.etapes span { position: absolute; top: 34px; left: 50%; translate: -50% 0; font-size: 14px; white-space: nowrap; }
+	.etapes li:first-child span { left: 0; translate: 0 0; }
+	.etapes li:last-child span { right: 0; left: auto; translate: 0 0; }
+	.etapes li:not([aria-current]) span { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 861px) {
+	.suivi__entree { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+	.suivi__form { padding: 28px; }
+	.dossier { grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
+	.dossier:has(.dossier__gauche:empty) .dossier__droite { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
+	.dossier__gauche, .dossier__droite { gap: 16px; }
+	.dossier__tete { grid-column: 1 / -1; }
+	.suivi__carte { padding: 28px; }
+	.appareil-image { width: 112px; height: 112px; }
+	.dossier__qui { gap: 24px; }
+	.dossier__phrase { font-size: 17px; }
+	.etapes { margin-top: 32px; }
+	.devis__choix { grid-template-columns: auto auto; justify-content: start; }
+	.devis__choix .bouton { min-width: 150px; }
+}

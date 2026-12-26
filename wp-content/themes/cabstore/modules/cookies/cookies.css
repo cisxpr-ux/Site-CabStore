@@ -1,8 +1,6 @@
 .cookies { position: fixed; z-index: 30; inset: auto 8px calc(8px + env(safe-area-inset-bottom)); display: grid; gap: 6px; padding: 20px; border-radius: var(--rayon-grand); animation: monte .5s var(--elan); }
-/* Toujours à l'inverse de la page : on la voit sans ombre ni voile. */
+/* Anthracite sur la page blanche : on la voit sans ombre ni voile. */
 .cookies { color-scheme: dark; background: var(--flottant); color: var(--texte); }
-.nuit .cookies { color-scheme: light; }
-@media (prefers-color-scheme: dark) { .cookies { color-scheme: light; } }
 @keyframes monte { from { opacity: 0; transform: translateY(24px); } }
 .cookies h2 { font-size: 17px; }
 .cookies .bicapsule { margin-top: 12px; }

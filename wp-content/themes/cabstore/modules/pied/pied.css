@@ -1,4 +1,4 @@
-.pied { padding-top: 48px; overflow: hidden; }
+.pied { margin-top: var(--entre); padding-top: 48px; background: var(--carte); overflow: hidden; }
 .pied__haut { display: grid; gap: 48px; }
 .pied__lieu { display: grid; justify-items: start; font-size: 15px; line-height: 1.5; }
 .pied__lieu strong { margin-bottom: 8px; font: 500 36px/1.05 var(--titre); letter-spacing: -.03em; white-space: nowrap; }
@@ -11,14 +11,14 @@
 .lettre__ligne:focus-within { border-color: var(--texte); }
 .lettre [type=email] { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; color: var(--texte); font: 400 20px/1 var(--courant); outline: 0; }
 .lettre [type=email]::placeholder { color: var(--pale); }
-.lettre [type=email]:autofill { box-shadow: inset 0 0 0 60px var(--fond); -webkit-text-fill-color: var(--texte); }
+.lettre [type=email]:autofill { box-shadow: inset 0 0 0 60px var(--carte); -webkit-text-fill-color: var(--texte); }
 .lettre__piege { position: absolute; left: -9999px; }
 .bouton--nu { min-height: 56px; margin-right: -12px; padding: 0 12px; background: none; color: var(--texte); }
 .bouton--nu .icone { width: 24px; height: 24px; }
 .pied__liens { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 44px; }
 .pied__liens a { padding: 8px 0; white-space: nowrap; }
 /* Le nom signe la page, d'un bord à l'autre, ton sur ton. */
-.pied__nom { margin: 28px 0 0; color: var(--choisi); font: 500 21.500vw/.92 var(--titre); letter-spacing: -.035em; text-align: center; white-space: nowrap; user-select: none; }
+.pied__nom { margin: 28px 0 0; color: var(--touche); font: 500 21.500vw/.92 var(--titre); letter-spacing: -.035em; text-align: center; white-space: nowrap; user-select: none; }
 .pied__legal { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-block: 18px 28px; color: var(--doux); font-size: 12px; }
 .pied__legal > * { padding: 4px 0; white-space: nowrap; }
 .ecrire { position: fixed; right: 20px; bottom: 20px; z-index: 15; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--action); color: var(--sur-action); }
@@ -26,7 +26,7 @@
 @media (min-width: 861px) {
 	.pied { padding-top: 88px; }
 	.pied__haut { grid-template-columns: 1fr 400px; gap: 60px; align-items: start; }
-	.pied__lieu strong { margin-bottom: 14px; font-size: 60px; }
+	.pied__lieu strong { margin-bottom: 14px; font-size: min(60px, 5vw); }
 	.pied__lieu { font-size: 17px; }
 	.pied__liens { display: flex; justify-content: space-between; gap: 20px; margin-top: 72px; }
 	.pied__nom { margin-top: 36px; }
