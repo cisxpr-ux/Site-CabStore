@@ -1,4 +1,4 @@
-/* Le budget sans recharger : quatre téléphones au plus, et le bouton mène au rayon avec la même plage. */
+/* Le budget sans recharger : quatre produits au plus, et le bouton mène à la boutique avec la même plage. */
 document.querySelectorAll('[data-budget]').forEach((bloc) => {
 	const cartes = [...bloc.querySelectorAll('.produit')];
 	const suite = bloc.querySelector('[data-suite]');
@@ -14,6 +14,52 @@ document.querySelectorAll('[data-budget]').forEach((bloc) => {
 	};
 	CabPrix(bloc.querySelector('[data-prix-choix]'), cartes, trancher).poser('');
 	trancher('');
+});
+
+/* Une scène qui glisse d'un écran à l'autre : sa position décide de tout ; le doigt, les chevrons et le clavier ne font que la déplacer. */
+function CabScene(scene, montrer) {
+	const calme = matchMedia('(prefers-reduced-motion: reduce)');
+	const dernier = scene.children.length - 1;
+	let rang = 0;
+	const aller = (n, net = calme.matches) => scene.scrollTo({ left: Math.min(dernier, Math.max(0, n)) * scene.clientWidth, behavior: net ? 'instant' : 'smooth' });
+	scene.addEventListener('scroll', () => {
+		const n = Math.round(scene.scrollLeft / scene.clientWidth);
+		if (n === rang) return;
+		rang = n;
+		montrer(n);
+	}, { passive: true });
+	/* La largeur change : la scène garde son écran. */
+	new ResizeObserver(() => aller(rang, true)).observe(scene);
+	return { aller, avancer: (pas) => aller(rang + pas), dernier, calme, rang: () => rang };
+}
+
+/* Le héros : il tourne seul, une fois le trait rempli, jusqu'à ce qu'on y touche. */
+document.querySelectorAll('[data-heros]').forEach((bloc) => {
+	const boite = bloc.querySelector('.heros__scene');
+	const tableaux = [...boite.children];
+	const traits = [...bloc.querySelectorAll('.heros__traits i')];
+	const outils = bloc.querySelector('.heros__outils');
+	const scene = CabScene(boite, (n) => {
+		tableaux.forEach((t, i) => { t.classList.toggle('est-la', i === n); t.inert = i !== n; });
+		traits.forEach((t, i) => t.classList.toggle('est-la', i === n));
+		outils.classList.toggle('est-nuit', tableaux[n].classList.contains('nuit'));
+	});
+	/* Du dernier au premier, il saute au lieu de tout rembobiner. */
+	const tourner = (pas) => {
+		const n = scene.rang() + pas;
+		if (n < 0 || n > scene.dernier) scene.aller(n < 0 ? scene.dernier : 0, true);
+		else scene.aller(n);
+	};
+	const tenir = () => bloc.classList.remove('est-seul');
+	if (!scene.calme.matches) bloc.classList.add('est-seul');
+	['pointerdown', 'wheel', 'keydown', 'focusin'].forEach((geste) => bloc.addEventListener(geste, tenir, { passive: true }));
+	outils.addEventListener('animationend', () => tourner(1));
+	outils.addEventListener('click', (e) => { const pas = e.target.closest('[data-pas]'); if (pas) tourner(Number(pas.dataset.pas)); });
+	bloc.addEventListener('keydown', (e) => {
+		const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+		if (pas) { e.preventDefault(); tourner(pas); }
+	});
+	new IntersectionObserver(([vu]) => bloc.classList.toggle('est-hors', !vu.isIntersecting), { threshold: .4 }).observe(bloc);
 });
 
 /* Les vidéos, chargées seulement au toucher, et seulement avec l'accord donné aux cookies de TikTok. */

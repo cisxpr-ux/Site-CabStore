@@ -1,12 +1,13 @@
-/* La fiche : la photo à gauche, la configuration à droite. Un mot choisi prend la couleur de l'action ; une ligne choisie monte d'un ton. */
+/* La fiche : la galerie, la configuration, la caisse. Un mot choisi prend la couleur de l'action ; une ligne choisie monte d'un ton. */
 .fiche-page { padding-block: 8px var(--entre); }
 .fiche__retour { gap: 2px; margin-left: -4px; }
 .fiche { display: grid; align-items: start; }
 .fiche > * { min-width: 0; }
 .galerie__vue { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 340px; padding: 26px; border-radius: var(--rayon-grand); background: var(--visuel); overflow: hidden; }
-.galerie__vue > span { min-height: 0; height: 100%; animation: montre-toi .4s var(--elan); }
+.galerie__vue > span { min-height: 0; height: 100%; }
+.galerie--liste .galerie__vue { touch-action: pan-y; user-select: none; }
+.galerie__vue img { pointer-events: none; }
 .galerie__vue :is(img, svg) { width: auto; height: 100%; object-fit: contain; margin: auto; }
-@keyframes montre-toi { from { opacity: 0; transform: scale(.97); } }
 .galerie__liste { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
 .galerie__mini { width: 6px; height: 6px; border-radius: 3px; background: var(--choisi); transition: width .3s var(--elan); }
 .galerie__mini.est-active { width: 20px; background: var(--texte); }
@@ -19,7 +20,7 @@
 .fiche__titre { margin: 8px 0 4px; font-size: 26px; white-space: nowrap; }
 .fiche__prix { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .fiche__prix > strong { font: 500 22px/1.3 var(--titre); letter-spacing: -.02em; }
-.fiche__sur { display: flex; gap: 18px; margin-top: 10px; white-space: nowrap; }
+.fiche__sur { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 10px; white-space: nowrap; }
 .fiche__sur b { font-weight: 400; }
 
 /* Les questions : le nom, la réponse en gris à côté, les choix dessous. */
@@ -35,12 +36,18 @@
 .choix__bouton:disabled { opacity: .35; }
 .choix__bouton.est-absent > * { opacity: .5; }
 
-.choix:not(.choix--etat, .choix--couleur) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
-.choix:not(.choix--etat, .choix--couleur) .choix__bouton, .batterie label { display: grid; justify-items: center; align-content: center; gap: 3px; height: 64px; background: var(--carte); line-height: 1.2; transition: background-color .2s, color .2s; }
-.choix:not(.choix--etat, .choix--couleur) [aria-checked=true], .batterie label:has(:checked) { background: var(--action); color: var(--sur-action); }
+.choix:not(.choix--etat, .choix--couleur, .choix--photos) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
+.choix:not(.choix--etat, .choix--couleur, .choix--photos) .choix__bouton, .batterie label { display: grid; justify-items: center; align-content: center; gap: 3px; height: 64px; background: var(--carte); line-height: 1.2; transition: background-color .2s, color .2s; }
+.choix:not(.choix--etat, .choix--couleur, .choix--photos) [aria-checked=true], .batterie label:has(:checked) { background: var(--action); color: var(--sur-action); }
 .choix:not(.choix--etat) [aria-checked=true] .doux, .batterie label:has(:checked) .doux { color: inherit; opacity: .7; }
 
 .choix__dit { margin-top: 10px; }
+/* Un choix qui a sa photo se fait sur sa photo, avec son nom. */
+.choix--photos { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); gap: var(--filet); max-width: calc(var(--nombre) * 124px); border-radius: var(--rayon); overflow: hidden; }
+.choix--photos .choix__bouton { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; background: var(--carte); font-size: 13px; line-height: 1.3; transition: background-color .2s; }
+.choix--photos [aria-checked=true] { background: var(--choisi); font-weight: 500; }
+.choix__photo { width: 56px; height: 56px; }
+.choix__photo img { width: 100%; height: 100%; object-fit: contain; }
 .choix--couleur { display: flex; flex-wrap: wrap; gap: 14px; padding: 4px; }
 .choix--couleur .choix__bouton { width: 34px; height: 34px; border-radius: 50%; background: var(--teinte-point); outline: 1px solid color-mix(in srgb, var(--texte) 18%, transparent); outline-offset: -1px; }
 .choix--couleur [aria-checked=true] { box-shadow: 0 0 0 3px var(--fond), 0 0 0 5px var(--action); }
@@ -58,28 +65,33 @@
 :checked ~ .rond, [aria-checked=true] .rond { background: radial-gradient(circle, var(--sur-action) 0 3.500px, var(--action) 4px); }
 .choix__texte { display: grid; }
 .choix__texte .petit { line-height: 1.45; }
-.ligne-choix:has(:focus-visible), .batterie label:has(:focus-visible) { outline: 2px solid var(--texte); outline-offset: 3px; }
+.ligne-choix:has(:focus-visible), .batterie label:has(:focus-visible) { background-image: linear-gradient(var(--focus), var(--focus)); }
 .batterie { grid-template-columns: 1fr 1fr; }
 .batterie label:first-of-type { border-radius: var(--rayon) 0 0 var(--rayon); }
 .batterie label:last-of-type { border-radius: 0 var(--rayon) var(--rayon) 0; }
 .batterie legend { grid-column: 1 / -1; }
 
-.recap { display: grid; gap: 14px; margin-top: 32px; padding: 18px 18px 16px; border-radius: var(--rayon-grand) var(--rayon-grand) 0 0; background: var(--carte); }
-.recap__tete { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
-.recap__tete h2 { font-size: 15px; }
-.recap__corps { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; }
-.recap__photo { height: 72px; padding: 7px; border-radius: 12px; background: var(--visuel); }
+/* La caisse : une seule carte, du choix au bouton. */
+.recap { padding: 18px 18px 16px; border-radius: var(--rayon-grand) var(--rayon-grand) 0 0; background: var(--carte); }
+.single_variation_wrap, .caisse { margin-top: 32px; }
+.recap__corps { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+.recap__photo { height: 84px; }
 .recap__photo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-.recap__prix strong { font: 500 18px/1.4 var(--titre); }
-.recap__envoi { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--trait); }
-.recap__envoi strong { font-weight: 400; }
+.recap__prix { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; }
+.recap__prix strong { font: 500 20px/1.4 var(--titre); }
+.recap__lignes { margin-top: 14px; }
+.recap__lignes > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--trait); font-size: 14px; }
+.recap__lignes > div:last-child { padding-bottom: 0; }
+.recap__lignes dt { display: grid; }
+.recap__lignes dd { white-space: nowrap; }
 /* Prix et stock de WooCommerce sont redits dans le récapitulatif. */
 .single_variation > * { display: none; }
-.woocommerce-variation-add-to-cart { padding: 0 18px 18px; border-radius: 0 0 var(--rayon-grand) var(--rayon-grand); background: var(--carte); }
-form.cart:not(.variations_form) { display: flex; flex-wrap: wrap; gap: var(--ecart); margin-top: 28px; }
+.woocommerce-variation-add-to-cart, .caisse__geste { padding: 0 18px 18px; border-radius: 0 0 var(--rayon-grand) var(--rayon-grand); background: var(--carte); }
+.caisse__geste { display: flex; gap: var(--ecart); }
 .quantity .qty { width: 72px; min-height: 48px; padding-inline: 8px; border-radius: var(--capsule); text-align: center; }
 .cart .single_add_to_cart_button.button { flex: 1; width: 100%; min-height: 52px; }
-form.cart:not(.variations_form) .single_add_to_cart_button.button { width: auto; min-height: 48px; }
+.caisse__geste .single_add_to_cart_button.button { width: auto; min-width: 0; min-height: 48px; padding-inline: 10px; }
+.caisse__geste .quantity .qty { width: 58px; }
 .stock { margin-top: 20px; color: var(--doux); font-size: 13px; }
 
 .couvert { margin: 32px 0 var(--ecart); padding: 5px 16px; border-radius: var(--rayon); background: var(--pose); }
@@ -87,21 +99,35 @@ form.cart:not(.variations_form) .single_add_to_cart_button.button { width: auto;
 .couvert > :first-child { border-top: 0; }
 .couvert .doux { font-size: 13px; }
 .couvert .icone { position: absolute; top: calc(50% - 8px); right: 0; width: 16px; height: 16px; color: var(--doux); }
-.carac div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--trait); }
-.carac div:first-child { border-top: 0; padding-top: 0; }
-.carac div:last-child { padding-bottom: 0; }
-.carac dd { color: var(--texte); text-align: right; }
+/* Les points clés : le fait en grand, sa précision en gris. */
+.points-cles { grid-template-columns: 1fr 1fr; }
+.points-cles > div { display: grid; align-content: space-between; gap: 22px; min-height: 124px; padding: 16px; background: var(--carte); }
+.points-cles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.points-cles dd { display: grid; line-height: 1.35; }
+.points-cles strong { font: 500 19px/1.2 var(--titre); letter-spacing: -.02em; }
+.carac-tout { margin-top: var(--ecart); }
+.carac div { display: grid; grid-template-columns: 128px 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--trait); }
+.carac dd { color: var(--texte); }
+
+/* La comparaison : chaque modèle garde ses rangées au niveau des autres. */
+.modeles { display: grid; grid-auto-flow: column; grid-auto-columns: calc(50% - 1px); grid-template-rows: repeat(var(--rangees), auto); column-gap: var(--filet); border-radius: var(--rayon-grand); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.modele { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; padding: 14px; background: var(--carte); scroll-snap-align: start; }
+.modele__photo { height: 150px; padding: 8px; border-radius: var(--rayon); background: var(--visuel); }
+.modele__photo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.modele__nom { padding: 14px 0 16px; }
+.modele__ligne { display: grid; align-content: start; padding: 10px 0; border-top: 1px solid var(--trait); font-size: 14px; line-height: 1.4; }
+.modele .bouton, .modele__ici { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; padding: 0 12px; }
 
 .comparer li { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--trait); }
 .comparer li:first-child { border-top: 0; padding-top: 0; }
 .comparer li:last-child { padding-bottom: 0; }
 .comparer li > span:last-child { display: grid; gap: 2px; }
-.comparer__dessin, .fenetre__dessin { border-radius: 12px; overflow: hidden; }
+.comparer__dessin, .fenetre__dessin { border-radius: var(--rayon-petit); overflow: hidden; }
 .comparer__dessin img, .fenetre__dessin img { width: 100%; height: auto; }
 .fenetre__dessin { margin-bottom: 14px; }
 
 /* Sur téléphone, le prix et le bouton restent sous le pouce, toujours en anthracite. */
-.achat { position: fixed; z-index: 14; inset: auto 8px calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 20px; border-radius: 34px; background-color: var(--touche); transform: translateY(150%); transition: transform .4s var(--elan); }
+.achat { position: fixed; z-index: 14; inset: auto 8px calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 20px; border-radius: var(--rayon-grand); background-color: var(--touche); transform: translateY(150%); transition: transform .4s var(--elan); }
 .achat.est-la { transform: none; }
 .achat > span { display: grid; min-width: 0; line-height: 1.3; }
 .achat > span > strong { font-family: var(--titre); font-size: 16px; }
@@ -112,7 +138,7 @@ body:has(.achat.est-la) .ecrire { bottom: 92px; }
 .avis #reviews { display: grid; gap: 28px; }
 .avis #reviews h2 { display: none; }
 .avis .commentlist, .avis .comment-form { display: grid; gap: 14px; }
-.avis .comment_container { padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--texte) 6%, transparent); }
+.avis .comment_container { padding: 14px 16px; border-radius: var(--rayon-petit); background: color-mix(in srgb, var(--texte) 6%, transparent); }
 .avis .avatar { display: none; }
 .avis .comment-form > p:not(.comment-form-cookies-consent, .form-submit) { display: grid; gap: 6px; font-size: 13px; }
 .avis input:is([type=text], [type=email]), .avis textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: var(--rayon-petit); background: color-mix(in srgb, var(--texte) 8%, transparent); color: var(--texte); font: 400 16px/1.5 var(--courant); }
@@ -125,16 +151,41 @@ body:has(.achat.est-la) .ecrire { bottom: 92px; }
 
 @media (min-width: 861px) {
 	.fiche-page { padding-top: 20px; }
-	.fiche { grid-template-columns: minmax(0, 580px) minmax(0, 440px); justify-content: space-between; margin-top: 4px; }
+	.fiche { grid-template-columns: minmax(0, 580px) minmax(0, 440px); justify-content: space-between; gap: 28px; margin-top: 4px; }
 	.fiche__gauche { position: sticky; top: 88px; }
 	.galerie__vue { height: 600px; padding: 56px; }
-	.galerie__liste { gap: var(--ecart); }
-	.galerie__mini, .galerie__mini.est-active { width: 64px; height: 64px; padding: 8px; border-radius: 14px; background: var(--carte); }
+	/* Les vignettes, assemblées en colonne à gauche de la photo. */
+	.galerie--liste { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 var(--ecart); }
+	.galerie--liste .galerie__vue { order: 1; }
+	.galerie__liste { flex-direction: column; justify-content: flex-start; align-self: start; gap: var(--filet); max-height: 600px; margin: 0; border-radius: var(--rayon); overflow-y: auto; scrollbar-width: none; }
+	.galerie__mini, .galerie__mini.est-active { flex: none; width: 76px; height: 84px; padding: 11px; border-radius: 0; background: var(--carte); transition: none; }
 	.galerie__mini.est-active { background: var(--choisi); }
 	.galerie__mini img { display: block; width: 100%; height: 100%; object-fit: contain; }
+	.galerie__note { order: 2; grid-column: 2; }
 	.fiche__tete { padding-top: 0; }
 	.fiche__titre { font-size: 34px; }
 	.fiche__prix > strong { font-size: 24px; }
 	.achat { display: none; }
 	.avis #reviews { grid-template-columns: 1fr 1fr; }
+	.points-cles { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
+	.points-cles > :last-child:nth-child(odd) { grid-column: auto; }
+	.points-cles > div { min-height: 158px; padding: 20px; }
+	.points-cles strong { font-size: 21px; }
+	.carac { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+	.modeles { grid-auto-columns: minmax(0, 1fr); }
+	.modele { padding: 20px; }
+	.modele__photo { height: 210px; padding: 12px; }
 }
+/* Sur grand écran, la caisse a sa colonne et reste sous les yeux. */
+@media (min-width: 1100px) {
+	.fiche { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); gap: 28px; }
+	.galerie__vue { height: 520px; padding: 32px; }
+	.fiche__droite { display: grid; grid-template-columns: minmax(0, 1fr) clamp(236px, 23vw, 272px); column-gap: 28px; align-items: start; }
+	.fiche__droite > *, .fiche__droite form.cart > * { grid-column: 1; }
+	.fiche__droite form.cart { display: contents; }
+	.fiche__droite form.cart > :is(.single_variation_wrap, .caisse) { position: sticky; top: 88px; grid-column: 2; grid-row: 1 / span 30; margin-top: 0; }
+	.recap__corps { grid-template-columns: 1fr; }
+	.recap__photo { height: 132px; }
+}
+/* La fiche a déjà ses marges. */
+.fiche-page .immanquables { padding-inline: 0; }

@@ -1,4 +1,4 @@
-/* Relie les boutons de choix aux menus natifs de WooCommerce, et tient prix, récapitulatif et barre d'achat à jour. */
+/* Relie les boutons de choix aux menus natifs de WooCommerce, et tient la galerie, la caisse et la barre d'achat à jour. */
 (($) => {
 	const page = document.querySelector('.fiche-page');
 	const form = page.querySelector('.variations_form');
@@ -13,21 +13,41 @@
 		setTimeout(() => { mot.textContent = 'Partager'; }, 1800);
 	});
 
-	/* Les photos. */
-	function montrerPhoto(adresse) {
+	/* Les photos : une vignette qui montre une couleur la choisit ; au doigt, on glisse de l'une à l'autre. */
+	const minis = [...tous('.galerie__mini')];
+	function montrerPhoto(adresse, sens = 0) {
+		minis.forEach((m) => m.classList.toggle('est-active', m.dataset.image === adresse));
 		const image = page.querySelector('.galerie__image');
 		if (!image || image.src === adresse) return;
 		image.removeAttribute('srcset');
 		image.src = adresse;
 		page.querySelectorAll('[data-recap-photo] img').forEach((i) => { i.removeAttribute('srcset'); i.src = adresse; });
-		image.parentElement.style.animation = 'none';
-		requestAnimationFrame(() => { image.parentElement.style.animation = ''; });
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) image.parentElement.animate([{ opacity: 0, transform: sens ? `translateX(${sens * 48}px)` : 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.23, 1, .32, 1)' });
 	}
-	tous('.galerie__mini').forEach((mini) => mini.addEventListener('click', () => {
-		page.querySelector('.galerie__mini.est-active')?.classList.remove('est-active');
-		mini.classList.add('est-active');
-		montrerPhoto(mini.dataset.image);
-	}));
+	function prendre(mini, sens) {
+		const choix = mini.dataset.pour && page.querySelector(`.choix[data-pour="${mini.dataset.pour}"] [data-valeur="${mini.dataset.choixPhoto}"]`);
+		montrerPhoto(mini.dataset.image, sens);
+		if (choix && !choix.disabled) choix.click();
+	}
+	minis.forEach((mini) => mini.addEventListener('click', () => prendre(mini)));
+	const vue = page.querySelector('.galerie__vue');
+	if (minis.length > 1) {
+		let depart = null;
+		const suivre = (x) => { vue.firstElementChild.style.translate = x ? `${x}px` : ''; };
+		vue.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') depart = e.clientX; });
+		vue.addEventListener('pointermove', (e) => { if (depart !== null) suivre((e.clientX - depart) * .6); });
+		vue.addEventListener('pointerup', (e) => {
+			if (depart === null) return;
+			const ecart = e.clientX - depart;
+			depart = null;
+			suivre(0);
+			if (Math.abs(ecart) < 40) return;
+			const sens = ecart < 0 ? 1 : -1;
+			const suivante = minis[minis.findIndex((m) => m.classList.contains('est-active')) + sens];
+			if (suivante) prendre(suivante, sens);
+		});
+		vue.addEventListener('pointercancel', () => { depart = null; suivre(0); });
+	}
 
 	/* La barre d'achat paraît quand le vrai bouton n'est pas à l'écran. */
 	const vrai = page.querySelector('.single_add_to_cart_button');
@@ -37,12 +57,19 @@
 		barre.querySelector('[data-acheter]').addEventListener('click', () => vrai.click());
 	}
 
-	if (!form) return;
+	/* L'envoi choisi, redit dans la caisse ; un produit simple n'a que ça à tenir. */
+	const envois = [...tous('[name=cab_envoi]')];
+	const envoi = () => envois.find((e) => e.checked);
+	function direEnvoi() {
+		const mode = envoi();
+		page.querySelector('[data-envoi]').textContent = mode?.dataset.nom ?? 'Livraison ou retrait';
+		page.querySelector('[data-delai-dit]').textContent = mode?.dataset.delai ?? '';
+		page.querySelector('[data-cout-dit]').textContent = mode?.dataset.cout ?? '';
+	}
+	if (!form) { envois.forEach((e) => e.addEventListener('change', direEnvoi)); return; }
 	const groupes = [...form.querySelectorAll('.choix')];
 	const versions = JSON.parse(form.dataset.product_variations) || [];
 	const menu = (groupe) => form.querySelector(`select[name="${groupe.dataset.pour}"]`);
-	const envois = [...form.querySelectorAll('[name=cab_envoi]')];
-	const envoi = () => envois.find((e) => e.checked);
 	let version = null;
 
 	const choisis = () => Object.fromEntries(groupes.map((g) => [g.dataset.pour, menu(g).value]));
@@ -71,7 +98,7 @@
 				const prix = bouton.querySelector('.choix__prix');
 				if (prix) prix.textContent = direPrix(v, actif, groupe.classList.contains('choix--etat'));
 				if (actif && 'texte' in bouton.dataset) { const dit = groupe.nextElementSibling; dit.textContent = bouton.dataset.texte; dit.hidden = !bouton.dataset.texte; }
-				if (actif && groupe.classList.contains('choix--couleur')) etiquette.dataset.choisi = bouton.dataset.nom;
+				if (actif && groupe.matches('.choix--couleur')) etiquette.dataset.choisi = bouton.dataset.nom;
 			});
 		});
 		const couleur = voulu.attribute_pa_couleur;
@@ -87,17 +114,20 @@
 	function recapituler() {
 		const prix = version.display_price + supplement();
 		const neuf = Number(page.querySelector('[data-neuf]')?.dataset.neuf || 0);
-		const garantie = form.querySelector('[data-garantie]');
-		const mode = envoi();
 		tous('[data-prix]').forEach((e) => { e.textContent = euros(prix); });
 		tous('[data-economie]').forEach((e) => { e.hidden = neuf <= prix; e.textContent = `${euros(neuf - prix)} d'économie`; });
-		garantie.hidden = !version.cab_garantie;
-		garantie.textContent = `Garantie ${version.cab_garantie} mois`;
-		if (version.cab_garantie) page.querySelector('[data-garantie-courte] b').textContent = garantie.textContent;
+		if (version.cab_garantie) {
+			form.querySelector('[data-garantie]').textContent = `${version.cab_garantie} mois`;
+			page.querySelector('[data-garantie-courte] b').textContent = `Garantie ${version.cab_garantie} mois`;
+		}
 		const phrase = groupes.map((g) => g.querySelector('[aria-checked=true]')?.dataset.nom).filter(Boolean).join(' · ');
 		tous('[data-choix]').forEach((e) => { e.textContent = phrase; });
-		form.querySelector('[data-envoi]').textContent = version.is_in_stock ? (mode?.dataset.nom ?? 'Livraison ou retrait') : 'Cette version est épuisée';
-		form.querySelector('[data-delai-dit]').textContent = version.is_in_stock ? (mode?.dataset.delai ?? '') : 'Essayez une autre couleur ou un autre état.';
+		direEnvoi();
+		if (!version.is_in_stock) {
+			form.querySelector('[data-envoi]').textContent = 'Cette version est épuisée';
+			form.querySelector('[data-delai-dit]').textContent = 'Essayez une autre couleur ou un autre état.';
+			form.querySelector('[data-cout-dit]').textContent = '';
+		}
 		vrai.textContent = version.is_in_stock ? 'Ajouter au panier' : 'Indisponible';
 	}
 

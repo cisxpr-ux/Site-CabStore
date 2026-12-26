@@ -1,4 +1,5 @@
-.catalogue { padding-block: 28px var(--entre); }
+.catalogue { padding-block: 10px var(--entre); }
+.catalogue__retour { margin-left: -5px; color: var(--doux); font-size: 14px; }
 .catalogue__rayons { margin-top: 22px; }
 /* La barre de filtres : des cases assemblées, la question en gris, la réponse dessous. Une réponse posée se voit de loin. */
 .barre-filtres { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 26px 0 20px; border-radius: var(--rayon); }
@@ -21,13 +22,12 @@
 .option[aria-pressed=true] .icone { opacity: 1; }
 .option[aria-pressed=true] .option__coche { background: var(--action); color: var(--sur-action); }
 .option .option__teinte { background: var(--teinte-point); outline: 1px solid color-mix(in srgb, var(--texte) 22%, transparent); outline-offset: -1px; }
-.option[aria-pressed=true] .option__teinte { outline: 2px solid var(--action); outline-offset: 2px; }
 .option .option__teinte .icone { color: white; filter: drop-shadow(0 0 1px black); }
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }
 @media (min-width: 861px) {
-	.catalogue { padding-top: 44px; }
+	.catalogue { padding-top: 22px; }
 	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
 	.barre-filtres { grid-template-columns: repeat(var(--cases), minmax(0, 1fr)); margin: 36px 0 24px; }
 	.case-filtre.case-filtre:last-child { grid-column: auto; }

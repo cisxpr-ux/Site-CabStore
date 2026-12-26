@@ -4,7 +4,7 @@
 	const grille = page.querySelector('.grille');
 	const cartes = [...grille.children];
 	const boutons = [...page.querySelectorAll('[data-filtre]')];
-	const LISTES = ['capacite', 'couleur', 'etat'];
+	const LISTES = [...new Set(boutons.map((b) => b.dataset.filtre))].filter((cle) => !['usage', 'dispo', 'promo', 'tri'].includes(cle));
 	const ordre = {
 		ventes: (a, b) => b.dataset.ventes - a.dataset.ventes,
 		prix: (a, b) => CabFiltre.prix(a) - CabFiltre.prix(b),
@@ -51,7 +51,7 @@
 			dit.parentElement.classList.toggle('est-pris', pose(dit.dataset.dit));
 		});
 		page.querySelector('.tout-effacer').hidden = !['budget', 'usage', 'dispo', ...LISTES].some(pose);
-		const phrase = visibles.length ? `Voir ${visibles.length} modèle${visibles.length > 1 ? 's' : ''}` : 'Aucun modèle';
+		const phrase = visibles.length ? `Voir ${visibles.length} article${visibles.length > 1 ? 's' : ''}` : 'Aucun article';
 		page.querySelectorAll('[data-voir]').forEach((v) => { v.textContent = phrase; });
 	}
 	function changer() {
@@ -61,7 +61,7 @@
 		montrer();
 	}
 
-	const VIDE = { budget: '', usage: '', dispo: '', promo: '', capacite: [], couleur: [], etat: [] };
+	const VIDE = { budget: '', usage: '', dispo: '', promo: '', ...Object.fromEntries(LISTES.map((cle) => [cle, []])) };
 	page.addEventListener('click', (e) => {
 		const efface = e.target.closest('[data-effacer]');
 		if (efface) {

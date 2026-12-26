@@ -1,19 +1,30 @@
-/* Les vignettes de rayons, communes au menu, à la recherche, à l'accueil et aux rayons. */
-.vues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px var(--ecart); }
-.vue { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; font-size: 12px; letter-spacing: -.01em; line-height: 1.3; text-align: center; white-space: nowrap; }
-.vue__case { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1; padding: 14%; border-radius: var(--rayon); background: var(--visuel); }
-.vue__case img { width: 100%; height: 100%; object-fit: contain; }
-.vue[aria-current] .vue__case { box-shadow: 0 0 0 2px var(--fond), 0 0 0 3.500px var(--action); }
-.tiroir .vues { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tiroir .vues .vue:only-child { grid-column: 1 / -1; }
-.tiroir .vues .vue:only-child .vue__case { aspect-ratio: 2; padding: 5%; }
-.tiroir .vues:has(> :nth-child(2):last-child, > :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tiroir .vues:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .vue__case { aspect-ratio: 1.250; padding: 9%; }
+/* Les vignettes de rayons, communes à la recherche, à l'accueil et aux rayons : deux tons soudés, l'objet au-dessus, son nom dessous. */
+.vues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ecart); }
+@media (max-width: 860px) {
+	/* Deux ou quatre rayons : deux par ligne. */
+	.vues:has(> :nth-child(2):last-child, > :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.vues > .vue:last-child:nth-child(3n+2):nth-child(n+5) { grid-column: span 2; }
+	.vues > .vue:last-child:nth-child(3n+1):nth-child(n+7) { grid-column: 1 / -1; }
+	.vues > .vue:last-child:not(:nth-child(3n)):nth-child(n+5) .vue__case { aspect-ratio: auto; height: 100%; }
+	.tiroir .vues > .vue:last-child:nth-child(n+5) { grid-column: auto; }
+	.tiroir .vues > .vue:last-child:not(:nth-child(3n)):nth-child(n+5) .vue__case { aspect-ratio: 1.500; height: auto; }
+}
+.vue { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--dedans, var(--rayon)); background: var(--zone); overflow: hidden; }
+.vue__case { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1.080; padding: 12% 12% 9%; }
+.vue__case :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.vue__nom { --pas: calc(30px / 18); grid-template-columns: minmax(0, 1fr) 30px; height: 30px; margin: 0 6px 6px; border-radius: var(--rayon-petit); font-size: 11.500px; letter-spacing: -.015em; line-height: 30px; white-space: nowrap; }
+.vue__nom > :first-child { padding-left: 9px; background: color-mix(in srgb, var(--zone), var(--texte) 8%); }
+.vue__nom > :last-child { display: grid; place-items: center end; padding-right: 7px; background: color-mix(in srgb, var(--zone), var(--texte) 20%); }
+.vue__nom .icone { width: 12px; height: 12px; stroke-width: 2.2; }
+.vue[aria-current] .vue__nom > * { background: var(--action); color: var(--sur-action); }
+.tiroir .vues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tiroir .vue__case { aspect-ratio: 1.500; padding: 7%; }
 .apercu__titre { margin: 22px 0 8px; color: var(--doux); font-size: 13px; }
 
 @media (min-width: 861px) {
-	.vues { display: flex; justify-content: space-between; gap: 16px; }
-	.vue { flex: 1; max-width: 132px; font-size: 14px; gap: 10px; }
-	.tiroir .vues { display: grid; gap: 16px 12px; }
-	.tiroir .vues .vue { max-width: none; font-size: 13px; }
+	.vues { display: flex; gap: 12px; }
+	.vue { flex: 1; max-width: 150px; }
+	.vue__nom { --pas: calc(34px / 18); grid-template-columns: minmax(0, 1fr) 32px; height: 34px; font-size: 13px; line-height: 34px; }
+	.tiroir .vues { display: grid; }
+	.tiroir .vue { max-width: none; }
 }

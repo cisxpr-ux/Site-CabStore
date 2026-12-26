@@ -1,0 +1,62 @@
+/* L'éventail : la carte du dessus au centre, ses voisines penchées derrière elle. --place vient de outils.js : 0 devant, 1 à droite, -1 à gauche, 2 au fond. */
+.outils { --dedans: var(--rayon-petit); container-type: inline-size; overflow: hidden; }
+.outils__main { position: relative; height: 350px; margin-top: 12px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.outil {
+	position: absolute; inset: 0 26px 18px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 12px 12px;
+	border-radius: var(--rayon); background: var(--zone); overflow: hidden; z-index: calc(3 - max(var(--place), -1 * var(--place)));
+	transform: translateX(calc(var(--place) * 24px + var(--tire, 0px))) rotate(calc(var(--place) * 5deg + var(--tourne, 0deg))); transform-origin: 50% 118%; transition: transform .5s var(--elan);
+}
+.outil[style*="--place: 2"] { transform: scale(.92); }
+.est-tire .outil:not([inert]) { transition: none; }
+/* Les cartes de derrière se foncent un peu : on lit laquelle est devant, sans ombre. */
+.outil::after { content: ""; position: absolute; inset: 0; background: var(--texte); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.outil[inert]::after { opacity: .1; }
+.outil h3 { position: relative; padding-inline: 6px; font-size: 25px; line-height: 1.05; letter-spacing: -.035em; white-space: nowrap; }
+.outil > :last-child { position: relative; }
+/* Derrière, il ne reste que l'image : un seul titre se lit à la fois. */
+.outil > :not(.outil__image) { transition: opacity .3s; }
+.outil[inert] > :not(.outil__image) { opacity: 0; }
+.outil__image { position: absolute; inset: 0; transition: opacity .25s; }
+.outil__image > img { position: absolute; top: 45%; left: 50%; width: 148px; height: auto; translate: -50% -50%; }
+.outil__image > img:only-child { width: 236px; }
+.outil__image > img:nth-child(1):not(:only-child) { left: 24%; top: 47%; width: 124px; rotate: -10deg; }
+.outil__image > img:nth-child(2) { left: 76%; top: 47%; width: 124px; rotate: 10deg; }
+.outil--photo .outil__image > img { inset: 0; width: 100%; height: 100%; translate: none; object-fit: cover; }
+.outil--photo .outil__image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(18 19 21 / .82), rgb(18 19 21 / .1) 58%); }
+.outil--photo { color: var(--texte); }
+.outil__image > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.outil__image .magasin__repere { top: 42%; }
+.outil .faux-champ { flex: none; height: 52px; background: var(--carte); }
+.outil a.faux-champ { color: var(--texte); }
+.outil__usages a { display: flex; align-items: center; padding: 0 14px; background: var(--carte); line-height: 1.25; }
+.outil__usages { grid-template-columns: 1fr 1fr; }
+.outil__usages a { min-height: 50px; font-size: 13px; text-wrap: balance; }
+.outils__noms { display: flex; justify-content: center; }
+.outils__noms button { padding: 10px 11px; color: var(--pale); font-size: 13px; line-height: 1; transition: color .2s; }
+.outils__noms [aria-pressed=true] { color: var(--texte); font-weight: 500; }
+
+/* Le tiroir des modèles : la marque, puis ses appareils et leur prix. */
+.modeles-tete { padding-left: 12px; }
+.modeles-tete input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
+.modeles-tete input::placeholder { color: var(--doux); }
+.modeles-tete input::-webkit-search-cancel-button { display: none; }
+#modeles .tiroir__corps { padding-inline: 12px; }
+.modele-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 14px; background: var(--pose); white-space: nowrap; }
+
+/* Assez de place : la main s'ouvre, les voisines se lisent de chaque côté. */
+@container (min-width: 480px) {
+	.outils__main { height: 400px; }
+	.outil { inset: 6px calc(50% - 170px) 26px; padding: 26px 14px 14px; transform: translateX(calc(var(--place) * 84px + var(--tire, 0px))) rotate(calc(var(--place) * 7deg + var(--tourne, 0deg))); }
+	.outil h3 { padding-inline: 8px; font-size: 34px; }
+	.outil__image > img { top: 52%; }
+	.outil__image > img:only-child { width: 280px; }
+}
+@container (min-width: 860px) {
+	.outils__main { height: 520px; }
+	.outil { --dedans: var(--rayon); inset: 14px calc(50% - 215px) 40px; padding: 32px 16px 16px; border-radius: var(--rayon-grand); transform: translateX(calc(var(--place) * 250px + var(--tire, 0px))) rotate(calc(var(--place) * 8deg + var(--tourne, 0deg))); }
+	.outil h3 { padding-inline: 10px; font-size: 44px; }
+	.outil__image > img { width: 200px; }
+	.outil__image > img:only-child { width: 360px; }
+	.outil__image > img:nth-child(-n+2):not(:only-child) { width: 168px; }
+	.outils__noms button { padding: 12px 16px; font-size: 15px; }
+}

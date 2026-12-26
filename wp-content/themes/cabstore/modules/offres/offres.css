@@ -1,8 +1,9 @@
 .offres__phrase { margin: 4px 0 26px; }
-.offres { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 10px; }
-.offre { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.offres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.offre { --dedans: var(--rayon); position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 12px 12px; border-radius: var(--rayon-grand); background: var(--zone); overflow: hidden; }
 .offre .etiquette { position: absolute; top: 12px; left: 12px; background: var(--action); color: var(--sur-action); }
 .offre__prix { display: flex; align-items: baseline; gap: 7px; }
+.offre .bouton { border-radius: var(--rayon-petit); }
 .offre form { margin-top: auto; padding-top: 12px; }
-.offre .bouton { width: 100%; min-height: 44px; padding: 0 12px; font-size: 14px; }
-@media (min-width: 861px) { .offres { grid-template-columns: repeat(4, 1fr); gap: 44px 16px; } .offres__phrase { margin-bottom: 32px; } }
+.offre .bouton { width: 100%; min-height: 40px; padding: 0 12px; }
+@media (min-width: 861px) { .offres { grid-template-columns: repeat(4, 1fr); gap: 16px; } .offres__phrase { margin-bottom: 32px; } }

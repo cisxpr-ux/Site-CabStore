@@ -14,7 +14,7 @@ main > .parcours-page { width: min(100% - 2 * var(--marge), var(--moyen)); paddi
 .est-debut .parcours__progres { display: none; }
 .parcours__etape { display: grid; gap: 16px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; transform: translateX(12px); } }
-.parcours__etape:focus { outline: 0; }
+.parcours__etape:focus { background: none; text-decoration: none; }
 .parcours__question { font-size: 22px; white-space: nowrap; }
 .parcours__texte { margin-top: -12px; }
 .parcours__retour { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 32px; color: var(--doux); font-size: 14px; }
@@ -74,7 +74,7 @@ body:has(.a-pied) .ecrire { bottom: 92px; }
 .parcours__savoir { color: var(--texte); white-space: nowrap; }
 .parcours__photos { display: grid; grid-template-columns: 1fr auto 18px; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: var(--rayon-petit); background: var(--touche); font-weight: 500; }
 .parcours__photos .icone { width: 18px; height: 18px; }
-.parcours__photos:has(:focus-visible) { outline: 2px solid var(--texte); outline-offset: 3px; }
+.parcours__photos:has(:focus-visible) { background-image: linear-gradient(var(--focus), var(--focus)); }
 .parcours__erreur { color: var(--alerte); }
 .parcours__erreur:empty { display: none; }
 .parcours__merci { display: grid; justify-items: center; gap: 16px; padding: 64px 24px; border-radius: var(--rayon-grand); background: var(--carte); text-align: center; }

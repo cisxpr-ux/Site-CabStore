@@ -1,0 +1,10 @@
+.immanquables .fleches { gap: 0; margin: -8px -10px -8px 0; }
+.immanquables .fleches button { transition: opacity .2s; }
+.immanquables .fleches :disabled { opacity: .3; }
+.immanquables__bande { gap: 10px; scroll-snap-type: x mandatory; }
+.immanquables .produit { width: min(76vw, 300px); }
+.immanquables .titre-3 { font-size: 18px; }
+@media (min-width: 861px) {
+	.immanquables__bande { gap: 16px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; border-radius: var(--rayon-grand); }
+	.immanquables .produit { width: calc((100% - 48px) / 4); }
+}

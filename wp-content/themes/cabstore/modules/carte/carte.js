@@ -1,13 +1,15 @@
 /* Le filtre commun à l'accueil et aux rayons : une carte convient si une même version réunit tous les choix. */
 window.CabFiltre = {
 	convient(carte, choix) {
-		const [bas, haut] = (choix.budget || '-').split('-').map((n) => (n ? Number(n) : null));
-		const dans = (liste, valeur) => !liste?.length || liste.includes(valeur);
-		if (choix.promo && carte.dataset.promo !== '1') return false;
-		if (choix.usage && !carte.dataset.usages.split(' ').includes(choix.usage)) return false;
-		return JSON.parse(carte.dataset.versions).some(([prix, stock, capacite, couleur, etat]) =>
-			(bas === null || prix >= bas) && (haut === null || prix <= haut) && (!choix.dispo || stock)
-			&& dans(choix.capacite, capacite) && dans(choix.couleur, couleur) && dans(choix.etat, etat));
+		const { budget, usage, dispo, promo, tri, ...attributs } = choix;
+		const [bas, haut] = (budget || '-').split('-').map((n) => (n ? Number(n) : null));
+		/* Une version sans valeur accepte tout : c'est « n'importe laquelle » dans WooCommerce. */
+		const dans = (liste, valeur) => !liste.length || valeur === '' || [valeur].flat().some((v) => liste.includes(v));
+		if (promo && carte.dataset.promo !== '1') return false;
+		if (usage && !carte.dataset.usages.split(' ').includes(usage)) return false;
+		return JSON.parse(carte.dataset.versions).some(([prix, stock, valeurs]) =>
+			(bas === null || prix >= bas) && (haut === null || prix <= haut) && (!dispo || stock)
+			&& Object.entries(attributs).every(([cle, liste]) => dans(liste, valeurs[cle])));
 	},
 	prix: (carte) => Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix)),
 };
@@ -79,3 +81,32 @@ window.CabPrix = (boite, cartes, dire) => {
 		},
 	};
 };
+
+/* Les photos d'une carte : la pastille amène la sienne, le doigt fait glisser, et le lien ouvre la fiche dans la couleur vue. */
+(() => {
+	const calme = matchMedia('(prefers-reduced-motion: reduce)');
+	const photos = (carte) => carte.querySelector('.produit__photos');
+	/* Les photos suivantes se chargent dès qu'on touche la carte, pas avant. */
+	const reveiller = (e) => { const carte = e.target.closest?.('.produit'); if (carte) photos(carte)?.querySelectorAll('[loading=lazy]').forEach((i) => { i.loading = 'eager'; }); };
+	document.addEventListener('pointerdown', reveiller, { passive: true });
+	document.addEventListener('focusin', reveiller);
+	document.addEventListener('click', (e) => {
+		const pastille = e.target.closest('[data-photo]');
+		if (!pastille) return;
+		const bande = photos(pastille.closest('.produit'));
+		bande.scrollTo({ left: [...pastille.parentElement.children].indexOf(pastille) * bande.clientWidth, behavior: calme.matches ? 'instant' : 'smooth' });
+	});
+	document.addEventListener('scroll', (e) => {
+		if (!e.target.classList?.contains('produit__photos')) return;
+		const carte = e.target.closest('.produit');
+		const rang = Math.round(e.target.scrollLeft / e.target.clientWidth);
+		const pastilles = [...carte.querySelectorAll('[data-photo]')];
+		if (!pastilles[rang] || pastilles[rang].getAttribute('aria-pressed') === 'true') return;
+		pastilles.forEach((p, i) => p.setAttribute('aria-pressed', i === rang));
+		carte.querySelectorAll('a').forEach((lien) => {
+			const adresse = new URL(lien.href);
+			adresse.searchParams.set('attribute_pa_couleur', pastilles[rang].dataset.photo);
+			lien.href = adresse;
+		});
+	}, { capture: true, passive: true });
+})();

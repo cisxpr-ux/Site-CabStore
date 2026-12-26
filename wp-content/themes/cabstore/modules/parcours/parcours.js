@@ -209,5 +209,14 @@ document.querySelectorAll('[data-parcours]').forEach((boite) => {
 		page.classList.toggle('a-pied', Boolean(suite));
 		if (avance) { zone.focus({ preventScroll: true }); scrollTo({ top: 0 }); }
 	}
+	/* Une adresse déjà remplie (modules/outils) fait sauter les questions connues, si la réponse existe vraiment. */
+	const adresse = new URLSearchParams(location.search);
+	for (const e of parcours.etapes) {
+		const valeur = adresse.get(e.id.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase());
+		if (!valeur || !e.source && !e.choix || !choixDe(e).some((c) => c.nom === valeur)) break;
+		repondre(e, valeur);
+		const suite = visibles();
+		etape = suite[suite.indexOf(e) + 1] ?? e;
+	}
 	dessiner(false);
 });

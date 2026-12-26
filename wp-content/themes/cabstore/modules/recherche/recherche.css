@@ -6,7 +6,7 @@
 .recherche .apercu__titre { margin-top: 4px; }
 .resultat { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--trait); }
 li:first-child > .resultat { border-top: 0; }
-.resultat__visuel { padding: 8px; border-radius: var(--rayon); background: var(--visuel); }
+.resultat__visuel { padding: 8px; border-radius: var(--rayon-petit); background: var(--visuel); }
 .resultat__visuel img, .resultat__visuel svg { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .resultat__texte { display: grid; gap: 2px; }
 .resultat__prix { color: var(--doux); font-size: 14px; }

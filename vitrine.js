@@ -48,7 +48,7 @@
 		const fiche = document.querySelector('.fiche-page');
 		const choix = [...form.querySelectorAll('.choix')].map((g) => [g.getAttribute('aria-label'), g.querySelector('[aria-checked=true]')?.dataset.nom]);
 		if (choix.some(([, valeur]) => !valeur)) return null;
-		if (form.querySelector('[name=cab_batterie][value=neuve]:checked')) choix.push(['Batterie', 'Neuve']);
+		if (form.querySelector('[name=cab_batterie][value=neuve]:checked')) choix.push(['Batterie', 'Batterie neuve']);
 		return { nom: fiche.querySelector('.fiche__titre').textContent, choix, nombre: Number(form.querySelector('.qty')?.value) || 1, prix: nombre(fiche.querySelector('[data-prix]').textContent), lien: location.href, visuel: fiche.querySelector('.galerie__vue > :not([hidden])').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) };
 	}
 	function depuisOffre(form) {
