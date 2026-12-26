@@ -1,15 +1,15 @@
 /*
  * Les gestes de l'étagère. La 3D (scene.js) se charge à l'approche de l'écran ; tant qu'elle n'est pas là, et sans WebGL, l'étagère en HTML tient la place.
  * Ses vrais liens restent : chacun se pose sur son objet, pour le doigt, la souris et le clavier. Glisser de côté fait défiler le meuble ;
- * un objet touché vient à nous : glisser dessus le tourne, glisser à côté passe au suivant, toucher à côté le repose.
+ * un objet touché vient à nous, avec son prix, son état et l'achat : glisser dessus le tourne, le tirer vers le bas ou toucher à côté le repose, glisser à côté passe au suivant.
  */
 document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-	const boite = etagere.querySelector('.etagere__scene'), rayons = etagere.querySelector('.etagere__rayons'), prise = etagere.querySelector('.etagere__prise'), croix = etagere.querySelector('.etagere__croix');
-	const [nom, prix, couleurs] = ['nom', 'prix', 'couleurs'].map((n) => prise.querySelector(`.etagere__${n}`)), voir = prise.querySelector('.bouton'), dedans = voir.querySelector('.cache');
+	const boite = etagere.querySelector('.etagere__scene'), rayons = etagere.querySelector('.etagere__rayons'), prise = etagere.querySelector('.etagere__prise'), croix = etagere.querySelector('.etagere__croix'), poignee = etagere.querySelector('.etagere__poignee'), indice = etagere.querySelector('.etagere__indice');
+	const [nom, etat, prix, couleurs] = ['nom', 'etat', 'prix', 'couleurs'].map((n) => prise.querySelector(`.etagere__${n}`)), achat = prise.querySelector('form'), [champs, capsule] = achat.children, [acheter, voir] = capsule.children, dedans = voir.querySelector('.cache');
 	const planches = [...etagere.querySelectorAll('.etagere__planche')].map((p) => [...p.querySelectorAll('a')]);
-	const liens = planches.flat(), objets = liens.map((a) => ({ ...JSON.parse(a.dataset.objet), vue: 0 }));
-	let meuble = null, visible = false, image = 0, avant = 0, geste = null, glisse = false;
+	const liens = planches.flat(), objets = liens.map((a) => { const o = JSON.parse(a.dataset.objet); return { ...o, teinte: o.offres[0].teinte, vue: 0 }; });
+	let meuble = null, visible = false, image = 0, avant = 0, geste = null, glisse = false, lentes = 0, reprise = 1;
 
 	/* Une pièce après l'autre : chacune se sert de la précédente. Celles du héros ne se chargent pas deux fois. */
 	async function apporter() { for (const src of JSON.parse(etagere.dataset.pieces)) await CabApporter(src); }
@@ -38,25 +38,37 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	function mesurer() {
 		if (!meuble || !boite.clientWidth) return;
 		meuble.cadrer(boite.clientWidth, boite.clientHeight);
+		aligner();
 		marquer();
 		reveiller();
 	}
+
+	/* La croix se tient sur l'axe du panier de la barre, où qu'il soit. */
+	const panier = [...document.querySelectorAll('.barre__compteur')].map((c) => c.parentElement).find((b) => !b.closest('dialog'))?.querySelector('.icone');
+	function aligner() { const r = panier?.getBoundingClientRect(); if (r?.width) croix.style.left = `${r.left + r.width / 2 - boite.getBoundingClientRect().left - croix.offsetWidth / 2}px`; }
 
 	/* Une image seulement quand quelque chose bouge, et rien hors de l'écran. */
 	function battre(maintenant) {
 		image = 0;
 		if (!meuble || !visible) return;
-		const bouge = meuble.vivre(Math.min(.05, (maintenant - avant) / 1000));
+		const dt = maintenant - avant, bouge = meuble.vivre(Math.min(.05, dt / 1000));
 		avant = maintenant;
-		if (!bouge) return;
+		/* L'appareil peine : la scène se dessine plus gros pendant le mouvement, et reprend toute sa netteté à l'arrêt. */
+		lentes = Math.max(0, lentes + (dt > 26 ? 1 : -.5));
+		if (lentes > 8 && meuble.finesseVue > .5) { lentes = 0; meuble.finesse(Math.max(.5, meuble.finesseVue - .2)); }
+		if (!bouge) {
+			if (meuble.finesseVue < 1) { const k = meuble.finesseVue; meuble.finesse(1); meuble.montrer(); meuble.vivre(0, false); reprise = k; }
+			return;
+		}
 		suivre();
 		image = requestAnimationFrame(battre);
 	}
-	function reveiller() { if (!image && visible && meuble) { avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
+	function reveiller() { if (!image && visible && meuble) { if (reprise < 1) { meuble.finesse(reprise); reprise = 1; } avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
 	/* Chaque lien suit son objet. */
 	function suivre() {
 		liens.forEach((a, i) => {
-			const { x, y, l, h } = meuble.place(i);
+			const { x, y, l, h } = i === meuble.pris ? meuble.tenu() : meuble.place(i);
+			if (i === meuble.pris) poignee.style.cssText = `transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px); width: ${l.toFixed(1)}px; height: ${h.toFixed(1)}px`;
 			a.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 			a.style.width = `${l.toFixed(1)}px`;
 			a.style.height = `${h.toFixed(1)}px`;
@@ -71,39 +83,50 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 			if (ici) rayons.scrollTo({ left: b.offsetLeft - (rayons.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
 		});
 	}
-	const couleur = (o) => o.couleurs[o.vue];
+	const offre = (o) => o.offres[o.vue];
+	/* Ce qu'on lit et ce qu'on achète : la version de la couleur montrée. */
+	function chiffrer(i) {
+		const o = objets[i], c = offre(o);
+		etat.innerHTML = c.etat;
+		prix.innerHTML = c.etiquette + c.neuf;
+		voir.href = c.lien;
+		champs.replaceChildren(...Object.entries(c.champs).map(([name, value]) => Object.assign(document.createElement('input'), { type: 'hidden', name, value })));
+		acheter.disabled = !champs.children.length;
+		achat.dataset.offre = JSON.stringify({ nom: nom.textContent });
+		achat.produit = liens[i];
+		[...couleurs.children].forEach((b, n) => b.setAttribute('aria-pressed', n === o.vue));
+	}
 	function dire(i) {
-		const o = objets[i], a = liens[i], c = couleur(o);
+		const o = objets[i], a = liens[i];
 		nom.textContent = a.querySelector('h3').textContent;
-		prix.innerHTML = c?.prix ?? a.querySelector('.prix-etiquette').outerHTML;
-		voir.href = c?.lien ?? a.href;
 		/* Ce que l'aperçu reprend en attendant la fiche : le nom et la photo. */
 		dedans.replaceChildren(Object.assign(document.createElement('h3'), { textContent: nom.textContent }), a.querySelector('.etagere__photo').firstElementChild.cloneNode(true));
-		couleurs.replaceChildren(...(o.couleurs.length > 1 ? o.couleurs.map((k, n) => {
-			const b = Object.assign(document.createElement('button'), { type: 'button', ariaLabel: k.nom, ariaPressed: n === o.vue });
+		couleurs.replaceChildren(...(o.offres.length > 1 ? o.offres.map((k, n) => {
+			const b = Object.assign(document.createElement('button'), { type: 'button', ariaLabel: k.nom });
 			b.style.setProperty('--teinte-point', k.teinte);
 			b.addEventListener('click', () => { if (o.vue === n) return; o.vue = n; colorer(i); });
 			return b;
 		}) : []));
-		couleurs.hidden = o.couleurs.length < 2;
+		chiffrer(i);
 		prise.setAttribute('aria-label', nom.textContent);
 	}
 	/* La couleur touchée passe à l'objet, à son prix, à son étiquette sur la planche et à son lien. */
 	function colorer(i) {
-		const o = objets[i], c = couleur(o), etiquette = liens[i].querySelector('.prix-etiquette');
+		const c = offre(objets[i]);
 		meuble.colorer(i, c.teinte);
-		etiquette.outerHTML = c.prix;
+		liens[i].querySelector('.prix-etiquette').outerHTML = c.etiquette;
 		liens[i].href = c.lien;
 		meuble.etiqueter(i, liens[i].querySelector('.prix-etiquette').textContent.trim());
-		prix.innerHTML = c.prix;
-		voir.href = c.lien;
-		[...couleurs.children].forEach((b, n) => b.setAttribute('aria-pressed', n === o.vue));
+		chiffrer(i);
 		reveiller();
 	}
 	function ouvrir(i) {
 		meuble.prendre(i);
 		dire(i);
-		prise.hidden = croix.hidden = false;
+		prise.hidden = croix.hidden = poignee.hidden = false;
+		/* La première fois seulement, on dit comment le reposer. */
+		if (!sessionStorage.cabEtagere) { indice.hidden = false; sessionStorage.cabEtagere = 1; }
+		aligner();
 		etagere.classList.add('est-prise');
 		liens.forEach((a) => { a.tabIndex = -1; });
 		if (!prise.contains(document.activeElement)) prise.focus({ preventScroll: true });
@@ -114,7 +137,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		if (!meuble || meuble.pris < 0) return;
 		const i = meuble.pris;
 		meuble.poser();
-		prise.hidden = croix.hidden = true;
+		prise.hidden = croix.hidden = poignee.hidden = indice.hidden = true;
 		etagere.classList.remove('est-prise');
 		liens.forEach((a) => { a.removeAttribute('tabindex'); });
 		if (rendre) liens[i].focus({ preventScroll: true });
@@ -174,9 +197,12 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 			if (Math.abs(p.x - geste.debut.x) < 6 && (!geste.dessus || Math.abs(p.y - geste.debut.y) < 6)) return;
 			glisse = true;
 			boite.setPointerCapture(geste.id);
+			/* L'objet part droit vers le bas : on le repose ; sinon, on le tourne. */
+			geste.tire = geste.dessus && p.y - geste.debut.y > Math.abs(p.x - geste.debut.x) * 1.4;
 			geste.x = p.x; geste.y = p.y;
 		}
-		if (geste.dessus) meuble.tourner(p.x - geste.x, p.y - geste.y);
+		if (geste.tire) meuble.tirer(p.y - geste.y);
+		else if (geste.dessus) meuble.tourner(p.x - geste.x, p.y - geste.y);
 		else if (!geste.pris) {
 			meuble.glisser(p.x - geste.x);
 			if (e.pointerType !== 'mouse') meuble.viser((p.x - geste.debut.x) / boite.clientWidth * -.8, 0);
@@ -189,7 +215,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		const { pris, dessus, panneau, debut, x } = geste;
 		geste = null;
 		if (!meuble) return;
-		meuble.lacher();
+		if (meuble.lacher() && e.type === 'pointerup') { fermer(); return; }
 		if (e.pointerType !== 'mouse') meuble.viser(0, 0);
 		if (pris && !dessus && e.type === 'pointerup') {
 			if (glisse && Math.abs(x - debut.x) > 40) passer(x < debut.x ? 1 : -1);

@@ -10,9 +10,6 @@ window.CabFiche = (page) => {
 
 	const galerie = CabGalerie(page);
 
-	/* La note mène aux avis, dans leur fenêtre. */
-	page.querySelector('.woocommerce-review-link')?.addEventListener('click', (e) => { e.preventDefault(); page.querySelector('dialog.avis').showModal(); });
-
 	/* Le prix est-il passé, le vrai bouton est-il à l'écran ? La mise en page décide laquelle des deux barres d'achat se montre. */
 	const vrai = page.querySelector('.single_add_to_cart_button');
 	/* Hors des pages de WooCommerce, son bouton n'a pas notre dessin : il en prend la classe. */
@@ -42,10 +39,6 @@ window.CabFiche = (page) => {
 		bande.addEventListener('scroll', regler, { passive: true });
 		new ResizeObserver(regler).observe(bande);
 	});
-
-	/* Le prix de l'envoi choisi se relit dans les détails. */
-	page.addEventListener('change', (e) => { if (e.target.name === 'cab_envoi') direEnvoi(e.target); });
-	const direEnvoi = (envoi) => tous('[data-envoi-prix]').forEach((b) => { b.textContent = envoi.dataset.cout; });
 
 	/* Le prix, options comprises, partout où il se lit : la même règle pour une version et pour un produit simple. */
 	const recap = page.querySelector('.recap');
@@ -86,13 +79,23 @@ window.CabFiche = (page) => {
 	const choisis = () => Object.fromEntries(groupes.map((g) => [g.dataset.pour, menu(g).value]));
 	const trouver = (voulu) => versions.find((v) => Object.entries(voulu).every(([nom, valeur]) => !v.attributes[nom] || v.attributes[nom] === valeur));
 
-	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide. Tant que rien n'est choisi, chacune dit son prix. */
+	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide ; celle qu'on a choisie ne dit rien, sa couleur suffit. Tant que rien n'est choisi, chacune dit son prix. */
 	function direPrix(ou, v, actif, entier) {
 		const ecart = !v || actif || !version ? 0 : v.display_price - version.display_price;
 		const montant = !v?.is_in_stock ? '' : entier || !version ? euros(v.display_price) : ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : '';
 		ou.classList.toggle('est-prix', Boolean(montant));
-		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? 'Choisi' : 'Même prix');
+		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? '' : 'Même prix');
 	}
+
+	/* Le tiret glisse sous la couleur choisie. Il se replace aussi quand la case change de taille ; caché, il n'a pas de place. */
+	const couleurs = groupes.find((g) => g.classList.contains('choix--photos'));
+	function souligner() {
+		const bouton = couleurs.querySelector('[aria-checked=true]');
+		if (!bouton?.offsetWidth) return;
+		couleurs.style.setProperty('--x', `${bouton.offsetLeft + bouton.offsetWidth / 2}px`);
+		couleurs.style.setProperty('--y', `${bouton.offsetTop + bouton.offsetHeight}px`);
+	}
+	if (couleurs) new ResizeObserver(souligner).observe(couleurs);
 
 	function dessiner() {
 		const voulu = choisis();
@@ -108,6 +111,7 @@ window.CabFiche = (page) => {
 				if (actif && 'texte' in bouton.dataset) { const dit = groupe.nextElementSibling; dit.textContent = bouton.dataset.texte; dit.hidden = !bouton.dataset.texte; }
 			});
 		});
+		if (couleurs) souligner();
 		const couleur = voulu.attribute_pa_couleur;
 		const vues = [...tous('[data-couleur]')];
 		const vue = vues.find((v) => v.dataset.couleur === couleur);
@@ -132,11 +136,12 @@ window.CabFiche = (page) => {
 		const retrait = envois.find((e) => e.dataset.retrait === '1');
 		if (!version?.cab_magasin || !retrait || retrait.checked) return;
 		if (depuisEnvoi) form.querySelector('.choix--etat .choix__bouton:not([data-magasin], :disabled)')?.click();
-		else { retrait.checked = true; direEnvoi(retrait); }
+		else retrait.checked = true;
 	}
 
 	groupes.forEach((groupe) => groupe.addEventListener('click', (e) => {
 		const bouton = e.target.closest('.choix__bouton');
+		if (bouton && groupe === couleurs) groupe.classList.add('est-touche');
 		if (bouton) $(menu(groupe)).val(bouton.dataset.valeur).trigger('change');
 	}));
 	form.addEventListener('change', (e) => {

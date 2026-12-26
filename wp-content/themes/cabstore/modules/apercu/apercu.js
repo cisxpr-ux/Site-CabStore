@@ -66,6 +66,7 @@
 	function patienter({ nom, photo }) {
 		const vide = attente.content.cloneNode(true);
 		vide.querySelector('.fiche__titre').textContent = nom;
+		vide.querySelector('.fiche__titre').style.setProperty('--long', (nom.length * .58).toFixed(1));
 		vide.querySelector('.galerie__vue span').innerHTML = photo;
 		scene.replaceChildren(vide);
 	}
@@ -74,17 +75,17 @@
 	async function monter(doc) {
 		const page = Object.assign(document.createElement('div'), { className: 'fiche-page', hidden: true });
 		page.append(document.importNode(doc.querySelector('.fiche'), true));
-		const proches = doc.querySelector('.proches');
-		if (proches) page.querySelector('.fiche__droite').append(document.importNode(proches, true));
+		/* Les avis et les produits proches, sous la fiche dans la page, viennent ici à la suite des choix. */
+		page.querySelector('.fiche__droite').append(...[...doc.querySelectorAll('main .avis-fiche, main .proches')].map((e) => document.importNode(e, true)));
 		scene.append(page);
 		CabFiche(page);
+		CabFavoris.montrer(page);
 		const form = page.querySelector('.variations_form');
 		if (form) {
 			const pret = new Promise((oui) => { jQuery(form).one('wc_variation_form', oui); });
 			jQuery(form).wc_variation_form();
 			await Promise.race([pret, attendre(1000)]);
 		}
-		jQuery(page).find('#rating').trigger('init');
 		const image = page.querySelector('.galerie__image');
 		if (image) {
 			image.loading = 'eager';
@@ -139,6 +140,13 @@
 		e.preventDefault();
 		history.pushState({ apercu: (history.state?.apercu ?? 0) + 1, ...apercevoir(lien) }, '', lien.href);
 		montrer();
+	});
+	/* Un lien vers un endroit de la fiche (sa note, vers les avis) y descend, sans cran dans l'historique. */
+	scene.addEventListener('click', (e) => {
+		const ancre = e.target.closest('a[href^="#"]');
+		if (!ancre) return;
+		e.preventDefault();
+		scene.querySelector(ancre.getAttribute('href'))?.scrollIntoView({ block: 'start' });
 	});
 	window.addEventListener('popstate', () => {
 		if (history.state?.apercu) montrer();

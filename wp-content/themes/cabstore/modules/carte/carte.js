@@ -17,7 +17,7 @@ window.CabFiltre = {
 	prix: (carte) => Number(carte.dataset.prix ?? Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix))),
 	/* La carte montre cette version-là : son prix exact, ses mots, sa photo, et la fiche s'ouvrira dessus. */
 	montrer(carte, version) {
-		const [prix, , valeurs, mots, court] = version;
+		const [prix, stock, valeurs, mots, court, garantie, ajout] = version;
 		const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 		carte.dataset.prix = prix;
 		carte.querySelector('.prix-etiquette').textContent = euros(prix);
@@ -31,6 +31,16 @@ window.CabFiltre = {
 			const dit = carte.querySelector('[data-mots]');
 			dit.dataset.mots = mots;
 			dit.textContent = court;
+		}
+		const dire = (texte, classe = '') => Object.assign(document.createElement('span'), { textContent: texte, className: classe });
+		carte.querySelector('[data-sur]').replaceChildren(stock ? dire('En stock', garantie ? 'produit__stock' : '') : dire('Sur commande'), ...(garantie ? [dire(`Garanti ${garantie} mois`)] : []));
+		/* « Ajouter » prend la version montrée ; un choix resté ouvert se fait sur la fiche. */
+		const form = carte.querySelector('[data-offre]');
+		form.hidden = !stock || !ajout;
+		if (!form.hidden) {
+			form.dataset.offre = JSON.stringify({ ...JSON.parse(form.dataset.offre), prix, choix: ajout.choix, magasin: ajout.magasin });
+			form.querySelectorAll('input').forEach((i) => i.remove());
+			form.prepend(...Object.entries(ajout.champs).map(([name, value]) => Object.assign(document.createElement('input'), { type: 'hidden', name, value })));
 		}
 		/* Le sceau du grade ; un état commun à plusieurs versions n'en a pas. */
 		const etats = [valeurs.etat].flat().filter(Boolean);

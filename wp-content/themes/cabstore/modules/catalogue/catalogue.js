@@ -43,6 +43,19 @@
 		const couleur = [carte.querySelector('[data-photo]')?.dataset.photo].filter(Boolean);
 		return choix.couleur?.length ? version : CabFiltre.version(carte, { ...choix, couleur }) ?? version;
 	};
+	/* Les modèles qui répondent à un choix : leurs photos plutôt qu'un chiffre nu. Le compte se lit quand même. */
+	function presenter(zone, qui) {
+		const cle = qui.map((carte) => cartes.indexOf(carte)).join();
+		if (zone.dataset.compte === cle && zone.firstChild) return;
+		zone.dataset.compte = cle;
+		const photos = qui.map((carte) => carte.querySelector('.produit__visuel img')).filter(Boolean).slice(0, 3);
+		const reste = qui.length - photos.length;
+		zone.replaceChildren(
+			Object.assign(document.createElement('span'), { className: 'cache', textContent: `${qui.length} modèle${qui.length > 1 ? 's' : ''}` }),
+			...photos.map((photo) => Object.assign(new Image(), { src: photo.currentSrc || photo.src, alt: '' })),
+			...(reste ? [Object.assign(document.createElement('b'), { textContent: `+${reste}`, ariaHidden: 'true' })] : []),
+		);
+	}
 	function montrer() {
 		const versions = new Map(cartes.map((carte) => [carte, CabFiltre.version(carte, choix)]));
 		cartes.forEach((carte) => { const version = versions.get(carte); carte.hidden = !version; if (version) [carte.dataset.prix] = version; });
@@ -57,8 +70,9 @@
 			const actif = liste ? choix[filtre].includes(valeur) : choix[filtre] === valeur;
 			b.setAttribute('aria-pressed', actif);
 			/* Combien de modèles si on ne prenait que ce choix, les autres réponses gardées. */
-			const nombre = cartes.filter((carte) => CabFiltre.convient(carte, { ...choix, [filtre]: liste ? [valeur] : valeur })).length;
-			b.querySelector('[data-compte]').textContent = nombre;
+			const qui = cartes.filter((carte) => CabFiltre.convient(carte, { ...choix, [filtre]: liste ? [valeur] : valeur }));
+			const nombre = qui.length;
+			if (b.matches('.option')) presenter(b.querySelector('[data-compte]'), qui);
 			b.disabled = !nombre && !actif;
 		});
 		page.querySelectorAll('[data-dit]').forEach((dit) => {
@@ -118,7 +132,15 @@
 	}
 
 	const VIDE = { budget: '', usage: '', dispo: '', promo: '', ...Object.fromEntries(LISTES.map((cle) => [cle, []])) };
+	const vider = (cles) => {
+		cles.forEach((cle) => { choix[cle] = VIDE[cle]; });
+		if (cles.includes('budget')) prix.poser('');
+		changer();
+	};
 	page.addEventListener('click', (e) => {
+		/* La croix d'une capsule répondue retire la réponse, sans ouvrir la question. */
+		const croix = e.target.closest('.est-pris [data-vide]');
+		if (croix) { e.stopPropagation(); e.preventDefault(); vider([croix.closest('[data-seule]').dataset.seule]); return; }
 		const ouvre = e.target.closest('[data-ouvre=filtres], [data-ouvre=tri]');
 		if (ouvre) {
 			ancre = ouvre;
@@ -134,9 +156,7 @@
 			/* La corbeille d'une question n'efface qu'elle ; les autres remettent tout à zéro. */
 			const seule = boite.contains(efface) ? boite.dataset.seule : '';
 			const cles = { '': Object.keys(VIDE), dispo: ['dispo', 'promo'] }[seule] ?? [seule];
-			cles.forEach((cle) => { choix[cle] = VIDE[cle]; });
-			if (cles.includes('budget')) prix.poser('');
-			changer();
+			vider(cles);
 			return;
 		}
 		const bouton = e.target.closest('[data-filtre]');
@@ -145,6 +165,12 @@
 		if (LISTES.includes(filtre)) choix[filtre] = choix[filtre].includes(valeur) ? choix[filtre].filter((v) => v !== valeur) : [...choix[filtre], valeur];
 		else choix[filtre] = choix[filtre] === valeur ? '' : valeur;
 		changer();
+	});
+	/* Une longue liste se cherche. */
+	boite.addEventListener('input', (e) => {
+		if (!e.target.matches('[data-chercher]')) return;
+		const mots = e.target.value.trim().toLowerCase();
+		e.target.closest('.question').querySelectorAll('.option').forEach((o) => { o.hidden = !o.querySelector('.option__nom').textContent.toLowerCase().includes(mots); });
 	});
 	[boite, listeTri].forEach((d) => d.addEventListener('close', () => {
 		ancre.setAttribute('aria-expanded', false);

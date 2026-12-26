@@ -36,11 +36,6 @@ window.CabGalerie = (page) => {
 	}
 	minis.forEach((mini) => mini.addEventListener('click', () => prendre(mini, 0)));
 	if (liste) {
-		/* Le bas de la colonne s'efface tant qu'il reste des vignettes dessous. */
-		const regler = () => liste.classList.toggle('a-suivre', liste.scrollTop + liste.clientHeight < liste.scrollHeight - 4);
-		liste.addEventListener('scroll', regler, { passive: true });
-		new ResizeObserver(regler).observe(liste);
-
 		let depart = null;
 		const tirer = (x) => { vue.firstElementChild.style.translate = x ? `${x}px` : ''; };
 		vue.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') depart = e.clientX; });

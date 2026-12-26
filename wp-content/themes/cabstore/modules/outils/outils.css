@@ -1,60 +1,59 @@
-/* Une carte : le titre, le logiciel posé sur son écran gris, le bouton. Petites, blanches, toutes de la même hauteur.
+/* Une carte : le service, ses champs, le résultat, le bouton. Blanches, toutes de la même hauteur, tout aligné à gauche.
    Étroit : elles défilent. Moyen (le menu) : deux par deux. Large : les quatre sur une ligne. */
 .outils { container-type: inline-size; }
 .outils__rang { display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 268px); gap: 10px; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); scroll-padding-inline: var(--marge); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.outil { --dedans: var(--rayon-petit); display: flex; flex-direction: column; min-width: 0; height: 384px; padding: 14px; border-radius: var(--rayon); background: var(--carte); scroll-snap-align: start; }
-.outil h3 { flex: none; padding: 2px 2px 12px; font-size: 17px; white-space: nowrap; }
-.outil__ecran { position: relative; flex: 1; display: grid; align-content: space-between; gap: 8px; min-height: 0; padding: 8px; border-radius: var(--dedans); background: var(--fond); overflow: hidden; }
-.outil__gestes { flex: none; display: flex; gap: var(--ecart); margin-top: 10px; }
-.outil__gestes .bouton { min-height: 40px; border-radius: var(--dedans); }
+.outil { --dedans: var(--rayon-petit); display: flex; flex-direction: column; min-width: 0; min-height: 404px; padding: 16px; border-radius: var(--rayon); background: var(--carte); scroll-snap-align: start; }
+.outil h3 { flex: none; padding-bottom: 14px; font-size: 17px; white-space: nowrap; }
+.outil__ecran { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.outil__gestes { flex: none; display: flex; gap: var(--ecart); margin-top: 14px; }
+.outil__gestes .bouton { min-height: 42px; border-radius: var(--dedans); }
 .outil__gestes .bouton:first-child { flex: 1; }
-.outil__gestes .bouton--carre { width: 40px; }
 
-.outil__modele { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; }
-.outil__pas { display: grid; place-items: center; height: 88px; color: var(--doux); }
-.outil__pas .icone { width: 18px; height: 18px; }
-.outil__nom { display: grid; justify-items: center; gap: 6px; min-width: 0; }
-.outil__nom img { width: 64px; height: 64px; object-fit: contain; }
-.outil__nom strong { font: 500 15px/1.2 var(--titre); white-space: nowrap; }
-/* Le modèle qui arrive glisse du côté d'où l'on vient. */
-.outil__ecran.est-change [data-image] { animation: modele .35s var(--elan); }
-@keyframes modele { from { opacity: 0; transform: translateX(calc(var(--sens, 1) * 22px)); } }
+/* Le modèle : un champ, qui ouvre la liste. */
+.outil__modele { flex: none; display: grid; grid-template-columns: 34px minmax(0, 1fr) 16px; align-items: center; gap: 10px; height: 52px; padding: 0 14px 0 9px; border-radius: var(--dedans); background: var(--fond); text-align: left; }
+.outil__modele img { width: 34px; height: 38px; object-fit: contain; }
+.outil__modele strong { font: 500 15px/1.2 var(--titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.outil__modele .icone { width: 16px; height: 16px; color: var(--doux); }
 
-.outil__touches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.outil__touches button { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; height: 32px; border-radius: var(--rayon-fin); background: var(--carte); font-size: 12px; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
+/* Une question : son nom, ses réponses dessous, au même bord. */
+.outil__question { display: grid; gap: 8px; line-height: 16px; }
+.outil__touches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.outil__touches button { display: grid; justify-items: center; align-content: center; min-width: 0; height: 36px; border-radius: var(--rayon-fin); background: var(--fond); font-size: 13px; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
 .outil__touches [aria-pressed=true] { background: var(--violet-doux); color: var(--violet); font-weight: 500; }
-/* Une panne : sa case, et son dessin à cheval sur le bord du haut, dans une petite case de la même couleur. */
-.outil__touches[data-plusieurs] { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 6px; padding-top: 14px; }
-.outil__touches[data-plusieurs] button { position: relative; align-content: end; height: 42px; padding-bottom: 8px; border-radius: var(--rayon-petit); }
-.outil__touches i { position: absolute; bottom: 20px; left: 50%; display: grid; place-items: center; width: 42px; height: 38px; border-radius: var(--rayon-petit); background: inherit; translate: -50% 0; }
-.outil__touches .dessin { width: 28px; height: 28px; transition: scale .3s var(--elan); }
-.outil__touches [aria-pressed=true] .dessin { scale: 1.12; }
-.outil[data-outil=reparation] .outil__nom img { width: 48px; height: 48px; }
-.outil[data-outil=reparation] .outil__pas { height: 70px; }
-.outil__prix { text-align: center; }
-.outil__prix strong { color: var(--prix); font: 500 28px/1.15 var(--courant); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.outil__prix .est-mot { color: var(--texte); font-size: 17px; line-height: 32px; letter-spacing: 0; }
+/* Une panne : sa case, et son dessin à cheval sur le bord du haut, dans une petite case à elle : une autre teinte, et un jour entre les deux. */
+.outil__touches[data-plusieurs] { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 6px; padding-top: 14px; }
+.outil__touches[data-plusieurs] button { position: relative; align-content: end; height: 48px; padding-bottom: 9px; }
+.outil__touches i { position: absolute; top: -14px; left: 50%; display: grid; place-items: center; width: 42px; height: 34px; border-radius: var(--rayon-fin); outline: 3px solid var(--carte); background: var(--dessin-case); translate: -50% 0; transition: background-color .2s; }
+.outil__touches [aria-pressed=true] i { background: var(--dessin-prise); }
+.outil__touches .dessin { width: 26px; height: 26px; }
 
-.outil__trouve { position: relative; display: grid; justify-items: center; gap: 6px; padding-top: 8px; text-align: center; }
-.outil__trouve img { width: 84px; height: 84px; object-fit: contain; }
-.outil__trouve > span { display: grid; }
+/* Le résultat, toujours en bas et sur une ligne : ce que c'est à gauche, combien à droite. */
+.outil__prix { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; line-height: 32px; white-space: nowrap; }
+.outil__prix strong { color: var(--prix); font: 500 28px/32px var(--courant); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.outil__prix .est-mot { color: var(--texte); font-size: 17px; letter-spacing: 0; }
+
+.outil__trouve { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px; border-radius: var(--dedans); background: var(--fond); }
+.outil__trouve img { width: 56px; height: 64px; object-fit: contain; }
+.outil__trouve > span { display: grid; gap: 2px; white-space: nowrap; }
 .outil__trouve [data-nom] { font: 500 15px/1.3 var(--titre); }
-.outil__trouve .prix-etiquette { position: absolute; top: 0; right: 0; }
-.outil__budget { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 0 2px; font-size: 13px; }
-.outil__budget output { color: var(--prix); font-weight: 500; }
+.outil__budget { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; line-height: 16px; }
+.outil__budget output { font-size: 13px; font-weight: 500; }
 .outil__budget input { appearance: none; grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; background: linear-gradient(90deg, var(--violet) var(--plein, 50%), var(--touche) 0) center / 100% 4px no-repeat; outline: 0; }
 .outil__budget input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border: 0; border-radius: var(--rayon-fin); background: var(--violet); }
 .outil__budget input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: var(--rayon-fin); background: var(--violet); }
 
-.outil__plan { position: absolute; inset: 0; }
-.outil__plan > svg { width: 100%; height: 100%; }
-.outil__plan .magasin__repere { top: 40%; }
-.outil__lieu { position: relative; align-self: end; grid-row: 2; display: grid; gap: 1px; padding: 10px 12px; border-radius: var(--rayon-fin); background: var(--carte); }
+/* Le magasin : le plan, puis l'adresse et l'heure. */
+.outil__plan { position: relative; flex: 1; min-height: 180px; border-radius: var(--dedans); overflow: hidden; }
+.outil__plan > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.outil__plan .magasin__repere { top: 62%; width: 34px; }
+.outil__lieu { position: relative; flex: none; display: grid; gap: 2px; padding-right: 48px; }
 .outil__lieu strong { font: 500 15px/1.3 var(--titre); }
-.outil__ecran:has(.outil__plan) { grid-template-rows: 1fr auto; }
+/* Le pouce se lève quand c'est ouvert ; fermé, il perd sa couleur. */
+.dessin--pouce { position: absolute; top: 50%; right: 0; width: 38px; height: 38px; margin-top: -19px; }
+.outil__lieu:not(:has(.est-ouvert)) .dessin--pouce { --dessin-violet: var(--pale); --dessin-clair: var(--touche); }
 
 @container (min-width: 520px) { .outils__rang { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; } }
-@container (min-width: 980px) { .outils__rang { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .outil { height: 388px; padding: 16px; } }
+@container (min-width: 980px) { .outils__rang { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .outil { padding: 18px; } }
 
 /* Le tiroir des modèles : la marque, puis ses appareils et leur prix. */
 .modeles-tete { padding-left: 12px; }

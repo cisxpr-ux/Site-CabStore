@@ -22,13 +22,13 @@
 		capsule.querySelectorAll('[data-reseau]').forEach((lien) => { lien.href = ADRESSES[lien.dataset.reseau](location.href, nom); });
 		(bouton.closest('dialog') ?? document.body).append(capsule);
 		capsule.showPopover();
+		/* Collée sous le dessin du bouton, du même bord gauche, sans jamais sortir de l'écran. */
 		const place = bouton.getBoundingClientRect();
-		const { offsetWidth: large, offsetHeight: haut } = capsule;
-		const gauche = Math.max(12, Math.min(innerWidth - large - 12, place.left + place.width / 2 - large / 2));
-		const dessous = place.bottom + 8 + haut < innerHeight;
-		Object.assign(capsule.style, { left: `${gauche}px`, top: `${dessous ? place.bottom + 8 : place.top - haut - 8}px` });
-		capsule.style.setProperty('--origine', `${place.left + place.width / 2 - gauche}px`);
+		const gauche = Math.min(place.left + 6, innerWidth - capsule.offsetWidth - 12);
+		Object.assign(capsule.style, { left: `${gauche}px`, top: `${place.bottom - 4}px` });
 	});
+	/* Elle est posée sur l'écran, pas dans la page : dès que celle-ci défile, elle se range. */
+	document.addEventListener('scroll', () => { if (capsule.matches(':popover-open')) capsule.hidePopover(); }, { capture: true, passive: true });
 	capsule.addEventListener('click', async (e) => {
 		const lien = e.target.closest('[data-reseau]');
 		if (lien?.dataset.reseau === 'instagram') { e.preventDefault(); navigator.share({ title: capsule.dataset.titre, url: location.href }).catch(() => {}); }

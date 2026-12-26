@@ -1,0 +1,5 @@
+/* Le cœur : nu, il se remplit de violet. */
+.coeur { display: grid; place-items: center; width: 44px; height: 44px; }
+.coeur__plein { fill: currentColor; stroke: none; transform-origin: 12px 12.500px; scale: 0; transition: scale .35s var(--elan); }
+.coeur[aria-pressed=true] { color: var(--violet); }
+.coeur[aria-pressed=true] .coeur__plein { scale: 1; }

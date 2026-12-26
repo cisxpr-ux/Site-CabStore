@@ -7,7 +7,7 @@
 	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 	const nombre = (t) => Number(t.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
 
-	/* Les trois routes que le thème appelle. */
+	/* Les routes que le thème appelle. */
 	const vraiFetch = window.fetch.bind(window);
 	window.fetch = async (demande, options) => {
 		const adresse = String(demande?.url ?? demande);
@@ -16,6 +16,12 @@
 		/* Un dossier d'exemple, le même pour tous : le code donné en fin de demande l'ouvre, et le devis s'y accepte. */
 		const exemple = async () => (await vraiFetch(`${window.VITRINE}/suivi.json`)).json();
 		if (adresse.includes('/cab/v1/demandes')) return json({ recu: true, message: NOTE, code: options.body instanceof FormData && ['reparation', 'reprise'].includes(options.body.get('type')) ? (await exemple()).code : '' });
+		if (adresse.includes('/cab/v1/compte/')) return json({ dit: NOTE, html: document.querySelector('[data-profil]')?.innerHTML ?? '' });
+		if (adresse.includes('/cab/v1/favoris')) {
+			const { id, garde } = JSON.parse(options.body), { ids } = window.CAB_FAVORIS;
+			window.CAB_FAVORIS.ids = garde ? [id, ...ids.filter((n) => n !== id)] : ids.filter((n) => n !== id);
+			return json({ ids: window.CAB_FAVORIS.ids });
+		}
 		if (adresse.includes('/cab/v1/suivi')) return json({ html: (await exemple()).vues[JSON.parse(options.body).reponse ?? ''] });
 		if (adresse.includes('/cab/v1/chercher')) {
 			const mots = new URL(adresse).searchParams.get('mots').toLowerCase();
@@ -162,6 +168,8 @@
 			if (e.defaultPrevented) return;
 			if (e.target.matches('.recherche__champ')) { e.preventDefault(); return; }
 			e.preventDefault();
+			/* La connexion mène au compte d'exemple. */
+			if (e.target.closest('.connexion')) { location.href = `${window.VITRINE}/mon-compte/`; return; }
 			dire(NOTE, e.target);
 		});
 	});

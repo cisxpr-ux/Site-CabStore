@@ -36,10 +36,11 @@ main > .parcours-page:first-child { padding-top: 28px; }
 [aria-checked=true] .parcours__coche { background: var(--violet); color: var(--sur-action); }
 [aria-checked=true] .parcours__coche .icone, .parcours__merci .icone { opacity: 1; }
 .parcours__choix--lignes { grid-template-columns: 1fr; }
-/* Une panne : sa case, et son dessin à cheval sur le bord du haut, dans une petite case de la même couleur. Sans dessin, la case s'aligne en bas. */
+/* Une panne : sa case, et son dessin à cheval sur le bord du haut, dans une petite case à elle, d'une autre teinte, avec un jour entre les deux. Sans dessin, la case s'aligne en bas. */
 .parcours__choix--pannes { gap: 46px var(--ecart); padding-top: 34px; }
 .parcours__choix--pannes .parcours__bouton { position: relative; align-items: end; justify-content: center; min-height: 92px; padding: 36px 4px 14px; border-radius: var(--rayon); text-align: center; }
-.parcours__panne { position: absolute; top: -34px; left: 50%; display: grid; place-items: center; width: 68px; height: 68px; border-radius: var(--rayon); background: inherit; translate: -50% 0; }
+.parcours__panne { position: absolute; top: -34px; left: 50%; display: grid; place-items: center; width: 68px; height: 64px; border-radius: var(--rayon-petit); outline: 4px solid var(--fond); background: var(--dessin-case); translate: -50% 0; transition: background-color .2s; }
+[aria-checked=true] .parcours__panne { background: var(--dessin-prise); }
 .parcours__panne .dessin { width: 44px; height: 44px; transition: scale .3s var(--elan); }
 [aria-checked=true] .parcours__panne .dessin { scale: 1.1; }
 .parcours__choix--pannes .parcours__nom { min-height: 42px; align-content: center; font-size: 14px; }

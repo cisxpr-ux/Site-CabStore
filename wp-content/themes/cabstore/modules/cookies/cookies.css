@@ -3,16 +3,12 @@
 .cookies { color-scheme: dark; background: var(--flottant); color: var(--texte); }
 @keyframes monte { from { opacity: 0; transform: translateY(24px); } }
 .cookies h2 { font-size: 17px; }
-.cookies .bicapsule { margin-top: 12px; }
+.cookies .gestes { margin-top: 12px; }
 /* Refuser et accepter ont le même poids : même taille, même contraste. */
 .cookies [data-cookies=refuser] { background: var(--choisi); color: var(--texte); }
 .cookies__suite { min-height: 32px; margin-bottom: -8px; }
 .cookies__lignes { margin-top: 12px; border-radius: var(--rayon); }
 .cookies__ligne { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; background: var(--pose); line-height: 1.4; }
 .cookies__ligne > span { display: grid; }
-.cookies [role=switch] { appearance: none; flex: none; width: 42px; height: 26px; margin: 0; border-radius: 13px; background: var(--choisi); transition: background-color .2s; }
-.cookies [role=switch]::before { content: ""; display: block; width: 20px; height: 20px; margin: 3px; border-radius: 50%; background: var(--texte); transition: translate .25s var(--elan), background-color .2s; }
-.cookies [role=switch]:checked { background: var(--action); }
-.cookies [role=switch]:checked::before { background: var(--sur-action); translate: 16px 0; }
 body:has(.cookies:not([hidden])) .achat { visibility: hidden; }
 @media (min-width: 861px) { .cookies { inset: auto auto 20px 20px; width: 380px; padding: 24px; } }

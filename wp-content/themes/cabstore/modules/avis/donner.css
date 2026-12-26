@@ -1,0 +1,46 @@
+/* Donner son avis : une carte, l'article, cinq étoiles. Le reste paraît quand on les touche. */
+.donner { display: grid; gap: 20px; width: min(480px, 100%); margin-inline: auto; }
+.donner__carte { padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
+.donner__article { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; }
+.donner__image { height: 64px; }
+.donner__image :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.donner__article p { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+.donner__article .sceau { width: 20px; height: 20px; margin-left: auto; }
+.donner fieldset { min-width: 0; }
+.donner legend { padding: 0; }
+
+.donner__note { padding: 28px 0 8px; text-align: center; }
+.donner__etoiles { display: flex; justify-content: center; }
+.donner__etoiles label { display: grid; place-items: center; width: 60px; height: 60px; }
+.donner__etoiles input { position: absolute; opacity: 0; pointer-events: none; }
+.donner__etoiles .etoile { --cote: 48px; grid-area: 1 / 1; background: var(--touche); transition: background-color .15s; }
+/* Toucher la quatrième allume les quatre premières. */
+.donner__etoiles label:has(~ label :checked) .etoile, .donner__etoiles :checked + .etoile { background: var(--violet); }
+.donner__etoiles label:has(:focus-visible) { border-radius: var(--rayon-petit); background: var(--focus); }
+.donner__mot { margin-top: 6px; color: var(--doux); }
+.donner__mot.est-dit { color: var(--texte); font: 500 17px/24px var(--titre); }
+
+.donner__suite { display: grid; gap: 14px; margin-top: 16px; animation: etage .4s var(--elan); }
+.donner__critere { display: grid; }
+.donner__critere legend { float: left; margin-bottom: 6px; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.donner__critere div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--filet); border-radius: var(--capsule); overflow: hidden; }
+.donner__critere input { position: absolute; opacity: 0; pointer-events: none; }
+.donner__critere label span { display: grid; place-items: center; min-height: 44px; background: var(--fond); font-size: 14px; line-height: 1; transition: background-color .2s, color .2s; }
+.donner__critere :checked + span { background: var(--choisi); color: var(--violet); font-weight: 500; }
+.donner__critere :focus-visible + span { background-image: linear-gradient(var(--focus), var(--focus)); }
+.donner .champ { margin-top: 4px; }
+
+.donner__photos { display: flex; flex-wrap: wrap; gap: var(--ecart); }
+.donner__ajout, .donner__photo { width: 72px; height: 72px; border-radius: var(--rayon-petit); overflow: hidden; }
+.donner__ajout { display: grid; place-content: center; justify-items: center; gap: 4px; background: var(--fond); font-size: 13px; line-height: 1; }
+.donner__ajout:has(:focus-visible) { background: var(--choisi); }
+.donner__photo { position: relative; }
+.donner__photo img { width: 100%; height: 100%; object-fit: cover; }
+.donner__photo .icone { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; padding: 5px; border-radius: var(--rayon-fin); background: var(--pose); }
+.donner__erreur { color: var(--alerte); }
+.donner__signe { display: flex; align-items: center; justify-content: center; margin-block: -6px -12px; line-height: 1.3; }
+.donner__signe .icone { width: 18px; height: 18px; }
+
+.donner__fin { display: grid; justify-items: center; gap: 12px; padding: 56px 20px; border-radius: var(--rayon-grand); outline: 0; background: var(--carte); text-align: center; animation: etage .4s var(--elan); }
+.donner__fin .bouton { margin-top: 12px; }
+@media (max-width: 380px) { .donner__etoiles label { width: 48px; } .donner__etoiles .etoile { --cote: 42px; } .donner__carte { padding: 16px; } }

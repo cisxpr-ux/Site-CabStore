@@ -67,7 +67,10 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .bouton--carre .icone { width: 22px; height: 22px; }
 /* La vague de CIS, tracée une fois : le bord droit d'une pièce, et le bord gauche de sa voisine (à l'endroit, puis de bas en haut). Le pas est un dix-huitième de la hauteur. */
 .bicapsule > *, .vagues > * { --vague-droite: calc(100% - 1.25 * var(--pas)) 0%, calc(100% - 1.08 * var(--pas)) 2.78%, calc(100% - 0.95 * var(--pas)) 5.56%, calc(100% - 0.89 * var(--pas)) 8.33%, calc(100% - 0.92 * var(--pas)) 11.11%, calc(100% - 1.06 * var(--pas)) 13.89%, calc(100% - 1.3 * var(--pas)) 16.67%, calc(100% - 1.64 * var(--pas)) 19.44%, calc(100% - 2.05 * var(--pas)) 22.22%, calc(100% - 2.5 * var(--pas)) 25%, calc(100% - 2.95 * var(--pas)) 27.78%, calc(100% - 3.36 * var(--pas)) 30.56%, calc(100% - 3.7 * var(--pas)) 33.33%, calc(100% - 3.94 * var(--pas)) 36.11%, calc(100% - 4.08 * var(--pas)) 38.89%, calc(100% - 4.11 * var(--pas)) 41.67%, calc(100% - 4.05 * var(--pas)) 44.44%, calc(100% - 3.92 * var(--pas)) 47.22%, calc(100% - 3.75 * var(--pas)) 50%, calc(100% - 3.58 * var(--pas)) 52.78%, calc(100% - 3.45 * var(--pas)) 55.56%, calc(100% - 3.39 * var(--pas)) 58.33%, calc(100% - 3.42 * var(--pas)) 61.11%, calc(100% - 3.56 * var(--pas)) 63.89%, calc(100% - 3.8 * var(--pas)) 66.67%, calc(100% - 4.14 * var(--pas)) 69.44%, calc(100% - 4.55 * var(--pas)) 72.22%, calc(100% - 5 * var(--pas)) 75%, calc(100% - 5.45 * var(--pas)) 77.78%, calc(100% - 5.86 * var(--pas)) 80.56%, calc(100% - 6.2 * var(--pas)) 83.33%, calc(100% - 6.44 * var(--pas)) 86.11%, calc(100% - 6.58 * var(--pas)) 88.89%, calc(100% - 6.61 * var(--pas)) 91.67%, calc(100% - 6.55 * var(--pas)) 94.44%, calc(100% - 6.42 * var(--pas)) 97.22%, calc(100% - 6.25 * var(--pas)) 100%; --vague-gauche: calc(6.25 * var(--pas)) 0%, calc(6.42 * var(--pas)) 2.78%, calc(6.55 * var(--pas)) 5.56%, calc(6.61 * var(--pas)) 8.33%, calc(6.58 * var(--pas)) 11.11%, calc(6.44 * var(--pas)) 13.89%, calc(6.2 * var(--pas)) 16.67%, calc(5.86 * var(--pas)) 19.44%, calc(5.45 * var(--pas)) 22.22%, calc(5 * var(--pas)) 25%, calc(4.55 * var(--pas)) 27.78%, calc(4.14 * var(--pas)) 30.56%, calc(3.8 * var(--pas)) 33.33%, calc(3.56 * var(--pas)) 36.11%, calc(3.42 * var(--pas)) 38.89%, calc(3.39 * var(--pas)) 41.67%, calc(3.45 * var(--pas)) 44.44%, calc(3.58 * var(--pas)) 47.22%, calc(3.75 * var(--pas)) 50%, calc(3.92 * var(--pas)) 52.78%, calc(4.05 * var(--pas)) 55.56%, calc(4.11 * var(--pas)) 58.33%, calc(4.08 * var(--pas)) 61.11%, calc(3.94 * var(--pas)) 63.89%, calc(3.7 * var(--pas)) 66.67%, calc(3.36 * var(--pas)) 69.44%, calc(2.95 * var(--pas)) 72.22%, calc(2.5 * var(--pas)) 75%, calc(2.05 * var(--pas)) 77.78%, calc(1.64 * var(--pas)) 80.56%, calc(1.3 * var(--pas)) 83.33%, calc(1.06 * var(--pas)) 86.11%, calc(0.92 * var(--pas)) 88.89%, calc(0.89 * var(--pas)) 91.67%, calc(0.95 * var(--pas)) 94.44%, calc(1.08 * var(--pas)) 97.22%, calc(1.25 * var(--pas)) 100%; --vague-remonte: calc(1.25 * var(--pas)) 100%, calc(1.08 * var(--pas)) 97.22%, calc(0.95 * var(--pas)) 94.44%, calc(0.89 * var(--pas)) 91.67%, calc(0.92 * var(--pas)) 88.89%, calc(1.06 * var(--pas)) 86.11%, calc(1.3 * var(--pas)) 83.33%, calc(1.64 * var(--pas)) 80.56%, calc(2.05 * var(--pas)) 77.78%, calc(2.5 * var(--pas)) 75%, calc(2.95 * var(--pas)) 72.22%, calc(3.36 * var(--pas)) 69.44%, calc(3.7 * var(--pas)) 66.67%, calc(3.94 * var(--pas)) 63.89%, calc(4.08 * var(--pas)) 61.11%, calc(4.11 * var(--pas)) 58.33%, calc(4.05 * var(--pas)) 55.56%, calc(3.92 * var(--pas)) 52.78%, calc(3.75 * var(--pas)) 50%, calc(3.58 * var(--pas)) 47.22%, calc(3.45 * var(--pas)) 44.44%, calc(3.39 * var(--pas)) 41.67%, calc(3.42 * var(--pas)) 38.89%, calc(3.56 * var(--pas)) 36.11%, calc(3.8 * var(--pas)) 33.33%, calc(4.14 * var(--pas)) 30.56%, calc(4.55 * var(--pas)) 27.78%, calc(5 * var(--pas)) 25%, calc(5.45 * var(--pas)) 22.22%, calc(5.86 * var(--pas)) 19.44%, calc(6.2 * var(--pas)) 16.67%, calc(6.44 * var(--pas)) 13.89%, calc(6.58 * var(--pas)) 11.11%, calc(6.61 * var(--pas)) 8.33%, calc(6.55 * var(--pas)) 5.56%, calc(6.42 * var(--pas)) 2.78%, calc(6.25 * var(--pas)) 0%; }
-/* La bicapsule de CIS (noyau/bicapsule.css) : deux boutons de même taille, joints par la vague. */
+/* Des boutons côte à côte : le même écart partout ; l'action prend la place, le bouton carré garde la sienne. */
+.gestes { display: flex; gap: var(--ecart); }
+.gestes > .bouton:not(.bouton--carre) { flex: 1; min-width: 0; }
+/* La bicapsule de CIS (noyau/bicapsule.css) : deux boutons joints par la vague. C'est la signature de l'achat, et de lui seul. */
 .bicapsule { --pas: calc(42px / 18); display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--capsule); overflow: hidden; }
 .bicapsule > .bouton { min-width: 0; padding-inline: 12px; border-radius: 0; }
 .bicapsule > .bouton:active { transform: none; }
@@ -86,17 +89,20 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .d-blanc { fill: #ffffff; }
 .d-chaud { fill: var(--dessin-chaud); }
 .d-trait { fill: none; stroke: #ffffff; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
+.d-pli { fill: none; stroke: var(--dessin-violet); stroke-width: 1.500; stroke-linecap: round; }
 .d-onde { fill: none; stroke: var(--dessin-violet); stroke-width: 3; stroke-linecap: round; }
 /* Le sceau d'un grade (modules/attributs). */
 .sceau { flex: none; width: 24px; height: 24px; }
-.sceau path { fill: var(--sceau-a); }
-.sceau text { fill: light-dark(#ffffff, #17181a); font: 500 12px/1 var(--titre); }
-.sceau--b path { fill: var(--sceau-b); }
-.sceau--c path { fill: var(--sceau-c); }
-.sceau--c text { fill: var(--texte); }
+.sceau path:first-child { fill: var(--sceau-a); }
+.sceau .sceau__lettre { fill: light-dark(#ffffff, #17181a); }
+.sceau text { font: 500 12px/1 var(--titre); }
+.sceau--b path:first-child { fill: var(--sceau-b); }
+.sceau--c path:first-child { fill: var(--sceau-c); }
+.sceau--c .sceau__lettre { fill: var(--texte); }
 .sceau-bouton { display: grid; place-items: center; }
 .est-prix { color: var(--prix); }
-.prix-etiquette { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: var(--rayon-dans); background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--courant); white-space: nowrap; }
+/* L'étiquette du prix : la pointe et son œillet à gauche (socle/etiquette.svg), le prix à droite. Tout suit sa hauteur. */
+.prix-etiquette { --h: 28px; --pointe: calc(var(--h) * 15 / 26); display: inline-flex; align-items: center; height: var(--h); padding: 0 calc(var(--h) * .36) 0 calc(var(--h) * .66); border-radius: 0 var(--rayon-fin) var(--rayon-fin) 0; background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--courant); font-variant-numeric: tabular-nums; white-space: nowrap; mask: url(etiquette.svg) left / var(--pointe) 100% no-repeat, linear-gradient(black 0 0) right / calc(100% - var(--pointe) + .5px) 100% no-repeat; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }
 .fil .icone { width: 12px; height: 12px; }
@@ -129,6 +135,16 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .saisie, .input-text, .ecran select, .woocommerce textarea { width: 100%; min-height: 48px; padding: 11px 16px; border: 0; border-radius: var(--rayon-petit); background: var(--touche); color: var(--texte); font: 400 16px/1.5 var(--courant); }
 .saisie::placeholder, .input-text::placeholder { color: var(--doux); }
 .saisie:focus, .input-text:focus, .ecran select:focus { background-color: var(--choisi); }
+/* L'interrupteur : une vraie case (input type=checkbox role=switch), ou le repère d'un bouton aria-pressed. Le carré glisse, le rail passe au violet. */
+.interrupteur { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border: 0; border-radius: var(--rayon-petit); background: var(--touche); outline: 0; transition: background-color .25s; }
+.interrupteur::before { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: var(--rayon-fin); background: var(--carte); transition: transform .35s var(--elan), width .35s var(--elan); }
+.interrupteur:checked, [aria-pressed=true] > .interrupteur { background: var(--violet); }
+.interrupteur:checked::before, [aria-pressed=true] > .interrupteur::before { transform: translateX(16px); }
+/* Sous le doigt, le carré s'étire vers l'autre côté. */
+.interrupteur:active::before, :active > .interrupteur::before { width: 20px; }
+.interrupteur:checked:active::before, [aria-pressed=true]:active > .interrupteur::before { transform: translateX(12px); }
+.interrupteur:focus-visible { background-image: linear-gradient(var(--focus), var(--focus)); }
+.interrupteur:disabled { opacity: .4; }
 /* Un champ qui ouvre un tiroir où tout se trouve : il n'a que son exemple, rien d'écrit autour. */
 .faux-champ { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0 14px; border-radius: var(--rayon-petit); background: var(--touche); color: var(--doux); font-size: 15px; text-align: left; white-space: nowrap; }
 .faux-champ .icone { width: 18px; height: 18px; }

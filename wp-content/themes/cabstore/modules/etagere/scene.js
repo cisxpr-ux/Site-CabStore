@@ -10,7 +10,9 @@
  *   s.vivre(dt)                    un pas de temps, dessiné ; rend faux quand plus rien ne bouge ; vivre(dt, false) avance sans dessiner
  *   s.place(i)                     où est l'objet posé, dans la toile, en pixels : { x, y, l, h } ; s.tenu() : de même pour l'objet pris
  *   s.montrer()                    dessine sans avancer
- * Tout ce qui bouge est un ressort : on peut l'interrompre à tout moment, il garde son élan.
+ *   s.tirer(dy)                    l'objet pris descend sous le doigt, en pixels ; s.lacher() rend vrai si on l'a tiré assez pour le reposer
+ *   s.finesse(k)                   la part des pixels de l'écran que la scène dessine, de 0,5 à 1
+ * Tout ce qui bouge est un ressort amorti : il arrive sans dépasser, et on peut l'interrompre à tout moment.
  */
 window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	const toile = document.createElement('canvas'), gl = toile.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -48,11 +50,11 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 			x += vide / 2 + t / 2;
 			const lieu = { x, y: sol(rang) + socle + (o.assise ?? o.h / 2) - (socle ? .014 : 0), z: -(o.recul ?? .42) };
 			x += t / 2 + vide / 2;
-			return { ...o, rang, lieu, large: t, sortie: ressort(0, 30, 9.6), tour: ressort(o.cap, 34, 10.5), pique: ressort(-o.penche, 60, 13), teinte: ressort(1, 26, 10) };
+			return { ...o, rang, lieu, large: t, sortie: ressort(0, 34), tour: ressort(o.cap, 40), pique: ressort(-o.penche, 60), chute: ressort(0, 60), teinte: ressort(1, 30) };
 		});
 	});
-	/* Un ressort : x va vers vers, avec sa vitesse v. */
-	function ressort(x, raideur, frein) { return { x, v: 0, vers: x, raideur, frein }; }
+	/* Un ressort : x va vers vers, avec sa vitesse v. Son frein est le plus petit qui l'empêche d'osciller. */
+	function ressort(x, raideur) { return { x, v: 0, vers: x, raideur, frein: 2 * Math.sqrt(raideur) }; }
 
 		/* Le chêne clair : la même image que l'étagère en HTML. */
 	const bois = new THREE.Texture(chene);
@@ -60,7 +62,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	bois.colorSpace = THREE.SRGBColorSpace;
 	bois.anisotropy = 8;
 	bois.needsUpdate = true;
-	const M = { laque: atelier.matiere({ color: '#ffffff', roughness: .62 }), bois: atelier.matiere({ map: bois, roughness: .58 }), socle: atelier.matiere({ color: '#fdfdfd', roughness: .45 }) };
+	const M = { laque: atelier.matiere({ color: '#ffffff', roughness: .62, emissive: '#ffffff', emissiveIntensity: .14 }), bois: atelier.matiere({ map: bois, roughness: .58 }), socle: atelier.matiere({ color: '#fdfdfd', roughness: .45 }) };
 	const boite = (l, h, p, x, y, z, b = .012) => dalle(rond(l, h, b * 1.4, 3), p, b, 3).translate(x, y, z);
 	/* Le fil du bois suit la planche, à la même échelle partout. */
 	const veiner = (g, decale) => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i += 1) uv.setXY(i, p.getX(i) / 3.6 + decale, (Math.abs(n.getY(i)) > .6 ? p.getZ(i) : p.getY(i)) / 1.1 + decale * 3); return g; };
@@ -82,16 +84,14 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	const voile = (points) => atelier.image(4, 128, (p, l, h) => { const g = p.createLinearGradient(0, 0, 0, h); points.forEach(([k, a]) => g.addColorStop(k, `rgb(255 255 255 / ${a})`)); p.fillStyle = g; p.fillRect(0, 0, l, h); });
 	const haut = PAS - BOIS, milieu = (r) => sol(r) + haut / 2;
 	const tombe = voile([[0, 1], [.12, .62], [.34, .26], [.7, .06], [.9, .05], [1, .3]]), coin = voile([[0, 1], [.25, .4], [.6, .1], [1, 0]]);
-	poser(unir(rangs.map((_, r) => plan(L, haut, 0, milieu(r), fondZ + .003))), noir(tombe, .3));
-	poser(unir(rangs.map((_, r) => plan(L, PROFOND, 0, sol(r) + .003, -PROFOND / 2, -Q))), noir(coin, .3));
-	poser(unir(rangs.flatMap((_, r) => [plan(PROFOND, haut, -L / 2 + .003, milieu(r), -PROFOND / 2, 0, Q), plan(PROFOND, haut, L / 2 - .003, milieu(r), -PROFOND / 2, 0, -Q)])), noir(tombe, .22));
-	poser(unir(rangs.map((_, r) => plan(L, PROFOND, 0, sol(r) + haut - .003, -PROFOND / 2, Q))), noir(voile([[0, .55], [1, .85]]), .2));
+	poser(unir(rangs.map((_, r) => plan(L, haut, 0, milieu(r), fondZ + .003))), noir(tombe, .18));
+	poser(unir(rangs.map((_, r) => plan(L, PROFOND, 0, sol(r) + .003, -PROFOND / 2, -Q))), noir(coin, .2));
+	poser(unir(rangs.flatMap((_, r) => [plan(PROFOND, haut, -L / 2 + .003, milieu(r), -PROFOND / 2, 0, Q), plan(PROFOND, haut, L / 2 - .003, milieu(r), -PROFOND / 2, 0, -Q)])), noir(tombe, .14));
+	poser(unir(rangs.map((_, r) => plan(L, PROFOND, 0, sol(r) + haut - .003, -PROFOND / 2, Q))), noir(voile([[0, .55], [1, .85]]), .08));
 	/* Les coins du fond, de chaque côté. */
-	poser(unir(rangs.flatMap((_, r) => [-1, 1].map((c) => new THREE.PlaneGeometry(haut, .7).rotateZ(-c * Q).translate(c * (L / 2 - .35), milieu(r), fondZ + .005)))), noir(coin, .16));
+	poser(unir(rangs.flatMap((_, r) => [-1, 1].map((c) => new THREE.PlaneGeometry(haut, .7).rotateZ(-c * Q).translate(c * (L / 2 - .35), milieu(r), fondZ + .005)))), noir(coin, .1));
 	const flou = atelier.image(128, 128, (p, l, h) => { p.filter = 'blur(11px)'; p.fillStyle = '#fff'; p.beginPath(); p.roundRect(30, 30, l - 60, h - 60, 16); p.fill(); });
 	const contact = (l, p, x, y, z, force, ou) => poser(plan(l * 1.88, p * 1.88, x, y, z, -Q), noir(flou, force), ou);
-	contact(dehors * .86, PROFOND * .9, 0, .004, -PROFOND / 2, .4);
-	contact(dehors * .9, PROFOND * 1.7, 0, .002, -PROFOND / 2 + .3, .12);
 
 	/* Les supports : un petit bloc blanc fendu où l'appareil se tient debout. */
 	const supports = objets.flatMap((o) => {
@@ -118,9 +118,14 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		const x = (i % COLS) * CASE.l, y = Math.floor(i / COLS) * CASE.h;
 		encre.clearRect(x, y, CASE.l, CASE.h);
 		encre.font = '500 50px Geist, system-ui, sans-serif';
-		const l = Math.min(CASE.l - 4, encre.measureText(texte).width + 44);
-		encre.fillStyle = prixFond; encre.beginPath(); encre.roundRect(x + (CASE.l - l) / 2, y + 2, l, CASE.h - 4, 10); encre.fill();
-		encre.fillStyle = prix; encre.textAlign = 'center'; encre.textBaseline = 'middle'; encre.fillText(texte, x + CASE.l / 2, y + CASE.h / 2 + 3);
+		const l = Math.min(CASE.l - 4, encre.measureText(texte).width + 74);
+		/* La même étiquette que partout : une pointe à gauche, son œillet, le prix. */
+		const g = x + (CASE.l - l) / 2, h = y + 2, H = CASE.h - 4, P = H * .56;
+		encre.fillStyle = prixFond; encre.beginPath();
+		encre.moveTo(g + P, h); encre.arcTo(g + l, h, g + l, h + H, 12); encre.arcTo(g + l, h + H, g + P, h + H, 12); encre.lineTo(g + P, h + H);
+		encre.arcTo(g + P * .76, h + H, g, h + H / 2, H * .16); encre.arcTo(g, h + H / 2, g + P * .76, h, H * .18); encre.arcTo(g + P * .76, h, g + P, h, H * .16); encre.closePath();
+		encre.arc(g + P * .62, h + H / 2, H * .085, 0, 7, true); encre.fill('evenodd');
+		encre.fillStyle = prix; encre.textAlign = 'center'; encre.textBaseline = 'middle'; encre.fillText(texte, x + CASE.l / 2 + 13, y + CASE.h / 2 + 3);
 		planche.needsUpdate = true;
 		reveil = true;
 	}
@@ -134,8 +139,8 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 
 	/* --- La caméra --- */
 	const camera = new THREE.PerspectiveCamera(CHAMP, 1, .8, 40), TAN = Math.tan(CHAMP * Math.PI / 360);
-	const vue = { x: ressort(0, 34, 11), y: ressort(H / 2, 34, 11), h: ressort(H, 34, 11), dx: ressort(0, 40, 12), dy: ressort(0, 40, 12) };
-	let taille = { l: 1, h: 1 }, etroit = false, choisie = -1, pris = -1, reveil = true, saisie = false;
+	const vue = { x: ressort(0, 34), y: ressort(H / 2, 34), h: ressort(H, 34), dx: ressort(0, 40), dy: ressort(0, 40) };
+	let taille = { l: 1, h: 1 }, etroit = false, choisie = -1, pris = -1, reveil = true, saisie = false, part = 1;
 	const ratio = () => taille.l / taille.h;
 	const largeVue = () => vue.h.vers * ratio();
 	const borneX = () => Math.max(0, dehors / 2 + .02 - largeVue() / 2);
@@ -162,26 +167,26 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		const avant = etroit;
 		taille = { l, h };
 		etroit = l < 700;
-		rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+		rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * part);
 		rendu.setSize(l, h, false);
 		camera.aspect = l / h;
 		if (avant === etroit) regarder(choisie); else { choisie = NaN; regarder(etroit ? 0 : -1); }
 		for (const k of ['x', 'y', 'h']) { vue[k].x = vue[k].vers; vue[k].v = 0; }
 	}
 	/* Où se tient l'objet pris : son milieu dans la toile, de -1 à 1, et la part de la hauteur qu'il remplit. */
-	const tenue = (o) => etroit ? { u: 0, v: .3, part: .56, large: .74 } : { u: o.l > o.h ? -.3 : -.2, v: .02, part: .7, large: .36 };
+	const tenue = () => etroit ? { u: 0, v: .4, part: .44, large: .6 } : { u: -.24, v: .02, part: .58, large: .32 };
 
 	const sommet3 = new THREE.Vector3();
 	function placer(o) {
-		const s = Math.max(0, o.sortie.x), t = tenue(o), D = camera.position.z, e = camera.projectionMatrix.elements;
+		const s = borner(o.sortie.x, 0, 1), t = tenue(), D = camera.position.z, e = camera.projectionMatrix.elements;
 		const d = Math.max(o.h / (t.part * 2 * TAN), Math.hypot(o.l, o.p * .6) / (t.large * 2 * TAN * ratio()));
 		/* Toujours devant le meuble : s'il devait s'éloigner davantage pour tenir, il rapetisse. */
 		const pres = Math.min(d, D - 1.2);
-		/* Son chemin se compte dans l'image : il vient d'abord droit vers nous, d'un petit saut, puis glisse à sa place. Il ne sort jamais du cadre. */
-		const loin = D - o.lieu.z, avance = 1 - (1 - Math.min(1, s)) ** 2 + Math.max(0, s - 1) * .4, cote = s < 1 ? s * s * (3 - 2 * s) : s;
-		const u = meler((o.lieu.x - camera.position.x) * e[0] / loin - e[8], t.u, cote), v = meler((o.lieu.y - camera.position.y) * e[5] / loin - e[9], t.v, cote);
-		const ici = loin * (pres / loin) ** avance, saut = .3 * o.h * borner(s, 0, 1) * (1 - borner(s, 0, 1));
-		o.tout.position.set(camera.position.x + (u + e[8]) * ici / e[0], camera.position.y + (v + e[9]) * ici / e[5] + saut, D - ici);
+		/* Son chemin se compte dans l'image : il vient d'abord droit vers nous, puis glisse à sa place. Il ne sort jamais du cadre. */
+		const loin = D - o.lieu.z, avance = 1 - (1 - Math.min(1, s)) ** 2, cote = s * s * (3 - 2 * s);
+		const u = meler((o.lieu.x - camera.position.x) * e[0] / loin - e[8], t.u, cote), v = meler((o.lieu.y - camera.position.y) * e[5] / loin - e[9], t.v, cote) - o.chute.x * 2 / taille.h;
+		const ici = loin * (pres / loin) ** avance;
+		o.tout.position.set(camera.position.x + (u + e[8]) * ici / e[0], camera.position.y + (v + e[9]) * ici / e[5], D - ici);
 		o.tout.scale.setScalar(meler(1, pres / d, cote));
 		o.tout.rotation.set(o.pique.x, o.tour.x, 0, 'XYZ');
 		if (o.jumeau) {
@@ -214,15 +219,13 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		if (pris >= 0) reposer(objets[pris]);
 		pris = i;
 		o.sortie.vers = 1;
-		/* Un seul tour, calme, en venant : son dos passe, puis il nous fait face. */
-		if (o.sortie.x < .3) o.tour.x -= 4 * Q;
 		o.tour.vers = -.42;
 		o.pique.vers = o.incline ?? .06;
 		if (etroit || choisie >= 0) regarder(o.rang, borner(o.lieu.x, -borneX(), borneX()));
 		reveil = true;
 	}
 	function reposer(o) {
-		o.sortie.vers = 0;
+		o.sortie.vers = o.chute.vers = 0;
 		/* Le plus court chemin vers sa pose, sans défaire les tours. */
 		o.tour.x -= Math.round((o.tour.x - o.cap) / (4 * Q)) * 4 * Q;
 		o.tour.vers = o.cap;
@@ -237,6 +240,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		o.tour.v = o.tour.v * .5 + (o.tour.vers - o.tour.x) * 30; o.tour.x = o.tour.vers; o.pique.x = o.pique.vers; o.pique.v = 0;
 		reveil = true;
 	}
+	function tirer(dy) { const c = objets[pris].chute; saisie = true; c.v = c.v * .5 + dy * 30; c.x = c.vers = Math.max(0, c.x + dy); reveil = true; }
 	function glisser(dx) {
 		const u = -dx * vue.h.x / taille.h, b = borneX(), x = vue.x.x + u;
 		saisie = true;
@@ -246,11 +250,13 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		reveil = true;
 	}
 	function lacher() {
-		if (!saisie) return;
+		if (!saisie) return false;
 		saisie = false;
+		reveil = true;
+		if (pris >= 0 && objets[pris].chute.x > 0) { const c = objets[pris].chute, assez = c.x + c.v * .12 > 80; c.vers = 0; return assez; }
 		if (pris >= 0) { const o = objets[pris]; o.tour.v = borner(o.tour.v, -14, 14); o.tour.vers = o.tour.x + o.tour.v * .24; o.pique.vers = o.incline ?? .06; }
 		else { vue.x.v = borner(vue.x.v, -16, 16); vue.x.vers = borner(vue.x.x + vue.x.v * .3, -borneX(), borneX()); }
-		reveil = true;
+		return false;
 	}
 
 	/* De petits pas : un ressort reste juste quand une image tarde. */
@@ -262,12 +268,12 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	function vivre(dt, montrer = true) {
 		let bouge = reveil;
 		/* Le doigt s'arrête sans se lever : l'élan se perd. */
-		if (saisie) { const r = pris < 0 ? vue.x : objets[pris].tour; r.v *= Math.exp(-14 * dt); bouge = bouge || Math.abs(r.v) > .01; }
+		if (saisie) { const r = pris < 0 ? vue.x : objets[pris].chute.x > 0 ? objets[pris].chute : objets[pris].tour; r.v *= Math.exp(-14 * dt); bouge = bouge || Math.abs(r.v) > .01; }
 		reveil = false;
 		for (const k in vue) if (!(saisie && k === 'x' && pris < 0)) bouge = avancer(vue[k], dt) || bouge;
 		for (const o of objets) {
 			bouge = avancer(o.sortie, dt) || bouge;
-			if (!(saisie && objets[pris] === o)) { bouge = avancer(o.tour, dt) || bouge; bouge = avancer(o.pique, dt) || bouge; }
+			if (!(saisie && objets[pris] === o)) { bouge = avancer(o.tour, dt) || bouge; bouge = avancer(o.pique, dt) || bouge; bouge = avancer(o.chute, dt) || bouge; }
 			if (o.teinte.x !== o.teinte.vers) {
 				bouge = avancer(o.teinte, dt) || bouge;
 				/* L'écran s'éteint, l'appareil change, l'écran se rallume. */
@@ -289,7 +295,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		camera.layers.set(0);
 		rendu.render(scene, camera);
 		if (!dehors.length) return;
-		brume.material.opacity = .95 * borner(sorti, 0, 1);
+		brume.material.opacity = borner(sorti, 0, 1);
 		brume.position.set(camera.position.x, camera.position.y, camera.position.z - 2);
 		camera.layers.set(2);
 		rendu.render(scene, camera);
@@ -307,12 +313,13 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	const tenu = () => { const o = objets[pris], p = o.tout.position, l = Math.hypot(o.l, o.p); return boiteEcran(p.x, p.y, p.z, l * o.tout.scale.x, o.h * o.tout.scale.x, .1); };
 
 	return {
-		toile, cadrer, regarder, glisser, lacher, tourner, prendre, vivre, montrer: dessiner, place, tenu, etiqueter,
+		toile, cadrer, regarder, glisser, tirer, lacher, tourner, prendre, vivre, montrer: dessiner, place, tenu, etiqueter,
 		get etroit() { return etroit; }, get choisie() { return choisie; }, get pris() { return pris; },
 		viser(x, y) { vue.dx.vers = x * .95; vue.dy.vers = -y * .5; reveil = true; },
 		poser() { if (pris < 0) return; reposer(objets[pris]); pris = -1; saisie = false; regarder(choisie); },
 		colorer(i, hex) { const o = objets[i]; o.attend = hex; o.teinte.x = o.teinte.x < .5 ? o.teinte.x : Math.max(0, 1 - o.teinte.x); o.teinte.vers = 1; reveil = true; },
 		amener(i) { const o = objets[i]; regarder(choisie < 0 ? -1 : o.rang, o.lieu.x); },
-		quitter() { rendu.dispose(); },
+		finesse(k) { part = k; rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * k); reveil = true; },
+		get finesseVue() { return part; },
 	};
 };

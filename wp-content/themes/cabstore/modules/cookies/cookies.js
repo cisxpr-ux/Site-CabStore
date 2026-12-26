@@ -5,7 +5,7 @@ window.CabCookies = (() => {
 	const fenetre = document.getElementById('cookies');
 	const detail = fenetre.querySelector('[data-cookies-detail]');
 	const cases = [...fenetre.querySelectorAll('[role=switch]')];
-	const [refuser, accepter] = fenetre.querySelectorAll('.bicapsule button');
+	const [refuser, accepter] = fenetre.querySelectorAll('.gestes button');
 	const suite = fenetre.querySelector('.cookies__suite');
 	let choix = null;
 	try { choix = JSON.parse(localStorage.getItem(CLE)); } catch { /* Navigation privée : on redemande. */ }

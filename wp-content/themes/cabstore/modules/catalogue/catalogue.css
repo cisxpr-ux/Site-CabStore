@@ -1,12 +1,22 @@
 .catalogue { padding-block: 10px var(--entre); }
 .catalogue__rayons { margin: 22px 0; }
 /* La barre va d'un bord à l'autre de la fenêtre pour cacher les cartes qui passent dessous ; ses capsules restent dans le cadre. */
-.barre-filtres { position: sticky; z-index: 10; top: 60px; display: flex; gap: var(--ecart); margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
-.admin-bar .barre-filtres { top: calc(60px + var(--wp-admin--admin-bar--height, 0px)); }
+.barre-filtres { position: sticky; z-index: 10; top: var(--barre); display: flex; gap: var(--ecart); margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
+.admin-bar .barre-filtres { top: calc(var(--barre) + var(--wp-admin--admin-bar--height, 0px)); }
 /* Une capsule : le nom de la question, puis la réponse. Répondue, elle passe au violet clair. */
 .capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 12px 0 14px; border-radius: var(--capsule); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
-.capsule-filtre.est-pris, .capsule-filtre[aria-expanded=true] { background: var(--choisi); }
+.capsule-filtre:is(.est-pris, [aria-expanded=true], [aria-pressed=true]) { background: var(--choisi); }
 .capsule-filtre strong:empty { display: none; }
+/* Répondue, une capsule montre sa croix à la place de son chevron ; « En stock », allumée, montre la sienne. */
+.capsule-filtre [data-vide], .capsule-filtre.est-pris:has([data-vide]) > .icone, .capsule-filtre[aria-pressed=false] .icone, .bande-filtres .capsule-filtre:disabled { display: none; }
+.capsule-filtre.est-pris [data-vide] { display: grid; place-items: center; width: 28px; height: 42px; margin-right: -8px; }
+.capsule-filtre[aria-pressed=false] { padding-right: 14px; }
+.question__chercher { margin: 4px 8px 6px; background: var(--fond); }
+.question__chercher input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
+.question__chercher input::-webkit-search-cancel-button { display: none; }
+/* Rien trouvé : de quoi repartir. */
+.pistes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ecart); }
+.pistes .capsule-filtre { padding-right: 14px; background: var(--fond); }
 .capsule-filtre .icone { width: 16px; height: 16px; }
 .capsule-filtre__mot { display: none; }
 .capsule-filtre--tout, .capsule-filtre--vider { min-width: 42px; padding: 0 11px; }
@@ -38,15 +48,17 @@
 .panneau .question summary { display: none; }
 /* Une ligne de choix. */
 .option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: var(--rayon-petit); text-align: left; white-space: nowrap; transition: background-color .2s; }
-.option:is([aria-pressed=true], [aria-selected=true]) { background: var(--choisi); }
+.option[aria-selected=true] { background: var(--choisi); }
 .option:disabled { opacity: .4; }
 .option__nom { flex: 1; min-width: 0; }
 /* Une pointe de noir dans la teinte : même le blanc se voit sur la carte, sans contour. */
 .option__teinte { flex: none; width: 20px; height: 20px; margin-inline: 2px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); }
-.option__case { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--rayon-fin); background: var(--touche); }
+/* Qui l'a : quatre colonnes fixes, trois photos puis ce qu'il reste. D'une ligne à l'autre, tout tombe au même endroit, à la même taille. */
+.option__qui { flex: none; display: grid; grid-template-columns: repeat(3, 24px) 20px; align-items: center; column-gap: 6px; height: 28px; color: var(--doux); font-size: 12px; font-variant-numeric: tabular-nums; }
+.option__qui img { width: 24px; height: 28px; object-fit: contain; }
+.option__qui b { grid-column: 4; }
 .option .icone { width: 14px; height: 14px; stroke-width: 2.4; opacity: 0; }
-.option:is([aria-pressed=true], [aria-selected=true]) .icone { opacity: 1; }
-.option[aria-pressed=true] .option__case { background: var(--violet); color: var(--carte); }
+.option[aria-selected=true] .icone { opacity: 1; }
 .option[aria-selected=true] .icone { color: var(--violet); }
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
@@ -54,8 +66,7 @@
 @media (min-width: 861px) {
 	.catalogue { padding-top: 22px; }
 	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
-	.barre-filtres { top: 68px; margin-block: 24px 12px; }
-	.admin-bar .barre-filtres { top: calc(68px + var(--wp-admin--admin-bar--height, 0px)); }
+	.barre-filtres { margin-block: 24px 12px; }
 	.capsule-filtre__mot { display: inline; }
 	.capsule-filtre--tout { padding-right: 14px; }
 	.capsule-filtre--vider { display: flex; }

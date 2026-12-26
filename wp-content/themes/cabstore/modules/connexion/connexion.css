@@ -1,0 +1,42 @@
+/* La page de connexion : le logo, une carte, deux liens. Puis les champs que Mon compte emploie aussi. */
+body.connexion { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; min-height: 100dvh; padding: 0 16px; }
+.connexion__haut { display: grid; place-items: center; height: 84px; }
+.connexion__carte { align-self: start; display: grid; gap: 20px; width: 100%; max-width: 440px; min-width: 0; grid-template-columns: minmax(0, 1fr); padding: 24px 20px; border-radius: var(--rayon-grand); background: var(--carte); }
+.connexion__tete .doux { margin-top: 6px; }
+.connexion__adresse { color: var(--texte); overflow-wrap: anywhere; }
+.connexion__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.connexion__carte .bouton { min-height: 48px; }
+.connexion__tiers { display: grid; gap: 10px; }
+.connexion__ou { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-block: -6px; }
+.connexion__ou::before, .connexion__ou::after { content: ""; height: 1px; background: var(--touche); }
+.connexion__suites { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin-block: -8px -12px; font-size: 14px; }
+.connexion__suites .lien { color: var(--doux); font-weight: 400; }
+.connexion__erreur, .connexion__mot { padding: 12px 14px; border-radius: var(--rayon-petit); background: var(--alerte-fond); color: var(--alerte); font-size: 14px; }
+.connexion__mot { background: var(--touche); color: var(--texte); }
+.connexion__note a { color: var(--texte); }
+.connexion__bas { display: flex; gap: 24px; padding: 24px 0; }
+.connexion__bas a { padding: 8px 0; }
+
+/* Les boutons de Google et d'Apple suivent leurs règles à eux : couleurs, logo et phrase ne se changent pas ; seul l'arrondi est le nôtre.
+   Le logo d'Apple a la hauteur du bouton : ses marges sont dans son dessin. */
+.tiers { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: 100%; height: 44px; border-radius: var(--capsule); font: 500 17px/1 var(--courant); white-space: nowrap; }
+.tiers svg { width: 44px; height: 44px; }
+.tiers--google { background: #f2f2f2; color: #1f1f1f; }
+.tiers--apple { background: #000; color: #fff; }
+
+/* Les champs partagés. */
+.champs-deux { display: grid; gap: 16px 12px; }
+.champ-mdp { position: relative; }
+.champ-mdp .saisie { padding-right: 52px; }
+.champ-mdp button { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 48px; height: 48px; color: var(--doux); }
+.champ-mdp [aria-pressed=false] .oeil__barre { display: none; }
+.champ-code { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .12em; text-align: center; }
+.reglages { display: grid; gap: 10px; }
+.reglage { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; font-size: 14px; line-height: 1.4; }
+
+@media (max-width: 350px) { .tiers { grid-template-columns: 44px 1fr 8px; } }
+@media (min-width: 861px) {
+	.connexion__haut { height: 112px; }
+	.connexion__carte { gap: 24px; padding: 32px; }
+	.champs-deux { grid-template-columns: 1fr 1fr; }
+}

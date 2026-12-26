@@ -21,25 +21,43 @@
 .est-vivante .etagere__planche a > :not(.cache) { visibility: hidden; }
 .est-prise .etagere__meuble { pointer-events: none; }
 
-.etagere__prise { position: absolute; inset: auto 0 20px; display: grid; justify-items: center; gap: 12px; outline: 0; animation: etagere-dit .5s .12s var(--elan) backwards; }
+.etagere__prise { position: absolute; inset: auto 0 12px; display: grid; justify-items: center; gap: 8px; padding-inline: var(--marge); outline: 0; animation: etagere-dit .35s .1s var(--elan) backwards; }
 .etagere__prise:focus-visible { background-image: none; text-decoration: none; }
-.etagere__nom { font-size: 20px; white-space: nowrap; }
-.etagere__couleurs { display: flex; gap: 4px; }
+.etagere__nom { font-size: 20px; line-height: 24px; white-space: nowrap; }
+.etagere__etat { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.etagere__prix { display: flex; align-items: center; gap: 10px; height: 32px; }
+.etagere__prix .prix-etiquette { --h: 32px; font-size: 17px; }
+/* La même hauteur, une couleur ou quatre : rien ne bouge d'un objet à l'autre. */
+.etagere__couleurs { display: flex; gap: 4px; height: 40px; }
 .etagere__couleurs button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
 .etagere__couleurs button::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--teinte-point); transition: scale .3s var(--elan); }
 .etagere__couleurs [aria-pressed=true]::before { scale: 1.45; }
-.etagere__gestes { display: flex; align-items: center; gap: 12px; }
-.etagere__gestes .bouton { min-width: 132px; }
-.etagere__croix { position: absolute; top: 0; right: 8px; }
-@keyframes etagere-dit { from { opacity: 0; transform: translateY(10px); } }
+.etagere__gestes { display: grid; grid-template-columns: 40px minmax(0, 220px) 40px; justify-content: center; align-items: center; gap: 12px; width: 100%; }
+.etagere__gestes > form { grid-area: 1 / 2; }
+.etagere__gestes [data-pas="-1"] { grid-area: 1 / 1; }
+.etagere__gestes [data-pas="1"] { grid-area: 1 / 3; }
+/* L'objet tenu : sous le doigt, la page ne défile pas ; à côté, elle défile. */
+.etagere__poignee { position: absolute; top: 0; left: 0; touch-action: none; }
+.etagere__indice { position: absolute; top: 12px; inset-inline: 56px; font-size: 13px; line-height: 20px; text-align: center; white-space: nowrap; pointer-events: none; animation: etagere-dit .35s .1s backwards; }
+/* Sa place de côté vient du panier de la barre (etagere.js). */
+.etagere__croix { position: absolute; top: 0; }
+@keyframes etagere-dit { from { opacity: 0; } }
+
+.etagere-credits { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 12px 24px; font-size: 15px; line-height: 22px; }
+.etagere-credits dd { margin: 0; }
 
 @media (max-width: 699px) { .etagere__rayons [data-planche="-1"] { display: none; } }
 @media (min-width: 700px) {
 	.etagere__rayons { justify-content: center; gap: 32px; }
 	.etagere__scene { height: clamp(560px, 84svh, 860px); }
-	.etagere__prise { inset: 0 auto 0 58%; align-content: center; justify-items: start; gap: 18px; width: min(36%, 420px); }
-	.etagere__nom { font-size: 36px; }
+	.etagere__prise { inset: 0 auto 0 56%; align-content: center; justify-items: start; gap: 12px; width: min(38%, 440px); padding: 0; }
+	.etagere__nom { font-size: 36px; line-height: 40px; }
+	.etagere__etat { font-size: 15px; }
 	.etagere__couleurs { margin-left: -9px; }
-	.etagere__gestes { margin-top: 10px; }
-	.etagere__croix { top: 8px; right: max(16px, calc(50% - var(--large) / 2)); }
+	/* L'achat d'abord, au bord des textes ; les flèches ensuite. */
+	.etagere__gestes { grid-template-columns: 240px 40px 40px; justify-content: start; margin-top: 8px; }
+	.etagere__gestes > form { grid-area: 1 / 1; }
+	.etagere__gestes [data-pas="-1"] { grid-area: 1 / 2; }
+	.etagere__croix { top: 8px; }
+	.etagere__indice { top: 20px; }
 }

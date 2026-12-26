@@ -169,7 +169,7 @@ document.querySelectorAll('[data-parcours]').forEach((boite) => {
 			champ(nom === 'contact' ? 'Votre message' : reponses.Appareil === 'Autre' ? 'Décrivez votre produit' : 'Une précision ?', { balise: 'textarea', name: 'message', required: nom === 'contact' || reponses.Appareil === 'Autre', maxLength: 3000 }, true),
 			parcours.photos && photos(),
 			creer('input', { className: 'parcours__piege', name: 'site', tabIndex: -1, autocomplete: 'off', ariaHidden: 'true' }),
-			creer('p', { className: 'doux petit large' }, 'Vos coordonnées servent seulement à vous répondre. ', creer('a', { className: 'parcours__savoir', href: confidentialite, textContent: 'En savoir plus' })),
+			creer('p', { className: 'doux petit large' }, 'On vous écrit par WhatsApp, SMS ou e-mail, seulement pour cette demande. ', creer('a', { className: 'parcours__savoir', href: confidentialite, textContent: 'En savoir plus' })),
 			erreur, bouton);
 		form.addEventListener('submit', async (ev) => {
 			ev.preventDefault();

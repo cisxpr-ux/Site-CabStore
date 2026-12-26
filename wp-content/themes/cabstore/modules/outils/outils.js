@@ -37,10 +37,10 @@ function touches(groupe, changer) {
 	return { groupe, lues, poser };
 }
 
-/* Reprise et Devis : un modèle qu'on fait passer, des réponses, un prix. */
+/* Reprise et Devis : un modèle, des réponses, un prix. */
+const poserModele = {};
 function chiffrer(carte, outil) {
 	const modeles = DONNEES[outil];
-	const ecran = carte.querySelector('.outil__ecran');
 	const image = carte.querySelector('[data-image]');
 	const prix = carte.querySelector('[data-prix]');
 	const groupes = Object.fromEntries([...carte.querySelectorAll('.outil__touches')].map((g) => [g.dataset.cle, touches(g, () => calculer())]));
@@ -56,18 +56,16 @@ function chiffrer(carte, outil) {
 			deja.capacite = capacite;
 		} else {
 			const pannes = groupes.pannes.lues(), montants = pannes.map((p) => m.prix[p.toLowerCase()]);
-			afficher(prix, montants.every(Boolean) ? montants.reduce((s, n) => s + n, 0) : 0, pannes.length ? 'Sur devis' : 'Touchez la panne');
+			afficher(prix, montants.every(Boolean) ? montants.reduce((s, n) => s + n, 0) : 0, pannes.length ? 'Sur devis' : '—');
 			deja.reparations = pannes.join(',');
 		}
 		carte.querySelector('[data-suite]').href = versParcours(outil, deja);
 	}
-	function montrer(n, sens = 0) {
-		rang = (n + modeles.length) % modeles.length;
+	function montrer(n) {
+		rang = n;
 		const m = modeles[rang];
 		carte.querySelector('[data-nom]').textContent = m.nom;
 		image.src = m.image;
-		ecran.classList.remove('est-change');
-		if (sens) { ecran.style.setProperty('--sens', sens); ecran.offsetWidth; ecran.classList.add('est-change'); }
 		if (outil === 'reprise') {
 			const { groupe, lues, poser } = groupes.capacite, avant = lues()[0];
 			const capacites = Object.keys(m.prix).map((c) => c.replace(' go', ' Go').replace(' to', ' To'));
@@ -76,7 +74,8 @@ function chiffrer(carte, outil) {
 		}
 		calculer();
 	}
-	carte.addEventListener('click', (e) => { const pas = e.target.closest('[data-pas]'); if (pas) montrer(rang + Number(pas.dataset.pas), Number(pas.dataset.pas)); });
+	/* La liste rend le modèle choisi à la carte ; un modèle sans tarif ici continue dans le parcours. */
+	(poserModele[outil] ??= []).push((nom) => { const n = modeles.findIndex((m) => m.nom === nom); if (n >= 0) montrer(n); return n >= 0; });
 	/* La première carte s'ouvre déjà remplie : un écran intact, une panne d'écran. */
 	if (outil === 'reprise') groupes.ecran.poser(['1']); else groupes.pannes.poser(['Écran']);
 	montrer(0);
@@ -101,7 +100,7 @@ function guider(carte) {
 		trouve.querySelector('[data-image]').src = t.image;
 		trouve.querySelector('[data-nom]').textContent = t.nom;
 		trouve.querySelector('[data-mots]').textContent = t.mots;
-		trouve.querySelector('[data-prix]').textContent = `${t.prix} €`;
+		carte.querySelector('[data-prix]').textContent = `${t.prix} €`;
 	}
 	budget.min = Math.ceil(telephones[0].prix / 10) * 10;
 	budget.max = Math.ceil(telephones.at(-1).prix / 10) * 10;
@@ -129,7 +128,7 @@ document.querySelectorAll('.outil').forEach((carte) => {
 		const prix = tarifs[outil][nom.toLowerCase()];
 		return creer('a', { className: 'modele-ligne', href: versParcours(outil, choix) }, creer('strong', { textContent: nom }), creer('span', { className: prix ? (outil === 'reprise' ? 'est-prix' : '') : 'doux petit', textContent: DIRE[outil][prix ? 0 : 1](prix) }));
 	};
-	let autre;
+	let autre, ouvert;
 
 	function trier() {
 		const mots = champ.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -147,6 +146,7 @@ document.querySelectorAll('.outil').forEach((carte) => {
 		const bouton = e.target.closest('[data-modeles]');
 		if (!bouton) return;
 		const outil = bouton.dataset.modeles;
+		ouvert = outil;
 		autre = creer('div', { className: 'colle' }, ligne(outil, 'Un autre appareil'));
 		corps.replaceChildren(...Object.entries(modeles).flatMap(([appareil, marques]) => Object.entries(marques).filter(([, liste]) => liste.length).map(([marque, liste]) => {
 			const groupe = creer('section', {}, creer('h3', { className: 'apercu__titre', textContent: `${marque} · ${appareil}` }), creer('div', { className: 'colle' }, ...liste.map((modele) => ligne(outil, modele, { appareil, marque, modele }))));
@@ -157,6 +157,12 @@ document.querySelectorAll('.outil').forEach((carte) => {
 		trier();
 		tiroir.showModal();
 		corps.scrollTop = 0;
+	});
+	corps.addEventListener('click', (e) => {
+		const nom = e.target.closest('section .modele-ligne')?.firstChild.textContent;
+		if (!nom || !poserModele[ouvert]?.map((poser) => poser(nom)).some(Boolean)) return;
+		e.preventDefault();
+		tiroir.close();
 	});
 	champ.addEventListener('input', () => { trier(); corps.scrollTop = 0; });
 	champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') corps.querySelector('section:not([hidden]) a:not([hidden])')?.click(); });

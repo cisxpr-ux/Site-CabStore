@@ -1,139 +1,74 @@
 /*
- * Le héros vit de trois choses, mêlées à chaque image : un objet flotte à sa place ; l'écran l'aspire puis le relâche vers nous ;
- * le défilement le descend, en ligne droite, dans la vignette de son rayon. Arrivé, il s'efface et la vignette montre la même image.
- * L'ordinateur en 3D se charge une fois la page montrée ; tant qu'il n'est pas là, son image tient la place. Rien ne tourne hors de l'écran.
+ * Au repos rien ne tourne ici : les objets flottent en CSS, l'ordinateur est une image. Le défilement réveille une boucle,
+ * qui s'arrête dès que tout est posé. Elle n'écrit que transform et ne mesure rien : les places se lisent une fois, quand la page change de taille.
+ * Un objet va de l'écran à sa carte selon le défilement, dans les deux sens. Arrivé, il s'efface et la carte montre la même image, à la même taille.
  */
 document.querySelectorAll('[data-heros]').forEach((heros) => {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	const boite = heros.querySelector('.heros__ordinateur');
-	const vignettes = [...document.querySelectorAll('main .vues .vue__case, #contenu .vues .vue__case')];
-	const objets = [...heros.querySelectorAll('.heros__objets i')].map((el, i) => ({
-		el, i, nom: el.dataset.nom, image: el.querySelector('img'), but: vignettes[i]?.firstElementChild,
-		angle: parseFloat(getComputedStyle(el).getPropertyValue('--angle')) || 0, debut: Infinity, tenue: 0, arrive: null,
-	}));
-	const ASPIRE = .6, SORT = 1.25, TENUE = .5;
+	const cartes = [...document.querySelectorAll('.defile__rayons .vue__case')];
+	const objets = [...heros.querySelectorAll('.heros__objets i')].map((el, i) => ({ el, i, but: cartes[i]?.firstElementChild, e: Number(getComputedStyle(el).getPropertyValue('--e')), flotte: el.firstElementChild.getAnimations()[0], ecart: 0, k: 0, arrive: null, sorti: false }));
 	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 	const doux = (k) => k * k * (3 - 2 * k);
 	const meler = (a, b, k) => a + (b - a) * k;
-	const vise = { x: 0, y: 0, vx: 0, vy: 0 };
-	let scene = null, ecran = null, visible = false, image = 0, avant = 0, t = 0, vitre = null, prochain = Infinity, tour = -1, nomme = true;
+	let visible = false, image = 0, avant = 0, course = 1;
 
 	function mesurer() {
-		const haut = heros.getBoundingClientRect();
-		vignettes.slice(0, objets.length).forEach((v) => v.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }));
+		course = innerHeight * .5;
+		const haut = heros.getBoundingClientRect(), x = boite.offsetLeft - boite.offsetWidth / 2, y = boite.offsetTop - boite.offsetHeight / 2;
 		objets.forEach((o) => {
-			o.x = o.el.offsetLeft + o.el.offsetWidth / 2;
-			o.y = o.el.offsetTop + o.el.offsetHeight / 2;
-			o.t = o.el.offsetWidth;
 			if (!o.but) return;
+			o.cote = o.el.offsetWidth;
+			o.x = x + o.el.offsetLeft + o.cote / 2;
+			o.y = y + o.el.offsetTop + o.cote / 2;
 			const b = o.but.getBoundingClientRect();
-			o.fin = { x: b.left - haut.left + b.width / 2, y: b.top - haut.top + b.height / 2, t: Math.min(b.width, b.height) };
-			/* Il est posé quand sa vignette passe aux six dixièmes de l'écran. */
-			o.course = borner(b.top + scrollY + b.height / 2 - innerHeight * .6, 220, haut.height * .86);
+			o.fin = { x: b.left - haut.left + b.width / 2, y: b.top - haut.top + b.height / 2, e: Math.min(b.width, b.height) / o.cote };
 		});
+		if (visible) reveiller(); else objets.forEach(rejoindre);
 	}
 
-	/* De 0, dans l'écran, à 1, à sa place ; et sa taille, qui passe tout près de nous en sortant. */
-	function sortir(o) {
-		const s = t - o.debut;
-		if (s < 0 || !vitre) return { k: 1, taille: 1, voir: 1, pres: 0 };
-		if (s < ASPIRE) { const k = (s / ASPIRE) ** 2.4; return { k: 1 - k, taille: meler(1, .08, k), voir: borner((1 - k) * 8), pres: 0 }; }
-		const attend = s - ASPIRE - o.tenue;
-		if (attend < 0) return { k: 0, taille: .05, voir: 0, pres: 0 };
-		const k = borner(attend / SORT);
-		if (k === 1) o.debut = Infinity;
-		const dedans = vitre.h * ecran.PART / o.t;
-		const pres = Math.max(1.5, dedans * 1.12);
-		const taille = k < .42 ? meler(dedans, pres, Math.sin(k / .42 * Math.PI / 2)) : meler(pres, 1, 1 - (1 - (k - .42) / .58) ** 3);
-		return { k: 1 - (1 - borner((k - .12) / .88)) ** 3 * (1 + 1.2 * borner((k - .12) / .88)), taille, voir: 1, pres: Math.sin(Math.PI * k) };
-	}
+	/* De 0, dans l'écran, à 1, dans sa carte. Ils partent l'un après l'autre et arrivent ensemble, à une demi-fenêtre de défilement. */
+	const chemin = (o) => { const depart = .3 * o.i / objets.length; return borner((scrollY / course - depart) / (1 - depart)); };
 	function poser(o) {
-		const d = o.fin ? doux(borner(scrollY / o.course)) : 0;
-		const arrive = d === 1;
-		if (arrive !== o.arrive) { o.arrive = arrive; o.el.style.visibility = arrive ? 'hidden' : ''; o.but?.classList.toggle('est-attendu', !arrive); }
+		if (!o.fin) return;
+		const arrive = o.k === 1;
+		if (arrive !== o.arrive) { o.arrive = arrive; o.el.style.visibility = arrive ? 'hidden' : ''; o.but.classList.toggle('est-attendu', !arrive); }
+		/* Le flottement s'arrête où il en est ; le trajet efface ce décalage, et au retour il reprend de là. */
+		if (o.k > 0 !== o.sorti) {
+			o.sorti = o.k > 0;
+			if (o.sorti) { o.flotte?.pause(); o.ecart = parseFloat(getComputedStyle(o.el.firstElementChild).translate.split(' ')[1]) / 100 * o.cote || 0; } else o.flotte?.play();
+		}
 		if (arrive) return;
-		const s = sortir(o);
-		/* Dès qu'on défile, celui qui était dans l'écran rejoint les autres. */
-		const hate = borner(d * 4);
-		const k = meler(s.k, 1, hate), taille = meler(s.taille, 1, hate), voir = meler(s.voir, 1, hate), pres = s.pres * (1 - hate);
-		const profond = o.t / 190;
-		const libre = (1 - d) * k;
-		let x = o.x + (Math.sin(t * .5 + o.i * 1.7) * 5 - vise.x * 26 * profond) * libre;
-		let y = o.y + (Math.sin(t * .8 + o.i * 2.3) * 9 - vise.y * 16 * profond) * libre;
-		if (k < 1) { x = meler(vitre.x, x, k); y = meler(vitre.y, y, k) + pres * vitre.h * .12; }
-		let grand = taille;
-		if (d) { x = meler(x, o.fin.x, d); y = meler(y, o.fin.y, d); grand = meler(taille, o.fin.t / o.t, d); }
-		const tourne = (o.angle + Math.sin(t * .6 + o.i) * 2.5) * (1 - d) * k;
-		o.el.style.transform = `translate3d(${(x - o.x).toFixed(1)}px, ${(y - o.y).toFixed(1)}px, 0) rotate(${tourne.toFixed(2)}deg) scale(${grand.toFixed(4)})`;
-		o.el.style.opacity = voir;
-		o.el.style.zIndex = pres ? 2 : '';
+		const k = doux(o.k), e = meler(o.e, o.fin.e, k);
+		const x = (o.fin.x - o.x) * k;
+		const y = (o.fin.y - o.y) * k - (o.sorti ? o.ecart * e * k : 0);
+		o.el.style.transform = `translate3d(${(x / o.e).toFixed(2)}px, ${(y / o.e).toFixed(2)}px, 0) scale(${(e / o.e).toFixed(4)})`;
 	}
-
-	/* L'écran : tout sort d'abord, l'un après l'autre ; puis, un rayon à la fois, son nom paraît et son objet replonge et ressort. */
-	function diriger() {
-		if (scrollY > 40) { prochain = Math.max(prochain, t + .8); return; }
-		if (t < prochain) return;
-		if (tour < 0) {
-			objets.forEach((o, i) => { o.debut = t + i * .06; o.tenue = .3 + i * .17; });
-			prochain = t + ASPIRE + .3 + objets.length * .23 + SORT + .5;
-		} else {
-			const o = objets[tour % objets.length];
-			o.debut = t; o.tenue = TENUE; nomme = false;
-			prochain = t + 4.2;
-		}
-		tour += 1;
-	}
+	const rejoindre = (o) => { o.k = chemin(o); poser(o); };
 	function battre(maintenant) {
-		const dt = borner((maintenant - avant) / 1000, 0, .05);
+		const dt = borner((maintenant - avant) / 1000, .001, .05);
 		avant = maintenant;
-		t += dt;
-		const k = 1 - Math.exp(-5 * dt);
-		vise.x += (vise.vx - vise.x) * k;
-		vise.y += (vise.vy - vise.y) * k;
-		if (scene) {
-			diriger();
-			/* Dès qu'on défile, l'objet est dehors : l'écran ne le montre plus. */
-			const dedans = scrollY > 20 ? null : objets.find((o) => { const s = t - o.debut - ASPIRE; return s >= 0 && s < o.tenue && o.tenue - s <= TENUE; });
-			if (dedans && !nomme) { ecran.montrer(dedans.i, t); nomme = true; }
-			ecran.sortir(dedans?.i ?? 0, dedans ? 1 - (dedans.tenue - (t - dedans.debut - ASPIRE)) / TENUE : 0);
-			scene.vivre(dt, t);
-			const v = scene.vitre();
-			vitre = { x: boite.offsetLeft - boite.offsetWidth / 2 + v.x, y: boite.offsetTop - boite.offsetHeight / 2 + v.y, h: v.h };
-		}
+		let bouge = false;
+		objets.forEach((o) => {
+			const but = chemin(o);
+			o.k = Math.abs(but - o.k) < .002 ? but : meler(but, o.k, Math.exp(-18 * dt));
+			if (o.k !== but) bouge = true;
+		});
 		objets.forEach(poser);
-		image = visible ? requestAnimationFrame(battre) : 0;
+		image = bouge && visible ? requestAnimationFrame(battre) : 0;
+	}
+	function reveiller() {
+		if (image || !visible) return;
+		avant = performance.now() - 16;
+		image = requestAnimationFrame(battre);
 	}
 
-	/* Une pièce après l'autre : chacune se sert de la précédente. */
-	async function animer() {
-		for (const src of JSON.parse(heros.dataset.pieces)) await CabApporter(src);
-		await document.fonts.ready;
-		ecran = CabEcran(objets, boite);
-		scene = CabOrdinateur(ecran);
-		if (!scene) return;
-		boite.append(scene.toile);
-		scene.cadrer();
-		/* La première image prépare les matières, la seconde les montre : on ne voit que celle-là. */
-		scene.vivre(.1, 0); scene.vivre(.1, 0);
-		new ResizeObserver(() => scene.cadrer()).observe(boite);
-		scene.toile.addEventListener('webglcontextlost', () => { scene = null; vitre = null; boite.classList.remove('est-vivant'); });
-		requestAnimationFrame(() => { boite.classList.add('est-vivant'); prochain = t + .7; });
-	}
-
-	heros.addEventListener('pointermove', (e) => {
-		if (e.pointerType !== 'mouse') return;
-		const r = heros.getBoundingClientRect();
-		vise.vx = ((e.clientX - r.left) / r.width - .5) * 2;
-		vise.vy = ((e.clientY - r.top) / r.height - .5) * 2;
-		scene?.viser(vise.vx, vise.vy);
-	});
-	new ResizeObserver(() => { mesurer(); objets.forEach(poser); }).observe(document.body);
+	addEventListener('scroll', reveiller, { passive: true });
+	/* Les images des cartes sont prêtes avant l'arrivée. */
+	cartes.slice(0, objets.length).forEach((c) => c.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }));
+	new ResizeObserver(mesurer).observe(document.body);
 	new IntersectionObserver(([vu]) => {
 		visible = vu.isIntersecting;
-		objets.forEach(poser);
-		if (visible && !image) { avant = performance.now(); image = requestAnimationFrame(battre); }
+		if (visible) reveiller(); else objets.forEach(rejoindre);
 	}).observe(heros);
-	const quand = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
-	const pret = () => quand(() => animer().catch(() => {}), { timeout: 1500 });
-	if (document.readyState === 'complete') pret(); else addEventListener('load', pret, { once: true });
 });

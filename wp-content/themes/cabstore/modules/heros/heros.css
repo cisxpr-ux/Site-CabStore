@@ -1,46 +1,36 @@
-/* Le héros. Les objets passent par-dessus la suite de la page quand ils descendent dans leur vignette. */
-.heros { position: relative; z-index: 1; height: clamp(500px, calc(100svh - 190px), 600px); background: var(--carte); overflow-x: clip; }
-.heros__ordinateur { position: absolute; top: 45%; left: 50%; width: min(420px, 108vw); aspect-ratio: 1.320; translate: -50% -50%; }
-.heros__ordinateur > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.heros__ordinateur img { transition: opacity .3s; }
-.heros__ordinateur canvas { opacity: 0; transition: opacity .3s; }
-.heros__ordinateur.est-vivant canvas { opacity: 1; }
-.heros__ordinateur.est-vivant img { opacity: 0; transition-delay: .2s; }
-/* La place d'un objet : son centre, en part du héros, et sa taille. Au téléphone d'abord. */
-.heros__objets { position: absolute; inset: 0; pointer-events: none; }
-.heros__objets i { position: absolute; top: calc(var(--y) * 1%); left: calc(var(--x) * 1%); width: var(--t); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2); transform: rotate(var(--angle, 0deg)); will-change: transform; }
-.heros__objets :is(img, svg) { width: 100%; height: 100%; object-fit: contain; animation: etage .8s var(--elan) backwards; }
-.heros__objets :nth-child(1) { --x: 13; --y: 13; --t: 92px; --angle: -10deg; }
-.heros__objets :nth-child(2) { --x: 41; --y: 9; --t: 84px; --angle: 6deg; }
-.heros__objets :nth-child(3) { --x: 87; --y: 12; --t: 96px; --angle: 9deg; }
-.heros__objets :nth-child(4) { --x: 90; --y: 65; --t: 88px; --angle: 5deg; }
-.heros__objets :nth-child(5) { --x: 10; --y: 63; --t: 78px; --angle: -8deg; }
-.heros__objets :nth-child(6) { --x: 38; --y: 74; --t: 82px; --angle: 7deg; }
-.heros__objets :nth-child(7) { --x: 66; --y: 76; --t: 72px; --angle: -12deg; }
-.heros__objets :nth-child(8) { --x: 64; --y: 10; --t: 66px; --angle: -6deg; }
+/* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Les objets passent par-dessus la suite de la page quand ils rejoignent leur carte. */
+.heros { --haut: calc(36px + var(--barre)); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
+/* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
+.heros::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
+/* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. */
+.heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 84px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
+.heros__ordinateur > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* La place d'un objet dans l'écran : son centre, en part de l'ordinateur ; --e, sa taille; les plus loin sont les plus petits.
+   Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
+.heros__objets i { --cote: calc(var(--l) * .2); position: absolute; top: calc(var(--y) * 1%); left: calc(var(--x) * 1%); width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2); scale: var(--e); will-change: transform; }
+.heros__objets { position: absolute; inset: 0; }
+.heros__objets :is(img, svg) { width: 100%; height: 100%; object-fit: contain; animation: flotte var(--duree) var(--retard) ease-in-out infinite alternate; }
+@keyframes flotte { from { translate: 0 -4%; } to { translate: 0 4%; } }
+.heros__objets :nth-child(1) { --x: 38.5; --y: 30; --e: .68; --duree: 4.4s; --retard: -1s; }
+.heros__objets :nth-child(2) { --x: 45; --y: 47; --e: .86; --duree: 5.2s; --retard: -3s; }
+.heros__objets :nth-child(3) { --x: 53; --y: 25; --e: .56; --duree: 4.8s; --retard: -2s; }
+.heros__objets :nth-child(4) { --x: 59; --y: 44; --e: .6; --duree: 5.4s; --retard: -0.5s; }
+.heros__objets :nth-child(5) { --x: 67.5; --y: 24; --e: .46; --duree: 6s; --retard: -4s; }
+.heros__objets :nth-child(6) { --x: 70.5; --y: 50; --e: .56; --duree: 4.6s; --retard: -2.5s; }
+.heros__objets :nth-child(7) { --x: 80; --y: 27; --e: .4; --duree: 6.4s; --retard: -1.5s; }
+.heros__objets :nth-child(8) { --x: 81.5; --y: 46.5; --e: .5; --duree: 5.8s; --retard: -3.5s; }
 /* Le titre en bas à gauche, l'action au bout de la même ligne. Au téléphone, l'action se dit en un mot. */
-.heros__dit { position: relative; z-index: 3; display: flex; align-items: end; justify-content: space-between; gap: 10px; height: 100%; padding-bottom: 28px; pointer-events: none; }
-.heros__dit h1 { font-size: clamp(40px, 13.500vw, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
+.heros__dit { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 10px; height: 100%; padding-bottom: 28px; pointer-events: none; }
+.heros__dit h1 { font-size: clamp(36px, 17vw - 14px, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
 .heros__dit a { flex: none; margin-bottom: 5px; pointer-events: auto; }
 .heros__long { position: absolute; clip-path: inset(50%); }
-/* Tant qu'un objet n'est pas arrivé, sa vignette l'attend. */
+/* Tant qu'un objet n'est pas arrivé, sa carte l'attend. */
 .est-attendu { visibility: hidden; }
 
 @media (min-width: 861px) {
-	.heros { height: clamp(540px, calc(100svh - 170px), 740px); }
-	.heros__ordinateur { top: 47%; left: 61%; width: min(57vw, 116svh, 800px); }
-	/* À 1440 et plus, les tailles écrites ; en dessous, elles suivent la largeur. */
-	.heros__objets { --pas: min(1px, 100vw / 1440); }
-	.heros__objets :nth-child(1) { --x: 8; --y: 40; --t: calc(176 * var(--pas)); }
-	.heros__objets :nth-child(2) { --x: 21; --y: 17; --t: calc(190 * var(--pas)); }
-	.heros__objets :nth-child(3) { --x: 20; --y: 62; --t: calc(170 * var(--pas)); }
-	.heros__objets :nth-child(4) { --x: 34; --y: 57; --t: calc(190 * var(--pas)); }
-	.heros__objets :nth-child(5) { --x: 38.5; --y: 17; --t: calc(124 * var(--pas)); }
-	.heros__objets :nth-child(6) { --x: 90; --y: 20; --t: calc(158 * var(--pas)); }
-	.heros__objets :nth-child(7) { --x: 93; --y: 60; --t: calc(140 * var(--pas)); }
-	.heros__objets :nth-child(8) { --x: 78; --y: 6; --t: calc(104 * var(--pas)); }
+	.heros__ordinateur { --l: min(60vw, (var(--h) - 60px) * 1.250, 960px); top: calc((var(--h) - 24px) / 2); left: 60%; }
 	.heros__dit { padding-bottom: 40px; }
-	.heros__dit h1 { font-size: clamp(58px, 6.900vw, 112px); }
+	.heros__dit h1 { font-size: clamp(58px, min(6.900vw, var(--h) * .13), 112px); }
 	.heros__dit a { margin-bottom: 14px; }
 	.heros__court { display: none; }
 	.heros__long { position: static; clip-path: none; }

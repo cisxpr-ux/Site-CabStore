@@ -25,6 +25,9 @@
 	--dessin-clair: #cdbcf3;
 	--dessin-violet: #8a63d6;
 	--dessin-chaud: #f0603f;
+	/* La case d'un dessin, au repos puis choisie. */
+	--dessin-case: #e6e6ec;
+	--dessin-prise: #d9cbf7;
 	/* La boîte du panier (modules/emballage) : violette dehors, crème dedans, et leurs côtés à l'ombre. */
 	--boite-dessus: #7c51d3;
 	--boite-cote: #5631a3;
@@ -57,11 +60,6 @@
 	--sceau-a: var(--violet);
 	--sceau-b: light-dark(#a98be0, #7b5bb8);
 	--sceau-c: light-dark(#c5b1ec, #40365a);
-	/* Les réseaux, à leur couleur, dans la capsule de partage seulement. */
-	--marque-whatsapp: #25d366;
-	--marque-facebook: #0866ff;
-	--marque-x: #17181a;
-	--marque-instagram: #e1306c;
 	/* Le vert des prix, seulement pour eux. */
 	--prix: light-dark(#0a6b40, #7fe3ad);
 	--prix-fond: light-dark(#c6efd6, #17442f);

@@ -1,0 +1,27 @@
+/* Une zone blanche entre deux grises. La photo a la hauteur de ce qui est à côté ; les cartes sont posées sur un fond gris, comme partout. */
+.quotidien { margin-top: var(--entre); padding-block: var(--entre); background: var(--carte); }
+.quotidien__rang { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.quotidien__photos { position: relative; aspect-ratio: 1; border-radius: var(--rayon-grand); background: var(--fond); overflow: hidden; }
+.quotidien__photos > span { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+.quotidien__photos > .est-vue { opacity: 1; }
+.quotidien__photos > span > img { width: 100%; height: 100%; object-fit: cover; }
+.quotidien__photos i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 20%; }
+.quotidien__photos i > * { width: 100%; height: 100%; object-fit: contain; }
+.quotidien__choix { --bord: 14px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 16px; padding: var(--bord); border-radius: var(--rayon-grand); background: var(--fond); overflow: hidden; }
+.quotidien__tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding-left: 2px; }
+.quotidien__tete .fleches { gap: 0; margin-right: -10px; }
+.quotidien__tete :disabled { opacity: .3; }
+.quotidien__choix > .lien { width: max-content; }
+.quotidien__usages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.quotidien__usages button { height: 44px; border-radius: var(--capsule); background: var(--carte); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
+.quotidien__usages [aria-pressed=true] { background: var(--choisi); color: var(--violet); }
+.quotidien__bande { gap: 10px; margin-inline: calc(-1 * var(--bord)); padding-inline: var(--bord); scroll-padding-inline: var(--bord); }
+.quotidien__bande > * { display: grid; grid-template-columns: minmax(0, 1fr); width: min(62%, 220px); }
+
+@media (min-width: 861px) {
+	.quotidien__rang { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+	.quotidien__photos { aspect-ratio: auto; min-height: 540px; }
+	.quotidien__choix { --bord: 28px; gap: 24px; }
+	.quotidien__bande { gap: 12px; margin: 0; padding: 0; scroll-padding: 0; }
+	.quotidien__bande > * { width: calc((100% - 24px) / 3); }
+}

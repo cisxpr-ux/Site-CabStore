@@ -44,10 +44,10 @@
 /* Les modes d'envoi et de paiement : le nom, puis le rond au bout. */
 .woocommerce-shipping-methods li { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 3px 0; }
 .woocommerce-shipping-methods li label { order: -1; font-size: 14px; white-space: nowrap; }
-:is(.woocommerce-shipping-methods, .payment_methods) [type=radio], .woocommerce [type=checkbox] { appearance: none; flex: none; display: inline-block; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: var(--touche); }
+:is(.woocommerce-shipping-methods, .payment_methods) [type=radio], .woocommerce [type=checkbox]:not([role=switch]) { appearance: none; flex: none; display: inline-block; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: var(--touche); }
 :is(.woocommerce-shipping-methods, .payment_methods) [type=radio]:checked { background: radial-gradient(circle, var(--sur-action) 0 3px, var(--action) 3.500px); }
-.woocommerce [type=checkbox] { margin-right: 8px; border-radius: var(--rayon-fin); vertical-align: -4px; }
-.woocommerce [type=checkbox]:checked { background: radial-gradient(circle, var(--sur-action) 0 4px, var(--action) 4.500px); }
+.woocommerce [type=checkbox]:not([role=switch]) { margin-right: 8px; border-radius: var(--rayon-fin); vertical-align: -4px; }
+.woocommerce [type=checkbox]:not([role=switch]):checked { background: radial-gradient(circle, var(--sur-action) 0 4px, var(--action) 4.500px); }
 .woocommerce-shipping-destination, .woocommerce-shipping-calculator { margin-top: 6px; color: var(--doux); font-size: 13px; }
 .checkout-button { width: 100%; margin-top: 12px; }
 
