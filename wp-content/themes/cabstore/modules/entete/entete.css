@@ -1,13 +1,12 @@
-/* La hauteur de l'en-tête collé, pour les autres barres collantes. Au téléphone, elle perd la ligne de recherche quand on descend. */
+/* La hauteur de l'en-tête collé, pour les autres barres collantes. Il a deux lignes : le logo d'abord, puis la recherche (téléphone) ou les rayons (ordinateur). La seconde se replie quand on descend. */
 :root { --barre: 116px; }
 :root.est-descendu { --barre: 60px; }
 .barre { position: sticky; top: 0; z-index: 20; background: var(--carte); }
 .admin-bar .barre { top: var(--wp-admin--admin-bar--height, 0); }
-.barre__rang { max-width: calc(var(--large) + 2 * var(--marge)); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; height: 60px; }
+.barre__rang { max-width: calc(var(--large) + 2 * var(--marge)); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; height: 60px; }
 .barre__rang .faux-champ, .barre__mot { display: none; }
 .barre__bouton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; }
 .barre__bouton .icone { width: 22px; height: 22px; }
-.barre__menu { margin-left: -11px; }
 .barre__actions { display: flex; justify-content: end; margin-right: -11px; }
 .barre__compteur { position: absolute; top: 4px; left: 24px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--action); color: var(--sur-action); font-size: 12px; font-weight: 500; line-height: 17px; text-align: center; }
 .barre__initiale { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--touche); font: 500 14px/1 var(--courant); }
@@ -16,10 +15,12 @@
 /* Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
 .logo__signe { width: 20px; height: 20px; border-radius: 7px; background: radial-gradient(circle at 100% 0, transparent 0 6px, var(--action) 6.500px); }
 .logo__suite { color: var(--doux); }
-/* La ligne de recherche glisse sous la barre : sa place reste, la page ne saute pas. */
-.barre-recherche { position: sticky; top: 60px; z-index: 19; display: flex; height: 56px; padding: 0 var(--marge) 12px; background: var(--carte); transition: transform .25s var(--elan); }
-.admin-bar .barre-recherche { top: calc(60px + var(--wp-admin--admin-bar--height, 0px)); }
-.est-descendu .barre-recherche { transform: translateY(-100%); }
+/* La seconde ligne glisse sous la première : sa place reste, la page ne saute pas. */
+.barre-suite { position: sticky; top: 60px; z-index: 19; background: var(--carte); transition: transform .25s var(--elan); }
+.admin-bar .barre-suite { top: calc(60px + var(--wp-admin--admin-bar--height, 0px)); }
+.est-descendu .barre-suite { transform: translateY(-100%); }
+.barre-suite__rang { display: flex; height: 56px; padding-bottom: 12px; }
+.barre-rayons { display: none; }
 
 /* Le menu de Mon compte. */
 .menu-compte { inset: auto 8px calc(8px + env(safe-area-inset-bottom)); width: auto; margin: 0; padding: 8px; border: 0; border-radius: var(--rayon-grand); background: var(--carte); color: var(--texte); }
@@ -28,15 +29,26 @@
 .menu-compte .icone { color: var(--doux); }
 
 @media (min-width: 861px) {
-	:root, :root.est-descendu { --barre: 72px; }
-	.barre__rang { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 24px; height: 72px; }
+	:root { --barre: 116px; }
+	:root.est-descendu { --barre: 72px; }
+	.barre__rang { grid-template-columns: auto minmax(0, 1fr) auto; gap: 36px; height: 72px; }
 	.barre__rang .faux-champ { display: flex; }
 	.barre__bouton { gap: 8px; }
-	.barre .barre__mot { display: inline; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; }
-	.barre__menu { margin-left: 0; }
+	.barre__mot { display: inline; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; }
+	.barre__actions .barre__menu { display: none; }
 	.barre__actions { gap: 20px; margin-right: 0; }
 	.barre .barre__compteur { left: 12px; }
-	.barre-recherche { display: none; }
+	.logo { font-size: 20px; }
+	.barre-suite { top: 72px; }
+	.admin-bar .barre-suite { top: calc(72px + var(--wp-admin--admin-bar--height, 0px)); }
+	.barre-suite__rang { height: 44px; padding-bottom: 0; }
+	.barre-suite .faux-champ { display: none; }
+	.barre-rayons { flex: 1; display: flex; align-items: center; gap: 22px; min-width: 0; padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; font-size: 14px; white-space: nowrap; }
+	.barre-rayons > * { flex: none; }
+	.barre-rayons > span { flex: 1; }
+	.barre-rayons .barre__menu { height: 36px; padding: 0 14px 0 12px; border-radius: var(--capsule); background: var(--touche); }
+	.barre-rayons .icone { width: 18px; height: 18px; }
+	.barre-rayons [aria-current] { color: var(--violet); font-weight: 500; }
 	/* Le haut et le bord droit viennent du bouton (entete.js). */
 	.menu-compte { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 260px; }
 	.menu-compte::backdrop { background: rgb(10 10 11 / .25); }

@@ -62,7 +62,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	bois.colorSpace = THREE.SRGBColorSpace;
 	bois.anisotropy = 8;
 	bois.needsUpdate = true;
-	const M = { laque: atelier.matiere({ color: '#ffffff', roughness: .62, emissive: '#ffffff', emissiveIntensity: .14 }), bois: atelier.matiere({ map: bois, roughness: .58 }), socle: atelier.matiere({ color: '#fdfdfd', roughness: .45 }) };
+	const M = { laque: atelier.matiere({ color: '#ffffff', roughness: .62, emissive: '#ffffff', emissiveIntensity: .14 }), bois: atelier.matiere({ map: bois, roughness: .58, emissive: '#e2c08f', emissiveIntensity: .13 }), socle: atelier.matiere({ color: '#fdfdfd', roughness: .45 }) };
 	const boite = (l, h, p, x, y, z, b = .012) => dalle(rond(l, h, b * 1.4, 3), p, b, 3).translate(x, y, z);
 	/* Le fil du bois suit la planche, à la même échelle partout. */
 	const veiner = (g, decale) => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i += 1) uv.setXY(i, p.getX(i) / 3.6 + decale, (Math.abs(n.getY(i)) > .6 ? p.getZ(i) : p.getY(i)) / 1.1 + decale * 3); return g; };
@@ -91,7 +91,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	/* Les coins du fond, de chaque côté. */
 	poser(unir(rangs.flatMap((_, r) => [-1, 1].map((c) => new THREE.PlaneGeometry(haut, .7).rotateZ(-c * Q).translate(c * (L / 2 - .35), milieu(r), fondZ + .005)))), noir(coin, .1));
 	const flou = atelier.image(128, 128, (p, l, h) => { p.filter = 'blur(11px)'; p.fillStyle = '#fff'; p.beginPath(); p.roundRect(30, 30, l - 60, h - 60, 16); p.fill(); });
-	const contact = (l, p, x, y, z, force, ou) => poser(plan(l * 1.88, p * 1.88, x, y, z, -Q), noir(flou, force), ou);
+	const contact = (l, p, x, y, z, force, ou) => poser(plan(l * 1.6, p * 1.6, x, y, z, -Q), noir(flou, force), ou);
 
 	/* Les supports : un petit bloc blanc fendu où l'appareil se tient debout. */
 	const supports = objets.flatMap((o) => {
@@ -102,7 +102,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	if (supports.length) poser(unir(supports), M.socle);
 	objets.forEach((o) => {
 		const p = o.ecart ? .38 : borner(o.p * Math.cos(o.cap) + o.l * Math.abs(Math.sin(o.cap)), .22, .8);
-		o.ombre = contact(o.large * .94, p, o.lieu.x, sol(o.rang) + .006, o.lieu.z - .01, .34);
+		o.ombre = contact(o.large * .94, p, o.lieu.x, sol(o.rang) + .006, o.lieu.z - .01, .18);
 		scene.add(o.tout);
 	});
 
@@ -178,8 +178,9 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 
 	const sommet3 = new THREE.Vector3();
 	function placer(o) {
-		const s = borner(o.sortie.x, 0, 1), t = tenue(), D = camera.position.z, e = camera.projectionMatrix.elements;
-		const d = Math.max(o.h / (t.part * 2 * TAN), Math.hypot(o.l, o.p * .6) / (t.large * 2 * TAN * ratio()));
+		const s = borner(o.sortie.x, 0, 1), t = tenue(), petit = .6 + .4 * Math.min(1, Math.max(o.l, o.h)), D = camera.position.z, e = camera.projectionMatrix.elements;
+		const d = Math.max(o.h / (t.part * 2 * TAN), Math.hypot(o.l, o.p * .6) / (t.large * 2 * TAN * ratio())) / petit;
+		/* petit : une petite pièce ne se montre pas aussi grande qu'un ordinateur. */
 		/* Toujours devant le meuble : s'il devait s'éloigner davantage pour tenir, il rapetisse. */
 		const pres = Math.min(d, D - 1.2);
 		/* Son chemin se compte dans l'image : il vient d'abord droit vers nous, puis glisse à sa place. Il ne sort jamais du cadre. */
@@ -199,7 +200,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		/* Son étiquette glisse sur la réglette pour rester sous lui, d'où qu'on regarde. */
 		o.carton.position.x = camera.position.x + (o.lieu.x - camera.position.x) * D / (D - o.lieu.z);
 		o.carton.scale.setScalar(borner(21 * vue.h.x / taille.h / .142, 1, 1.3));
-		o.ombre.material.opacity = .34 * borner(1 - s * 3, 0, 1);
+		o.ombre.material.opacity = .18 * borner(1 - s * 3, 0, 1);
 	}
 	function viserCamera() {
 		/* Le meuble recule quand un objet vient. */

@@ -1,7 +1,7 @@
-/* La ligne de recherche du téléphone se replie quand on descend, et revient dès qu'on remonte. Le menu de Mon compte s'ouvre sous son bouton. */
+/* La seconde ligne se replie quand on descend, et revient dès qu'on remonte. Le menu de Mon compte s'ouvre sous son bouton. */
 (() => {
 	const racine = document.documentElement;
-	const depart = document.querySelector('.barre-recherche').offsetTop + 56;
+	const depart = document.querySelector('.barre-suite').offsetTop + 56;
 	let avant = scrollY;
 	addEventListener('scroll', () => {
 		const ici = scrollY;

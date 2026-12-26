@@ -21,7 +21,7 @@
 .est-vivante .etagere__planche a > :not(.cache) { visibility: hidden; }
 .est-prise .etagere__meuble { pointer-events: none; }
 
-.etagere__prise { position: absolute; inset: auto 0 12px; display: grid; justify-items: center; gap: 8px; padding-inline: var(--marge); outline: 0; animation: etagere-dit .35s .1s var(--elan) backwards; }
+.etagere__prise { position: absolute; inset: auto 0 12px; display: grid; justify-items: center; gap: 8px; padding-inline: var(--marge); outline: 0; animation: etagere-dit .3s .3s backwards; }
 .etagere__prise:focus-visible { background-image: none; text-decoration: none; }
 .etagere__nom { font-size: 20px; line-height: 24px; white-space: nowrap; }
 .etagere__etat { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; white-space: nowrap; }
@@ -38,7 +38,7 @@
 .etagere__gestes [data-pas="1"] { grid-area: 1 / 3; }
 /* L'objet tenu : sous le doigt, la page ne défile pas ; à côté, elle défile. */
 .etagere__poignee { position: absolute; top: 0; left: 0; touch-action: none; }
-.etagere__indice { position: absolute; top: 12px; inset-inline: 56px; font-size: 13px; line-height: 20px; text-align: center; white-space: nowrap; pointer-events: none; animation: etagere-dit .35s .1s backwards; }
+.etagere__indice { position: absolute; top: 12px; inset-inline: 56px; font-size: 13px; line-height: 20px; text-align: center; white-space: nowrap; pointer-events: none; animation: etagere-dit .3s .3s backwards; }
 /* Sa place de côté vient du panier de la barre (etagere.js). */
 .etagere__croix { position: absolute; top: 0; }
 @keyframes etagere-dit { from { opacity: 0; } }

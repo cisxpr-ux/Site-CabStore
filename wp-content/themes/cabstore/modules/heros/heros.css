@@ -5,20 +5,21 @@
 /* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. */
 .heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 84px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
 .heros__ordinateur > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* La place d'un objet dans l'écran : son centre, en part de l'ordinateur ; --e, sa taille; les plus loin sont les plus petits.
-   Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
-.heros__objets i { --cote: calc(var(--l) * .2); position: absolute; top: calc(var(--y) * 1%); left: calc(var(--x) * 1%); width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2); scale: var(--e); will-change: transform; }
+/* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet (outils/ordinateur/places.py).
+   Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
 .heros__objets { position: absolute; inset: 0; }
-.heros__objets :is(img, svg) { width: 100%; height: 100%; object-fit: contain; animation: flotte var(--duree) var(--retard) ease-in-out infinite alternate; }
-@keyframes flotte { from { translate: 0 -4%; } to { translate: 0 4%; } }
-.heros__objets :nth-child(1) { --x: 38.5; --y: 30; --e: .68; --duree: 4.4s; --retard: -1s; }
-.heros__objets :nth-child(2) { --x: 45; --y: 47; --e: .86; --duree: 5.2s; --retard: -3s; }
-.heros__objets :nth-child(3) { --x: 53; --y: 25; --e: .56; --duree: 4.8s; --retard: -2s; }
-.heros__objets :nth-child(4) { --x: 59; --y: 44; --e: .6; --duree: 5.4s; --retard: -0.5s; }
-.heros__objets :nth-child(5) { --x: 67.5; --y: 24; --e: .46; --duree: 6s; --retard: -4s; }
-.heros__objets :nth-child(6) { --x: 70.5; --y: 50; --e: .56; --duree: 4.6s; --retard: -2.5s; }
-.heros__objets :nth-child(7) { --x: 80; --y: 27; --e: .4; --duree: 6.4s; --retard: -1.5s; }
-.heros__objets :nth-child(8) { --x: 81.5; --y: 46.5; --e: .5; --duree: 5.8s; --retard: -3.5s; }
+.heros__objets i { --cote: calc(var(--l) * .2); position: absolute; top: calc(var(--y) * 1%); left: calc(var(--x) * 1%); width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2); scale: var(--e); will-change: transform; }
+.heros__objets :is(img, svg) { width: 100%; height: 100%; object-fit: contain; animation: entree .5s calc(var(--rang) * 60ms) var(--elan) backwards; }
+@keyframes entree { from { opacity: 0; scale: .8; } }
+/* Au téléphone, les cartes des rayons sont sur deux rangs, comme les cases. */
+.heros__objets :nth-child(1) { --x: 39.14; --y: 23.58; --e: 0.432; }
+.heros__objets :nth-child(2) { --x: 51.97; --y: 24.5; --e: 0.452; }
+.heros__objets :nth-child(3) { --x: 65.4; --y: 25.46; --e: 0.473; }
+.heros__objets :nth-child(4) { --x: 79.46; --y: 26.47; --e: 0.496; }
+.heros__objets :nth-child(5) { --x: 38.05; --y: 44.8; --e: 0.430; }
+.heros__objets :nth-child(6) { --x: 50.79; --y: 46.19; --e: 0.449; }
+.heros__objets :nth-child(7) { --x: 64.12; --y: 47.64; --e: 0.470; }
+.heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
 /* Le titre en bas à gauche, l'action au bout de la même ligne. Au téléphone, l'action se dit en un mot. */
 .heros__dit { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 10px; height: 100%; padding-bottom: 28px; pointer-events: none; }
 .heros__dit h1 { font-size: clamp(36px, 17vw - 14px, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
@@ -33,5 +34,14 @@
 	.heros__dit h1 { font-size: clamp(58px, min(6.900vw, var(--h) * .13), 112px); }
 	.heros__dit a { margin-bottom: 14px; }
 	.heros__court { display: none; }
+	/* Sur ordinateur les cartes sont en ligne : on remplit les cases colonne par colonne, et personne ne se croise en descendant. */
+	.heros__objets :nth-child(1) { --x: 39.14; --y: 23.58; --e: 0.432; }
+	.heros__objets :nth-child(2) { --x: 38.05; --y: 44.8; --e: 0.430; }
+	.heros__objets :nth-child(3) { --x: 51.97; --y: 24.5; --e: 0.452; }
+	.heros__objets :nth-child(4) { --x: 50.79; --y: 46.19; --e: 0.449; }
+	.heros__objets :nth-child(5) { --x: 65.4; --y: 25.46; --e: 0.473; }
+	.heros__objets :nth-child(6) { --x: 64.12; --y: 47.64; --e: 0.470; }
+	.heros__objets :nth-child(7) { --x: 79.46; --y: 26.47; --e: 0.496; }
+	.heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
 	.heros__long { position: static; clip-path: none; }
 }
