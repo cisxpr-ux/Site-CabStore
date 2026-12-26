@@ -10,20 +10,24 @@
 .parcours__affiche { font-size: 36px; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
 .parcours__affiche + .doux { margin-top: 8px; }
 
-/* L'entrée : le titre et le champ dans le vide de la photo, jamais sur l'objet. Au téléphone, la photo passe dessous. */
+/* L'entrée : un mur peint. Le titre et le champ dans son coin sombre, en haut à gauche, jamais sur l'objet. */
 .parcours__entree { margin-bottom: 24px; }
-.parcours__entree--photo { padding: 24px 16px 0; border-radius: var(--rayon); background: #e4e4ea; overflow: hidden; }
+.parcours__entree--photo { color-scheme: dark; position: relative; min-height: 440px; padding: 24px 16px; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
+.parcours__entree--photo > div { position: relative; z-index: 1; }
 .parcours__entree--photo .parcours__place { margin-top: 24px; }
-.parcours__entree--photo > img { width: calc(100% + 32px); max-width: none; height: 168px; margin-inline: -16px; object-fit: cover; object-position: bottom; }
+.parcours__entree--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .parcours__etape { position: relative; display: grid; gap: 24px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; } }
 .parcours__etape:focus { background: none; text-decoration: none; }
 .parcours__tete p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
 .parcours__tete .lien { color: var(--texte); }
+/* Le champ et ses réponses restent blancs, sur la photo comme sur la page. */
+.parcours__place { color-scheme: light; color: var(--texte); }
 .parcours__chercher { position: relative; }
 .parcours__chercher .parcours__icone { position: absolute; top: 12px; left: 16px; color: var(--doux); }
 .parcours__chercher .saisie { padding-left: 48px; background: var(--carte); }
-.parcours__chercher .saisie:focus { background: var(--choisi); }
+/* Blanc, touché ou non : gris, il se confondrait avec la photo. */
+.parcours__chercher .saisie:focus { background: var(--carte); }
 .parcours__chercher .saisie::-webkit-search-cancel-button { appearance: none; }
 
 /* Une réponse : son nom à gauche, son image, sa couleur ou son dessin au bout. Choisie, elle passe à l'encre. */
@@ -92,7 +96,7 @@ body:has(.parcours__caisse) .ecrire { display: none; }
 .parcours__merci { padding: 24px 16px; animation: etage .5s var(--elan); }
 .parcours__code { margin-block: 24px 16px; font: 500 28px/1.2 var(--titre); white-space: nowrap; -webkit-user-select: text; user-select: text; }
 @media (max-width: 360px) { .parcours__affiche { font-size: 28px; } }
-@media (max-width: 860px) { .est-cherche .parcours__entree--photo > img { display: none; } .est-cherche .parcours__entree--photo { padding-bottom: 16px; } }
+@media (max-width: 860px) { .est-cherche .parcours__entree--photo img { display: none; } .est-cherche .parcours__entree--photo { min-height: 0; padding-bottom: 16px; } }
 @media (min-width: 861px) {
 	.parcours__corps { padding-top: 32px; }
 	.parcours:not(.est-debut) .parcours__corps { padding-bottom: 64px; }
@@ -102,12 +106,11 @@ body:has(.parcours__caisse) .ecrire { display: none; }
 	.parcours__affiche + .doux { font-size: 17px; }
 	.parcours__etape { gap: 32px; }
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
-	.parcours__entree--photo { position: relative; height: 440px; padding: 48px; }
-	.parcours__entree--photo > div { position: relative; z-index: 1; }
-	/* Les deux mains traversent toute la photo ; l'établi, lui, se tient à droite, et son bord gauche se fond dans la carte. */
-	.parcours__entree--photo > img { position: absolute; inset: auto 0 0 auto; width: 100%; height: 100%; margin: 0; object-position: 0 82%; }
-	.parcours--reparation .parcours__entree--photo > img { width: 68%; object-position: 0 90%; mask: linear-gradient(90deg, transparent, #000 20%); }
+	.parcours__entree--photo { padding: 48px; }
+	.parcours__entree--photo img { object-position: 0 50%; }
 	.parcours__chercher { width: 440px; }
+	.parcours__entree .parcours__chercher { width: 216px; transition: width .4s var(--elan); }
+	.parcours__entree .parcours__chercher:is(:focus-within, :has(input:not(:placeholder-shown))) { width: 440px; }
 	.parcours__choix { grid-template-columns: repeat(var(--nombre, 3), minmax(0, 1fr)); }
 	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
 	.parcours__bouton { min-height: 96px; padding: 24px; }

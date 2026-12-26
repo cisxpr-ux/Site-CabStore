@@ -20,6 +20,8 @@
 	--touche: light-dark(#ebebee, #34353a);
 	--choix: #1c1d20;
 	--choisi: light-dark(#e0e0e5, #45464c);
+	/* Le rail d'un interrupteur éteint : il doit se voir sur le blanc comme sur le gris. */
+	--rail: light-dark(#b9bac2, #5b5c63);
 	/* Le fond des photos. */
 	--visuel: light-dark(#ffffff, #35363b);
 	/* Le violet de la maison : l'écran du héros et la boîte du panier. Jamais un choix. */

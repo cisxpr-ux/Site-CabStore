@@ -77,22 +77,23 @@
 		});
 		page.querySelectorAll('[data-dit]').forEach((dit) => {
 			dit.textContent = dire(dit.dataset.dit);
-			dit.closest('.capsule-filtre')?.classList.toggle('est-pris', pose(dit.dataset.dit));
+		});
+		barre.querySelectorAll('[data-seule]').forEach((c) => {
+			const pris = Boolean(pose(c.dataset.seule)), nom = c.firstChild.textContent;
+			c.classList.toggle('est-pris', pris);
+			c.setAttribute('aria-label', pris ? `${nom} : ${dire(c.dataset.seule)}` : nom);
 		});
 		const poses = questions.filter((q) => pose(q.dataset.question)).length;
-		barre.querySelector('.capsule-filtre--vider').hidden = !poses;
 		const nombre = barre.querySelector('[data-poses]');
 		nombre.hidden = !poses;
 		nombre.textContent = poses;
 		const tri = tris.find((t) => t.dataset.tri === choix.tri) ?? tris[0];
 		tris.forEach((t) => { t.setAttribute('aria-selected', t === tri); t.tabIndex = t === tri ? 0 : -1; t.autofocus = t === tri; });
-		barre.querySelector('[data-tri-dit]').textContent = tri.textContent;
+		[...barre.querySelector('[data-tri-dit]').children].forEach((d, n) => d.classList.toggle('est-dit', tris[n] === tri));
 		const articles = `${visibles.length} article${visibles.length > 1 ? 's' : ''}`;
 		boite.querySelector('[data-voir]').textContent = visibles.length ? `Voir ${articles}` : 'Aucun article';
 		page.querySelectorAll('[data-annonce]').forEach((a) => { a.textContent = visibles.length ? articles : 'Aucun article'; });
 		boite.querySelector('[data-effacer]').disabled = !(boite.dataset.seule ? pose(boite.dataset.seule) : poses);
-		/* Une réponse allonge sa capsule : les chevrons de la bande se recalculent. */
-		document.getElementById('bande-filtres').dispatchEvent(new Event('scroll'));
 	}
 	function changer() {
 		const adresse = new URL(location.href);
@@ -130,6 +131,8 @@
 	}
 
 	const VIDE = { budget: '', usage: '', dispo: '', promo: '', ...Object.fromEntries(LISTES.map((cle) => [cle, []])) };
+	/* Une capsule d'un toucher qui ne donnerait rien dans tout le rayon n'a pas lieu d'être. */
+	barre.querySelectorAll('[data-filtre]').forEach((b) => { b.hidden = !cartes.some((carte) => CabFiltre.convient(carte, { ...VIDE, [b.dataset.filtre]: b.dataset.valeur })); });
 	const vider = (cles) => {
 		cles.forEach((cle) => { choix[cle] = VIDE[cle]; });
 		if (cles.includes('budget')) prix.poser('');

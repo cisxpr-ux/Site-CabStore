@@ -6,7 +6,10 @@
 	const noms = [...menu.querySelectorAll('.menu__nom')];
 	const montre = () => noms.find((n) => n.getAttribute('aria-expanded') === 'true');
 	const ouvert = () => 'ouvert' in menu.dataset;
-	const montrer = (nom) => noms.forEach((n) => n.setAttribute('aria-expanded', n === nom));
+	const montrer = (nom) => {
+		noms.forEach((n) => n.setAttribute('aria-expanded', n === nom));
+		nom.closest('.menu__rayons').style.setProperty('--rang', noms.indexOf(nom));
+	};
 
 	function basculer(oui) {
 		if (oui === ouvert()) return;

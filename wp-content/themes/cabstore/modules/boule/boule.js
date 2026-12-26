@@ -1,7 +1,7 @@
 /*
- * La boule d'objets (SEA, outils/sites/pieces/sphere ; mesures : savoir/motion/boule-en-mur.md). C'est un mur d'objets sans fin, enroulé sur lui-même :
- * un objet reste face à nous, seule sa place se courbe, une photo détourée suffit.
- * c, la courbure : 1 la boule, 0 le mur. Une case à n pas du centre est à pas × sin(n·angle·c) / (angle·c) : la même formule enroule et déroule.
+ * La réserve qui tourne : chaque objet disponible, une seule fois. Leur nombre donne la forme : un anneau, puis une spirale, puis une boule.
+ * Plus la réserve se remplit, plus elle s'arrondit. Reprise de SEA, outils/sites/pieces/sphere (savoir/motion/boule-en-mur.md).
+ * Un objet est un point de la forme et une photo détourée qui reste face à nous : seuls sa place, sa taille et sa force changent quand la forme tourne.
  * Chaque grandeur s'amortit vers sa cible selon le temps écoulé : un geste s'interrompt à tout moment, et va pareil sur tous les écrans.
  */
 document.querySelectorAll('[data-boule]').forEach((zone) => {
@@ -12,25 +12,46 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 	const liens = [...zone.querySelectorAll('ul a')];
 	const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
-	const BORD = 80 * Math.PI / 180;
-	const LENTE = .16;
+	const TOUR = Math.PI * 2;
+	/* Au repos : la vitesse, en radians par seconde, et le penchant qui laisse voir le fond de la forme. */
+	const LENTE = .14;
+	const PENCHE = { anneau: .42, spirale: .1, boule: .16 };
+	/* Sur un écran étroit, l'anneau se penche plus : ses objets se rangent en hauteur au lieu de se toucher. */
+	const DEBOUT = .3;
+	/* Jusqu'à combien d'objets : l'anneau, puis la spirale. Au-delà, la boule. */
+	const ANNEAU = 12, SPIRALE = 36, PAR_TOUR = 9;
 	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 	const doux = (a, b, v) => { const t = borner((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 	const meler = (a, b, t) => a + (b - a) * t;
 	const vers = (a, b, vite, dt) => (calme.matches || Math.abs(b - a) < .0004 ? b : b + (a - b) * Math.exp(-vite * dt));
-	/* Un hasard, toujours le même pour une case. */
-	const lancer = (c, r, k) => { const s = Math.sin(c * 127.1 + r * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
-
 	/* L'état : ce qui est, et vers quoi ça va. */
-	const L = { l: 0, h: 0, dpr: 1 };
-	const pas = { x: 0, y: 0 };
-	const centre = { x: 0, y: 0, vx: 0, vy: 0 };
+	const L = { l: 0, h: 0, dpr: 1, objet: 0 };
+	const angle = { x: 0, y: 0, vx: 0, vy: 0 };
 	const main = { tient: false, bouge: 0 };
 	const photos = liens.map(() => null);
-	let vues = [], pris = null, devant = 0, proche = 0, pose = 0, pret = false, glisse = null, visible = false, image = 0, avant = 0, temps = 0;
+	let vues = [], points = [], forme = '', pris = null, devant = 0, pose = 0, pret = false, glisse = null, visible = false, image = 0, avant = 0, temps = 0;
 	const tenu = () => pris && !pris.part;
-	/* Chaque rangée part d'un autre objet : jamais deux pareils l'un sous l'autre. */
-	const objetDe = (c, r) => { const n = liens.length; return (((c + r * Math.max(1, Math.round(n * .38))) % n) + n) % n; };
+	/* Les points de la forme, de rayon 1 ; a, l'angle autour de l'axe. */
+	function former() {
+		const n = liens.length, etroit = L.l < 700;
+		forme = n <= ANNEAU ? 'anneau' : n <= SPIRALE ? 'spirale' : 'boule';
+		if (forme === 'anneau') {
+			L.r = Math.min(L.l * (etroit ? .37 : .36), 90 * n + 60, 520);
+			L.objet = Math.min(n > 2 ? L.r * 2 * Math.sin(Math.PI / n) * .62 : L.r, L.h * .4, etroit ? 108 : 220);
+			points = liens.map((_, i) => ({ a: i / n * TOUR, r: 1, y: 0 }));
+		} else if (forme === 'spirale') {
+			const tours = n / PAR_TOUR;
+			L.r = Math.min(L.l * .38, L.h * .62);
+			L.objet = Math.min(L.r * 2 * Math.sin(Math.PI / PAR_TOUR) * .7, L.h / (tours + .9) * .8);
+			const haut = Math.min(L.h - L.objet * 1.25, L.objet * 1.3 * (n - 1) / PAR_TOUR) / L.r;
+			points = liens.map((_, i) => ({ a: i / PAR_TOUR * TOUR, r: 1, y: (i / (n - 1) - .5) * haut }));
+		} else {
+			L.r = Math.min(L.h * .45, L.l * .44);
+			L.objet = L.r * Math.sqrt(4 * Math.PI / n) * .72;
+			points = liens.map((_, i) => { const y = 1 - 2 * (i + .5) / n; return { a: i * Math.PI * (3 - Math.sqrt(5)), r: Math.sqrt(1 - y * y), y }; });
+		}
+		zone.dataset.forme = forme;
+	}
 
 	/* Chaque photo est gardée aussi en moitié, quart, huitième : réduite d'un coup, elle scintille quand elle bouge. bas : où finit l'objet dans son carré. */
 	function preparer(im) {
@@ -72,13 +93,7 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 	function tailler() {
 		L.l = scene.clientWidth; L.h = scene.clientHeight; L.dpr = Math.min(devicePixelRatio || 1, 2);
 		toile.width = L.l * L.dpr; toile.height = L.h * L.dpr;
-		/* Sur un écran étroit : moins d'objets, plus grands. */
-		const etroit = L.l < 700;
-		pas.x = (etroit ? 21 : 17) * Math.PI / 180;
-		pas.y = (etroit ? 19 : 15.5) * Math.PI / 180;
-		L.r = Math.min(L.h * .47, L.l * .47);
-		L.objet = L.r * Math.sin(pas.y) * .9;
-		L.mur = etroit ? L.l * .48 : L.h * .3;
+		former();
 		L.pris = Math.min(L.h * .44, L.l * .56, 300);
 		L.y = L.h / 2 - 54;
 		scene.style.setProperty('--pris', `${L.pris}px`);
@@ -86,60 +101,37 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 		dessiner();
 	}
 
-	/* Où va une case. v : 0 posée, 1 soufflée au loin. Vers les pôles une rangée porte moins d'objets : le contour reste rond et rien ne se chevauche. */
-	function place(dc, dr, v, hx, hy) {
-		const c = 1 - proche;
-		const ay = dr * pas.y * c;
-		if (Math.abs(ay) > BORD) return null;
-		const cy = Math.cos(ay);
-		const ax = dc * pas.x * c / cy;
-		if (Math.abs(ax) > BORD) return null;
-		const px = meler(L.mur, L.r * pas.x, c);
-		const py = meler(L.mur, L.r * pas.y, c);
-		const z = cy * Math.cos(ax);
-		const loin = 1 + v * 1.1;
-		const x = c > .001 ? px * Math.sin(ax) * cy / (pas.x * c) : px * dc;
-		const y = c > .001 ? py * Math.sin(ay) / (pas.y * c) : py * dr;
+	/* Où va un objet. La forme arrive de plus loin (pose), et s'ouvre quand un objet est pris (devant). */
+	function placer(o) {
+		const p = points[o], a = p.a - angle.x, loin = 1 + (1 - pose) ** 3 * .8;
+		const x = p.r * Math.sin(a), z0 = p.r * Math.cos(a), t = PENCHE[forme] + angle.y + (forme === 'anneau' && L.l < 700 ? DEBOUT : 0);
+		const y = p.y * Math.cos(t) + z0 * Math.sin(t), z = z0 * Math.cos(t) - p.y * Math.sin(t);
+		const pres = (z + 1) / 2;
 		return {
-			x: L.l / 2 + x * loin + (hx - .5) * v * L.r * .7,
-			y: L.h / 2 + y * loin + (hy - .5) * v * L.r * .7,
-			z,
-			large: meler(L.mur * .66, L.objet, c) * meler(1, .32 + .68 * z, c) * (1 - v * .55),
-			voir: (1 - v) * (1 - doux(BORD * .84, BORD, Math.max(Math.abs(ax), Math.abs(ay)))),
+			o, z,
+			x: L.l / 2 + x * L.r * loin * meler(.9, 1, pres),
+			y: L.h / 2 + y * L.r * loin,
+			/* L'anneau se voit en entier, son fond plus petit et plus pâle. Les deux autres n'ont que leur face : un objet diminue et s'efface avant de toucher son voisin. */
+			large: L.objet * (forme === 'anneau' ? meler(.5, 1, pres) : meler(.25, 1, borner(z))),
+			voir: pose * (forme === 'anneau' ? meler(.4, 1, doux(-1, -.1, z)) : doux(.12, .42, z)),
 		};
-	}
-	function cases() {
-		const c = Math.max(1 - proche, .01);
-		const faites = [];
-		const v = (1 - pose) ** 3 * .75;
-		const mx = Math.ceil(Math.min(BORD / (pas.x * c), L.l / 2 / Math.min(L.mur, L.r * pas.x) + 1));
-		const my = Math.ceil(Math.min(BORD / (pas.y * c), L.h / 2 / Math.min(L.mur, L.r * pas.y) + 1));
-		const c0 = Math.round(centre.x), r0 = Math.round(centre.y);
-		for (let r = r0 - my; r <= r0 + my; r++) for (let q = c0 - mx; q <= c0 + mx; q++) {
-			const p = place(q - centre.x, r - centre.y, v, lancer(q, r, 1), lancer(q, r, 2));
-			if (!p || p.x < -p.large || p.x > L.l + p.large) continue;
-			/* Le mur n'a pas de fin, et les objets arrivent de loin : ils s'effacent en haut et en bas. */
-			p.voir *= meler(1, doux(-10, 70, p.y) * (1 - doux(L.h - 70, L.h + 10, p.y)), Math.max(proche, 1 - pose));
-			faites.push({ ...p, c: q, r, o: objetDe(q, r) });
-		}
-		return faites.sort((a, b) => a.z - b.z);
 	}
 
 	function dessiner() {
 		if (!L.l) return;
 		g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
 		g.clearRect(0, 0, L.l, L.h);
-		vues = pret ? cases() : [];
+		vues = pret ? points.map((_, o) => placer(o)).sort((a, b) => a.z - b.z) : [];
 		const recule = doux(0, 1, devant);
 		const petit = 1 - recule * .5;
 		const pale = 1 - recule * .7;
 		/* Les cases derrière l'objet pris et ses mots se vident : on ne lit que lui. */
 		const libre = (p) => 1 - recule * (1 - doux(0, 40, Math.max(Math.abs(p.y - L.h / 2) - L.pris / 2 - 30 - p.large * petit / 2, Math.abs(p.x - L.l / 2) - L.pris / 2 - 50 - p.large * petit / 2)));
-		for (const p of vues) if (!pris || p.c !== pris.c || p.r !== pris.r) peindre(p.o, p.x, p.y, p.large * petit, p.voir * pale * libre(p));
+		for (const p of vues) if (p.o !== pris?.o) peindre(p.o, p.x, p.y, p.large * petit, p.voir * pale * libre(p));
 		if (!pris) return;
-		const p = place(pris.c - centre.x, pris.r - centre.y, 0, 0, 0) ?? { x: L.l / 2, y: L.h / 2, large: 10 };
+		const p = placer(pris.o);
 		const flotte = calme.matches ? 0 : Math.sin(temps * 1.1) * 4 * devant;
-		peindre(pris.o, meler(p.x, L.l / 2, devant), meler(p.y, L.y, devant) + flotte, meler(p.large, L.pris, devant), 1);
+		peindre(pris.o, meler(p.x, L.l / 2, devant), meler(p.y, L.y, devant) + flotte, meler(p.large, L.pris, devant), meler(p.voir, 1, devant));
 	}
 
 	/* La boucle : elle ne tourne qu'à l'écran, et attend quand une fenêtre est ouverte par-dessus la page. */
@@ -152,21 +144,19 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 		if (document.querySelector('dialog:modal')) return;
 		temps += dt;
 		if (pret) pose = calme.matches ? 1 : Math.min(1, pose + dt / 1.1);
-		proche = vers(proche, tenu() ? 1 : 0, 5.2, dt);
 		devant = vers(devant, tenu() ? 1 : 0, 7, dt);
 		if (pris?.part && devant < .004) { pris = null; devant = 0; }
-		if (glisse) {
-			centre.x = vers(centre.x, glisse.x, 6, dt);
-			centre.y = vers(centre.y, glisse.y, 6, dt);
-			if (centre.x === glisse.x && centre.y === glisse.y) glisse = null;
+		if (glisse !== null) {
+			angle.x = vers(angle.x, glisse, 6, dt);
+			if (angle.x === glisse) glisse = null;
 		} else if (!main.tient) {
-			/* Lâchée, elle glisse, puis garde une rotation très lente. */
+			/* Lâchée, elle file, puis garde une rotation très lente. */
 			const f = Math.exp(-2.6 * dt);
-			centre.x += centre.vx * dt;
-			centre.y += centre.vy * dt;
-			centre.vx = centre.vx * f + (pris || calme.matches ? 0 : LENTE * (1 - f));
-			centre.vy *= f;
+			angle.x += angle.vx * dt;
+			angle.vx = angle.vx * f + (pris || calme.matches ? 0 : LENTE * (1 - f));
 		}
+		/* Le penchant revient toujours au sien. */
+		if (!main.tient) angle.y = vers(angle.y, 0, 3, dt);
 		dessiner();
 	}
 	/* En mouvement réduit, une seule image par geste : tout arrive d'un coup. */
@@ -176,15 +166,16 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 		image = requestAnimationFrame(tourner);
 	}
 
-	function prendre(p) {
-		pris = { c: p.c, r: p.r, o: p.o };
-		centre.vx = centre.vy = 0;
-		glisse = { x: p.c, y: p.r };
-		const lien = liens[p.o];
+	function prendre(o) {
+		pris = { o };
+		angle.vx = 0;
+		/* Par le plus court chemin, l'objet vient face à nous. */
+		glisse = angle.x + Math.atan2(Math.sin(points[o].a - angle.x), Math.cos(points[o].a - angle.x));
+		const lien = liens[o];
 		prise.href = lien.href;
 		prise.querySelector('img').src = lien.dataset.photo;
 		prise.querySelector('.boule__nom').replaceChildren(...[...lien.children].map((e) => e.cloneNode(true)));
-		scene.style.setProperty('--pris-haut', `${L.pris * photos[p.o].bas}px`);
+		scene.style.setProperty('--pris-haut', `${L.pris * photos[o].bas}px`);
 		zone.classList.add('est-prise');
 		reveiller();
 	}
@@ -201,35 +192,33 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 		if (e.button || !e.isPrimary) return;
 		Object.assign(main, { tient: true, bouge: 0, x: e.clientX, y: e.clientY, t: e.timeStamp, doigt: e.pointerType === 'touch', tenait: tenu() });
 		if (!tenu()) glisse = null;
-		centre.vx = centre.vy = 0;
+		angle.vx = 0;
 		toile.setPointerCapture(e.pointerId);
 	});
 	toile.addEventListener('pointermove', (e) => {
 		if (!main.tient) return;
 		const dt = Math.max(e.timeStamp - main.t, 1) / 1000;
-		const dx = (e.clientX - main.x) / meler(L.mur, L.r * pas.x, 1 - proche);
-		const dy = main.doigt ? 0 : (e.clientY - main.y) / meler(L.mur, L.r * pas.y, 1 - proche);
+		const dx = (e.clientX - main.x) / L.r;
+		const dy = main.doigt ? 0 : (e.clientY - main.y) / L.r;
 		main.bouge += Math.abs(e.clientX - main.x) + Math.abs(e.clientY - main.y);
 		Object.assign(main, { x: e.clientX, y: e.clientY, t: e.timeStamp });
 		/* Tourner repose l'objet pris. */
 		if (tenu()) { if (main.bouge < 7) return; reposer(); }
-		centre.x -= dx;
-		centre.y -= dy;
-		centre.vx = meler(centre.vx, -dx / dt, .4);
-		centre.vy = meler(centre.vy, -dy / dt, .4);
+		angle.x -= dx;
+		angle.y = borner(angle.y + dy * .7, -.55, .55);
+		angle.vx = meler(angle.vx, -dx / dt, .4);
 		reveiller();
 	});
 	const lacher = (e) => {
 		if (!main.tient) return;
 		main.tient = false;
-		if (e.timeStamp - main.t > 90 || calme.matches) centre.vx = centre.vy = 0;
-		centre.vx = borner(centre.vx, -14, 14);
-		centre.vy = borner(centre.vy, -14, 14);
+		if (e.timeStamp - main.t > 90 || calme.matches) angle.vx = 0;
+		angle.vx = borner(angle.vx, -6, 6);
 		if (e.type !== 'pointerup' || main.bouge > 6) return;
 		if (main.tenait) { reposer(); return; }
 		const b = toile.getBoundingClientRect();
 		const p = sous(e.clientX - b.left, e.clientY - b.top);
-		if (p) prendre(p);
+		if (p) prendre(p.o);
 	};
 	toile.addEventListener('pointerup', lacher);
 	toile.addEventListener('pointercancel', lacher);
@@ -240,10 +229,7 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 	zone.addEventListener('focusin', (e) => {
 		const o = liens.indexOf(e.target);
 		if (o < 0 || !photos[o] || !e.target.matches(':focus-visible')) return;
-		const r = Math.round(centre.y);
-		let c = Math.round(centre.x);
-		while (objetDe(c, r) !== o) c++;
-		prendre({ c, r, o });
+		prendre(o);
 	});
 	zone.addEventListener('focusout', (e) => { if (liens.includes(e.target) && !zone.contains(e.relatedTarget) && !document.querySelector('dialog:modal')) reposer(); });
 

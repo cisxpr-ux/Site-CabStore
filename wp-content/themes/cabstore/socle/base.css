@@ -93,6 +93,9 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .d-onde { fill: none; stroke: var(--dessin-acier); stroke-width: 3; stroke-linecap: round; }
 /* Le badge d'un grade (modules/attributs) : une plaque carrée, sa taille donnée par l'endroit où il est. */
 .sceau { flex: none; display: block; width: 24px; height: 24px; border-radius: var(--rayon); }
+/* Dans une ligne de texte : le badge, puis la version. */
+.dite { display: inline-flex; align-items: center; gap: 6px; vertical-align: top; }
+.dite .sceau { width: 18px; height: 18px; }
 .sceau--lettre { display: grid; place-items: center; background: var(--choisi); font: 500 13px/1 var(--titre); }
 .sceau-bouton { display: grid; place-items: center; }
 .est-prix { color: var(--prix); }
@@ -133,7 +136,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .saisie::placeholder, .input-text::placeholder { color: var(--doux); }
 .saisie:focus, .input-text:focus, .ecran select:focus { background-color: var(--choisi); }
 /* L'interrupteur : une vraie case (input type=checkbox role=switch), ou le repère d'un bouton aria-pressed. Le carré glisse, le rail passe à l'encre. */
-.interrupteur { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border: 0; border-radius: var(--rayon); background: var(--touche); outline: 0; transition: background-color .25s; }
+.interrupteur { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border: 0; border-radius: var(--rayon); background: var(--rail); outline: 0; transition: background-color .25s; }
 .interrupteur::before { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: var(--rayon); background: var(--carte); transition: transform .35s var(--elan), width .35s var(--elan); }
 .interrupteur:checked, [aria-pressed=true] > .interrupteur { background: var(--choix); }
 .interrupteur:checked::before, [aria-pressed=true] > .interrupteur::before { transform: translateX(16px); }

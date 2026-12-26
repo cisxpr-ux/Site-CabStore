@@ -1,4 +1,4 @@
-/* La boule : tout se dessine dans la toile (boule.js) ; ici, ce qui se lit et se touche par-dessus. Elle va d'un bord à l'autre de l'écran, où qu'elle soit posée. --boule : sa hauteur, donnée par la page. */
+/* La forme : tout se dessine dans la toile (boule.js) ; ici, ce qui se lit et se touche par-dessus. Elle va d'un bord à l'autre de l'écran, où qu'elle soit posée. --boule : sa hauteur, donnée par la page. */
 .boule { position: relative; height: var(--boule, clamp(400px, calc(100svh - 300px), 480px)); margin-inline: calc(50% - 50vw); }
 .boule__scene { position: absolute; inset: 0; overflow: hidden; }
 /* Au doigt, le haut et le bas restent à la page. */

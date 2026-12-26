@@ -82,10 +82,24 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		reponses[e.id] = valeur;
 	}
 
+	/* Touché, le champ souffle un exemple, lettre par lettre, l'efface, puis reste vide : à vous d'écrire. La première frappe l'arrête. */
+	function souffler(champ, exemple) {
+		const repos = champ.placeholder;
+		let suite;
+		const ecrire = (n, pas) => {
+			champ.placeholder = exemple.slice(0, n) || ' ';
+			if (n === exemple.length && pas > 0) suite = setTimeout(ecrire, 1100, n - 1, -1);
+			else if (n > 0 || pas > 0) suite = setTimeout(ecrire, pas > 0 ? 75 : 35, n + pas, pas);
+		};
+		champ.addEventListener('focus', () => { if (champ.value) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) champ.placeholder = ' '; else ecrire(0, 1); });
+		champ.addEventListener('input', () => { clearTimeout(suite); champ.placeholder = ' '; });
+		champ.addEventListener('blur', () => { clearTimeout(suite); champ.placeholder = repos; });
+	}
+
 	/* Taper son modèle : la page répond sous le champ. Ce qui n'est pas dans la liste se garde tel quel. */
 	function chercheur(liste, choisir, autrement) {
-		const place = liste.length ? 'iPhone 13, Galaxy S23, Switch…' : 'Marque et modèle';
-		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 80, autocomplete: 'off', placeholder: etape.source === 'modeles' && liste.length ? liste[0].nom : place, ariaLabel: 'Votre modèle' });
+		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 80, autocomplete: 'off', placeholder: 'Votre modèle', ariaLabel: 'Votre modèle' });
+		souffler(champ, liste === tous ? 'iPhone 13' : liste[0]?.nom ?? 'iPhone 13');
 		const trouves = creer('div', { className: 'parcours__choix parcours__choix--modeles colle', hidden: true });
 		const form = creer('form', { className: 'parcours__chercher' }, icone('recherche'), champ);
 		const chercher = () => {

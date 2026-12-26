@@ -18,12 +18,21 @@
 
 /* Les entrées : un seul bloc, des parts égales, et la plaque d'encre sous celle où l'on est. */
 .entrees { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 44px; padding: 4px; border-radius: var(--rayon); background: var(--touche); }
-.entrees::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--nombre)); border-radius: var(--rayon); background: var(--choix); transform: translateX(calc(100% * var(--rang))); transition: transform .24s var(--elan); }
-.entrees:not(:has([data-encre]))::before { opacity: 0; }
+.entrees__plaque { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--nombre)); border-radius: var(--rayon); background: var(--choix); transform: translateX(calc(100% * var(--rang))); transition: transform .24s var(--elan); }
+.entrees:not(:has([data-encre])) .entrees__plaque { opacity: 0; }
 .entrees a { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--rayon); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; transition: color .24s; }
 .entrees [data-encre] { color: var(--sur-action); }
 .entrees .icone { width: 16px; height: 16px; transition: rotate .24s var(--elan); }
 .entrees [aria-expanded=true] .icone { rotate: 180deg; }
+
+/* D'une page à l'autre, la plaque continue de glisser : le navigateur garde l'ancienne page le temps du passage et relie les deux barres. Les mots passent devant elle. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+}
+.barre__rang .entrees__plaque { view-transition-name: plaque; }
+.barre__rang .entrees a { view-transition-name: var(--mot); }
+::view-transition-group(plaque) { animation-duration: .38s; animation-timing-function: var(--elan); }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 
 /* Le volet de la recherche. Un panneau blanc sur toute la largeur, posé à la hauteur de la barre (--haut, entete.js) : le logo reste où il est. */
 .volet { width: 100%; max-width: none; height: calc(100dvh - var(--haut, 0px)); max-height: none; margin: var(--haut, 0px) 0 0; padding: 0; background: var(--carte); overflow: hidden; }

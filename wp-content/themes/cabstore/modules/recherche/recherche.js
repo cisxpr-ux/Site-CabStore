@@ -18,7 +18,7 @@
 	function rang(p) {
 		const lien = Object.assign(poser('a', 'rang'), { href: p.lien });
 		const texte = poser('span', 'rang__texte');
-		texte.append(poser('strong', '', p.nom), poser('span', '', p.version));
+		texte.append(poser('strong', '', p.nom), Object.assign(poser('span', ''), { innerHTML: p.version }));
 		const image = document.createElement('i');
 		image.innerHTML = p.visuel;
 		lien.append(texte, poser('strong', 'prix-etiquette', euros(p.prix)), image);

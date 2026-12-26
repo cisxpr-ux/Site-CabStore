@@ -99,7 +99,7 @@ function guider(carte) {
 		trouve.href = t.lien;
 		trouve.querySelector('[data-image]').src = t.image;
 		trouve.querySelector('[data-nom]').textContent = t.nom;
-		trouve.querySelector('[data-mots]').textContent = t.mots;
+		trouve.querySelector('[data-mots]').innerHTML = t.mots;
 		carte.querySelector('[data-prix]').textContent = `${t.prix} €`;
 	}
 	budget.min = Math.ceil(telephones[0].prix / 10) * 10;

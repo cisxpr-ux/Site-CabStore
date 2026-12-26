@@ -2,7 +2,7 @@
 (() => {
 	const barre = document.querySelector('.barre');
 	const entrees = barre.querySelector('.barre__rang .entrees');
-	const liens = [...entrees.children];
+	const liens = [...entrees.querySelectorAll('a')];
 	const ici = liens.find((l) => 'encre' in l.dataset);
 
 	/* Sans entrée donnée, la plaque revient à la page où l'on est. */
