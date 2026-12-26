@@ -1,13 +1,13 @@
 /*
  * Les gestes de l'étagère. La 3D (ecran.js) se charge à l'approche de l'écran ; tant qu'elle n'est pas là, et sans WebGL, l'étagère en HTML tient la place.
  * Ses vrais liens restent : chacun se pose sur son objet, pour le doigt, la souris et le clavier. Glisser de côté, ou les flèches du clavier, passe d'un rayon à l'autre ;
- * un objet touché nous fait entrer dans l'écran (Clément, 22 h 18) : il passe en première page, avec son prix, son état et l'achat, et le menu devient une croix : les rayons en ligne, les appareils du rayon en colonne.
+ * un objet touché nous fait entrer dans l'écran (Clément, 22 h 18) : il passe en première page, sans prix ni panier, juste « Voir », et le menu devient une croix : les rayons en ligne, les appareils du rayon en colonne.
  * Dedans : gauche et droite changent de rayon, haut et bas d'appareil, Échap ressort. Glisser sur l'objet le tourne, le tirer vers le bas ou toucher à côté fait ressortir, glisser à côté passe au suivant.
  */
 document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	const boite = etagere.querySelector('.etagere__scene'), ecran = etagere.querySelector('.etagere__ecran'), rayons = etagere.querySelector('.etagere__rayons'), demarrage = etagere.querySelector('.etagere__demarrage'), prise = etagere.querySelector('.etagere__prise'), croix = etagere.querySelector('.etagere__croix'), poignee = etagere.querySelector('.etagere__poignee'), indice = etagere.querySelector('.etagere__indice');
-	const [nom, etat, prix, couleurs] = ['nom', 'etat', 'prix', 'couleurs'].map((n) => prise.querySelector(`.etagere__${n}`)), achat = prise.querySelector('form'), [champs, capsule] = achat.children, [acheter, voir] = capsule.children, dedans = voir.querySelector('.cache');
+	const [nom, couleurs] = ['nom', 'couleurs'].map((n) => prise.querySelector(`.etagere__${n}`)), voir = prise.querySelector('.bouton'), dedans = voir.querySelector('.cache');
 	const planches = [...etagere.querySelectorAll('.etagere__planche')].map((p) => [...p.querySelectorAll('a')]);
 	const liens = planches.flat(), objets = liens.map((a) => { const o = JSON.parse(a.dataset.objet); return { ...o, teinte: o.offres[0].teinte, vue: 0 }; });
 	let bruits = null, croisee = null, vagues = null, allume = false, onde = 0, vitrine = null, visible = false, image = 0, avant = 0, geste = null, glisse = false, lentes = 0, reprise = 1;
@@ -154,16 +154,10 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		croisee.querySelectorAll('.etagere__colonne').forEach((c, n) => { c.hidden = n !== p; if (n === p) [...c.children].forEach((b, k) => { b.style.setProperty('--loin', k - rang); b.dataset.cote = Math.sign(k - rang); b.toggleAttribute('data-bas', k - rang > 2); b.setAttribute('aria-pressed', k === rang); }); });
 	}
 	const offre = (o) => o.offres[o.vue];
-	/* Ce qu'on lit et ce qu'on achète : la version de la couleur montrée. */
-	function chiffrer(i) {
+	/* « Voir » mène à la version de la couleur montrée. */
+	function viser(i) {
 		const o = objets[i], c = offre(o);
-		etat.innerHTML = c.etat;
-		prix.innerHTML = c.etiquette + c.neuf;
 		voir.href = c.lien;
-		champs.replaceChildren(...Object.entries(c.champs).map(([name, value]) => Object.assign(document.createElement('input'), { type: 'hidden', name, value })));
-		acheter.disabled = !champs.children.length;
-		achat.dataset.offre = JSON.stringify({ nom: nom.textContent });
-		achat.produit = liens[i];
 		[...couleurs.children].forEach((b, n) => b.setAttribute('aria-pressed', n === o.vue));
 	}
 	function dire(i) {
@@ -177,17 +171,17 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 			b.addEventListener('click', () => { if (o.vue === n) return; o.vue = n; colorer(i); });
 			return b;
 		}) : []));
-		chiffrer(i);
+		viser(i);
 		prise.setAttribute('aria-label', nom.textContent);
 	}
-	/* La couleur touchée passe à l'objet, à son prix, à son étiquette dans l'écran et à son lien. */
+	/* La couleur touchée passe à l'objet, à son étiquette dans l'écran et à son lien. */
 	function colorer(i) {
 		const c = offre(objets[i]);
 		vitrine.colorer(i, c.teinte);
-		liens[i].querySelector('.prix-grade').outerHTML = c.etiquette;
+		liens[i].querySelector('.prix-etiquette').outerHTML = c.etiquette;
 		liens[i].href = c.lien;
 		etiqueter(vitrine, i);
-		chiffrer(i);
+		viser(i);
 		reveiller();
 		/* Sa petite vue prend la couleur, elle aussi, une fois la grande changée. */
 		setTimeout(() => { const p = page(i); croisee.querySelectorAll('.etagere__colonne')[p].children[planches[p].indexOf(liens[i])].querySelector('canvas').replaceWith(vitrine.vignette(i, 192)); reveiller(); }, 1100);

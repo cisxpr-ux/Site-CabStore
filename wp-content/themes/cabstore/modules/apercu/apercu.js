@@ -16,6 +16,8 @@
 	/* Ce que la fiche demande à WooCommerce, et la fiche elle-même : pris sur la page du produit, chacun une seule fois. */
 	const UTILES = /^(jquery-core|jquery-migrate|wc-jquery-blockui|underscore|wp-util|wc-single-product|wc-add-to-cart-variation|cab-galerie|cab-fiche)-js/;
 	const pages = new Map();
+	/* Les fiches déjà montées, par adresse : une fois chargée, une fiche reste, avec ce qu'on y avait choisi ; la rouvrir ne charge plus rien (Clément, 23 h 11). */
+	const montees = new Map(), SQUELETTE = 450;
 	const titre = document.title;
 	let demande = 0;
 
@@ -99,16 +101,22 @@
 		const cran = history.state;
 		const moi = ++demande;
 		document.querySelectorAll('dialog[open]').forEach((d) => { if (d !== fenetre) d.close(); });
-		scene.replaceChildren(attente.content.cloneNode(true));
+		const deja = montees.get(location.href);
+		scene.replaceChildren(deja?.page ?? attente.content.cloneNode(true));
 		retour.hidden = cran.apercu < 2;
 		fenetre.setAttribute('aria-label', cran.nom);
 		if (!fenetre.open) fenetre.showModal();
+		if (deja) { document.title = deja.titre; scene.scrollTop = 0; return; }
+		const debut = performance.now();
 		try {
 			const doc = await preparer(location.href);
 			if (moi !== demande) return;
 			document.title = doc.title;
 			const page = await monter(doc);
+			/* La première fois, le squelette se voit toujours, même si la fiche était déjà en route. */
+			await attendre(SQUELETTE - (performance.now() - debut));
 			if (moi !== demande) { page.remove(); return; }
+			montees.set(location.href, { page, titre: doc.title });
 			page.hidden = false;
 			scene.replaceChildren(page);
 			scene.scrollTop = 0;

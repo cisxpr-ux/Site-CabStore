@@ -29,6 +29,9 @@ window.CabFiche = (page) => {
 		new ResizeObserver(regler).observe(bande);
 	});
 
+	/* Les rails de la fenêtre « Livraison » (modules/livraison) : sa feuille montre ce qu'ils prennent. */
+	tous('.livraison .rail').forEach((rail) => rail.addEventListener('click', (e) => { const mot = e.target.closest('button'); if (mot) CabRail(rail, mot); }));
+
 	/* Au pied de chaque carte, le nom de l'étape suivante ; un appui y descend. */
 	const etapes = [...tous('.rangee:not(.rangee--seule), .fiche__achat')];
 	etapes.forEach((etape, i) => {

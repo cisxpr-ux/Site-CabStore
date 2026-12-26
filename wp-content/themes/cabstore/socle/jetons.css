@@ -57,6 +57,11 @@
 	--pouce: #1877f2;
 	/* L'encre d'un stylo, sur la page de cahier. */
 	--encre-bleue: #23408e;
+	/* L'écran du téléphone simple (modules/quotidien) : son papier, le rond du contact, décrocher, raccrocher. */
+	--appel-papier: #f6f1e4;
+	--appel-rond: #f2b705;
+	--appel-oui: #1f8a4c;
+	--appel-non: #d5321b;
 	/* Le plan du pied : le sol, le bâti, le parc, l'eau, le bord des rues. */
 	--carte-sol: #f1efe9;
 	--carte-bati: #e2dfd6;

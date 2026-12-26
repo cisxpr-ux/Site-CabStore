@@ -91,8 +91,8 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	/* FORMER : la part de l'avancée où le décor devient la bulle ; ensuite vient s, le voyage. VITE : l'avancée la plus rapide, par seconde. */
 	const FORMER = .3, VITE = .36, viser = () => borner(scrollY / course), avancer = (ou) => { a = ou; s = borner((a - FORMER) / (1 - FORMER)); };
 	function arriver() { avancer(viser()); poser(); }
-	/* Le geste de l'ordinateur : vingt poses, de celle du héros à droit de face, l'écran en veille. Elles se chargent au calme, après la page ; tant qu'il en manque, l'image fixe reste. */
-	const fixe = boite.querySelector('img'), toile = boite.querySelector('canvas'), POSES = 20, poses = [];
+	/* Le geste de l'ordinateur : vingt-quatre poses, de celle du héros à droit de face et fermé ; en remontant, il se rouvre (Clément, 23 h 06). Elles se chargent au calme, après la page ; tant qu'il en manque, l'image fixe reste. */
+	const fixe = boite.querySelector('img'), toile = boite.querySelector('canvas'), POSES = 24, poses = [];
 	let pose = 0;
 	async function charger() {
 		const petit = boite.offsetWidth * Math.min(devicePixelRatio, 2) < 900 ? '-petit' : '';
@@ -107,21 +107,11 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		tourner();
 	}
 	const plume = toile.getContext('2d');
-	/* Purple part du fond de l'écran, petite, et finit en grand, à cheval sur son bord, devant l'ordinateur. Son chemin est une courbe ; elle penche vers le haut en montant. */
-	const purple = boite.querySelector('.heros__purple');
-	function voler(v) {
-		purple.hidden = !v;
-		if (!v) return;
-		const k = 1 - (1 - v) ** 3, l = boite.offsetWidth;
-		purple.style.transform = `translate(${((1 - k) * .42 * l).toFixed(1)}px, ${((1 - k) * .2 * l + Math.sin(k * Math.PI) * .07 * l).toFixed(1)}px) rotate(${((1 - k) * -26).toFixed(1)}deg) scale(${(-.22 - .78 * k).toFixed(3)}, ${(.22 + .78 * k).toFixed(3)})`;
-		purple.style.opacity = borner(v * 6);
-	}
-	/* Il part avec les premiers objets et finit tant que l'ordinateur est entier à l'écran : on voit la veille et Purple avant de descendre. */
-	const tour = () => borner((s - .02) / .24);
+	/* Il se tourne pendant que la bulle sort de l'écran, et se ferme dès qu'elle l'a quitté, tant qu'on le voit encore. */
+	const tour = () => borner((s - .1) / .27);
 	function tourner() {
 		if (!poses.length) return;
-		const geste = tour(), n = Math.round(geste * POSES);
-		voler(borner((geste - .5) / .5));
+		const n = Math.round(tour() * POSES);
 		if (n === pose) return;
 		pose = n;
 		if (n) { plume.clearRect(0, 0, toile.width, toile.height); plume.drawImage(poses[n], 0, 0, toile.width, toile.height); }

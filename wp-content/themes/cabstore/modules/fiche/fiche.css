@@ -1,17 +1,17 @@
 /*
  * La fiche, la même sur sa page et dans la fenêtre (modules/apercu) : le fil et les gestes ; puis des rangées, une par écran (--vue) : l'image au bord gauche, sous le fil,
- * ses vignettes à sa droite, la question en face ; dessous, de larges sections. Le défilement s'arrête à chacune. La page est grise, chaque bloc est une carte blanche, et les réponses reprennent le gris ; ce qui est pris passe à l'encre, une couleur prend sa teinte.
+ * ses vignettes à sa droite, la question en face ; dessous, de larges sections. La page est grise, chaque bloc est une carte blanche, et les réponses reprennent le gris ; ce qui est pris passe à l'encre, une couleur prend sa teinte.
  */
 .fiche-page { --bout: max(var(--marge), (100vw - var(--large)) / 2); --piece: var(--fond); --air: 80px; --vue: calc(100svh - var(--barre) - 60px - 101px); background: var(--fond); overflow-x: clip; }
-/* Sur sa page, le défilement s'arrête aux mêmes endroits, sans jamais retenir : le pied vient après. */
-:root:has(main .fiche-page) { scroll-snap-type: y proximity; scroll-padding-top: calc(var(--barre) + 16px); }
+/* Le défilement est libre, ici comme dans la fenêtre (Clément, 23 h 11) ; seul un endroit visé s'arrête sous la barre. */
+:root:has(main .fiche-page) { scroll-padding-top: calc(var(--barre) + 16px); }
 .fiche-page [data-prix] { color: var(--prix); font-variant-numeric: tabular-nums; }
 .fiche__haut { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: var(--bout) calc(var(--bout) - 12px); background: var(--fond); }
 .fiche__haut .fil { margin: 0; }
 .fiche__haut .fil .icone { width: 16px; height: 16px; }
 
 /* Une rangée tient un écran. La question commence en haut, à la hauteur de l'image. Au téléphone, l'image est au-dessus et prend la place qui reste. */
-.rangee { display: grid; grid-template-rows: minmax(180px, 1fr) auto; gap: 8px; min-height: var(--vue); padding-bottom: 16px; scroll-snap-align: start; scroll-snap-stop: always; }
+.rangee { display: grid; grid-template-rows: minmax(180px, 1fr) auto; gap: 8px; min-height: var(--vue); padding-bottom: 16px; }
 .rangee--seule { grid-template-rows: auto; min-height: 0; }
 .vignettes, .rangee__suite { display: none; }
 .face { position: relative; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
@@ -54,9 +54,9 @@
 /* Le bouton radio du navigateur reste là pour le clavier, sans se voir. */
 .choix__natif { position: absolute; opacity: 0; pointer-events: none; }
 .choix__dit { margin-top: 4px; line-height: 20px; }
-/* Comparer les états : au bout de leur question, sur sa ligne. */
-.aide-etats { position: absolute; top: -10px; right: 0; display: flex; align-items: center; gap: 4px; height: 44px; line-height: 1; }
-.aide-etats .icone { width: 16px; height: 16px; }
+/* Au bout d'une question, sur sa ligne : comparer les états, voir la livraison. */
+.question__aide { position: absolute; top: -10px; right: 0; display: flex; align-items: center; gap: 4px; height: 44px; line-height: 1; }
+.question__aide .icone { width: 16px; height: 16px; }
 
 /* Une réponse : son nom, son prix dessous, son dessin au bout. Toutes de la même taille, jamais collées. */
 .reponses { display: grid; grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); gap: var(--ecart); margin-top: 16px; }
@@ -81,20 +81,20 @@
 .reponses.choix--etat .choix__bouton > .sceau { grid-area: 1 / 3; width: 32px; height: 32px; }
 .choix--etat .choix__phrase { display: none; }
 
-/* Une couleur : la photo du produit, son nom dessous. Quatre par rangée, même s'il y en a moins. */
+/* Une couleur : la photo du produit, et dessous une pastille de cette couleur ; son nom se dit sous la question (Clément, 23 h 11). Quatre par rangée, même s'il y en a moins. */
 .choix--photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.choix--photos .choix__bouton { display: grid; justify-items: center; align-content: center; gap: 8px; height: 104px; transition: background-color .28s; }
-/* Choisie, sa case prend sa propre couleur, l'appareil s'avance et son nom s'affirme : ni trait, ni coche. */
-.choix--photos [aria-checked=true] { background: color-mix(in oklab, var(--teinte-point) 34%, var(--carte)); }
+.choix--photos .choix__bouton { display: grid; justify-items: center; align-content: center; gap: 12px; height: 104px; }
+.choix__couleur { width: 20px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--teinte-point) 93%, black); transition: width .28s var(--elan); }
+/* Choisie, l'appareil s'avance et sa pastille s'allonge ; sa case prend une pointe de sa couleur. */
+.choix--photos [aria-checked=true] { background: color-mix(in oklab, var(--teinte-point) 22%, var(--carte)); }
+.choix--photos [aria-checked=true] .choix__couleur { width: 40px; }
 .choix__photo img { transition: scale .28s var(--elan); }
 .choix--photos [aria-checked=true] .choix__photo img { scale: 1.140; }
-.choix--photos [aria-checked=true] .choix__couleur { font-weight: 500; }
 .choix__photo { display: grid; place-items: center; height: 56px; }
 /* Une photo à fond blanc se fond dans sa case. */
 .choix__photo img { width: 56px; height: 56px; object-fit: contain; mix-blend-mode: multiply; }
 /* Une pointe de noir : même le blanc se voit, sans contour. */
 .choix__teinte { width: 32px; height: 32px; border-radius: var(--rayon); background: color-mix(in srgb, var(--teinte-point) 93%, black); }
-.choix__couleur { font-size: 13px; line-height: 16px; }
 
 /* La barre d'achat, toujours au pied de l'écran. Au téléphone : ce qui décide, puis le prix et le bouton. Avec de la place, une seule ligne : la photo, le nom et les choix, ce qui décide, le prix, le bouton. */
 .achat { position: fixed; z-index: 14; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px var(--bout) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--trait); background: var(--carte); }
@@ -120,10 +120,9 @@ body:has(main .achat) { padding-bottom: 101px; }
 /* Entre deux grandes sections, un filet d'un bord à l'autre de l'écran, ou de la fenêtre (.fiche-page le coupe), au milieu de leur écart (--air). Dans une liste, les filets gardent sa largeur. */
 .fiche__suite > .cadre > * + section { position: relative; margin-top: var(--air); }
 .fiche__suite > .cadre > * + section::before { content: ""; position: absolute; inset: calc(var(--air) / -2) -100vw auto; height: 1px; background: var(--trait); }
-.fiche__suite > .cadre > section { scroll-snap-align: start; }
 
 /* Avec votre achat, et ce qui s'accorde : des cartes blanches. */
-.fiche__achat { display: grid; align-content: start; gap: 32px; margin-inline: calc(-1 * var(--bout)); padding: calc(var(--air) / 2) var(--bout); scroll-snap-align: start; }
+.fiche__achat { display: grid; align-content: start; gap: 32px; margin-inline: calc(-1 * var(--bout)); padding: calc(var(--air) / 2) var(--bout); }
 /* Une liste, un filet entre deux lignes. Le texte à gauche, la valeur, l'icône au bout. */
 .details, .accords { min-width: 0; }
 .details__liste { margin-top: 16px; padding: 4px 16px; border-radius: var(--rayon); background: var(--carte); }
@@ -181,13 +180,15 @@ body:has(main .achat) { padding-bottom: 101px; }
 .verifie li { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-content: start; gap: 4px 8px; width: 240px; padding: 16px; border-radius: var(--rayon); background: var(--piece); overflow: hidden; }
 .verifie li > img { grid-column: 1 / -1; width: calc(100% + 32px); max-width: none; height: auto; aspect-ratio: 1; margin: -16px -16px 12px; object-fit: cover; }
 .verifie :is(.petit, img + strong) { grid-column: 1 / -1; line-height: 20px; }
-/* Les caractéristiques : une carte blanche, un bloc par thème, le nom à gauche, la valeur à droite. */
-.technique { display: grid; gap: 32px 48px; padding: 24px 16px; border-radius: var(--rayon); background: var(--piece); }
-.technique h3 { padding-bottom: 12px; border-bottom: 1px solid var(--trait); }
-.technique dl { padding-top: 8px; }
-.technique dl div { display: flex; justify-content: space-between; gap: 24px; padding-block: 6px; line-height: 20px; }
-.technique dt { flex: none; color: var(--doux); }
-.technique dd { font-weight: 500; text-align: right; }
+/* Les caractéristiques : un seul tableau. Le thème à gauche, ses lignes à droite, toutes sur les mêmes colonnes : rien ne flotte, qu'il y en ait cinq ou cinquante. */
+.technique { padding: 8px 16px; border-radius: var(--rayon); background: var(--piece); }
+.technique section { display: grid; gap: 4px; padding-block: 16px; }
+.technique section + section { border-top: 1px solid var(--trait); }
+.technique h3 { font-size: 15px; line-height: 20px; }
+.technique dl div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding-block: 4px; line-height: 20px; }
+.technique dt { color: var(--doux); }
+.technique dd { font-weight: 500; }
+.technique .est-seul { grid-template-columns: minmax(0, 1fr); }
 /* La planche : les objets livrés sur une même ligne, leur nom dessous. */
 .planche { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; padding: 32px 16px 24px; border-radius: var(--rayon); background: var(--piece); }
 .planche li { display: grid; grid-template-rows: 144px auto; justify-items: center; gap: 24px; line-height: 20px; text-align: center; }
@@ -277,7 +278,11 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.verifie { gap: 12px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
 	.verifie li { width: 300px; padding: 24px; }
 	.verifie li > img { width: calc(100% + 48px); margin: -24px -24px 16px; }
-	.technique { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 48px; }
+	.technique { padding: 16px 48px; }
+	.technique section { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 48px; padding-block: 24px; }
+	.technique dl { margin-block: -4px; }
+	.technique dl div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; }
+	.technique .est-seul { grid-template-columns: minmax(0, 1fr); }
 	.planche { padding: 64px 48px 48px; }
 	.planche li { grid-template-rows: 280px auto; gap: 32px; font-size: 17px; }
 	.planche .dessin { width: 160px; height: 160px; }

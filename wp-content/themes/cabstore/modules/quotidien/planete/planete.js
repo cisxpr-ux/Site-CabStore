@@ -5,7 +5,7 @@
  *   s.tourner(dx, dy) ; s.lacher()     en pixels : elle suit le doigt, puis garde son élan
  *   s.lancer() ; s.ranger()            le cube se matérialise, ou s'en va ; s.la : il est là
  *   s.piloter(x, y)                    on le conduit vers un côté de l'écran, tant qu'on ne rappelle pas avec 0, 0 ; laissé six secondes, SEA le reprend. s.mene : 'sea' ou 'toi'
- *   s.sauter()                         le cube bondit, ses tranches tournent en l'air, il retombe résolu ; les feuilles tourbillonnent, les oiseaux partent
+ *   s.sauter()                         le cube bondit, ses tranches tournent en l'air, il retombe résolu ; les oiseaux partent
  *   s.vivre(dt)                        un pas de temps, dessiné · s.finesse(k) : la part des pixels dessinés, de 0,5 à 1
  */
 window.CabPlanete = async () => {
@@ -79,8 +79,8 @@ window.CabPlanete = async () => {
 	/* --- Les feuilles au vent et les oiseaux, hors de la terre. --- */
 	const feuille = moule();
 	CabDecor.feuille(feuille, new THREE.Object3D().matrix, '#d9341d');
-	const FEUILLES = 70, vol = new THREE.InstancedMesh(feuille.fondre(), matiere({ grain: .1, double: true }), FEUILLES), pose = new THREE.Object3D();
-	const vents = Array.from({ length: FEUILLES }, () => ({ a: h() * 2 * PI, r: .24 + h() * .4, y: h(), v: .5 + h() * .9, t: .012 + h() * .013, s: h() * 6 }));
+	const FEUILLES = 14, vol = new THREE.InstancedMesh(feuille.fondre(), matiere({ grain: .1, double: true }), FEUILLES), pose = new THREE.Object3D();
+	const chutes = Array.from({ length: FEUILLES }, () => ({ x: h() * 2 - 1, y: h(), z: .4 + h() * .8, v: .028 + h() * .03, t: .012 + h() * .013, s: h() * 6 }));
 	vol.frustumCulled = false; scene.add(vol);
 	const oiseaux = Array.from({ length: 7 }, (_, i) => {
 		const o = new THREE.Group(), ailes = [-1, 1].map((c) => { const m = moule(); m.tri([.02, 0, 0], [-.035, 0, 0], [-.012, .012, c * .07], '#1d1a19').tri([.012, .006, c * .04], [-.022, .008, c * .055], [-.05, -.004, c * .15], '#1d1a19'); const a = new THREE.Mesh(m.fondre(), new THREE.MeshBasicMaterial({ color: '#1d1a19', side: THREE.DoubleSide })); o.add(a); return a; });
@@ -91,7 +91,7 @@ window.CabPlanete = async () => {
 	/* --- Ce qui bouge. --- */
 	const q = () => new THREE.Object3D().quaternion, AXE_X = new V(1, 0, 0), AXE_Y = new V(0, 1, 0), pas = q(), droit = q(), haut = new V(), pente = new V();
 	const elan = { x: 0, y: 0 };
-	let temps = 0, vu = null, reste = TOUR, vers = 1, tenue = false, repos = 9, envie = false, prochain = 3, bourrasque = 0, taille = { l: 1, h: 1 }, part = 1, rayon = 200;
+	let temps = 0, vu = null, reste = TOUR, vers = 1, tenue = false, repos = 9, envie = false, prochain = 3, bourrasque = 0, taille = { l: 1, h: 1 }, part = 1, rayon = 200, large = 1.5;
 	const pivoter = (x, y) => { libre.quaternion.premultiply(pas.setFromAxisAngle(AXE_Y, x)).premultiply(pas.setFromAxisAngle(AXE_X, y)).normalize(); };
 	function tourner(dx, dy) { tenue = true; repos = 0; const x = dx / rayon, y = dy / rayon; pivoter(x, y); elan.x = elan.x * .6 + x * 24; elan.y = elan.y * .6 + y * 24; }
 	/* Il fait demi-tour dès qu'il est posé. */
@@ -121,6 +121,7 @@ window.CabPlanete = async () => {
 		fond.scale.set(Math.max(r / 1.6, 1) * f, Math.max(r / 1.6, 1) * f, 1);
 		fond.position.y = .16;
 		/* Le soleil se lève derrière l'épaule droite, toujours entier. */
+		large = vue * r / 2;
 		const bord = vue * r / 2 * (LOIN + 2) / LOIN;
 		/* Sur un écran étroit, elle laisse sa place à la capsule du coin. */
 		libre.position.x = r < 1.5 ? .13 : 0;
@@ -160,14 +161,12 @@ window.CabPlanete = async () => {
 		penchee.quaternion.setFromAxisAngle(pente.set(Math.cos(vu), -Math.sin(vu), 0), .56);
 		scene.updateMatrixWorld();
 
-		/* Les feuilles : quelques-unes toujours, toutes quand le vent se lève, en spirale autour de lui. */
-		haut.setFromMatrixPosition(cube.corps.matrixWorld);
-		vents.forEach((v, i) => {
-			const vif = i < 16 ? 1 : doux(.08, .4, bourrasque), a = v.a + temps * v.v * (.5 + 2.2 * bourrasque), y = (v.y + temps * .05 * v.v) % 1, r = v.r * (.75 + y * .7) * (i < 16 ? 1.5 : 1);
-			pose.position.set(haut.x + Math.cos(a) * r - .12 * y, haut.y - .02 + y * .52, haut.z + Math.sin(a) * r * .6);
-			pose.rotation.set(temps * v.v * 2 + v.s, v.s + temps, temps * 1.3 * v.v);
-			pose.scale.setScalar(v.t * vif * Math.sin(Math.min(1, y * 1.02) * PI) ** .5 + 1e-5);
-			pose.updateMatrix(); vol.setMatrixAt(i, pose.matrix);
+		/* Quelques feuilles traversent le ciel en tombant, chacune son chemin. Rien ne tourne autour du cube (Clément, 22 h 50 : la tornade le suivait, et ça en faisait partout). */
+		chutes.forEach((c, i) => {
+			const y = (c.y + temps * c.v) % 1;
+			pose.position.set((c.x * .95 + .3 * (y - .5)) * large + Math.sin(temps * .7 + c.s) * .05, 1.75 - 3.4 * y, c.z);
+			pose.rotation.set(temps * .9 + c.s, c.s + temps * .5, temps * .7);
+			pose.scale.setScalar(c.t); pose.updateMatrix(); vol.setMatrixAt(i, pose.matrix);
 		});
 		vol.instanceMatrix.needsUpdate = true;
 		/* Les oiseaux tournent devant le soleil ; un saut les disperse. */

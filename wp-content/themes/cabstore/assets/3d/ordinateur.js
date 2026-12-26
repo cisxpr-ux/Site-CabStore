@@ -75,7 +75,7 @@ const ORDINATEUR = (() => {
     panneau('#ffffff', 5.5, [-1, 8, 1.5], [9, 6]); panneau('#f4f7ff', 4.2, [-9, 3.2, 3], [5, 7]); panneau('#ffffff', 3, [9.4, 2.4, 1], [1.6, 8]); panneau('#ffffff', 3.4, [-3, 5.4, -9.5], [8, 3.4]); panneau('#ffe2c2', 3, [6, 3, -8.5], [2, 3]); panneau('#ffffff', 1.5, [0, 3, 10], [12, 4]);
     const sol = new THREE.Mesh(boite, lueur('#63666e', 1)); sol.scale.set(22, .1, 22); sol.position.y = -4.6; salle.add(sol);
     const pmrem = new THREE.PMREMGenerator(rendu); scene.environment = pmrem.fromScene(salle, .015).texture; scene.environmentIntensity = .62 * force; pmrem.dispose();
-    rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+    rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap;
     const lampe = new THREE.DirectionalLight('#fff8ef', 1.5 * force); lampe.position.set(-4, 8, 6.5); lampe.castShadow = true; lampe.shadow.mapSize.set(2048, 2048); lampe.shadow.radius = 6; lampe.shadow.bias = -.0004; lampe.shadow.normalBias = .006;
     Object.assign(lampe.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 }); scene.add(lampe); return lampe;
   }

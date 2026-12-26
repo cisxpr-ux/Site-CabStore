@@ -1,5 +1,6 @@
 /*
  * Le compagnon : la bulle de code du héros, en petit. Elle tourne avec la page ; touchée, elle ouvre les yeux et parle.
+ * « cab:poste », envoyé par une scène : detail { hote, mot } : elle vient se poser au coin de l'hôte, y défile avec la page et écrit son mot, lettre à lettre ; la toucher lui envoie « cab:toucher ». Sans detail, elle retourne à son coin.
  * « cab:bulle », envoyé par heros.js : la bulle a fini sa course (detail.de : la carte où elle était), ou l'a reprise (detail nul). Hors de l'accueil, elle est là d'emblée.
  */
 document.querySelectorAll('[data-compagnon]').forEach((zone) => {
@@ -22,9 +23,35 @@ document.querySelectorAll('[data-compagnon]').forEach((zone) => {
 	addEventListener('scroll', () => { elan = Math.max(-7, Math.min(7, elan + (scrollY - vu) * .02)); vu = scrollY; }, { passive: true });
 	document.addEventListener('visibilitychange', reveiller);
 
+	/* Aller d'une place à l'autre : on la pose à l'arrivée, puis on joue le trajet. */
+	let hote = null, frappe = 0;
+	const lieu = () => { const r = bouton.getBoundingClientRect(); return [r.left, r.top]; };
+	function placer() {
+		if (!hote) { zone.style.cssText = ''; return; }
+		const r = hote.getBoundingClientRect(), AIR = 8;
+		zone.style.cssText = `position: absolute; bottom: auto; top: ${(r.bottom + scrollY - COTE - AIR).toFixed(1)}px; right: ${(document.documentElement.clientWidth - r.right + AIR).toFixed(1)}px`;
+	}
+	function poster(vers, mot) {
+		const de = lieu(), bouge = vers !== hote;
+		hote = vers; placer();
+		if (!la) return;
+		if (bouge) { dormir(); elan = 7; const a = lieu(); if (!calme) bouton.animate([{ translate: `${de[0] - a[0]}px ${de[1] - a[1]}px` }, { translate: '0 0' }], { duration: 900, easing: 'cubic-bezier(.4, 0, .2, 1)' }); }
+		if (hote) ecrire(mot, bouge && !calme ? 800 : 0);
+	}
+	function ecrire(mot, delai) {
+		clearTimeout(frappe); clearTimeout(sommeil);
+		if (!mot) { dormir(); return; }
+		let n = calme ? mot.length : 1;
+		const lettre = () => { zone.classList.add('est-eveille'); tours = 1; dit.hidden = false; dit.textContent = mot.slice(0, n); if (n < mot.length) { n += 1; frappe = setTimeout(lettre, 90); } };
+		frappe = setTimeout(lettre, delai);
+	}
+	addEventListener('cab:poste', (e) => { const { hote: h = null, mot = '' } = e.detail ?? {}; attend = mot; poster(h, mot); });
+	addEventListener('resize', placer);
+	let attend = '';
+
 	function venir(de) {
 		if (la) return;
-		la = true; zone.hidden = false; avant = 0; reveiller();
+		la = true; zone.hidden = false; avant = 0; reveiller(); if (hote) ecrire(attend, 1300);
 		if (calme) return;
 		const r = bouton.getBoundingClientRect(), x = de ? de.left + de.width / 2 - r.left - r.width / 2 : 0, y = de ? de.top + de.height / 2 - r.top - r.height / 2 : 0;
 		bouton.animate([{ translate: `${x}px ${y}px`, scale: de ? de.width / r.width : 0, opacity: de ? .4 : 0 }, { translate: `${x * .4}px ${y * .75}px`, scale: 1.1, opacity: 1, offset: .5 }, { translate: '0 0', scale: 1, opacity: 1 }], { duration: de ? 1300 : 500, easing: 'cubic-bezier(.5, 0, .2, 1)' });
@@ -34,8 +61,9 @@ document.querySelectorAll('[data-compagnon]').forEach((zone) => {
 	if (!document.querySelector('[data-heros]') || calme) setTimeout(venir, 900);
 
 	let sommeil = 0;
-	function dormir() { clearTimeout(sommeil); zone.classList.remove('est-eveille'); dit.hidden = true; tours = 0; }
+	function dormir() { clearTimeout(sommeil); clearTimeout(frappe); zone.classList.remove('est-eveille'); dit.hidden = true; tours = 0; }
 	bouton.addEventListener('click', () => {
+		if (hote) { hote.dispatchEvent(new Event('cab:toucher')); return; }
 		if (tours === mots.length) { dormir(); document.querySelector('[data-ouvre=recherche]')?.click(); return; }
 		zone.classList.add('est-eveille');
 		dit.textContent = mots[tours]; dit.hidden = false; tours += 1; elan = 6;

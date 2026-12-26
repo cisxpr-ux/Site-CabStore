@@ -54,7 +54,7 @@
 		const saisie = new FormData(e.target, bouton?.name ? bouton : undefined);
 		if (bouton) bouton.disabled = true;
 		/* Pendant que le serveur répond, le produit se range dans sa boîte (modules/emballage). */
-		const lieu = e.target.produit ?? e.target.closest('.fiche, .accord, .offre, .produit');
+		const lieu = e.target.closest('.accord, .fiche');
 		const offre = JSON.parse(e.target.dataset.offre ?? '{}');
 		/* Une fiche a d'autres images que le produit (l'état de près, un plan) : on part de sa galerie, ou de la photo de sa barre. */
 		const photos = lieu?.matches('.fiche') ? '.galerie__image, .recap__photo img' : 'img';

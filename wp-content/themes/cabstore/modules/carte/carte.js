@@ -31,14 +31,6 @@ window.CabFiltre = {
 		carte.dataset.mots = mots;
 		const sur = carte.querySelector('[data-sur]');
 		sur.textContent = stock ? sur.dataset.reste : 'Sur commande';
-		/* « Ajouter » prend la version montrée ; un choix resté ouvert se fait sur la fiche. */
-		const form = carte.querySelector('[data-offre]');
-		form.hidden = !stock || !ajout;
-		if (!form.hidden) {
-			form.dataset.offre = JSON.stringify({ ...JSON.parse(form.dataset.offre), prix, choix: ajout.choix, magasin: ajout.magasin });
-			form.querySelectorAll('input').forEach((i) => i.remove());
-			form.prepend(...Object.entries(ajout.champs).map(([name, value]) => Object.assign(document.createElement('input'), { type: 'hidden', name, value })));
-		}
 		const pastilles = [...carte.querySelectorAll('[data-photo]')];
 		const rang = pastilles.findIndex((p) => p.dataset.photo === valeurs.couleur);
 		if (rang >= 0) {

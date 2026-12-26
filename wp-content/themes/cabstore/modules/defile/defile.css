@@ -3,6 +3,8 @@
 /* Les cartes des rayons : une rangée sur ordinateur, trois par ligne au téléphone (18 h 53 : un nom ne frôle jamais le bord de sa carte), les deux dernières se partagent la leur. */
 .defile__rayons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .defile__rayons .vue { align-content: end; }
+/* Choisie, une carte prend la teinte de son rayon, d'un coup : à l'encre, un appareil noir s'y perdait (Clément, 23 h 11). */
+.defile__rayons [aria-current] { background: color-mix(in oklab, var(--bande) 26%, var(--carte)); }
 .defile__rayons .vue__case { aspect-ratio: auto; height: 96px; padding: 16px 16px 8px; }
 /* Le nom est sur une bande à la couleur du rayon ; son bord haut est une petite vague. L'objet se pose d'abord, la bande monte ensuite (heros.js, « est-attendu »). */
 .defile__rayons .vue__nom { position: relative; isolation: isolate; justify-content: center; height: 44px; padding: 8px 4px 0; background: var(--bande); color: #ffffff; font-size: 13px; font-weight: 500; letter-spacing: -.02em; mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; transition: translate .4s var(--elan); }

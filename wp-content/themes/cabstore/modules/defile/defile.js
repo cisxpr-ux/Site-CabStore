@@ -18,7 +18,7 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 	}));
 	const L = { pas: 0, objet: 0, unite: 1 };
 	const matiere = new Image();
-	let ici = null, visible = false, image = 0, avant = 0, main = null, cran = null;
+	let ici = null, choisi = -1, visible = false, image = 0, avant = 0, main = null, cran = null;
 
 	/* La place sur la boucle, ramenée au plus court. */
 	const place = (f, i) => {
@@ -68,10 +68,10 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 		f.devant = rang(f);
 		const { el } = f.objets[f.devant], nom = el.querySelector('h3').textContent, fondu = { duration: calme.matches ? 1 : 260, easing: 'ease-out' };
 		if (geants.lastElementChild?.textContent !== nom) {
-			[...geants.children].forEach((g) => { g.animate({ opacity: 0 }, { ...fondu, fill: 'forwards' }).finished.then(() => g.remove(), () => {}); });
 			const neuf = Object.assign(document.createElement('span'), { textContent: nom });
 			neuf.style.setProperty('--lettres', Math.max(4, [...nom].length));
-			geants.append(neuf);
+			/* Un seul nom à la fois : en allant vite, deux grands noms se lisaient l'un sur l'autre (Clément, 23 h 11). */
+			geants.replaceChildren(neuf);
 			neuf.animate({ opacity: [0, 1] }, fondu);
 		}
 		voir.href = el.href;
@@ -107,20 +107,25 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 		charger(f); charger(files[f.n + 1]);
 		f.boite.hidden = false;
 		if (!calme.matches) f.boite.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-out' });
-		cartes.forEach((c, n) => { if (n === f.n) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
 		tout.href = cartes[f.n].href;
 		tout.setAttribute('aria-label', `${tout.textContent.trim()} ${cartes[f.n].textContent.trim()}`);
 		dire(f);
 		poser(f);
+	}
+	/* Aucune carte n'est choisie d'avance (Clément, 23 h 11) : le premier rayon est dessous, sa carte ne se marque que touchée. */
+	function choisir(n) {
+		choisi = n;
+		cartes.forEach((c, i) => c.toggleAttribute('aria-current', i === n));
+		entrer(files[n]);
 	}
 	const avancer = (pas) => { ici.cible = limiter(ici, Math.round(ici.cible) + pas); reveiller(); };
 
 	/* Une carte choisit son rayon ; déjà choisie, elle y mène, comme « Tout le rayon ». */
 	rayons.addEventListener('click', (e) => {
 		const n = cartes.indexOf(e.target.closest('a'));
-		if (n < 0 || files[n] === ici || e.metaKey || e.ctrlKey || e.shiftKey) return;
+		if (n < 0 || n === choisi || e.metaKey || e.ctrlKey || e.shiftKey) return;
 		e.preventDefault();
-		entrer(files[n]);
+		choisir(n);
 	});
 	zone.addEventListener('click', (e) => { const b = e.target.closest('[data-pas]'); if (b) avancer(Number(b.dataset.pas)); });
 	zone.addEventListener('keydown', (e) => {
@@ -130,7 +135,7 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 		if (!rayons.contains(e.target)) { avancer(pas); return; }
 		const liens = [...rayons.children], suivante = liens[(liens.indexOf(document.activeElement) + pas + liens.length) % liens.length];
 		suivante.focus({ preventScroll: true });
-		if (cartes.includes(suivante)) entrer(files[cartes.indexOf(suivante)]);
+		if (cartes.includes(suivante)) choisir(cartes.indexOf(suivante));
 	});
 	/* Le bouton ouvre l'objet de devant : c'est lui qui a la photo que la fiche montre en attendant. */
 	voir.addEventListener('click', (e) => {
