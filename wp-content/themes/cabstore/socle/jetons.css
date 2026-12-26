@@ -37,7 +37,11 @@
 	/* Les deux languettes du catalogue et l'étiquette des cartes : le carton, le mot imprimé dessus, le rouge des promotions. */
 	--carton: #8a5c31;
 	--sur-carton: #3b2410;
+	/* La couleur de chaque rayon, celle de son univers : la bande de sa carte sur l'accueil. Un mot blanc s'y lit toujours. */
+	--rayon-smartphones: #1f4fc4; --rayon-pc-portables: #c2410c; --rayon-tablettes: #13803f; --rayon-consoles: #b91c2e; --rayon-montres: #8a5a00; --rayon-audio: #a01a5b; --rayon-accessoires: #0b7280; --rayon-reserve: #8a5a33; --rayon-autre: #5b34a8;
+	--papier: #e4ded3;
 	--promo: #c8321d;
+	--coeur-rouge: #e0263c;
 	/* L'enveloppe du pied, et le code-barres sous le nom de la boutique : le vert des prix, du plus pâle au plus vif. */
 	--kraft: #dcae78;
 	--kraft-fonce: #b98a52;

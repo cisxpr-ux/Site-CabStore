@@ -1,6 +1,10 @@
 /* La hauteur de l'en-tête collé, pour les autres barres collantes : une seule ligne, partout. */
-:root { --ligne: 60px; --barre: var(--ligne); }
-.barre { position: sticky; top: 0; z-index: 20; background: var(--carte); }
+/* --colle : où se posent les autres barres collantes ; sous la barre, ou tout en haut quand elle est rangée. */
+:root { --ligne: 60px; --barre: var(--ligne); --colle: var(--barre); }
+:root[data-barre=rangee] { --colle: 0px; }
+/* La barre est devant toute la page. On descend : elle se range au-dessus de l'écran ; on remonte : elle revient (entete.js). */
+.barre { position: sticky; top: 0; z-index: 20; background: var(--carte); transition: translate .28s var(--elan); }
+:root[data-barre=rangee] .barre { translate: 0 -101%; }
 .admin-bar .barre { top: var(--wp-admin--admin-bar--height, 0); }
 .barre__debut { display: flex; align-items: center; gap: 24px; }
 .barre__rang { display: flex; align-items: center; justify-content: space-between; height: var(--ligne); }
@@ -17,7 +21,7 @@
 /* Le nom est écrit comme HD Mobile dans CAB, le logiciel du magasin : en Pacifico (18 h 41). Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
 .logo__signe { width: 20px; height: 20px; border-radius: var(--rayon); background: radial-gradient(circle at 100% 0, transparent 0 6px, var(--action) 6.500px); }
 
-/* « Boutique » : à l'encre dans la boutique et quand son menu est ouvert. */
+/* « Catalogue » : à l'encre dans le catalogue et quand son menu est ouvert. */
 .barre__boutique { align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--touche); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
 .barre__boutique:is([data-ici], [aria-expanded=true]) { background: var(--choix); color: var(--sur-action); }
 .barre__boutique .icone { width: 16px; height: 16px; transition: rotate .24s var(--elan); }

@@ -1,5 +1,7 @@
-.bandeau { display: block; width: 100%; height: 36px; background: var(--action); color: var(--sur-action); overflow: hidden; }
-.bandeau__file { display: flex; width: max-content; animation: bandeau calc(var(--phrases) * 4.500s) linear infinite; }
+/* Son bord bas est une vague, notre signature (Clément, 19 h 23) : l'encre est découpée, le blanc de la barre passe dessous. */
+.bandeau { position: relative; display: block; width: 100%; height: 44px; background: var(--carte); color: var(--sur-action); overflow: hidden; }
+.bandeau::before { content: ""; position: absolute; inset: 0; background: var(--action); mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 7.500px) no-repeat, url(../../socle/vague-bas.svg) 0 100% / 60px 8px repeat-x; }
+.bandeau__file { position: relative; height: 36px; display: flex; width: max-content; animation: bandeau calc(var(--phrases) * 4.500s) linear infinite; }
 .bandeau__phrase { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 48px; font-size: 13px; line-height: 1; white-space: nowrap; }
 .bandeau .icone { width: 16px; height: 16px; }
 .bandeau[aria-pressed=true] .bandeau__file { animation-play-state: paused; }

@@ -6,7 +6,7 @@
  *   s.regarder(planche)            la caméra monte ou descend jusqu'à cette planche ; l'armoire garde toute sa largeur. s.glisser(dx) : de côté, en pixels ; s.lacher() : l'élan continue
  *   s.viser(x, y)                  de -1 à 1 : la vue se décale, le devant de l'armoire reste en place, sa profondeur glisse
  *   s.prendre(i) ; s.poser()       l'objet vient à nous ; il se repose. s.tourner(dx, dy) en pixels, puis s.lacher()
- *   s.colorer(i, teinte) ; s.etiqueter(i, prix, grade)   grade : son image, chargée, ou rien
+ *   s.colorer(i, teinte) ; s.etiqueter(i, prix)
  *   s.vivre(dt)                    un pas de temps, dessiné ; rend faux quand plus rien ne bouge ; vivre(dt, false) avance sans dessiner
  *   s.place(i)                     où est l'objet posé, dans la toile, en pixels : { x, y, l, h } ; s.tenu() : de même pour l'objet pris
  *   s.montrer()                    dessine sans avancer
@@ -204,15 +204,16 @@ window.CabMeuble = async (planches, { serre, chene, tasseaux, fond, encre }) => 
 		meuble.add(carte);
 		contact(FICHE.l * .5, .16, o.fiche, o.casier.y + .005, FICHE.z + .02, .3);
 	});
-	/* Au feutre noir : la marque, le nom, le prix ; le grade est collé à côté du prix. */
-	function etiqueter(i, texte, grade) {
+	/* Au feutre noir : la marque, le nom, et le prix seul au milieu ; le grade est sur la fiche de l'objet (Clément, 19 h 41). */
+	function etiqueter(i, texte) {
 		const { nom, marque } = objets[i], cx = (i % COLS) * CASE.l + CASE.l / 2, y = Math.floor(i / COLS) * CASE.h;
 		plume.clearRect(cx - CASE.l / 2, y, CASE.l, CASE.h);
 		plume.fillStyle = FLUO[i % FLUO.length]; plume.lineJoin = 'round'; plume.beginPath();
 		eclate.forEach(([gx, gy]) => plume.lineTo(cx + gx * CASE.l, y + CASE.h / 2 + gy * CASE.h));
 		plume.closePath(); plume.fill();
 		plume.fillStyle = encre; plume.textAlign = 'center'; plume.textBaseline = 'middle';
-		const police = (corps) => { plume.font = `${corps}px "Permanent Marker", cursive`; };
+		const police = (corps) => { plume.font = `${corps}px "Permanent Marker", cursive`; plume.wordSpacing = `${corps * .22}px`; };
+		/* L'espace du feutre est très étroit : on l'ouvre, « Watch 5 » se lit en deux mots. */
 		const ecrire = (mots, corps, large, h) => { do police(corps -= 1); while (plume.measureText(mots).width > large && corps > 18); plume.fillText(mots, cx, y + h); };
 		const suite = marque && nom.startsWith(`${marque} `) ? nom.slice(marque.length + 1) : nom;
 		if (marque) { ecrire(marque, 38, 190, 98); ecrire(suite, 50, 280, 146); } else {
@@ -221,9 +222,7 @@ window.CabMeuble = async (planches, { serre, chene, tasseaux, fond, encre }) => 
 			if (coupe) { ecrire(mots.slice(0, coupe).join(' '), 44, 210, 98); ecrire(mots.slice(coupe).join(' '), 44, 280, 144); } else ecrire(nom, 52, 280, 124);
 		}
 		police(66);
-		const C = grade ? 58 : 0, l = plume.measureText(texte).width, debut = cx - (l + (C ? C + 12 : 0)) / 2;
-		plume.fillText(texte, debut + l / 2, y + 210);
-		if (grade) { plume.save(); plume.beginPath(); plume.roundRect(debut + l + 12, y + 181, C, C, 8); plume.clip(); plume.drawImage(grade, debut + l + 12 - C * .06, y + 181 - C * .06, C * 1.12, C * 1.12); plume.restore(); }
+		plume.fillText(texte, cx, y + 210);
 		planche.needsUpdate = true;
 		reveil = true;
 	}

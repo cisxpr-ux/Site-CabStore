@@ -1,12 +1,17 @@
 /* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Les objets passent par-dessus la suite de la page quand ils rejoignent leur carte. */
-.heros { --haut: calc(36px + var(--barre)); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
+.heros { --haut: calc(44px + var(--barre)); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
 /* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
 .heros::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
 /* Le décor : toutes les matières des rayons débordent des coins, le milieu et le bas restent blancs (assets/images/decor). */
 .heros::before { content: ""; position: absolute; inset: 0; background: url(../../assets/images/decor/haut.webp) 50% 0 / 100% auto no-repeat; }
 /* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. */
 .heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 130px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
-.heros__ordinateur > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* La toile montre les poses du geste, exactement à la place de l'image. */
+.heros__ordinateur > :is(img:first-child, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Purple, la seule qui sort du cadre : elle jaillit de l'écran en veille et vole par-dessus son bord (Clément, 19 h 34). Sa place d'arrivée ; heros.js mène le vol. */
+.heros__purple { position: absolute; z-index: 1; top: -5%; left: 15%; width: 23%; height: auto; will-change: transform; }
+/* La bulle qui porte les objets : son centre est au coin du héros, heros.js la déplace et la gonfle. */
+.heros__bulle { position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; pointer-events: none; will-change: transform; }
 /* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
 .heros__objets { position: absolute; inset: 0; }

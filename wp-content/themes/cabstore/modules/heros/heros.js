@@ -1,57 +1,123 @@
 /*
- * Au repos rien ne tourne ici : l'ordinateur est une image, chaque objet est dans sa case. Le défilement réveille une boucle,
+ * Au repos rien ne tourne ici : l'ordinateur est une image, ou une pose de son geste, chaque objet est dans sa case. Le défilement réveille une boucle,
  * qui s'arrête dès que tout est posé. Elle n'écrit que transform et ne mesure rien : les places se lisent une fois, quand la page change de taille.
- * Un objet va de l'écran à sa carte selon le défilement, dans les deux sens. Arrivé, il s'efface et la carte montre la même image, à la même taille.
+ * La sphère (Clément, 19 h 43) : les objets quittent leurs cases et se rassemblent en une sphère qui tourne ; elle descend, passe au-dessus de chaque carte
+ * et y lâche le sien, l'un après l'autre. Tout se déduit d'un seul nombre, s, l'avancée du défilement : en remontant, la sphère les reprend.
+ * Arrivé, un objet s'efface et la carte montre la même image, à la même taille.
  */
 document.querySelectorAll('[data-heros]').forEach((heros) => {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	const boite = heros.querySelector('.heros__ordinateur');
 	const cartes = [...document.querySelectorAll('.defile__rayons .vue__case')];
-	const objets = [...heros.querySelectorAll('.heros__objets i')].map((el, i) => ({ el, i, but: cartes[i]?.firstElementChild, e: Number(getComputedStyle(el).getPropertyValue('--e')), k: 0, arrive: null }));
+	const objets = [...heros.querySelectorAll('.heros__objets i')].map((el, i) => ({ el, i, but: cartes[i]?.firstElementChild, e: Number(getComputedStyle(el).getPropertyValue('--e')), arrive: null })).filter((o) => o.but);
 	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 	const doux = (k) => k * k * (3 - 2 * k);
 	const meler = (a, b, k) => a + (b - a) * k;
-	let visible = false, image = 0, avant = 0, course = 1;
+	let visible = false, image = 0, avant = 0, course = 1, s = 0, route = [], rayon = 0;
 
 	function mesurer() {
-		course = innerHeight * .5;
+		course = innerHeight * .72;
 		const haut = heros.getBoundingClientRect(), x = boite.offsetLeft - boite.offsetWidth / 2, y = boite.offsetTop - boite.offsetHeight / 2;
 		objets.forEach((o) => {
-			if (!o.but) return;
 			o.cote = o.el.offsetWidth;
 			o.x = x + o.el.offsetLeft + o.cote / 2;
 			o.y = y + o.el.offsetTop + o.cote / 2;
 			const b = o.but.getBoundingClientRect();
-			o.haut = o.el.offsetTop < boite.offsetHeight * .35 - o.cote / 2;
 			o.fin = { x: b.left - haut.left + b.width / 2, y: b.top - haut.top + b.height / 2, e: Math.min(b.width, b.height) / o.cote };
 		});
-		if (visible) reveiller(); else objets.forEach(rejoindre);
+		/* La route de la sphère : l'écran, le bas de l'ordinateur, puis le dessus de chaque carte. */
+		rayon = boite.offsetWidth * .15;
+		const milieu = x + boite.offsetWidth * .56;
+		route = [{ t: 0, x: milieu, y: y + boite.offsetHeight * .36 }, { t: .2, x: milieu, y: y + boite.offsetHeight * .92 }, ...objets.map((o) => ({ t: lacher(o.i), x: o.fin.x, y: o.fin.y - rayon * 1.100 - o.cote * o.fin.e / 2 }))];
+		if (visible) reveiller(); else arriver();
 	}
 
-	/* De 0, dans l'écran, à 1, dans sa carte. Le rang du bas part le premier, celui du haut le suit : personne ne se rattrape. Tous arrivent à une demi-fenêtre de défilement. */
-	const chemin = (o) => { const depart = o.haut ? .28 : 0; return borner((scrollY / course - depart) / (1 - depart)); };
-	function poser(o) {
-		if (!o.fin) return;
-		const arrive = o.k === 1;
-		if (arrive !== o.arrive) { o.arrive = arrive; o.el.style.visibility = arrive ? 'hidden' : ''; o.but.classList.toggle('est-attendu', !arrive); }
-		if (arrive) return;
-		const k = doux(o.k), e = meler(o.e, o.fin.e, k);
-		const x = (o.fin.x - o.x) * k;
-		const y = (o.fin.y - o.y) * k;
-		o.el.style.transform = `translate3d(${(x / o.e).toFixed(2)}px, ${(y / o.e).toFixed(2)}px, 0) scale(${(e / o.e).toFixed(4)})`;
+	/* Le moment où la sphère lâche l'objet i, et le temps qu'il met à tomber dans sa carte. */
+	const CHUTE = .1, lacher = (i) => .42 + i * (1 - CHUTE - .42) / Math.max(1, objets.length - 1);
+	/* Une courbe qui passe par chaque étape sans s'y arrêter. */
+	function centre() {
+		let n = route.findIndex((p) => p.t > s);
+		if (n < 0) return route.at(-1);
+		n = Math.max(1, n);
+		const [a, b, c, d] = [route[Math.max(0, n - 2)], route[n - 1], route[n], route[Math.min(route.length - 1, n + 1)]], u = (s - b.t) / (c.t - b.t);
+		const lier = (p) => .5 * (2 * b[p] + (c[p] - a[p]) * u + (2 * a[p] - 5 * b[p] + 4 * c[p] - d[p]) * u * u + (3 * b[p] - a[p] - 3 * c[p] + d[p]) * u ** 3);
+		return { x: lier('x'), y: lier('y') };
 	}
-	const rejoindre = (o) => { o.k = chemin(o); poser(o); };
+	/* Les places de la sphère : deux couronnes décalées, pour que personne ne se touche ; elle tourne avec le défilement. Une place devant est plus grande et passe devant. */
+	function place(i, r) {
+		const haut = i % 2 ? -1 : 1, tour = i * Math.PI * 2 / objets.length + s * 7, z = Math.cos(tour) * .86;
+		return { x: Math.sin(tour) * .92 * r, y: (haut * .56 + z * .3) * r, z };
+	}
+	const bulle = heros.querySelector('.heros__bulle');
+	function poser() {
+		const c = centre(), reste = objets.reduce((n, o) => n + 1 - doux(borner((s - lacher(o.i)) / CHUTE)), 0) / objets.length;
+		const r = rayon * doux(borner(s / .22)) * Math.cbrt(reste);
+		bulle.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) scale(${(r * 3 / bulle.offsetWidth || 0).toFixed(4)}) rotate(${(s * 60).toFixed(1)}deg)`;
+		bulle.style.opacity = borner((s - .08) / .1);
+		bulle.hidden = s < .08 || reste < .01;
+		objets.forEach((o) => {
+			const arrive = s >= lacher(o.i) + CHUTE - .001;
+			if (arrive !== o.arrive) { o.arrive = arrive; o.el.style.visibility = arrive ? 'hidden' : ''; o.but.classList.toggle('est-attendu', !arrive); }
+			if (arrive) return;
+			const p = place(o.i, r), entre = doux(borner((s - o.i * .008) / .16)), sort = doux(borner((s - lacher(o.i)) / CHUTE));
+			const petit = o.e * (.74 + .2 * p.z);
+			const px = meler(meler(o.x, c.x + p.x, entre), o.fin.x, sort), py = meler(meler(o.y, c.y + p.y, entre), o.fin.y, sort), e = meler(meler(o.e, petit, entre), o.fin.e, sort);
+			o.el.style.transform = `translate3d(${((px - o.x) / o.e).toFixed(2)}px, ${((py - o.y) / o.e).toFixed(2)}px, 0) scale(${(e / o.e).toFixed(4)})`;
+			const plan = p.z > 0 ? 2 : 1;
+			if (plan !== o.plan) { o.plan = plan; o.el.style.zIndex = plan; }
+		});
+	}
+	const viser = () => borner(scrollY / course);
+	function arriver() { s = viser(); poser(); }
+	/* Le geste de l'ordinateur : vingt poses, de celle du héros à droit de face, l'écran en veille. Elles se chargent au calme, après la page ; tant qu'il en manque, l'image fixe reste. */
+	const fixe = boite.querySelector('img'), toile = boite.querySelector('canvas'), POSES = 20, poses = [];
+	let pose = 0;
+	async function charger() {
+		const petit = boite.offsetWidth * Math.min(devicePixelRatio, 2) < 900 ? '-petit' : '';
+		const images = await Promise.all(Array.from({ length: POSES }, async (_, n) => {
+			const i = new Image();
+			i.src = `${toile.dataset.poses}${String(n + 1).padStart(2, '0')}${petit}.webp?ver=${toile.dataset.version}`;
+			await i.decode();
+			return i;
+		}));
+		toile.width = images[0].naturalWidth; toile.height = images[0].naturalHeight;
+		poses.push(fixe, ...images);
+		tourner();
+	}
+	const plume = toile.getContext('2d');
+	/* Purple part du fond de l'écran, petite, et finit en grand, à cheval sur son bord, devant l'ordinateur. Son chemin est une courbe ; elle penche vers le haut en montant. */
+	const purple = boite.querySelector('.heros__purple');
+	function voler(v) {
+		purple.hidden = !v;
+		if (!v) return;
+		const k = 1 - (1 - v) ** 3, l = boite.offsetWidth;
+		purple.style.transform = `translate(${((1 - k) * .42 * l).toFixed(1)}px, ${((1 - k) * .2 * l + Math.sin(k * Math.PI) * .07 * l).toFixed(1)}px) rotate(${((1 - k) * -26).toFixed(1)}deg) scale(${(-.22 - .78 * k).toFixed(3)}, ${(.22 + .78 * k).toFixed(3)})`;
+		purple.style.opacity = borner(v * 6);
+	}
+	/* Il part avec les premiers objets et finit tant que l'ordinateur est entier à l'écran : on voit la veille et Purple avant de descendre. */
+	const tour = () => borner((s - .02) / .24);
+	function tourner() {
+		if (!poses.length) return;
+		const geste = tour(), n = Math.round(geste * POSES);
+		voler(borner((geste - .5) / .5));
+		if (n === pose) return;
+		pose = n;
+		if (n) { plume.clearRect(0, 0, toile.width, toile.height); plume.drawImage(poses[n], 0, 0, toile.width, toile.height); }
+		toile.hidden = !n;
+		fixe.style.visibility = n ? 'hidden' : '';
+	}
+	const calme = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 300)))(() => charger().catch(() => {}), { timeout: 2500 });
+	if (document.readyState === 'complete') calme(); else addEventListener('load', calme, { once: true });
+
 	function battre(maintenant) {
 		const dt = borner((maintenant - avant) / 1000, .001, .05);
 		avant = maintenant;
-		let bouge = false;
-		objets.forEach((o) => {
-			const but = chemin(o);
-			o.k = Math.abs(but - o.k) < .002 ? but : meler(but, o.k, Math.exp(-18 * dt));
-			if (o.k !== but) bouge = true;
-		});
-		objets.forEach(poser);
-		image = bouge && visible ? requestAnimationFrame(battre) : 0;
+		/* Un cran de molette ne saute rien : la scène rattrape le doigt en douceur. */
+		const but = viser();
+		s = Math.abs(but - s) < .0008 ? but : meler(but, s, Math.exp(-9 * dt));
+		poser();
+		tourner();
+		image = s !== but && visible ? requestAnimationFrame(battre) : 0;
 	}
 	function reveiller() {
 		if (image || !visible) return;
@@ -65,6 +131,6 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	new ResizeObserver(mesurer).observe(document.body);
 	new IntersectionObserver(([vu]) => {
 		visible = vu.isIntersecting;
-		if (visible) reveiller(); else objets.forEach(rejoindre);
+		if (visible) reveiller(); else arriver();
 	}).observe(heros);
 });

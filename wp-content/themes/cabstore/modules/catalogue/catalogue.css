@@ -5,8 +5,8 @@
 .voisin i { flex: none; width: 40px; height: 40px; }
 .voisin i > * { width: 100%; height: 100%; object-fit: contain; }
 /* La barre va d'un bord à l'autre de la fenêtre pour cacher les cartes qui passent dessous ; ses capsules restent dans le cadre. */
-.barre-filtres { position: sticky; z-index: 10; top: var(--barre); display: flex; gap: 8px; margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
-.admin-bar .barre-filtres { top: calc(var(--barre) + var(--wp-admin--admin-bar--height, 0px)); }
+.barre-filtres { position: sticky; z-index: 10; top: var(--colle); transition: top .28s var(--elan); display: flex; gap: 8px; margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
+.admin-bar .barre-filtres { top: calc(var(--colle) + var(--wp-admin--admin-bar--height, 0px)); }
 /* Une capsule : le nom de la question, et rien d'autre. Répondue, elle passe à l'encre (modules/repere) et sa croix prend la place exacte du chevron : elle garde sa taille, la barre ne bouge jamais. La réponse se lit dans la boîte, et à l'oreille (aria-label). Ouverte, seul son chevron se retourne : aucune teinte. */
 .capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
 .capsule-filtre > .icone { transition: rotate .24s var(--elan); }
@@ -27,11 +27,11 @@
 }
 @media (min-width: 861px) { .capsule-filtre__suite, .languettes, .question--tri { display: none; } }
 #filtres:not(.est-entier) :is(.languettes, .question--tri) { display: none; }
-/* « Stock » et « Promo » : la capsule est une matière photographiée (--matiere), le mot est imprimé dessus. Allumée, elle passe à l'encre comme les autres. */
+/* « Stock » est du carton, le mot imprimé dessus. « Promotion » est un paquet : un ruban passe dans son coin, le nœud dépasse en haut à droite, même allumée (Clément, 19 h 23). Allumées, elles passent à l'encre comme les autres. */
 .languette { padding-inline: 20px; font-weight: 500; }
-.languette:not([aria-pressed=true]) { background: var(--matiere) 100% 0 / cover; }
-.languette[data-filtre=dispo]:not([aria-pressed=true]) { color: var(--sur-carton); }
-.languette[data-filtre=promo]:not([aria-pressed=true]) { color: #ffffff; }
+.languette[data-filtre=dispo]:not([aria-pressed=true]) { background: url(../../assets/images/languettes/stock.webp) 100% 0 / cover; color: var(--sur-carton); }
+.languette[data-filtre=promo] { position: relative; padding-inline: 28px 44px; background-image: url(../../assets/images/languettes/ruban.svg); background-repeat: no-repeat; background-size: auto 100%; }
+.languette[data-filtre=promo]::after { content: ""; position: absolute; top: -8px; right: 2px; width: 40px; height: 40px; background: url(../../assets/images/languettes/noeud.svg) center / contain no-repeat; }
 .question__chercher { margin: 4px 12px 8px; background: var(--fond); }
 .question__chercher input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
 .question__chercher input::-webkit-search-cancel-button { display: none; }
@@ -53,7 +53,7 @@
 .bande-filtres { --avant: 0px; --apres: 0px; position: relative; flex: 1; min-width: 0; }
 .bande-filtres:has(.fleches > :first-child:enabled) { --avant: 32px; }
 .bande-filtres:has(.fleches > :last-child:enabled) { --apres: 32px; }
-.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; border-radius: var(--rayon); mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
+.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; margin-top: -8px; padding-top: 8px; mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
 /* La boîte d'une seule question, et celle du tri. Au téléphone : une feuille en bas de l'écran. */
 .panneau { width: calc(100% - 16px); max-width: none; max-height: 80dvh; margin: auto 8px 8px; padding: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .panneau[open] { display: flex; flex-direction: column; animation: feuille .35s var(--elan); }

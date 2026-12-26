@@ -1,5 +1,5 @@
 /*
- * Un lien vers un produit ouvre sa fiche ici. L'historique fait foi : chaque fiche ouverte y pose un cran ({ apercu: rang, nom, photo }),
+ * Un lien vers un produit ouvre sa fiche ici. L'historique fait foi : chaque fiche ouverte y pose un cran ({ apercu: rang, nom }),
  * Retour revient d'un cran, fermer revient à la page. Au moindre échec, le navigateur va à la page du produit.
  */
 (() => {
@@ -63,21 +63,19 @@
 		});
 	}
 
-	function patienter({ nom, photo }) {
-		const vide = attente.content.cloneNode(true);
-		vide.querySelector('.fiche__titre').textContent = nom;
-		vide.querySelector('.fiche__titre').style.setProperty('--long', (nom.length * .58).toFixed(1));
-		vide.querySelector('.galerie__vue span').innerHTML = photo;
-		scene.replaceChildren(vide);
-	}
-
-	/* La fiche se monte cachée, sous la photo qui attend, et paraît quand son prix et sa photo sont justes. */
+	/* La fiche se monte cachée, sous le squelette, par morceaux : entre deux, le navigateur dessine, rien ne saccade. D'abord ce qu'on voit, la suite après l'ouverture (suivre). */
+	const souffler = () => new Promise((suite) => { requestAnimationFrame(() => setTimeout(suite)); });
+	const prendre = (doc, quoi) => [...doc.querySelectorAll(`main ${quoi}`)].map((e) => document.importNode(e, true));
 	async function monter(doc) {
-		const page = Object.assign(document.createElement('div'), { className: 'fiche-page', hidden: true });
-		page.append(...[...doc.querySelectorAll('main :is(.fiche__haut, .fiche, .fiche__suite)')].map((e) => document.importNode(e, true)));
+		const page = Object.assign(document.createElement('div'), { className: 'fiche-page est-neuve', hidden: true });
+		page.append(...prendre(doc, ':is(.fiche__haut, .fiche, .fiche__suite)'));
+		/* Le bas de la fiche n'est pas encore mis en page : on le découvre une fois la fenêtre dessinée. */
+		page.querySelectorAll('.fiche__suite, .rangee:not(.rangee--tete), .fiche__achat').forEach((e) => { e.dataset.plusTard = ''; });
 		scene.append(page);
+		await souffler();
 		CabFiche(page);
 		CabFavoris.montrer(page);
+		await souffler();
 		const form = page.querySelector('.variations_form');
 		if (form) {
 			const pret = new Promise((oui) => { jQuery(form).one('wc_variation_form', oui); });
@@ -92,11 +90,16 @@
 		return page;
 	}
 
+	async function suivre(page) {
+		for (const e of [...page.querySelectorAll('[data-plus-tard]')]) { await souffler(); delete e.dataset.plusTard; }
+		page.classList.remove('est-neuve');
+	}
+
 	async function montrer() {
 		const cran = history.state;
 		const moi = ++demande;
 		document.querySelectorAll('dialog[open]').forEach((d) => { if (d !== fenetre) d.close(); });
-		patienter(cran);
+		scene.replaceChildren(attente.content.cloneNode(true));
 		retour.hidden = cran.apercu < 2;
 		fenetre.setAttribute('aria-label', cran.nom);
 		if (!fenetre.open) fenetre.showModal();
@@ -109,6 +112,7 @@
 			page.hidden = false;
 			scene.replaceChildren(page);
 			scene.scrollTop = 0;
+			await suivre(page);
 		} catch (erreur) {
 			if (moi === demande) location.reload();
 		}
@@ -119,16 +123,17 @@
 		document.title = titre;
 	}
 
-	/* Ce que la carte touchée montre déjà : sa photo (celle de la couleur vue) et son nom. */
-	function apercevoir(lien) {
-		const carte = lien.closest('.produit, .offre, .modele, .ligne') ?? lien;
-		const photos = carte.querySelector('.produit__photos');
-		const vue = photos ? photos.children[Math.round(photos.scrollLeft / photos.clientWidth) || 0] : carte;
-		const image = vue.querySelector('img, svg:not(.icone)')?.cloneNode(true);
-		if (image?.localName === 'img') { image.removeAttribute('loading'); image.removeAttribute('sizes'); }
-		return { nom: carte.querySelector('h2, h3, strong, .ligne__nom')?.textContent.trim() ?? '', photo: image?.outerHTML ?? '' };
-	}
+	/* Le nom de la fenêtre, pour qui l'écoute : celui de la carte touchée. */
+	const nommer = (lien) => (lien.closest('.produit, .offre, .modele, .ligne') ?? lien).querySelector('h2, h3, strong, .ligne__nom')?.textContent.trim() ?? '';
 
+	/* La souris s'arrête sur un produit : sa fiche commence à venir avant le clic. */
+	let approche = 0;
+	document.addEventListener('pointerover', (e) => {
+		if (e.pointerType !== 'mouse') return;
+		const lien = e.target.closest?.('a[href]');
+		clearTimeout(approche);
+		if (produit(lien)) approche = setTimeout(() => preparer(lien.href).catch(() => {}), 90);
+	}, { passive: true });
 	document.addEventListener('pointerdown', (e) => {
 		const lien = e.target.closest?.('a[href]');
 		if (e.button === 0 && produit(lien)) preparer(lien.href).catch(() => {});
@@ -137,7 +142,7 @@
 		const lien = e.target.closest('a[href]');
 		if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !produit(lien)) return;
 		e.preventDefault();
-		history.pushState({ apercu: (history.state?.apercu ?? 0) + 1, ...apercevoir(lien) }, '', lien.href);
+		history.pushState({ apercu: (history.state?.apercu ?? 0) + 1, nom: nommer(lien) }, '', lien.href);
 		montrer();
 	});
 	/* Un lien vers un endroit de la fiche (sa note, vers les avis) y descend, sans cran dans l'historique. */

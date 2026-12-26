@@ -25,11 +25,12 @@
 .face__vue.est-vue { opacity: 1; visibility: visible; }
 /* Une photo, un plan : bord à bord. */
 .face__vue > :is(img, svg:not([class])) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.face__titre { font: 500 20px/24px var(--titre); letter-spacing: -.02em; }
+.face__titre { font: 500 20px/24px var(--titre); letter-spacing: -.02em; white-space: nowrap; }
 .face__exemple { position: absolute; bottom: 12px; right: 16px; color: var(--doux); font-size: 13px; line-height: 20px; }
-/* Le titre et les faits posés sur la photo, dans sa zone vide. */
-.face__dit { position: relative; display: grid; gap: 4px; justify-items: start; }
-.face__dit--sombre { color-scheme: dark; color: var(--texte); }
+/* La bande sous la photo : son bord haut est une vague. La photo garde son milieu, la bande ne mord que sur huit points. */
+.face__vue:has(.face__dit) > img { height: calc(100% - var(--bande)); }
+.face__vue { --bande: 56px; }
+.face__dit { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: calc(var(--bande) + 8px); padding: 8px 16px 0; background: var(--carte); mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; }
 .face__carres { width: 100%; height: auto; fill: var(--trait); }
 .face__vue .est-pris { fill: var(--pale); }
 .face__vue .est-libre { fill: var(--texte); }
@@ -208,7 +209,7 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.fiche__haut .fil > :is(:first-child, :first-child + .icone) { display: none; }
 	.fiche__corps { padding-top: 4px; }
 	.verifie li { width: 72%; }
-	.face__vue > img[style] { object-fit: contain; object-position: 50% 100%; }
+	.face__dit .face__faits div { gap: 8px; line-height: 18px; }
 	/* Un délai ou un moyen de paiement ne se dit que s'il y a la place. */
 	.details small { display: none; }
 	.glisse__pas { display: none; }
@@ -235,8 +236,11 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.rangee__dit { container: choix / inline-size; gap: 48px; }
 	.face__vue { gap: 32px; padding: 48px; }
 	.face__titre { font-size: 56px; line-height: 1.1; }
-	.face__dit { gap: 16px; }
-	.face__dit .face__faits div { justify-content: start; }
+	.face__vue { --bande: 80px; }
+	.face__dit { padding: 8px 32px 0; }
+	.face__dit .face__titre { font-size: 28px; line-height: 32px; }
+	.face__dit .face__faits { display: flex; gap: 32px; }
+	.face__dit .face__faits div { flex-direction: column-reverse; gap: 0; line-height: 20px; }
 	.face__carres { margin-top: auto; }
 	.face__faits div { font-size: 15px; line-height: 24px; }
 	.face__vue:has(.face__carres) .face__faits { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 32px; }

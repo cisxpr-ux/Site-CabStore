@@ -17,7 +17,9 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 .menu__photo { color-scheme: dark; position: relative; display: block; aspect-ratio: 1; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
 .menu__photo:has(> i) { color-scheme: light; background: var(--touche); }
 .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: 1.6; }
-.menu__photo > img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.menu__photo > picture { display: contents; }
+	.menu__photo source { display: none; }
+	.menu__photo > picture img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
 .menu__photo i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 28% 16% 8%; }
 .menu__photo i > * { width: 100%; height: 100%; object-fit: contain; }
 .menu__photo strong { position: absolute; top: 12px; left: 12px; font: 500 17px/20px var(--titre); letter-spacing: -.02em; white-space: nowrap; }
@@ -33,27 +35,28 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 	.menu { --haut-titre: 48px; --pas: 52px; }
 	.menu__titre--rayons { position: absolute; z-index: 1; top: 16px; left: 50%; translate: -50%; padding-block: 0; line-height: 40px; pointer-events: none; }
 	.menu__rayons { position: relative; display: block; height: calc(16px + var(--haut-titre) + 8 * var(--pas) + 24px); padding-top: calc(16px + var(--haut-titre)); }
-	.menu__nom { display: flex; align-items: center; justify-content: space-between; width: 232px; height: var(--pas); padding-inline: 16px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
+	.menu__nom { display: flex; align-items: center; width: 232px; height: var(--pas); padding-right: 16px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
 	.menu__nom .icone { width: 16px; height: 16px; color: var(--pale); }
-	/* Le rayon montré : une plaque d'encre qui glisse de l'un à l'autre, comme dans la barre. */
-	.menu__rayons::before { content: ""; position: absolute; top: calc(16px + var(--haut-titre)); left: var(--marge); width: 232px; height: var(--pas); border-radius: var(--rayon); background: var(--choix); transform: translateY(calc(100% * var(--rang, 0))); transition: transform .32s var(--elan); }
-	.menu__nom { position: relative; transition: color .2s; }
-	.menu__nom[aria-expanded=true] { color-scheme: dark; color: var(--texte); }
+	/* Ce qu'on montre : un petit tiret arrondi vient devant le mot, qui se pousse (Clément, 19 h 23). Jamais une plaque. */
+	:is(.menu__nom, .menu__ligne)::before { content: ""; flex: none; width: 0; height: 3px; margin-right: 0; border-radius: var(--rayon); background: var(--choix); transition: width .24s var(--elan), margin .24s var(--elan); }
+	:is(.menu__nom[aria-expanded=true], .menu__ligne[aria-pressed=true])::before { width: 16px; margin-right: 10px; }
+	:is(.menu__nom, .menu__ligne) .icone { margin-left: auto; }
 	.menu__rayon { position: absolute; inset: 16px var(--marge) 24px calc(var(--marge) + 264px); display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 340px); gap: 32px; }
 	.menu__nom[aria-expanded=false] + .menu__rayon { display: none; }
 	.menu__colonne { display: block; min-width: 0; overflow: hidden; }
 	.menu__colonne > .menu__titre, .menu__colonne > .volet__titre { height: var(--haut-titre); padding: 0; color: var(--texte); font: 500 17px/40px var(--titre); letter-spacing: -.01em; }
 	.menu__sous { height: 32px; font: 400 13px/32px var(--courant); letter-spacing: 0; }
-	/* Une ligne de choix : le mot reste au bord de son titre, la plaque dépasse de 12 px de chaque côté. */
-	.menu__colonne:has(> .menu__ligne) { padding-inline: 12px; margin-inline: -12px; }
-	.menu__ligne { display: flex; align-items: center; justify-content: space-between; width: calc(100% + 24px); height: 40px; margin-inline: -12px; padding-inline: 12px; border-radius: var(--rayon); text-align: left; white-space: nowrap; }
+	/* Une ligne de choix : le mot est au bord de son titre. */
+	.menu__ligne { display: flex; align-items: center; width: 100%; height: 40px; text-align: left; white-space: nowrap; }
 	.menu__ligne .icone { width: 16px; height: 16px; color: var(--doux); }
-	.menu__ligne[aria-pressed=true] { color-scheme: dark; background: var(--choix); color: var(--texte); }
 	.menu__ligne + .menu__sous { margin-top: 8px; }
 	.menu__suite { height: 52px; border-bottom: 0; font-weight: 500; }
-	.menu__colonne .rang { height: 60px; }
+	.menu__colonne .rang { gap: 8px; height: 60px; }
 	.menu__photo, .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: auto; }
 	.menu__photo i { padding: 24% 16% 8%; }
+	.menu__photo > picture { display: contents; }
+.menu__photo source { display: none; }
+.menu__photo > picture img { object-position: 50% 100%; }
 	.menu__photo strong { top: 24px; left: 24px; font-size: 28px; line-height: 32px; letter-spacing: -.03em; }
 	.menu__photo > span { position: absolute; top: 24px; right: 24px; color-scheme: light; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 12px; border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 13px; font-weight: 500; line-height: 1; }
 	.menu__photo > span .icone { width: 16px; height: 16px; }

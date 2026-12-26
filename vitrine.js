@@ -42,7 +42,7 @@
 		lire() { try { return JSON.parse(localStorage.getItem('cabstore-panier')) ?? { lignes: [], envoi: '' }; } catch { return { lignes: [], envoi: '' }; } },
 		garder(p) { try { localStorage.setItem('cabstore-panier', JSON.stringify(p)); } catch { /* Navigation privée : le panier vit le temps de la page. */ } compter(p); },
 	};
-	/* « 128 Go · Bleu · Bon état », comme cab_ligne_mots (modules/tiroir-panier). */
+	/* « 128 Go · Bleu · Vécu », comme cab_ligne_mots (modules/tiroir-panier). */
 	const mots = (l) => l.choix.map(([, v]) => v.replace(/^Grade \S+ · /, '')).join(' · ');
 	/* L'état du panier, sous la forme que rend modules/tiroir-panier/module.php. */
 	function etat(p = panier.lire()) {

@@ -97,12 +97,12 @@ window.CabFiche = (page) => {
 	const choisis = () => Object.fromEntries(groupes.map((g) => [g.dataset.pour, menu(g).value]));
 	const trouver = (voulu) => versions.find((v) => Object.entries(voulu).every(([nom, valeur]) => !v.attributes[nom] || v.attributes[nom] === valeur));
 
-	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide ; celle qu'on a prise est comprise. Tant que rien n'est choisi, chacune dit son prix. */
+	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide ; celle qu'on a prise ne dit rien. Tant que rien n'est choisi, chacune dit son prix. */
 	function direPrix(ou, v, actif, entier) {
 		const ecart = !v || actif || !version ? 0 : v.display_price - version.display_price;
 		const montant = !v?.is_in_stock ? '' : entier || !version ? euros(v.display_price) : ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : '';
 		ou.classList.toggle('est-prix', Boolean(montant));
-		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? 'Compris' : 'Même prix');
+		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? '' : 'Même prix');
 	}
 
 	function dessiner() {

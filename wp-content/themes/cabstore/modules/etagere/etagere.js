@@ -33,12 +33,8 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		marquer();
 		reveiller();
 	}
-	/* La carte posée à côté de l'objet : sa marque, son nom, son prix, l'image de son grade. */
-	async function etiqueter(scene, i) {
-		const prix = liens[i].querySelector('.prix-grade'), grade = prix.querySelector('img'), image = grade && Object.assign(new Image(), { src: grade.src });
-		await image?.decode();
-		scene.etiqueter(i, prix.querySelector('.prix-etiquette').textContent.trim(), image);
-	}
+	/* La carte posée à côté de l'objet : sa marque, son nom, son prix. */
+	const etiqueter = (scene, i) => scene.etiqueter(i, liens[i].querySelector('.prix-etiquette').textContent.trim());
 	function mesurer() {
 		if (!meuble || !boite.clientWidth) return;
 		meuble.cadrer(boite.clientWidth, boite.clientHeight, rayons.clientWidth - 2 * parseFloat(getComputedStyle(rayons).paddingLeft));

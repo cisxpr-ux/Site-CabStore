@@ -1,7 +1,8 @@
 /* L'espace : une seule carte, trois zones séparées d'un trait : les services, les choix, le résultat. Tous les outils ont la hauteur du plus grand : passer de l'un à l'autre ne bouge rien.
    Étroit : les services deviennent une ligne qui défile, puis les choix, puis le résultat. */
 .outils { container-type: inline-size; }
-.outils__espace { display: grid; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+/* Le cadre translucide autour, comme le bord d'un écran : son arrondi est celui de la carte plus son épaisseur, les deux courbes restent parallèles (Clément, 19 h 39). */
+.outils__espace { --bord: 8px; display: grid; border: var(--bord) solid color-mix(in srgb, var(--texte) 7%, transparent); border-radius: calc(var(--rayon) + var(--bord)); background: var(--carte) padding-box; overflow: hidden; }
 .outils__menu { display: flex; gap: 4px; padding: 12px; border-bottom: 1px solid var(--trait); overflow-x: auto; scrollbar-width: none; }
 .outils__menu > div { flex: none; display: flex; gap: 4px; }
 .outils__menu :is(button, a) { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 8px; border-radius: var(--rayon); font-size: 14px; font-weight: 500; white-space: nowrap; text-align: left; }

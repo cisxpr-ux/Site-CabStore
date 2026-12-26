@@ -92,7 +92,7 @@
 	/* La colonne des rubriques : le nom à gauche, l'icône au bout, la rubrique ouverte à l'encre. */
 	.woocommerce-account .woocommerce:has(.rubriques) { grid-template-columns: 224px minmax(0, 1fr); gap: 24px; }
 	.woocommerce-account .woocommerce > :not(.rubriques) { grid-column: 2; }
-	.rubriques { grid-area: 1 / 1 / span 3 / 2; position: sticky; top: calc(var(--barre) + 24px); flex-direction: column; gap: 0; margin: 0; padding: 8px; border-radius: var(--rayon); background: var(--carte); }
+	.rubriques { grid-area: 1 / 1 / span 3 / 2; position: sticky; top: calc(var(--colle) + 24px); transition: top .28s var(--elan); flex-direction: column; gap: 0; margin: 0; padding: 8px; border-radius: var(--rayon); background: var(--carte); }
 	.rubriques a { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: 16px 12px; }
 	.rubriques .icone { display: block; }
 	.woocommerce-MyAccount-content > .compte-suite { display: none; }

@@ -17,7 +17,7 @@
 .produit__couleurs [aria-pressed=true]::before { scale: 1.4; }
 .produit__lien { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: var(--bord); }
 /* Le nom tient toujours sur une ligne : trop long pour la carte, il se fait plus petit. */
-.produit .titre-3 { --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .61), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.produit .titre-3 { --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .64), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* La version, puis ce qui rassure ; ce second mot s'efface de lui-même quand la carte est trop étroite. La note des acheteurs a sa place au bout. */
 .produit__ligne { display: flex; justify-content: space-between; gap: 8px; height: 20px; line-height: 20px; white-space: nowrap; }
 .produit__dit { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }

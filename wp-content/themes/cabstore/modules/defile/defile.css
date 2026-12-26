@@ -3,8 +3,11 @@
 /* Les cartes des rayons : une rangée sur ordinateur, trois par ligne au téléphone (18 h 53 : un nom ne frôle jamais le bord de sa carte), les deux dernières se partagent la leur. */
 .defile__rayons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .defile__rayons .vue { align-content: end; }
-.defile__rayons .vue__case { aspect-ratio: auto; height: 96px; padding: 16px 16px 4px; }
-.defile__rayons .vue__nom { justify-content: center; padding: 0 0 12px; font-size: 13px; letter-spacing: -.03em; }
+.defile__rayons .vue__case { aspect-ratio: auto; height: 96px; padding: 16px 16px 8px; }
+/* Le nom est sur une bande à la couleur du rayon ; son bord haut est une petite vague. L'objet se pose d'abord, la bande monte ensuite (heros.js, « est-attendu »). */
+.defile__rayons .vue__nom { justify-content: center; height: 44px; padding: 8px 4px 0; background: var(--bande); color: #ffffff; font-size: 13px; font-weight: 500; letter-spacing: -.02em; mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; transition: translate .4s var(--elan); }
+.defile__rayons .vue:has(.est-attendu) .vue__nom { translate: 0 100%; }
+@media (prefers-reduced-motion: reduce) { .defile__rayons .vue__nom { transition: none; } }
 .defile__tout { display: flex; width: max-content; margin: 8px 0 0 auto; }
 
 .defile:not(.est-pret) :is(.defile__pied, .defile__fil, .defile__socle, .defile__nom) { display: none; }
@@ -16,7 +19,8 @@
 
 /* --objet, --plat : la taille de l'objet et de son socle, devant. --sol : la ligne où il est posé ; --pied : celle où le grand nom est posé, plus haut, pour qu'il se lise toujours. */
 .est-pret.defile { container-type: inline-size; }
-.est-pret .defile__scene { --objet: 150px; --plat: 236px; --pied: 92px; --sol: 216px; position: relative; height: 284px; touch-action: pan-y; }
+/* Isolée : les plans des appareils (defile.js) ne sortent pas de la scène, rien ne passe devant la barre du haut. */
+.est-pret .defile__scene { --objet: 150px; --plat: 236px; --pied: 92px; --sol: 216px; position: relative; isolation: isolate; height: 284px; touch-action: pan-y; }
 [data-clavier] .est-pret .defile__scene:focus-visible { background-image: none; }
 .defile__geants { position: absolute; inset: 0; pointer-events: none; }
 /* Le nom tient sur la largeur : son corps se déduit de son nombre de lettres. */
@@ -47,7 +51,7 @@
 @media (min-width: 861px) {
 	.defile__rayons { grid-template-columns: repeat(min(var(--nombre), 8), minmax(0, 1fr)); gap: 16px; }
 	.defile__rayons .vue__case { aspect-ratio: 1.250; height: auto; padding: 14% 22% 8%; }
-	.defile__rayons .vue__nom { padding-bottom: 16px; letter-spacing: -.01em; }
+	.defile__rayons .vue__nom { height: 48px; font-size: 14px; }
 	.est-pret .defile__scene { --objet: 236px; --plat: 372px; --pied: 196px; --sol: 344px; height: 450px; margin-top: -20px; }
 	.defile__geants span { font-size: min(calc(90cqw / (var(--lettres) * .57)), 260px); }
 	.defile__pied { grid-template-columns: 1fr 240px 1fr; margin-top: 24px; }

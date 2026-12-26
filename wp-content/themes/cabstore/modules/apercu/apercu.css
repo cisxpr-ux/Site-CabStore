@@ -21,3 +21,20 @@
 	.apercu__retour { right: auto; left: 8px; }
 	.apercu .cadre { --marge: 20px; }
 }
+
+.apercu [data-plus-tard] { display: none; }
+/* Le squelette : des formes grises à la place de ce qui vient. Une teinte passe lentement de l'une à l'autre, sans éclat. */
+.os { display: block; width: var(--l, 100%); max-width: 100%; height: 16px; border-radius: var(--rayon); background: var(--touche); animation: os 1.2s ease-in-out infinite alternate; }
+.os--image { height: 100%; }
+.apercu .galerie__liste .os { height: var(--haut, 4px); }
+.os--titre { width: 200px; height: 32px; }
+.os--prix { width: 176px; height: 32px; margin-top: -20px; }
+.os-cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: -20px; }
+.os-cases .os { height: 104px; }
+.os--vue { width: 40px; height: 48px; }
+.os--bouton { width: 240px; height: 44px; margin-left: auto; }
+@keyframes os { to { opacity: .5; } }
+/* La fiche prend la place du squelette d'un seul fondu. */
+.apercu .est-neuve { animation: voile .22s; }
+@media (max-width: 860px) { .os--vue { display: none; } .os--bouton { width: 100%; } .achat:has(.os) { min-height: 101px; } }
+@media (prefers-reduced-motion: reduce) { .os { animation: none; } }

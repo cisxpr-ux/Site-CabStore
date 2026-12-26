@@ -52,15 +52,16 @@
 .parcours__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
 .parcours__appareil { display: block; }
 .parcours__appareil :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-/* Une image et son nom : deux zones, bord à bord. L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, le bandeau seul passe à l'encre : l'image reste entière. */
+/* Une image et son nom : deux zones, bord à bord, séparées d'une petite vague (Clément, 19 h 35). L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, le bandeau seul passe à l'encre : l'image reste entière. */
 :is(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 :is(.parcours__choix--types, .parcours__choix--photos) .parcours__nom { background: var(--touche); transition: background-color .2s, color .2s; }
+:is(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__nom { mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; }
 /* Quel modèle ? Chacun de dos : son bloc d'appareils photo le fait reconnaître. */
 .parcours__choix--vrais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .parcours__choix--vrais .parcours__bouton { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0; height: 168px; padding: 0; overflow: hidden; text-align: center; }
 .parcours__choix--vrais .parcours__bouton[hidden] { display: none; }
 .parcours__choix--vrais .parcours__appareil { order: -1; min-height: 0; padding: 12px; }
-.parcours__choix--vrais .parcours__nom { align-content: center; height: 48px; padding: 0 8px; background: var(--touche); transition: background-color .2s, color .2s; }
+.parcours__choix--vrais .parcours__nom { align-content: center; height: 52px; padding: 6px 8px 0; background: var(--touche); transition: background-color .2s, color .2s; }
 .parcours__choix--vrais .parcours__nom strong { font-size: 13px; line-height: 16px; }
 /* Une capsule par génération ; celle qu'on touche passe à l'encre. Le même geste choisit un jour de passage. */
 .parcours__generations { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scrollbar-width: none; }
@@ -77,7 +78,7 @@
 .parcours__choix--modeles .icone { width: 16px; height: 16px; color: var(--doux); }
 .parcours__choix--types .parcours__appareil { order: -1; min-height: 0; padding-block: 20px; }
 .parcours__choix--types .parcours__appareil > * { width: 88px; margin-inline: auto; }
-.parcours__choix--types .parcours__nom { padding: 12px; }
+.parcours__choix--types .parcours__nom { padding: 18px 12px 12px; }
 .parcours__choix--types .parcours__nom strong { font-size: 15px; line-height: 20px; }
 .parcours__choix--modeles { gap: var(--filet); }
 .parcours__choix--modeles .parcours__bouton { min-height: 56px; padding-block: 8px; border-radius: 0; }
