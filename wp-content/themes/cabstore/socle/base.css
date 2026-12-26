@@ -133,6 +133,8 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .champ { display: grid; gap: 8px; }
 .champ > span, .form-row label { font-size: 13px; color: var(--doux); }
 .saisie, .input-text, .ecran select, .woocommerce textarea { width: 100%; min-height: 44px; padding: 9px 16px; border: 0; border-radius: var(--rayon); background: var(--touche); color: var(--texte); font: 400 16px/1.5 var(--courant); }
+/* Une liste native : notre chevron, au même retrait que le texte. */
+.ecran select, select.saisie { appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1d20' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
 .saisie::placeholder, .input-text::placeholder { color: var(--doux); }
 .saisie:focus, .input-text:focus, .ecran select:focus { background-color: var(--choisi); }
 /* L'interrupteur : une vraie case (input type=checkbox role=switch), ou le repère d'un bouton aria-pressed. Le carré glisse, le rail passe à l'encre. */
