@@ -35,10 +35,12 @@
 		lire() { try { return JSON.parse(localStorage.getItem('cabstore-panier')) ?? { lignes: [], envoi: '' }; } catch { return { lignes: [], envoi: '' }; } },
 		garder(p) { try { localStorage.setItem('cabstore-panier', JSON.stringify(p)); } catch { /* Navigation privée : le panier vit le temps de la page. */ } compter(p); },
 	};
+	/* « 128 Go · Bleu · Bon état », comme cab_ligne_mots (modules/tiroir-panier). */
+	const mots = (l) => l.choix.map(([, v]) => v.replace(/^Grade \S+ · /, '')).join(' · ');
 	/* L'état du panier, sous la forme que rend modules/tiroir-panier/module.php. */
 	function etat(p = panier.lire()) {
 		return {
-			lignes: p.lignes.map((l) => ({ cle: l.cle, nom: l.nom, details: l.choix.map(([, v]) => v).join(' · '), nombre: l.nombre, max: 9, prix: l.prix * l.nombre, lien: l.lien, visuel: l.visuel })),
+			lignes: p.lignes.map((l) => ({ cle: l.cle, nom: l.nom, details: mots(l), nombre: l.nombre, max: 9, prix: l.prix * l.nombre, lien: l.lien, visuel: l.visuel })),
 			nombre: p.lignes.reduce((n, l) => n + l.nombre, 0),
 			total: p.lignes.reduce((n, l) => n + l.prix * l.nombre, 0),
 		};
@@ -89,72 +91,105 @@
 		return etat(p);
 	}
 
-	const details = (l) => l.choix.map(([n, v]) => `<dt>${n} :</dt><dd><p>${v}</p></dd>`).join('');
-	/* Les modes d'envoi du modèle, sans la livraison quand un état se retire en magasin. */
-	function envois(zone, p, change) {
-		const modes = [...zone.querySelectorAll('li')];
-		const permis = modes.filter((li) => !p.lignes.some((l) => l.magasin) || li.querySelector('input').value.startsWith('local_pickup'));
-		modes.forEach((li) => { li.hidden = !permis.includes(li); });
-		const pris = permis.find((li) => li.querySelector('input').value === p.envoi) ?? permis[0];
-		pris.querySelector('input').checked = true;
-		zone.onchange = (e) => { p.envoi = e.target.value; panier.garder(p); change(); };
-		return nombre(pris.querySelector('label').textContent.split(':')[1] ?? '');
+	const REGLAGES = window.VITRINE_REGLAGES;
+	/* Le mode de livraison pris, et ceux qu'on peut prendre : un état réservé au magasin ne se livre pas. */
+	function envoi(p) {
+		const permis = REGLAGES.envois.filter((e) => !p.lignes.some((l) => l.magasin) || e.id.startsWith('local_pickup'));
+		return { permis, pris: permis.find((e) => e.id === p.envoi) ?? permis[0] };
+	}
+	/* Remplit une ligne d'article (cab_ligne) prise pour modèle. */
+	function remplir(modele, l, nom = l.nom) {
+		const ligne = modele.cloneNode(true), morceau = (quoi) => ligne.querySelector(`.ligne__${quoi}`);
+		morceau('photo').innerHTML = l.visuel;
+		morceau('nom').textContent = nom;
+		[morceau('photo'), morceau('nom')].forEach((e) => { if (e.matches('a')) e.href = l.lien; });
+		morceau('details').textContent = mots(l);
+		morceau('prix').textContent = euros(l.prix * l.nombre);
+		return ligne;
+	}
+	/* Les montants (cab_totaux), et la garantie de ce qui est au panier. */
+	function compterTotaux(zone, p) {
+		const { pris } = envoi(p), somme = p.lignes.reduce((n, l) => n + l.prix * l.nombre, 0);
+		const montant = (n) => `<span class="woocommerce-Price-amount">${euros(n)}</span>`;
+		zone.querySelector('.cart-subtotal td').innerHTML = montant(somme);
+		zone.querySelector('.shipping th').textContent = pris.nom;
+		zone.querySelector('.shipping td').innerHTML = pris.cout ? montant(pris.cout) : 'Gratuit';
+		zone.querySelector('.order-total td').innerHTML = montant(somme + pris.cout);
+		const mois = [...new Set(p.lignes.map((l) => l.choix.reduce((m, [, v]) => REGLAGES.garanties[v.replace(/^Grade \S+ · /, '')] ?? m, 0)))].sort((x, y) => x - y);
+		const garantie = [...zone.querySelectorAll('.rassure div')].find((d) => d.firstElementChild.textContent === 'Garantie');
+		if (garantie) { garantie.hidden = !mois[0]; garantie.lastElementChild.textContent = `${mois.length > 1 ? `${mois[0]} à ${mois.at(-1)}` : mois[0]} mois`; }
+		return somme + pris.cout;
+	}
+	/* Aucun code promo n'existe ici : le champ le dit à sa place. */
+	function refuserCode(champ) {
+		const la = champ.parentElement;
+		la.querySelector('.coupon-error-notice')?.remove();
+		la.append(Object.assign(document.createElement('span'), { className: 'coupon-error-notice', textContent: champ.value.trim() ? 'Démonstration : ce code n\'existe pas.' : 'Écrivez votre code.' }));
+		la.lastElementChild.setAttribute('role', 'alert');
 	}
 
 	function pagePanier(boite) {
-		const modele = boite.querySelector('.cart_item');
-		const corps = modele.parentElement;
-		const actions = boite.querySelector('.actions');
-		actions.closest('tr').hidden = true;
-		boite.querySelectorAll('.woocommerce-shipping-destination, .woocommerce-shipping-calculator').forEach((e) => e.remove());
-		modele.remove();
-		(function dessiner() {
+		const form = boite.querySelector('.woocommerce-cart-form'), liste = form.querySelector('.lignes'), modele = liste.querySelector('.cart_item');
+		function dessiner() {
 			const p = panier.lire();
-			if (!p.lignes.length) {
-				boite.innerHTML = `<div class="vide"><h2 class="titre-3">Votre panier est vide.</h2><a class="bouton" href="${window.VITRINE}/boutique/">Voir la boutique</a></div>`;
-				return;
-			}
-			corps.querySelectorAll('.cart_item').forEach((l) => l.remove());
-			p.lignes.forEach((l, rang) => {
-				const ligne = modele.cloneNode(true);
-				ligne.querySelector('.product-thumbnail').innerHTML = l.visuel;
-				ligne.querySelector('.product-name').innerHTML = `<a href="${l.lien}">${l.nom}</a><dl class="variation">${details(l)}</dl>`;
-				ligne.querySelector('.product-price').textContent = euros(l.prix);
-				ligne.querySelector('.product-subtotal').textContent = euros(l.prix * l.nombre);
-				const quantite = ligne.querySelector('.qty');
+			if (!p.lignes.length) { boite.replaceChildren(document.getElementById('panier-vide').content.cloneNode(true)); return; }
+			liste.replaceChildren(...p.lignes.map((l) => {
+				const ligne = remplir(modele, l), champ = ligne.querySelector('.qty');
 				ligne.querySelector('.quantity label').textContent = `Quantité de ${l.nom}`;
-				quantite.value = l.nombre;
-				quantite.min = 1;
-				quantite.addEventListener('change', () => { l.nombre = Math.max(1, Math.round(quantite.value) || 1); panier.garder(p); dessiner(); });
-				ligne.querySelector('.product-remove a').addEventListener('click', (e) => { e.preventDefault(); p.lignes.splice(rang, 1); panier.garder(p); dessiner(); });
-				corps.insertBefore(ligne, actions.closest('tr'));
-			});
-			const somme = p.lignes.reduce((n, l) => n + l.prix * l.nombre, 0);
-			const port = envois(boite.querySelector('.woocommerce-shipping-methods'), p, dessiner);
-			boite.querySelector('.cart-subtotal td').textContent = euros(somme);
-			boite.querySelector('.order-total td').innerHTML = `<strong>${euros(somme + port)}</strong>`;
-		})();
+				Object.assign(champ, { value: l.nombre, min: 1, max: 9 });
+				ligne.querySelector('[data-pas="-1"]').disabled = l.nombre < 2;
+				ligne.querySelector('[data-pas="1"]').disabled = l.nombre > 8;
+				ligne.querySelector('.product-remove a').addEventListener('click', (e) => { e.preventDefault(); const q = panier.lire(); q.lignes = q.lignes.filter((x) => x.cle !== l.cle); panier.garder(q); dessiner(); });
+				return ligne;
+			}));
+			compterTotaux(boite.querySelector('.cart_totals'), p);
+		}
+		/* modules/panier/panier.js écrit le nombre, puis appuie sur « Mettre à jour ». */
+		form.addEventListener('submit', (e) => {
+			e.preventDefault();
+			if (e.submitter?.name === 'apply_coupon') { refuserCode(form.querySelector('#coupon_code')); return; }
+			const p = panier.lire();
+			form.querySelectorAll('.qty').forEach((q, rang) => { if (p.lignes[rang]) p.lignes[rang].nombre = Math.min(9, Math.max(1, Math.round(q.value) || 1)); });
+			panier.garder(p);
+			dessiner();
+		});
+		dessiner();
 	}
 
 	function pageCommande(form) {
-		const table = form.querySelector('.woocommerce-checkout-review-order-table');
-		document.querySelector('.woocommerce-form-coupon-toggle')?.remove();
-		document.querySelector('.checkout_coupon')?.remove();
-		(function dessiner() {
-			const p = panier.lire();
-			if (!p.lignes.length) { location.replace(`${window.VITRINE}/panier/`); return; }
-			table.querySelector('tbody').innerHTML = p.lignes.map((l) => `<tr class="cart_item"><td class="product-name">${l.nom} <strong>× ${l.nombre}</strong><dl class="variation">${details(l)}</dl></td><td>${euros(l.prix * l.nombre)}</td></tr>`).join('');
-			const somme = p.lignes.reduce((n, l) => n + l.prix * l.nombre, 0);
-			const port = envois(table.querySelector('.woocommerce-shipping-methods'), p, dessiner);
-			table.querySelector('.cart-subtotal td').textContent = euros(somme);
-			table.querySelector('.order-total td').innerHTML = `<strong>${euros(somme + port)}</strong>`;
-		})();
+		const page = form.closest('.commande'), resume = page.querySelector('.resume'), liste = resume.querySelector('.lignes'), modele = liste.querySelector('.ligne');
+		const modes = [...form.querySelectorAll('.commande__envois li')];
+		if (matchMedia('(max-width: 860px)').matches) resume.open = false;
+		if (!panier.lire().lignes.length) { location.replace(`${window.VITRINE}/panier/`); return; }
+		function dessiner() {
+			const p = panier.lire(), { permis, pris } = envoi(p);
+			liste.replaceChildren(...p.lignes.map((l) => remplir(modele, l, l.nombre > 1 ? `${l.nom} × ${l.nombre}` : l.nom)));
+			modes.forEach((li) => { const e = li.querySelector('input'); li.hidden = !permis.some((m) => m.id === e.value); e.checked = e.value === pris.id; });
+			const total = euros(compterTotaux(resume, p));
+			page.querySelectorAll('.resume__total, .payer__total strong').forEach((e) => { e.textContent = total; });
+		}
+		form.querySelector('.commande__envois').addEventListener('change', (e) => { const p = panier.lire(); p.envoi = e.target.value; panier.garder(p); dessiner(); });
+		const ouvre = resume.querySelector('.showcoupon'), promo = resume.querySelector('.checkout_coupon');
+		ouvre?.addEventListener('click', (e) => { e.preventDefault(); const oui = promo.style.display === 'none'; promo.style.display = oui ? '' : 'none'; ouvre.setAttribute('aria-expanded', oui); if (oui) promo.querySelector('input').focus(); });
+		promo?.addEventListener('submit', (e) => { e.preventDefault(); refuserCode(promo.querySelector('#coupon_code')); });
 		form.addEventListener('submit', (e) => {
 			e.preventDefault();
+			/* L'écran de fin (gabarits/checkout/thankyou.php et order/), avec ce qui vient d'être choisi. Rien ne part, rien n'est gardé. */
+			const dit = (nom) => form.elements[`billing_${nom}`]?.value.trim() ?? '';
+			const carte = (classe, ...dedans) => { const s = Object.assign(document.createElement('section'), { className: `commande__carte ${classe}` }); s.append(...dedans); return s; };
+			const bloc = (titre, lignes) => { const d = document.createElement('div'), a = document.createElement('address'); d.append(Object.assign(document.createElement('h2'), { className: 'titre-3', textContent: titre })); lignes.filter(Boolean).forEach((l) => a.append(l, document.createElement('br'))); d.append(a); return d; };
+			const retour = Object.assign(document.createElement('a'), { className: 'bouton bouton--doux', href: `${window.VITRINE}/`, textContent: 'Revenir à l\'accueil' });
+			const la = Object.assign(document.createElement('div'), { className: 'woocommerce-order' }), faite = Object.assign(document.createElement('div'), { className: 'commande commande--faite' });
+			const retrait = envoi(panier.lire()).pris.id.startsWith('local_pickup');
+			faite.append(carte('commande__gauche', liste, resume.querySelector('.totaux')), carte('commande__droite woocommerce-customer-details', bloc(retrait ? 'Facturation' : 'Livraison et facturation', [`${dit('first_name')} ${dit('last_name')}`.trim(), dit('address_1'), dit('address_2'), `${dit('postcode')} ${dit('city')}`.trim()]), bloc('Contact', [dit('phone'), dit('email')]), retour));
+			la.append(Object.assign(document.createElement('p'), { className: 'doux', textContent: 'Démonstration : aucune commande n\'est passée, rien n\'est payé ni envoyé.' }), faite);
+			document.querySelector('.ecran__titre').textContent = 'Merci.';
+			page.replaceWith(la);
+			document.body.classList.replace('woocommerce-checkout', 'woocommerce-order-received');
 			panier.garder({ lignes: [], envoi: '' });
-			form.replaceWith(Object.assign(document.createElement('div'), { className: 'vide', innerHTML: `<h2 class="titre-3">Le parcours va jusqu'au bout.</h2><p class="doux">Démonstration : aucune commande n'est passée, rien n'est payé ni envoyé.</p><a class="bouton" href="${window.VITRINE}/">Revenir à l'accueil</a>` }));
 			scrollTo({ top: 0 });
 		});
+		dessiner();
 	}
 
 	document.addEventListener('DOMContentLoaded', () => {

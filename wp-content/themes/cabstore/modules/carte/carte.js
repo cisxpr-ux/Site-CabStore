@@ -21,19 +21,16 @@ window.CabFiltre = {
 		const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 		carte.dataset.prix = prix;
 		carte.querySelector('.prix-etiquette').textContent = euros(prix);
-		/* L'écart avec le prix barré suit la version ; sans écart, rien n'est barré. */
+		/* Un prix barré plus bas que celui de la version ne se montre pas. */
 		const economie = carte.querySelector('[data-economie]');
-		if (economie) {
-			economie.hidden = carte.dataset.avant <= prix;
-			economie.querySelector('[data-gain]').textContent = euros(carte.dataset.avant - prix);
-		}
+		if (economie) economie.hidden = carte.dataset.avant <= prix;
 		if (mots) {
 			const dit = carte.querySelector('[data-mots]');
 			dit.dataset.mots = mots;
 			dit.textContent = court;
 		}
-		const dire = (texte, classe = '') => Object.assign(document.createElement('span'), { textContent: texte, className: classe });
-		carte.querySelector('[data-sur]').replaceChildren(stock ? dire('En stock', garantie ? 'produit__stock' : '') : dire('Sur commande'), ...(garantie ? [dire(`Garanti ${garantie} mois`)] : []));
+		const sur = carte.querySelector('[data-sur]');
+		sur.textContent = !stock ? 'Sur commande' : sur.dataset.reste || (garantie ? `Garanti ${garantie} mois` : '');
 		/* « Ajouter » prend la version montrée ; un choix resté ouvert se fait sur la fiche. */
 		const form = carte.querySelector('[data-offre]');
 		form.hidden = !stock || !ajout;

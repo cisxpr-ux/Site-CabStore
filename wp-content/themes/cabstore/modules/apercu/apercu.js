@@ -74,9 +74,7 @@
 	/* La fiche se monte cachée, sous la photo qui attend, et paraît quand son prix et sa photo sont justes. */
 	async function monter(doc) {
 		const page = Object.assign(document.createElement('div'), { className: 'fiche-page', hidden: true });
-		page.append(document.importNode(doc.querySelector('.fiche'), true));
-		/* Les avis et les produits proches, sous la fiche dans la page, viennent ici à la suite des choix. */
-		page.querySelector('.fiche__droite').append(...[...doc.querySelectorAll('main .avis-fiche, main .proches')].map((e) => document.importNode(e, true)));
+		page.append(...[...doc.querySelectorAll('main :is(.fiche__haut, .fiche, .fiche__suite)')].map((e) => document.importNode(e, true)));
 		scene.append(page);
 		CabFiche(page);
 		CabFavoris.montrer(page);
@@ -110,6 +108,7 @@
 			if (moi !== demande) { page.remove(); return; }
 			page.hidden = false;
 			scene.replaceChildren(page);
+			scene.scrollTop = 0;
 		} catch (erreur) {
 			if (moi === demande) location.reload();
 		}

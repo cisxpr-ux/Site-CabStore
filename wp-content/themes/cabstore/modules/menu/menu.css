@@ -1,43 +1,50 @@
-.menu[open] { display: flex; flex-direction: column; }
-/* La loupe est sur l'axe des images de l'index ; les autres suivent d'un même pas. */
-.menu .tiroir__tete { padding-left: 7px; }
-.menu__gestes { display: flex; gap: 4px; }
-.menu__corps { flex: 1; display: grid; grid-template-columns: 66px minmax(0, 1fr); min-height: 0; }
-/* L'index : au téléphone l'image suffit, en grand le nom la suit. Le rayon lu passe au violet, sur une languette qui sort du bord gauche du tiroir. */
-.menu__index { padding: 0 8px 20px 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.menu__index button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; height: 60px; border-radius: 0 var(--rayon) var(--rayon) 0; color: var(--doux); font-size: 12px; line-height: 1.2; transition: background-color .2s, color .2s; }
-.menu__index [aria-current] { background: var(--violet-doux); color: var(--texte); }
-.menu__index i { display: grid; place-items: center; width: 42px; height: 42px; }
-.menu__mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.menu__index :is(img, svg:not(.icone)) { width: 100%; height: 100%; object-fit: contain; }
-.menu__tout { position: relative; margin: 0 8px 8px 0; padding-bottom: 12px; border-radius: var(--rayon); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.menu__rayon { --dedans: var(--rayon-carte); margin-top: var(--ecart); padding: 14px 12px 12px; border-radius: var(--rayon); background: var(--pose); }
-.menu__nom { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.menu__nom h2 { font-size: 17px; }
-/* Sur la carte du rayon, l'objet n'a plus de boîte : il est posé dessus, son nom dans la bande. */
-.menu .vue { background: none; border-radius: 0; }
-.menu .vue__nom { margin: 0; }
-.menu .unes { grid-template-columns: 1fr; }
-.menu .vues + .unes { margin-top: 14px; }
-.menu__titre { padding: 14px 4px 12px 16px; font-size: 17px; }
-/* Dans le tiroir, les outils vont d'un bord à l'autre de la colonne. */
-#menu-outils { --marge: 0px; }
-.menu__pages { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; padding: 0 4px; font-size: 13px; }
-.menu__pages a { padding: 8px 0; }
+/* Le panneau se déplie depuis la barre et se replie vers elle. Fermé, il n'existe pas : ses photos ne se chargent pas. */
+.menu { position: absolute; inset: 100% 0 auto; height: calc(100dvh - var(--haut, 0px) - var(--ligne)); background: var(--carte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transition: clip-path .28s var(--elan), display .28s allow-discrete; }
+.menu:not([data-ouvert]) { display: none; clip-path: inset(0 0 100%); }
+.menu[data-ouvert] { clip-path: inset(0); }
+@starting-style { .menu[data-ouvert] { clip-path: inset(0 0 100%); } }
+html:has(.menu[data-ouvert]) { overflow: hidden; }
+/* Le voile, sous la barre. Un toucher dessus ferme. */
+.barre:has(.menu[data-ouvert])::after { content: ""; position: fixed; inset: calc(var(--haut, 0px) + var(--ligne)) 0 0; z-index: -1; background: rgb(10 10 11 / .6); animation: voile .28s; }
 
-@media (min-width: 861px) {
-	.menu { max-width: 840px; }
-	.menu .tiroir__tete { padding-left: 15px; }
-	.menu__corps { grid-template-columns: 212px minmax(0, 1fr); }
-	.menu__index { padding-right: 12px; }
-	.menu__index button { grid-template-columns: 34px 1fr; justify-items: start; align-items: center; gap: 12px; height: 54px; padding: 0 12px 0 20px; font-size: 14px; text-align: left; }
-	.menu__index i { width: 34px; height: 34px; }
-	.menu__mot { position: static; width: auto; height: auto; clip-path: none; }
-	.menu__tout { margin-right: 12px; }
-	.menu__rayon { padding: 20px 18px 18px; }
-	.tiroir.menu .vues { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-	.tiroir.menu .vue__case { aspect-ratio: 1.150; }
-	.menu .vue__nom { grid-template-columns: minmax(0, 1fr) 26px; font-size: 12px; }
-	.menu .unes { grid-template-columns: 1fr 1fr; }
-	.menu__pages { grid-template-columns: repeat(3, 1fr); }
+/* Au téléphone : les entrées, puis les photos sur deux colonnes, la première sur toute la largeur. */
+.menu__entrees { padding-block: 8px 16px; }
+.menu__rayons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.menu__rayons > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.menu__nom, .menu__contenu { display: none; }
+.menu__photo { position: relative; display: block; aspect-ratio: 1; border-radius: var(--rayon); background: var(--touche); overflow: hidden; }
+.menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: 2; }
+.menu__photo > img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.menu__photo i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 28% 16% 8%; }
+.menu__photo i > * { width: 100%; height: 100%; object-fit: contain; }
+.menu__photo strong { position: absolute; top: 12px; left: 12px; font: 500 17px/20px var(--titre); letter-spacing: -.02em; white-space: nowrap; }
+.menu__photo > span { display: none; }
+.menu__services { padding-block: 16px 24px; }
+.menu__services a { display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+.menu__compte a { border-bottom: 0; }
+.menu__services .icone { width: 16px; height: 16px; margin-right: -5.500px; color: var(--doux); }
+
+@media (min-width: 901px) {
+	.menu { height: auto; max-height: calc(100dvh - var(--haut, 0px) - var(--ligne)); }
+	.menu__entrees, .menu__compte, .menu__services .icone { display: none; }
+	/* Huit lignes de 56 px, toujours : changer de rayon ne fait rien bouger. */
+	.menu__rayons { position: relative; display: block; height: 496px; padding-block: 16px 32px; }
+	.menu__nom { display: flex; align-items: center; justify-content: space-between; width: 264px; height: 56px; padding-inline: 16px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
+	.menu__nom .icone { width: 16px; height: 16px; color: var(--pale); }
+	.menu__nom[aria-expanded=true] { color-scheme: dark; background-color: var(--choix); color: var(--texte); }
+	.menu__rayon { position: absolute; inset: 16px var(--marge) 32px calc(var(--marge) + 296px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+	.menu__nom[aria-expanded=false] + .menu__rayon { display: none; }
+	.menu__contenu { display: block; overflow: hidden; }
+	/* Le titre des modèles prend une ligne entière, posé sur elle : tout reste sur la même trame. */
+	.menu__contenu .volet__titre { height: 56px; padding: 28px 0 8px; }
+	.menu__contenu .volet__titre:first-child { padding-top: 18px; }
+	.menu__photo, .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: auto; }
+	.menu__photo i { padding: 24% 16% 8%; }
+	.menu__photo strong { top: 24px; left: 24px; font-size: 28px; line-height: 32px; letter-spacing: -.03em; }
+	.menu__photo > span { position: absolute; top: 60px; left: 24px; display: flex; align-items: center; gap: 4px; font-weight: 500; line-height: 24px; }
+	.menu__photo > span .icone { width: 16px; height: 16px; }
+	/* Sur un petit portable, les services restent en vue. */
+	.menu__services { position: sticky; bottom: 0; padding-block: 8px; background: var(--fond); }
+	.menu__services > .cadre { display: flex; gap: 32px; }
+	.menu__services a { height: 44px; border: 0; }
 }

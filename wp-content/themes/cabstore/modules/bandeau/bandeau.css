@@ -1,6 +1,6 @@
 .bandeau { display: block; width: 100%; height: 36px; background: var(--action); color: var(--sur-action); overflow: hidden; }
 .bandeau__file { display: flex; width: max-content; animation: bandeau calc(var(--phrases) * 4.500s) linear infinite; }
-.bandeau__phrase { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 44px; font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.bandeau__phrase { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 48px; font-size: 13px; line-height: 1; white-space: nowrap; }
 .bandeau .icone { width: 16px; height: 16px; }
 .bandeau[aria-pressed=true] .bandeau__file { animation-play-state: paused; }
 @keyframes bandeau { to { transform: translateX(-50%); } }

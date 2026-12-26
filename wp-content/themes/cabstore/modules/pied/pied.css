@@ -1,34 +1,26 @@
+/* Une seule grille : deux colonnes au téléphone, quatre sur ordinateur. L'adresse part de la première, la lettre de la troisième. */
 .pied { margin-top: var(--entre); padding-top: 48px; background: var(--carte); overflow: hidden; }
 .pied__haut { display: grid; gap: 48px; }
-.pied__lieu { display: grid; justify-items: start; font-size: 15px; line-height: 1.5; }
-.pied__lieu strong { margin-bottom: 8px; font: 500 36px/1.05 var(--titre); letter-spacing: -.03em; white-space: nowrap; }
-.pied__aller { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 500; }
-.pied__aller .icone { width: 18px; height: 18px; }
-/* L'e-mail s'écrit sur sa ligne ; la flèche l'envoie. */
-.lettre { display: grid; gap: 10px; }
-.lettre label { font: 500 17px/1.2 var(--titre); letter-spacing: -.01em; }
-.lettre__ligne { display: flex; align-items: center; border-bottom: 1px solid var(--pale); transition: border-color .2s; }
-.lettre__ligne:focus-within { border-color: var(--texte); }
-.lettre [type=email] { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; color: var(--texte); font: 400 20px/1 var(--courant); outline: 0; }
-.lettre [type=email]::placeholder { color: var(--pale); }
-.lettre [type=email]:autofill { box-shadow: inset 0 0 0 60px var(--carte); -webkit-text-fill-color: var(--texte); }
+.pied__lieu { display: grid; justify-items: start; align-content: start; line-height: 24px; }
+.pied__lieu strong { margin-bottom: 12px; font: 500 28px/32px var(--titre); letter-spacing: -.03em; white-space: nowrap; }
+.pied__aller { display: flex; align-items: center; gap: 4px; margin-top: 12px; font-weight: 500; }
+.pied__aller .icone { width: 16px; height: 16px; color: var(--doux); }
+.lettre { display: grid; gap: 12px; align-content: start; }
+.lettre label { font: 500 17px/24px var(--titre); letter-spacing: -.01em; }
 .lettre__piege { position: absolute; left: -9999px; }
-.bouton--nu { min-height: 56px; margin-right: -12px; padding: 0 12px; background: none; color: var(--texte); }
-.bouton--nu .icone { width: 24px; height: 24px; }
-.pied__liens { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 44px; }
-.pied__liens a { padding: 8px 0; white-space: nowrap; }
+.pied__liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; margin-top: 48px; }
+.pied__liens h2 { padding-bottom: 8px; color: var(--doux); font: 400 13px/20px var(--courant); letter-spacing: 0; }
+.pied__liens a { display: block; padding-block: 8px; line-height: 20px; white-space: nowrap; }
 /* Le nom signe la page, d'un bord à l'autre, ton sur ton. */
-.pied__nom { margin: 28px 0 0; color: var(--touche); font: 500 21.500vw/.92 var(--titre); letter-spacing: -.035em; text-align: center; white-space: nowrap; user-select: none; }
-.pied__legal { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-block: 18px 28px; color: var(--doux); font-size: 12px; }
-.pied__legal > * { padding: 4px 0; white-space: nowrap; }
-.ecrire { position: fixed; right: 20px; bottom: 20px; z-index: 15; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--action); color: var(--sur-action); }
-.ecrire .icone { width: 22px; height: 22px; }
+.pied__nom { margin: 32px 0 0; color: var(--touche); font: 500 21.500vw/.92 var(--titre); letter-spacing: -.035em; text-align: center; white-space: nowrap; user-select: none; }
+.pied__legal { display: flex; flex-wrap: wrap; column-gap: 24px; padding-block: 16px 24px; color: var(--doux); font-size: 13px; line-height: 20px; }
+.pied__legal > * { padding-block: 6px; white-space: nowrap; }
+.ecrire { position: fixed; right: 16px; bottom: 16px; z-index: 15; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); }
 @media (min-width: 861px) {
-	.pied { padding-top: 88px; }
-	.pied__haut { grid-template-columns: 1fr 400px; gap: 60px; align-items: start; }
-	.pied__lieu strong { margin-bottom: 14px; font-size: min(60px, 5vw); }
-	.pied__lieu { font-size: 17px; }
-	.pied__liens { display: flex; justify-content: space-between; gap: 20px; margin-top: 72px; }
-	.pied__nom { margin-top: 36px; }
-	.pied__legal { justify-content: space-between; padding-block: 24px 32px; }
+	.pied { padding-top: 64px; }
+	.pied__haut { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+	.pied__lieu strong { font-size: 36px; line-height: 40px; }
+	.pied__liens { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 64px; }
+	.pied__nom { margin-top: 48px; }
 }
+@media (max-width: 340px) { .pied__liens { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 16px; } }

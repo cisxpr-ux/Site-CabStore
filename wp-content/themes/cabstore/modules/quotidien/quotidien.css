@@ -1,27 +1,36 @@
-/* Une zone blanche entre deux grises. La photo a la hauteur de ce qui est à côté ; les cartes sont posées sur un fond gris, comme partout. */
-.quotidien { margin-top: var(--entre); padding-block: var(--entre); background: var(--carte); }
-.quotidien__rang { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.quotidien__photos { position: relative; aspect-ratio: 1; border-radius: var(--rayon-grand); background: var(--fond); overflow: hidden; }
+/* La grande photo et les capsules se touchent, sans jour entre elles ; chaque pièce garde ses angles. La même hauteur des deux côtés : les capsules et leurs écarts.
+   --capsule : la hauteur moyenne d'une capsule. */
+.quotidien { --capsule: 72px; }
+.quotidien__photos { position: relative; aspect-ratio: 3 / 2; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .quotidien__photos > span { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
 .quotidien__photos > .est-vue { opacity: 1; }
 .quotidien__photos > span > img { width: 100%; height: 100%; object-fit: cover; }
-.quotidien__photos i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 20%; }
+.quotidien__photos i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 8%; }
 .quotidien__photos i > * { width: 100%; height: 100%; object-fit: contain; }
-.quotidien__choix { --bord: 14px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 16px; padding: var(--bord); border-radius: var(--rayon-grand); background: var(--fond); overflow: hidden; }
-.quotidien__tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding-left: 2px; }
-.quotidien__tete .fleches { gap: 0; margin-right: -10px; }
-.quotidien__tete :disabled { opacity: .3; }
-.quotidien__choix > .lien { width: max-content; }
-.quotidien__usages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-.quotidien__usages button { height: 44px; border-radius: var(--capsule); background: var(--carte); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
-.quotidien__usages [aria-pressed=true] { background: var(--choisi); color: var(--violet); }
-.quotidien__bande { gap: 10px; margin-inline: calc(-1 * var(--bord)); padding-inline: var(--bord); scroll-padding-inline: var(--bord); }
+.quotidien__usages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: var(--capsule); gap: 8px; }
+/* Une capsule : sa matière, un voile uni, son mot. Le voile se lève sur celle qui est prise. */
+.quotidien__usages button { position: relative; display: flex; align-items: center; min-width: 0; min-height: 0; padding: 0 16px; border-radius: var(--rayon); background: var(--choix); color: #ffffff; font: 500 20px/24px var(--titre); letter-spacing: -.02em; text-align: left; overflow: hidden; }
+.quotidien__usages img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.quotidien__usages button::after { content: ""; position: absolute; inset: 0; background: rgb(28 29 32 / .4); transition: opacity .28s var(--elan); }
+.quotidien__usages [aria-pressed=true]::after { opacity: 0; }
+.quotidien__usages span { position: relative; z-index: 1; white-space: nowrap; }
+.quotidien__usages button:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
+.quotidien__bande { gap: 8px; margin-top: 16px; }
 .quotidien__bande > * { display: grid; grid-template-columns: minmax(0, 1fr); width: min(62%, 220px); }
+.quotidien .lien { min-height: 44px; margin-top: 8px; }
+.quotidien .fleches :disabled { opacity: .3; }
 
+/* Capsule étroite : la photo est agrandie depuis la gauche, le mot reste sur son côté sombre. */
+@media (max-width: 359px) { .quotidien__usages img { width: 150%; max-width: none; } .quotidien__usages button { padding: 0 12px; font-size: 17px; } }
 @media (min-width: 861px) {
-	.quotidien__rang { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
-	.quotidien__photos { aspect-ratio: auto; min-height: 540px; }
-	.quotidien__choix { --bord: 28px; gap: 24px; }
-	.quotidien__bande { gap: 12px; margin: 0; padding: 0; scroll-padding: 0; }
-	.quotidien__bande > * { width: calc((100% - 24px) / 3); }
+	.quotidien { --capsule: 112px; }
+	.quotidien__ensemble { display: grid; grid-template-columns: minmax(0, 61fr) minmax(0, 39fr); }
+	.quotidien__photos { aspect-ratio: auto; height: calc(4 * var(--capsule) + 3 * 8px); }
+	/* La prise est plus haute, les autres se resserrent : le total ne change pas. */
+	.quotidien__usages { display: flex; flex-direction: column; }
+	.quotidien__usages button { flex: 1 1 0; padding: 0 24px; transition: flex-grow .28s var(--elan); }
+	.quotidien__usages [aria-pressed=true] { flex-grow: 1.6; }
+	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
+	.quotidien__bande > * { width: calc((100% - 48px) / 4); }
 }
+@media (min-width: 861px) and (max-width: 1080px) { .quotidien__bande > * { width: calc((100% - 32px) / 3); } }

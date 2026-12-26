@@ -1,7 +1,7 @@
 /* Un usage touché : sa photo, ses produits, son lien. Les autres photos se chargent à l'approche de la section. */
 document.querySelectorAll('[data-quotidien]').forEach((zone) => {
 	const boutons = [...zone.querySelectorAll('[data-usage]')], photos = [...zone.querySelector('.quotidien__photos').children];
-	const bande = zone.querySelector('.quotidien__bande'), lien = zone.querySelector('.quotidien__choix > .lien');
+	const bande = zone.querySelector('.quotidien__bande'), lien = zone.querySelector('.lien');
 	const cartes = [...bande.children].map((el) => ({ el, rangs: JSON.parse(el.dataset.pour) }));
 	const calme = matchMedia('(prefers-reduced-motion: reduce)');
 	function choisir(n) {

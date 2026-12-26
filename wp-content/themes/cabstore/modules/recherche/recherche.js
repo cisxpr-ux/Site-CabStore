@@ -1,54 +1,70 @@
-/* La recherche : les produits pendant la frappe. */
+/* La recherche : les produits pendant la frappe, à la place des plus vendus. Les flèches descendent dans la liste. */
 (() => {
 	const panneau = document.getElementById('recherche');
-	const champ = panneau.querySelector('[type=search]');
+	const formulaire = panneau.querySelector('form');
+	const champ = formulaire.querySelector('[type=search]');
+	const phrase = panneau.querySelector('.volet__titre');
+	const vendus = panneau.querySelector('.rangs');
 	const liste = panneau.querySelector('.resultats');
-	const phrase = panneau.querySelector('[data-phrase]');
+	const tous = panneau.querySelector('[data-tous]');
+	const accueil = phrase.textContent;
+	phrase.setAttribute('aria-live', 'polite');
 	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 	const poser = (balise, classe, texte = '') => Object.assign(document.createElement(balise), { className: classe, textContent: texte });
 	let attente;
 	let demande;
 
-	/* La même ligne que cab_une (modules/rayons). */
-	function ligne(p) {
-		const lien = Object.assign(poser('a', 'une'), { href: p.lien });
+	/* La même ligne que cab_rang (module.php). */
+	function rang(p) {
+		const lien = Object.assign(poser('a', 'rang'), { href: p.lien });
+		const texte = poser('span', 'rang__texte');
+		texte.append(poser('strong', '', p.nom), poser('span', '', p.version));
 		const image = document.createElement('i');
 		image.innerHTML = p.visuel;
-		const texte = poser('span', 'une__texte');
-		texte.append(poser('strong', '', p.nom), poser('span', 'doux petit', p.version));
-		lien.append(image, texte, poser('strong', 'prix-etiquette', euros(p.prix)));
+		lien.append(texte, poser('strong', 'prix-etiquette', euros(p.prix)), image);
 		const li = document.createElement('li');
 		li.append(lien);
 		return li;
 	}
-	function basculer(cherche) {
-		panneau.querySelector('[data-rapides]').hidden = cherche;
-		panneau.querySelector('[data-resultats]').hidden = !cherche;
-		panneau.querySelector('.recherche__vider').hidden = !champ.value;
+	/* Sans produit trouvé, les plus vendus restent là : une piste vaut mieux qu'un vide. */
+	function montrer(mot, produits = []) {
+		phrase.textContent = mot;
+		liste.replaceChildren(...produits.map(rang));
+		liste.hidden = tous.hidden = !produits.length;
+		vendus.hidden = produits.length > 0;
+		panneau.classList.toggle('est-cherche', produits.length > 0);
 	}
-	panneau.querySelector('form').addEventListener('reset', () => { liste.replaceChildren(); setTimeout(() => { basculer(false); champ.focus(); }); });
+	async function chercher(mots) {
+		demande = new AbortController();
+		const route = new URL(CAB_RECHERCHE.route);
+		route.searchParams.set('mots', mots);
+		try {
+			const reponse = await fetch(route, { signal: demande.signal });
+			if (!reponse.ok) throw new Error(reponse.status);
+			const produits = await reponse.json();
+			montrer(produits.length ? `${produits.length} produit${produits.length > 1 ? 's' : ''}` : `Rien pour « ${mots} ». Essayez un autre mot.`, produits);
+		} catch (erreur) {
+			if (erreur.name !== 'AbortError') montrer('La recherche ne répond pas. Réessayez.');
+		}
+	}
 	champ.addEventListener('input', () => {
 		clearTimeout(attente);
 		demande?.abort();
 		const mots = champ.value.trim();
-		basculer(mots.length > 1);
-		if (mots.length < 2) return;
-		attente = setTimeout(async () => {
-			demande = new AbortController();
-			const route = new URL(CAB_RECHERCHE.route);
-			route.searchParams.set('mots', mots);
-			try {
-				const produits = await (await fetch(route, { signal: demande.signal })).json();
-				/* Les produits se voient ; leur nombre se dit seulement à l'oreille. */
-				phrase.classList.toggle('cache', produits.length > 0);
-				phrase.textContent = produits.length ? `${produits.length} résultats pour « ${mots} »` : `Rien pour « ${mots} ». Essayez un autre mot.`;
-				liste.replaceChildren(...produits.map(ligne));
-			} catch (erreur) {
-				if (erreur.name === 'AbortError') return;
-				liste.replaceChildren();
-				phrase.classList.remove('cache');
-				phrase.textContent = 'La recherche ne répond pas. Réessayez.';
-			}
-		}, 180);
+		formulaire.querySelector('[type=reset]').hidden = !champ.value;
+		if (mots.length < 2) montrer(accueil);
+		else attente = setTimeout(chercher, 150, mots);
+	});
+	formulaire.addEventListener('reset', () => setTimeout(() => { champ.dispatchEvent(new Event('input')); champ.focus(); }));
+	tous.addEventListener('click', () => formulaire.requestSubmit());
+
+	panneau.addEventListener('keydown', (e) => {
+		const pas = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+		if (!pas) return;
+		const lignes = [champ, ...panneau.querySelectorAll('.recherche__produits :is(a, button)')].filter((l) => l.offsetParent);
+		const suivante = lignes[lignes.indexOf(document.activeElement) + pas];
+		if (!suivante || !lignes.includes(document.activeElement)) return;
+		e.preventDefault();
+		suivante.focus();
 	});
 })();

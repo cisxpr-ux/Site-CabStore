@@ -1,16 +1,16 @@
 /* Les rayons, puis le rail de leurs modèles. Sans script : les cartes, puis une bande de produits ; defile.js pose « est-pret » et prend la main. */
 .defile { padding-top: calc(var(--entre) + var(--courbe)); overflow: hidden; }
-/* Les cartes des rayons : une rangée sur ordinateur, quatre par ligne au téléphone. La choisie est en violet clair. */
-.defile__rayons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.defile__rayons .vue { align-content: end; transition: background-color .25s; }
+/* Les cartes des rayons : une rangée sur ordinateur, quatre par ligne au téléphone. La choisie a son nom à l'encre et son trait. */
+.defile__rayons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.defile__rayons .vue { align-content: end; }
 .defile__rayons .vue__case { aspect-ratio: 1.150; padding: 14% 18% 6%; }
-.defile__rayons .vue__nom { justify-content: center; padding: 0 0 8px; font-size: 12px; letter-spacing: -.03em; }
-.defile__tout { display: flex; width: max-content; margin: 8px 0 0 auto; font-size: 14px; }
+.defile__rayons .vue__nom { justify-content: center; padding: 0 0 12px; font-size: 13px; letter-spacing: -.03em; }
+.defile__tout { display: flex; width: max-content; margin: 8px 0 0 auto; }
 
 .defile:not(.est-pret) :is(.defile__pied, .defile__fil, .defile__socle, .defile__nom) { display: none; }
 .defile:not(.est-pret) .defile__rail { gap: 10px; margin: 20px 0 0; padding-inline: max(var(--marge), 50% - var(--large) / 2); }
 .defile:not(.est-pret) .defile__file { display: contents; }
-.defile:not(.est-pret) .defile__objet { display: grid; flex: none; justify-items: start; gap: 6px; width: 200px; padding: 12px; border-radius: var(--rayon-carte); background: var(--carte); }
+.defile:not(.est-pret) .defile__objet { display: grid; flex: none; justify-items: start; gap: 6px; width: 200px; padding: 12px; border-radius: var(--rayon); background: var(--carte); }
 .defile:not(.est-pret) .defile__objet i { width: 100%; aspect-ratio: 1; padding: 16%; }
 .defile__objet i :is(img, svg) { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 
@@ -33,26 +33,28 @@
 .defile__nom text { fill: var(--texte); font-family: var(--titre); font-weight: 500; letter-spacing: -.01em; }
 
 /* Ce que coûte celui de devant, les deux gestes sous son socle, et les graduations : où l'on est sur le rail. */
-.defile__infos { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
-.defile__pied { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 16px; margin-top: 16px; }
-.defile__pied .prix-etiquette { --h: 34px; font-size: 17px; }
+.defile__infos { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.defile__pied { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin-top: 16px; }
+/* Trop étroit : la version s'efface avant de toucher les flèches. */
+.defile__pied .defile__infos { flex-wrap: wrap; row-gap: 0; height: 32px; line-height: 32px; overflow: hidden; }
+.defile__pied .prix-etiquette { --h: 32px; font-size: 17px; }
 .defile__pied form { grid-area: 2 / 1 / 3 / 3; }
 .est-seul .bicapsule > a { grid-column: 1 / -1; margin: 0; clip-path: none; }
 .est-seul .bicapsule > button { display: none; }
 .defile__reglage { display: flex; align-items: center; margin-right: -14px; }
 .defile__graduations { display: none; position: relative; width: 224px; height: 26px; overflow: hidden; touch-action: pan-y; -webkit-mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent); }
 .defile__graduations i { position: absolute; inset: 0 -56px; background: repeating-linear-gradient(90deg, var(--texte) 0 1.500px, transparent 0 56px) 0 100% / 100% 18px no-repeat, repeating-linear-gradient(90deg, var(--pale) 0 1px, transparent 0 7px) 0 100% / 100% 9px no-repeat; }
-.defile__graduations::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2.500px; border-radius: var(--rayon-fin); background: var(--violet); }
+.defile__graduations::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2.500px; border-radius: var(--rayon); background: var(--choix); }
 
 /* Le plus petit téléphone : les cartes prennent un peu sur les marges, les noms tiennent. */
-@media (max-width: 359px) { .defile__rayons { gap: 3px; margin-inline: -8px; } .defile__rayons .vue__nom { letter-spacing: -.05em; } }
+@media (max-width: 359px) { .defile__rayons { gap: 4px; margin-inline: -8px; } .defile__rayons .vue__nom { font-size: 12px; letter-spacing: -.05em; } }
 @media (min-width: 861px) {
-	.defile__rayons { grid-template-columns: repeat(min(var(--nombre), 8), minmax(0, 1fr)); gap: 12px; }
+	.defile__rayons { grid-template-columns: repeat(min(var(--nombre), 8), minmax(0, 1fr)); gap: 16px; }
 	.defile__rayons .vue__case { aspect-ratio: 1.250; padding: 14% 22% 8%; }
-	.defile__rayons .vue__nom { padding-bottom: 12px; font-size: 13px; letter-spacing: -.01em; }
+	.defile__rayons .vue__nom { padding-bottom: 16px; letter-spacing: -.01em; }
 	.est-pret .defile__scene { --objet: 236px; --plat: 372px; --pied: 196px; --sol: 344px; height: 450px; margin-top: -20px; }
 	.defile__geants span { font-size: min(calc(90cqw / (var(--lettres) * .57)), 260px); }
-	.defile__pied { grid-template-columns: 1fr 250px 1fr; margin-top: 20px; }
+	.defile__pied { grid-template-columns: 1fr 250px 1fr; margin-top: 24px; }
 	.defile__pied form { grid-area: 1 / 2; }
 	.defile__reglage { justify-self: end; }
 	.defile__graduations { display: block; }

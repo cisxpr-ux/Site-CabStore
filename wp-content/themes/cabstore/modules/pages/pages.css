@@ -1,117 +1,129 @@
-.bloc { padding-top: calc(var(--entre) * .75); }
-.bloc > .cadre { display: grid; gap: 20px; }
+/* Une seule mise en page : le titre, sa phrase grise, puis le contenu, au même bord. Une page se lit dans une colonne de 760 ; une page d'outil (bloc--pleine) prend toute la largeur. */
+.bloc { padding-top: 48px; }
+.bloc > .cadre { display: grid; gap: 24px; }
+.bloc:not(.bloc--pleine) > .cadre { max-width: calc(760px + 2 * var(--marge)); }
 .bloc > .cadre > * { min-width: 0; }
-/* Un parcours porte déjà son espace dessous. */
-.parcours-page + .bloc { padding-top: 0; }
-.bloc + .parcours-page { padding-top: calc(var(--entre) * .75); }
+/* L'air entre deux sections est celui de tout le site ; le pied a déjà le sien. */
+.bloc--pleine { padding-top: var(--entre); }
+.bloc--hero { padding-top: 24px; }
+/* Un bloc sans titre suit de près celui de la page. */
+.bloc--hero + .bloc:not(:has(h2)) { padding-top: 24px; }
 .bloc :is(.suite, .bloc__long) { text-wrap: pretty; }
-.bloc--hero { padding-top: 28px; }
-.bloc--hero > .cadre { gap: 28px; }
-.bloc__faits { margin-top: 18px; }
-.bloc__faits li { padding: 11px 0; border-top: 1px solid var(--trait); }
-.bloc__faits li:first-child { border-top: 0; }
+.bloc__titre { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 16px; }
+.bloc__titre .fil { grid-column: 1 / -1; }
+.bloc__dessin { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--rayon); background: var(--carte); }
+.bloc__dessin .dessin { width: 40px; height: 40px; }
+.bloc__image { position: relative; aspect-ratio: 1.6; border-radius: var(--rayon); background: var(--touche); overflow: hidden; }
 .bloc__image > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bloc__image { position: relative; aspect-ratio: 1.6; border-radius: var(--rayon-grand); background: var(--touche); overflow: hidden; }
 .bloc__image img { width: 100%; height: 100%; object-fit: cover; }
-.bloc__long { font: 400 17px/1.45 var(--titre); letter-spacing: -.01em; }
+.bloc__image:has(.couches) { background: var(--carte); }
+.bloc__long { font: 400 17px/1.5 var(--titre); letter-spacing: -.01em; }
+
 /* Une carte de lignes, un filet entre deux : le mot à gauche, le reste toujours sur la même colonne. */
-.lignes { padding: 4px 18px; border-radius: var(--rayon-grand); background: var(--carte); }
-.lignes > div, .lignes > li:not(:has(a)), .lignes a { display: grid; grid-template-columns: 112px 1fr; gap: 2px 14px; padding: 14px 0; }
+.lignes { padding-inline: 16px; border-radius: var(--rayon); background: var(--carte); }
+.lignes > div, .lignes > li:not(:has(a)), .lignes a { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 4px 16px; min-height: 56px; padding-block: 12px; }
+.lignes > div { align-items: baseline; }
 .lignes > * + * { border-top: 1px solid var(--trait); }
 .lignes--rangs { counter-reset: rang; }
-.lignes--rangs dt { padding-left: 20px; text-indent: -20px; }
-.lignes--rangs dt::before { counter-increment: rang; content: counter(rang); display: inline-block; width: 20px; color: var(--pale); text-indent: 0; }
+.lignes--rangs dt { padding-left: 24px; text-indent: -24px; }
+.lignes--rangs dt::before { counter-increment: rang; content: counter(rang); display: inline-block; width: 24px; color: var(--pale); text-indent: 0; }
 .lignes--prix > li:not(:has(a)) { grid-template-columns: 1fr auto; }
 .lignes--prix .doux { grid-row: 2; }
 .lignes--prix .prix-etiquette { grid-column: -2; justify-self: end; }
-.lignes--liens a { grid-template-columns: 78px 1fr 16px; align-items: center; }
+.lignes--prix strong { font-variant-numeric: tabular-nums; }
+.lignes--liens a { grid-template-columns: 80px 1fr 16px; }
 .lignes .icone { width: 16px; height: 16px; color: var(--doux); }
+.lignes.signes > li { grid-template-columns: 1fr; }
+/* Ce qu'une page a de garanti, en trois mots chacun. */
+.bloc__faits { display: grid; gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
+.bloc__faits li { padding: 16px; background: var(--carte); }
+
 /* Les grades : une carte par état, sa photo d'abord. */
 .niveaux { display: grid; gap: var(--ecart); }
-.niveaux li { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 16px; padding: 8px; border-radius: var(--rayon-grand); background: var(--carte); }
-.niveaux__photo { border-radius: var(--rayon); overflow: hidden; }
+.niveaux li { border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .niveaux__photo img { width: 100%; height: auto; }
-.niveaux h3 + p { margin-top: 2px; }
-/* Une page en carte. Au téléphone, une ligne ; sur ordinateur, l'icône au-dessus du nom. */
+.niveaux li > div { padding: 16px; }
+.niveaux h3 { margin-bottom: 4px; }
+.niveaux .sceau { float: right; width: 40px; height: 40px; margin-left: 16px; }
+
+/* Une page en carte : son nom et sa phrase à gauche, son icône au bout. */
 .cartes { display: grid; gap: var(--ecart); }
-.carte-page { display: grid; grid-template-columns: 24px 1fr 16px; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--rayon); background: var(--carte); line-height: 1.4; }
-.carte-page > .icone:first-child { width: 24px; height: 24px; }
-.carte-page > .icone:last-child { width: 16px; height: 16px; color: var(--doux); }
-.carte-page > span { display: grid; gap: 2px; min-width: 0; }
-.carte-page strong { font: 500 17px/1.3 var(--titre); letter-spacing: -.01em; }
-.carte-page .doux { font-size: 14px; }
-/* Une case blanche, et son dessin dans une petite case à cheval sur le bord du haut, d'une autre teinte, avec un jour entre les deux. */
-.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px var(--ecart); padding-top: 32px; }
-.case { position: relative; display: grid; align-content: end; min-height: 74px; padding: 42px 8px 18px; border-radius: var(--rayon); background: var(--carte); font: 500 15px/1.25 var(--titre); letter-spacing: -.01em; text-align: center; }
-.case i { position: absolute; bottom: calc(100% - 36px); left: 50%; display: grid; place-items: center; width: 68px; height: 60px; border-radius: var(--rayon-petit); outline: 4px solid var(--fond); background: var(--dessin-case); translate: -50% 0; }
-.case .dessin { width: 44px; height: 44px; }
-.bloc__dessin { display: grid; place-items: center; width: 88px; height: 88px; margin: 6px 0 18px; border-radius: var(--rayon-grand); background: var(--carte); }
-.bloc__dessin .dessin { width: 56px; height: 56px; }
-/* Demander le prix, à droite du titre d'une panne. */
-.devis { display: grid; gap: 12px; align-self: start; padding: 18px 8px 8px; border-radius: var(--rayon-grand); background: var(--carte); --dedans: var(--rayon); }
-.devis h2 { padding-inline: 12px; }
-.devis a { display: grid; grid-template-columns: 32px 1fr 16px; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px 8px 12px; background: var(--fond); font-weight: 500; }
-.devis img { width: 32px; height: 32px; object-fit: contain; mix-blend-mode: multiply; }
-.devis .icone { width: 16px; height: 16px; color: var(--doux); }
+.carte-page { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: start; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
+.carte-page > span { display: grid; gap: 4px; min-width: 0; }
+.carte-page strong, .case { font: 500 17px/1.3 var(--titre); letter-spacing: -.01em; }
+.carte-page > .icone { color: var(--doux); }
+/* Une panne, un service : son nom à gauche, son dessin au bout. */
+.cases { display: grid; gap: var(--ecart); }
+.case { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; border-radius: var(--rayon); background: var(--carte); }
+.case i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--rayon); background: var(--dessin-case); }
+.case .dessin { width: 32px; height: 32px; }
+/* Demander le prix : on touche son appareil. */
+.demander { display: grid; gap: 16px; }
+.demander a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 56px; padding: 8px 16px; background: var(--carte); }
+.demander img { width: 40px; height: 40px; object-fit: contain; }
+
 /* Le danger d'abord : ce qu'il ne faut pas faire. */
-.alerte { display: grid; gap: 20px; padding: 22px 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.alerte > div { display: grid; align-content: start; justify-items: start; }
-.alerte > div > .icone { width: 28px; height: 28px; margin-bottom: 12px; }
+.alerte { display: grid; gap: 12px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
+.alerte > div { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; gap: 4px 16px; }
+.alerte > div > .icone { grid-area: 1 / 2; }
+.alerte p { grid-column: 1 / -1; }
 .alerte :is(.icone, h2) { color: var(--alerte); }
-.alerte p { margin-top: 4px; }
-.alerte li { display: grid; grid-template-columns: 18px 1fr; align-items: start; gap: 12px; padding: 11px 0; border-top: 1px solid var(--trait); }
-.alerte li:first-child { border-top: 0; }
-.alerte li .icone { width: 18px; height: 18px; margin-top: 3px; }
-.lignes.signes > li { grid-template-columns: 1fr; }
+.alerte li { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 16px; min-height: 56px; border-top: 1px solid var(--trait); }
+.alerte li .icone { width: 16px; height: 16px; }
+
 /* La comparaison : une ligne par question, une colonne par protection. */
-.compare { padding: 8px 18px 18px; border-radius: var(--rayon-grand); background: var(--carte); }
+.compare { padding: 8px 16px 16px; border-radius: var(--rayon); background: var(--carte); }
 .compare table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.compare :is(th, td) { height: 50px; padding: 0; font-size: 13px; font-weight: 400; text-align: center; }
+.compare :is(th, td) { height: 56px; padding: 0; font-size: 13px; font-weight: 400; text-align: center; }
 .compare thead th { font: 500 13px/1.3 var(--titre); }
 .compare :is(tbody th, thead td) { width: 29%; text-align: left; }
 .compare tbody tr > * { border-top: 1px solid var(--trait); }
-.compare .icone { margin-inline: auto; color: var(--violet); }
-.compare p { padding-top: 14px; border-top: 1px solid var(--trait); }
-.bloc__image:has(.couches) { background: var(--carte); }
+.compare .icone { margin-inline: auto; }
+.compare p { padding-top: 16px; border-top: 1px solid var(--trait); }
+/* Le dessin des couches. Au téléphone il rétrécit : ses mots grandissent, et il leur laisse la place à droite. */
 .couches__mots text { fill: var(--texte); stroke: none; font: 400 28px/1 var(--courant); }
-/* Au téléphone le dessin rétrécit : ses mots grandissent, et il leur laisse la place à droite. */
 .couches__tout { transform: translateX(-70px); }
 .couches__mots path { stroke: var(--pale); }
-.depliant__corps .lien { margin-top: 4px; color: var(--texte); }
-.bloc__liens { display: grid; gap: var(--ecart); }
+.depliant__corps .lien { color: var(--texte); }
+@media (min-width: 861px) { .bloc .depliant summary { padding-inline: 24px; } .bloc .depliant__corps { padding-inline: 24px; } }
+/* La suite à donner : une phrase, et son bouton au bout. */
+.bloc--appel > .cadre > div { display: grid; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
+
+/* Une page écrite dans WordPress (mentions, conditions…) se lit dans la même colonne. */
+.est-lecture main > .ecran { max-width: calc(760px + 2 * var(--marge)); }
+.est-lecture .texte { max-width: none; }
 @media (min-width: 861px) {
-	.bloc > .cadre { grid-template-columns: 1fr 2fr; gap: 16px 40px; }
-	.bloc--hero { padding-top: 44px; }
-	.bloc--hero > .cadre { grid-template-columns: 1fr; }
-	.bloc--hero > .cadre:has(.bloc__image) { grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; }
-	.bloc--hero .suite { font-size: 17px; }
-	.bloc__image { aspect-ratio: 1.45; }
-	.bloc__long { margin-top: -4px; font-size: 28px; line-height: 1.35; }
-	.lignes { padding: 6px 28px; }
-	.lignes > div { grid-template-columns: 180px 1fr; }
-	.lignes--prix > li:not(:has(a)) { grid-template-columns: 180px 1fr auto; }
+	.bloc:not(.bloc--pleine) { padding-top: 64px; }
+	.bloc.bloc--hero { padding-top: 48px; }
+	.bloc--hero + .bloc:not(:has(h2)) { padding-top: 32px; }
+	.bloc--hero .suite { margin-top: 8px; font-size: 17px; }
+	.bloc__titre { gap: 0 24px; }
+	.bloc__dessin { width: 80px; height: 80px; }
+	.bloc__dessin .dessin { width: 56px; height: 56px; }
+	.bloc__long { font-size: 20px; }
+	.lignes { padding-inline: 24px; }
+	.lignes > div, .lignes > li:not(:has(a)) { grid-template-columns: 184px 1fr; }
+	.lignes--prix > li:not(:has(a)) { grid-template-columns: 184px 1fr auto; }
 	.lignes--prix .doux { grid-row: auto; }
-	.lignes--liens a { grid-template-columns: 180px 1fr 16px; }
-	/* Sans titre à gauche, ou avec beaucoup de cartes, le bloc prend toute la largeur. */
-	.bloc > .cadre:not(:has(.bloc__tete, .titre-1, .titre-2)), .bloc--etats > .cadre, .bloc--alerte > .cadre { grid-template-columns: 1fr; gap: 28px; }
+	.lignes--liens a { grid-template-columns: 184px 1fr 16px; }
+	.bloc__faits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.bloc__faits li { padding: 24px; }
+	.niveaux { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.niveaux li > div { padding: 16px 24px 24px; }
+	.carte-page { padding: 24px; }
+	.case { min-height: 80px; padding: 8px 12px 8px 24px; }
+	.case i { width: 56px; height: 56px; }
+	.case .dessin { width: 40px; height: 40px; }
+	.demander .colle { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+	.demander a { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+	.demander img { justify-self: end; width: 64px; height: 64px; }
+	.alerte { padding: 24px; }
+	.compare { padding: 8px 24px 24px; }
+	.compare :is(th, td), .compare thead th { font-size: 15px; }
 	.couches__mots text { font-size: 17px; }
 	.couches__tout { transform: none; }
-	.niveaux { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-	.niveaux li { grid-template-columns: 1fr; gap: 0; }
-	.niveaux li > div { padding: 16px 12px 12px; }
-	.cases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.case { min-height: 86px; padding-bottom: 22px; font-size: 17px; }
-	.cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.carte-page { position: relative; grid-template-columns: 1fr; align-content: start; gap: 22px; padding: 20px; }
-	.carte-page > .icone:last-child { position: absolute; top: 24px; right: 20px; }
-	.bloc--hero > .cadre:has(.devis) { grid-template-columns: 1fr 1fr; gap: 40px; }
-	.alerte { grid-template-columns: 1fr 2fr; gap: 40px; padding: 28px; }
-	.alerte ul { padding-left: 0; }
-	.compare { padding: 8px 28px 22px; }
-	.compare :is(th, td) { height: 56px; font-size: 14px; }
-	.compare thead th { font-size: 15px; }
-	.bloc__liens { align-self: start; }
-	.bloc__liens { display: flex; }
+	.bloc--appel > .cadre > div { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 24px; }
+	/* Toute la largeur : les cartes par trois. */
+	.bloc--pleine :is(.cartes, .cases) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.bloc--pleine .bloc__long { font-size: 28px; line-height: 1.35; }
 }
-/* Au téléphone, deux cases par ligne : la dernière, si elle est seule, prend la ligne entière. */
-@media (max-width: 860px) { .case:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) { grid-column: 1 / -1; } }

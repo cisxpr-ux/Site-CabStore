@@ -11,7 +11,7 @@ window.CabGalerie = (page) => {
 	const calme = matchMedia('(prefers-reduced-motion: reduce)');
 	const active = () => Math.max(0, minis.findIndex((m) => m.classList.contains('est-active')));
 	const film = (adresse) => Object.assign(document.createElement('video'), { src: adresse, muted: true, loop: true, autoplay: true, playsInline: true });
-	const entrer = (element, sens) => { if (!calme.matches) element.animate([{ opacity: 0, transform: sens ? `translateX(${sens * 48}px)` : 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.23, 1, .32, 1)' }); };
+	const entrer = (element, sens) => { if (!calme.matches) element.animate([{ opacity: 0, transform: sens ? `translateX(${sens * 24}px)` : 'none' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.23, 1, .32, 1)' }); };
 
 	/* La vignette choisie reste en vue dans sa liste, sans faire bouger la page. */
 	function suivre(boite, mini) {

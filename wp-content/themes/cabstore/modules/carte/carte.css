@@ -1,74 +1,66 @@
 /* Quatre par rangée sur ordinateur, trois sur une tablette, deux au téléphone. */
 .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-/* L'objet tient au plus la moitié de la carte, et commence sous l'étiquette du prix. */
-.produit, .offre { --air: 17% 26% 11%; }
-/* Mat : la carte blanche, sans dégradé ni ombre. */
-.mat { background: var(--carte); }
-/* Une seule surface : l'objet, puis ce qu'on en dit. L'offre, elle, n'en donne qu'à sa photo. */
-.produit { --bord: 16px; position: relative; display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-radius: var(--rayon-carte); overflow: hidden; }
-.produit__lien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.produit__lien, .produit__couleurs { margin-inline: var(--bord); }
-.produit__lien { container-type: inline-size; }
-/* Le nom tient toujours sur une ligne : trop long pour la carte, il se fait plus petit. */
-.produit .titre-3 { --plein: 17px; font-size: clamp(12px, 100cqi / (var(--signes) * .57), var(--plein)); line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1 / .84; padding: var(--air); overflow: hidden; }
-.produit__visuel :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+/* Une carte : quatre lignes de hauteur fixe sous l'objet, donc les mêmes lignes de base d'une carte à l'autre, quoi qu'elle ait à dire.
+   --bord : sa marge. L'objet fait la moitié de sa largeur et commence sous le grade et le cœur. */
+.produit { --bord: 24px; position: relative; display: flex; flex-direction: column; min-width: 0; padding-bottom: 16px; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+.produit__visuel, .produit__photos > span { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; padding: 56px 25% 0; }
+.produit__visuel :is(img, svg) { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 /* Une photo par couleur : elles glissent dans la case, et la pastille suit. */
 .produit__visuel:has(.produit__photos) { padding: 0; }
 .produit__photos { display: flex; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.produit__photos > span { flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; padding: var(--air); scroll-snap-align: start; scroll-snap-stop: always; }
-.produit__prix { position: absolute; top: 12px; right: 12px; display: flex; }
-/* La capacité, ce qu'il en reste, et le sceau du grade au bout, à droite : le texte garde son bord. */
-.produit__version { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-height: 20px; line-height: 20px; white-space: nowrap; }
-.produit__version > :empty { display: none; }
-.produit__sceau { margin-left: auto; }
-.produit__sceau .sceau { width: 20px; height: 20px; }
-.produit__version [data-mots]:not(:empty) + span:not(.produit__sceau)::before { content: "· "; }
-.produit__sur { line-height: 20px; white-space: nowrap; }
-.produit__sur span + span::before { content: " · "; }
-.produit__note { display: flex; align-items: center; gap: 4px; line-height: 20px; }
-.produit__note .icone { width: 14px; height: 14px; fill: currentColor; stroke: none; }
-.produit__avant { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.produit__gain { color: var(--prix); }
-/* Une pointe de noir dans la teinte : même le blanc se voit, sans contour. */
-.produit__couleurs { display: flex; align-items: center; min-height: 30px; margin-top: auto; }
-.produit__couleurs:empty { display: none; }
-/* Garder, ajouter : au coin du bas, face aux couleurs. */
-.produit__gestes { position: absolute; right: calc(var(--bord) - 10px); bottom: 6px; display: flex; background: var(--carte); }
-.produit__gestes :is(.coeur, .produit__geste) { display: grid; place-items: center; width: 40px; height: 40px; }
-.produit__gestes .icone { width: 20px; height: 20px; }
-.produit__couleurs i { width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); }
-/* Une cible de 30 px autour d'une pastille de 12 : le doigt ne se trompe pas de couleur. */
-.produit__couleurs button { display: grid; place-items: center; width: 24px; height: 30px; }
-.produit__couleurs button:first-child { margin-left: -6px; }
-.produit__couleurs button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); transition: scale .2s var(--elan); }
-.produit__couleurs [aria-pressed=true]::before { scale: 1.6; }
+.produit__photos > span { flex: none; scroll-snap-align: start; scroll-snap-stop: always; }
+/* Les couleurs, sous l'objet qu'elles changent. Une pointe de noir dans la teinte : même le blanc se voit, sans contour. */
+.produit__couleurs { display: flex; justify-content: center; align-items: center; gap: 4px; height: 24px; margin: 12px 0 8px; }
+.produit__couleurs i, .produit__couleurs button::before { content: ""; width: 14px; height: 14px; border-radius: var(--rayon); background: color-mix(in srgb, var(--teinte-point) 93%, black); transition: scale .2s var(--elan); }
+.produit__couleurs i { margin: 5px; }
+.produit__couleurs button { display: grid; place-items: center; width: 24px; height: 24px; }
+.produit__couleurs [aria-pressed=true]::before { scale: 1.4; }
+.produit__lien { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: var(--bord); }
+/* Le nom tient toujours sur une ligne : trop long pour la carte, il se fait plus petit. */
+.produit .titre-3 { --plein: 17px; font-size: clamp(12px, 100cqi / (var(--signes) * .53), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* La version, puis ce qui rassure ; ce second mot s'efface de lui-même quand la carte est trop étroite. La note des acheteurs a sa place au bout. */
+.produit__ligne { display: flex; justify-content: space-between; gap: 8px; height: 20px; line-height: 20px; white-space: nowrap; }
+.produit__dit { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }
+.produit__dit > :empty { display: none; }
+.produit__dit > :not(:empty) + :not(:empty)::before { content: "·"; margin-inline: 4px; }
+.produit__note { flex: none; display: flex; align-items: center; gap: 4px; color: var(--texte); font-variant-numeric: tabular-nums; }
+.produit__note .icone { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+/* Le prix à gauche, ce que l'appareil coûte neuf à côté s'il y a la place ; l'ajout est au bout de la même ligne. */
+.produit__prix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; height: 32px; margin: 16px 36px 0 0; line-height: 32px; overflow: hidden; }
+.produit__prix .prix-etiquette { --h: 32px; font-size: 17px; }
+.produit__sceau { position: absolute; top: 16px; left: var(--bord); display: grid; height: 28px; pointer-events: none; }
+.produit__sceau .sceau { width: 28px; height: 28px; }
+.produit .coeur { position: absolute; top: 8px; right: calc(var(--bord) - 12px); }
+.produit__geste { position: absolute; right: calc(var(--bord) - 12px); bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; }
 @media (max-width: 1080px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-	.grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-	.produit { --bord: 10px; --air: 25% 26% 8%; }
-	/* Pas la place des deux : la garantie passe avant le stock. */
-	.produit__stock { display: none; }
-	.produit__sur .produit__stock + span::before { content: none; }
+	.grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+	.produit { --bord: 12px; padding-bottom: 12px; }
+	.produit__visuel, .produit__photos > span { padding-top: 48px; }
 	.produit .titre-3 { --plein: 15px; }
-	.produit__prix { top: 8px; right: 8px; }
-	.produit__prix .prix-etiquette { --h: 25px; font-size: 13px; }
+	.produit__prix .prix-etiquette { --h: 28px; font-size: 15px; }
+	.produit__prix { gap: 0 4px; margin: 12px 32px 0 0; }
+	.produit__sceau { top: 12px; height: 24px; }
+	.produit__sceau .sceau { width: 24px; height: 24px; }
+	.produit .coeur { top: 2px; }
+	.produit__geste { bottom: 6px; }
 }
+@media (max-width: 359px) { .produit .titre-3 { --plein: 12px; } }
 /* Le sélecteur de prix : le diagramme, la piste dessous avec ses deux petits carrés arrondis, les deux montants. */
 .prix { min-width: 0; --hors: color-mix(in srgb, var(--texte) 18%, transparent); --poignee: 16px; }
 .prix__barres { display: flex; align-items: flex-end; gap: 3px; height: 76px; padding-inline: 2px; }
-.prix__barres i { flex: 1; min-width: 0; border-radius: var(--rayon-fin) var(--rayon-fin) 0 0; background: var(--texte); transition: background-color .2s; }
+.prix__barres i { flex: 1; min-width: 0; border-radius: var(--rayon) var(--rayon) 0 0; background: var(--texte); transition: background-color .2s; }
 .prix__barres .est-hors { background: var(--hors); }
 .prix__piste { position: relative; height: 24px; margin-top: 4px; }
 /* La piste va d'un bord à l'autre, et chaque carré s'arrête pile au bout. */
-.prix__piste::before { content: ""; position: absolute; inset: calc(50% - 1px) 0; height: 2px; border-radius: var(--rayon-fin); --debut: calc(var(--bas) * (100% - var(--poignee)) + var(--poignee) / 2); --fin: calc(var(--haut) * (100% - var(--poignee)) + var(--poignee) / 2); background: linear-gradient(90deg, var(--hors) var(--debut), var(--texte) 0 var(--fin), var(--hors) 0); }
+.prix__piste::before { content: ""; position: absolute; inset: calc(50% - 1px) 0; height: 2px; border-radius: var(--rayon); --debut: calc(var(--bas) * (100% - var(--poignee)) + var(--poignee) / 2); --fin: calc(var(--haut) * (100% - var(--poignee)) + var(--poignee) / 2); background: linear-gradient(90deg, var(--hors) var(--debut), var(--texte) 0 var(--fin), var(--hors) 0); }
 .prix__piste input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; }
-.prix__piste input::-webkit-slider-thumb { appearance: none; width: var(--poignee); height: var(--poignee); border: 0; border-radius: var(--rayon-fin); background: var(--action); pointer-events: auto; touch-action: none; transition: scale .2s var(--elan); }
-.prix__piste input::-moz-range-thumb { width: var(--poignee); height: var(--poignee); border: 0; border-radius: var(--rayon-fin); background: var(--action); pointer-events: auto; touch-action: none; transition: scale .2s var(--elan); }
+.prix__piste input::-webkit-slider-thumb { appearance: none; width: var(--poignee); height: var(--poignee); border: 0; border-radius: var(--rayon); background: var(--action); pointer-events: auto; touch-action: none; transition: scale .2s var(--elan); }
+.prix__piste input::-moz-range-thumb { width: var(--poignee); height: var(--poignee); border: 0; border-radius: var(--rayon); background: var(--action); pointer-events: auto; touch-action: none; transition: scale .2s var(--elan); }
 .prix__piste input:is(:active, :focus-visible)::-webkit-slider-thumb { scale: 1.2; }
 .prix__piste input:is(:active, :focus-visible)::-moz-range-thumb { scale: 1.2; }
 .prix__montants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); margin-top: 16px; }
-.prix__montants label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 13px; }
-.prix__montant { display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: var(--rayon-petit); background: color-mix(in srgb, var(--texte) 8%, transparent); font-size: 16px; }
+.prix__montants label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.prix__montant { display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: var(--rayon); background: var(--touche); font-size: 16px; }
 .prix__montant:focus-within { background: var(--choisi); }
 .prix__montant input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; outline: 0; }

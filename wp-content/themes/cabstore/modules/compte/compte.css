@@ -1,124 +1,111 @@
-/* Mon compte : la barre des rubriques, puis des cartes. Partout, le texte part du bord gauche ; l'icône, le prix ou le geste est au bout, à droite. */
-.woocommerce-account .woocommerce:has(.rubriques) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.woocommerce-account .woocommerce > .woocommerce-notices-wrapper:empty { display: none; }
-/* Un message de WooCommerce prend le focus pour être lu : il ne se souligne pas. */
+/* Mon compte : les rubriques à gauche, une page à droite. Tout y est en listes : une carte blanche, un filet entre deux lignes ; le texte à gauche, la valeur ou le geste au bout. */
+.woocommerce-account .woocommerce:has(.rubriques) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.woocommerce-account .woocommerce-notices-wrapper:empty { display: none; }
 .woocommerce-account .woocommerce-notices-wrapper > * { margin-bottom: 0; }
-.woocommerce-account .woocommerce-notices-wrapper > :focus { background-image: none; text-decoration: none; }
 
-.rubriques { display: flex; gap: 28px; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scrollbar-width: none; }
-.rubriques a { position: relative; flex: none; color: var(--doux); line-height: 44px; white-space: nowrap; }
-.rubriques [aria-current] { color: var(--violet); font-weight: 500; }
-.rubriques [aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 1px; background: var(--violet); }
+.rubriques { display: flex; gap: 0; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scrollbar-width: none; }
+.rubriques a { flex: none; padding-inline: 16px; border-radius: var(--rayon); color: var(--doux); line-height: 44px; white-space: nowrap; }
+.rubriques .icone, .rubriques__fin { display: none; }
+.rubriques [aria-current] { color-scheme: dark; background: var(--choix); color: var(--texte); font-weight: 500; }
 
 .woocommerce-MyAccount-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start; }
-.woocommerce-MyAccount-content:has(> .rattacher, > .lignes-compte) { gap: 12px; }
+.woocommerce-MyAccount-content:has(> .rattacher, > .commande__etat) { gap: 12px; }
 .woocommerce-MyAccount-content > section { display: grid; gap: 12px; min-width: 0; }
+.woocommerce-MyAccount-content .titre-2 { font-size: 20px; line-height: 28px; }
 
-/* Une commande, un dossier, un avis : l'image, le nom et où il en est, puis le prix ou le chevron. Trois colonnes, les mêmes d'une ligne à l'autre. */
-.lignes-compte { display: grid; gap: 10px; }
-.ligne-boite, .ligne-compte--seule { border-radius: var(--rayon-grand); background: var(--carte); }
-.ligne-compte { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 14px 16px 14px 14px; border-radius: var(--rayon-grand); }
-.ligne-compte .appareil-image { width: 64px; height: 64px; padding: 8px; }
-.ligne-compte > .icone { width: 18px; height: 18px; color: var(--doux); }
+/* Une ligne : la photo, le nom et un mot, le prix, le chevron. */
+.lignes-compte { padding-inline: 16px; border-radius: var(--rayon); background: var(--carte); }
+.lignes-compte > * + * { border-top: 1px solid var(--trait); }
+.ligne-compte { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 16px; align-items: center; column-gap: 16px; min-height: 88px; padding-block: 16px; }
+.ligne-compte .appareil-image { width: 56px; height: 56px; padding: 4px; }
+.ligne-compte > .icone, .ligne-suite .icone { width: 16px; height: 16px; color: var(--doux); }
 .ligne-compte__dit { display: grid; }
-.ligne-compte__dit strong { font: 500 17px/1.3 var(--titre); }
-.ligne-compte__dit strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ligne-compte__pas { grid-column: 1 / -1; display: flex; gap: 4px; }
-.ligne-compte__pas i { flex: 1; height: 3px; border-radius: 2px; background: var(--touche); }
-.ligne-compte__pas .est-faite { background: var(--violet); }
-.ligne-suite { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin: 0 16px 0 94px; border-top: 1px solid var(--trait); font-weight: 500; }
-.ligne-suite .icone { width: 18px; height: 18px; color: var(--doux); }
+.ligne-compte__dit strong { overflow: hidden; font: 500 17px/24px var(--titre); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.ligne-compte__dit .doux { font-size: 13px; line-height: 20px; }
+.ligne-compte__prix { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lignes-compte > .ligne-suite { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-left: 72px; }
 .appareil-image svg { width: 100%; height: 100%; }
-.appareil-image > .icone { width: 28px; height: 28px; color: var(--doux); }
-
-/* Les rubriques, chacune avec ce qu'elle contient. */
-.portes { display: grid; gap: 10px; }
-.porte { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 80px; padding: 14px 20px; border-radius: var(--rayon-grand); background: var(--carte); }
+.appareil-image > .icone { width: 20px; height: 20px; color: var(--doux); }
+.porte { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding-block: 12px; }
 .porte > span { display: grid; min-width: 0; }
-.porte strong { font: 500 17px/1.3 var(--titre); }
-.porte .doux { font-size: 14px; }
-.porte .icone { width: 24px; height: 24px; color: var(--doux); }
+.porte strong { line-height: 24px; }
+.porte .doux { font-size: 13px; line-height: 20px; }
+.porte .icone { color: var(--doux); }
+.appareil-compte { grid-template-columns: 56px minmax(0, 1fr); row-gap: 12px; }
+.appareil-compte .gestes { grid-column: 1 / -1; }
 
-/* Garanties : le nom à gauche, l'appareil à droite, la date dessous. */
-.appareils-compte { display: grid; gap: 10px; }
-.appareil-compte { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.appareil-compte .titre-3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.appareil-compte__garantie, .appareil-compte__gestes { grid-column: 1 / -1; }
-.appareil-compte__garantie { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--trait); }
-.appareil-compte__gestes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
-
-.rattacher form { display: grid; gap: 14px; }
-.compte-vide { padding: 40px 20px; gap: 16px; }
+.rattacher form { display: grid; gap: 16px; }
 .compte-vide > div, .compte-pages { display: flex; justify-content: center; gap: var(--ecart); }
+.commande__etat { display: flex; justify-content: space-between; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
 
-/* Profil : des cartes de même forme. Le titre et son bouton, puis des lignes « nom, valeur ». */
-.profil__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.profil__carte { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.profil__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+/* Profil : un sujet par carte. Son nom et son geste, puis des lignes « nom, valeur ». */
+.profil__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.profil__carte { min-width: 0; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
+.profil__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-bottom: 12px; }
 .profil__tete .titre-3 { white-space: nowrap; }
-.profil__tete .bouton, .profil__rang .bouton, .mouvements .bouton { min-height: 36px; padding: 0 14px; font-size: 13px; }
-.profil__lignes { display: grid; gap: 10px; }
-.profil__lignes > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; }
-.profil__lignes dt { color: var(--doux); }
-.profil__lignes dd, .profil__valeur { overflow-wrap: anywhere; }
-.profil__rang { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
-.profil__rang > .icone { color: var(--violet); }
-.profil__tiers { display: grid; gap: 10px; }
+.profil__tete .lien { min-height: 44px; margin-block: -10px; }
+.profil__carte :is(.profil__lignes > div, .profil__rang, .reglage) { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding-block: 8px; line-height: 20px; }
+.profil__carte :is(.profil__lignes > div + div, .profil__rang, .reglage) { border-top: 1px solid var(--trait); }
+.profil__carte .reglages > :first-child { border-top: 0; }
+.profil__lignes dt { flex: none; color: var(--doux); }
+.profil__lignes dd { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.profil__rang .lien { min-height: 44px; margin-block: -8px; }
+.profil__tiers { display: grid; gap: 12px; }
 :is(.profil__rang, .reglage, .mouvements li) .petit { display: block; }
-.profil__carte address { color: var(--texte); font-style: normal; }
-.profil__mot { margin-bottom: 12px; padding: 14px 20px; border-radius: var(--rayon); background: var(--touche); }
-.profil__suites { display: grid; gap: 8px; padding-left: 18px; list-style: disc; }
-.profil__codes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 16px 0; padding: 16px 20px; border-radius: var(--rayon); background: var(--pose); font-variant-numeric: tabular-nums; }
+.profil__carte address { font-style: normal; line-height: 24px; }
+.profil__mot { margin-bottom: 12px; padding: 16px; border-radius: var(--rayon); background: var(--touche); }
+.profil__suites { display: grid; gap: 8px; padding-left: 16px; list-style: disc; }
+.profil__codes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 16px 0; padding: 16px; border-radius: var(--rayon); background: var(--pose); font-variant-numeric: tabular-nums; }
 .fenetre-compte { width: min(460px, calc(100% - 32px)); }
-.fenetre-compte .fenetre__tete { margin: -8px -8px 12px 0; }
+.fenetre-compte .fenetre__tete { margin: -8px -12px 12px 0; }
 .fenetre-compte__form { display: grid; gap: 16px; }
-.fenetre-compte .reglage { padding: 4px 16px; border-radius: var(--rayon); background: var(--pose); }
-.fenetre-compte__form .bouton { min-height: 48px; }
+.fenetre-compte .saisie { background: var(--pose); }
+.fenetre-compte .saisie:focus { background: var(--choisi); }
+.fenetre-compte .reglage { padding: 8px 16px; border-radius: var(--rayon); background: var(--pose); }
 .fenetre-compte__erreur { color: var(--alerte); }
 .fenetre-compte__erreur:empty { display: none; }
 
 /* Une adresse, dans sa page. */
-.adresse { max-width: 720px; }
-.adresse .woocommerce-address-fields__field-wrapper { display: grid; gap: 14px 12px; }
-.adresse .select2-container .select2-selection--single { background: var(--touche); }
-.adresse__gestes { display: flex; justify-content: space-between; gap: var(--ecart); margin-top: 6px; }
-.adresse__gestes .bouton { min-height: 48px; }
+.adresse { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 640px; }
 
 /* Portefeuille et parrainage. */
-.solde { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-content: space-between; }
-.solde strong { font: 500 28px/1.2 var(--courant); }
-.mouvements { display: grid; }
-.mouvements li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--trait); }
-.mouvements li:first-child { padding-top: 0; border-top: 0; }
-.mouvements li:last-child { padding-bottom: 0; }
+.solde { display: flex; align-items: center; justify-content: space-between; }
+.solde strong { font: 500 28px/32px var(--courant); font-variant-numeric: tabular-nums; }
+.profil__carte > .titre-3 { margin-bottom: 12px; }
+.solde > .titre-3 { margin: 0; }
+.mouvements li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding-block: 8px; border-top: 1px solid var(--trait); }
+.mouvements li:first-child { border-top: 0; }
 .parrainage__lien { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ecart); }
-.parrainage__lien .bouton { min-height: 48px; }
 
-/* Une commande ouverte : les gabarits de WooCommerce, dans nos cartes. */
-.woocommerce-MyAccount-content > p { color: var(--doux); }
-.woocommerce-MyAccount-content > .woocommerce-notices-wrapper:empty { display: none; }
-.woocommerce-MyAccount-content mark { background: none; color: var(--texte); font-weight: 500; }
-:is(.woocommerce-MyAccount-content > .woocommerce-order-details, .woocommerce-MyAccount-content > .woocommerce-customer-details) { padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.woocommerce-MyAccount-content h2:not(.titre-2, .titre-3, dialog h2) { margin-bottom: 12px; font-size: 17px; }
-.woocommerce-MyAccount-content .shop_table thead { display: none; }
-.woocommerce-MyAccount-content .shop_table tr > :last-child { text-align: right; white-space: nowrap; }
-.woocommerce-MyAccount-content .shop_table .amount { color: var(--prix); font-weight: 500; }
-.woocommerce-customer-details address { color: var(--doux); font-style: normal; }
-.woocommerce-customer-details .addresses { display: grid; gap: 12px; }
-
-@media (max-width: 350px) { .profil__carte { padding: 16px; } .profil__tete .bouton { padding: 0 10px; } .profil__tete { gap: 8px; } .profil__lignes > div { grid-template-columns: 116px minmax(0, 1fr); } }
+/* Étroit : le nom a toute la largeur, le prix descend à côté du mot. */
+@media (max-width: 860px) {
+	.ligne-compte:not(.appareil-compte) { grid-template: "photo nom nom chevron" 24px "photo mot prix chevron" minmax(20px, auto) / 56px minmax(0, 1fr) auto 16px; column-gap: 12px; }
+	.ligne-compte:not(.appareil-compte) > .appareil-image { grid-area: photo; }
+	.ligne-compte:not(.appareil-compte) > .ligne-compte__dit { display: contents; }
+	.ligne-compte:not(.appareil-compte) strong { grid-area: nom; }
+	.ligne-compte:not(.appareil-compte) .doux { grid-area: mot; align-self: start; }
+	.ligne-compte__prix { grid-area: prix; align-self: start; line-height: 20px; }
+	.ligne-compte > .icone { grid-area: chevron; }
+	.lignes-compte > .ligne-suite { margin-left: 68px; }
+}
 @media (min-width: 861px) {
-	.woocommerce-account .woocommerce:has(.rubriques) { gap: 36px; }
-	.portes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-	.porte { min-height: 92px; padding-inline: 24px; }
-	.appareils-compte, .profil__grille, .woocommerce-customer-details .addresses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.profil__carte { padding: 24px; }
-	.profil__lignes > div { grid-template-columns: 160px minmax(0, 1fr); }
-	.ligne-compte { padding: 16px 24px 16px 16px; }
-	.ligne-suite { margin: 0 24px 0 96px; }
+	/* La colonne des rubriques : le nom à gauche, l'icône au bout, la rubrique ouverte à l'encre. */
+	.woocommerce-account .woocommerce:has(.rubriques) { grid-template-columns: 224px minmax(0, 1fr); gap: 24px; }
+	.woocommerce-account .woocommerce > :not(.rubriques) { grid-column: 2; }
+	.rubriques { grid-area: 1 / 1 / span 3 / 2; position: sticky; top: calc(var(--barre) + 24px); flex-direction: column; gap: 0; margin: 0; padding: 8px; border-radius: var(--rayon); background: var(--carte); }
+	.rubriques a { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: 16px 12px; }
+	.rubriques .icone { display: block; }
+	.woocommerce-MyAccount-content > .compte-suite { display: none; }
+	.lignes-compte { padding-inline: 24px; }
+	.profil__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.profil__carte, .commande__etat { padding: 24px; }
+	.appareil-compte { grid-template-columns: 56px minmax(0, 1fr) 240px; }
+	.appareil-compte .gestes { grid-column: 3; }
 	.rattacher form { grid-template-columns: 1fr 1fr auto; align-items: end; }
-	.rattacher form .bouton { min-height: 48px; }
-	.adresse .woocommerce-address-fields__field-wrapper { grid-template-columns: 1fr 1fr; }
-	.adresse :is([id$=_postcode_field], [id$=_city_field], [id$=_phone_field], [id$=_email_field]) { grid-column: auto; }
+	.rattacher .depliant__corps, .rattacher summary { padding-inline: 24px; }
+	.rattacher .depliant__corps { padding-bottom: 24px; }
+	.woocommerce-account .commande--faite { grid-template-columns: minmax(0, 1fr) 280px; gap: 12px; }
+	.woocommerce-MyAccount-content .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.fenetre-compte { padding: 24px; }
 }
+@media (min-width: 861px) and (max-width: 1080px) { .profil__grille, .woocommerce-account .commande--faite { grid-template-columns: minmax(0, 1fr); } .woocommerce-account .commande--faite .commande__droite { grid-area: auto; } }

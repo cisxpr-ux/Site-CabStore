@@ -1,5 +1,6 @@
 /*
- * Une fiche : relie les boutons de choix aux menus natifs de WooCommerce, et tient la caisse et la barre d'achat à jour. La galerie est dans modules/galerie.
+ * Une fiche : relie les boutons de choix aux menus natifs de WooCommerce, tient la caisse et la barre d'achat à jour, et fait répondre la scène
+ * à la question en cours : celle qu'on vient de toucher, ou celle qu'on lit. La galerie est dans modules/galerie, les vues dans scene.php.
  * Appelée pour la page produit (en bas), et pour chaque fiche ouverte dans la fenêtre (modules/apercu).
  */
 window.CabFiche = (page) => {
@@ -9,6 +10,8 @@ window.CabFiche = (page) => {
 	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 
 	const galerie = CabGalerie(page);
+	/* Ce qui défile : la page, ou la fenêtre. */
+	const cadre = page.closest('.apercu__scene');
 
 	/* Le prix est-il passé, le vrai bouton est-il à l'écran ? La mise en page décide laquelle des deux barres d'achat se montre. */
 	const vrai = page.querySelector('.single_add_to_cart_button');
@@ -17,11 +20,9 @@ window.CabFiche = (page) => {
 	const acheter = page.querySelector('[data-acheter]');
 	if (vrai && acheter) {
 		const fiche = page.querySelector('.fiche');
-		/* Dans la fenêtre, ce qui défile : la colonne des choix sur ordinateur, toute la fiche au téléphone. */
-		const defile = page.closest('dialog') && (matchMedia('(max-width: 860px)').matches ? fiche : page.querySelector('.fiche__droite'));
 		new IntersectionObserver(([vu]) => fiche.classList.toggle('bouton-vu', vu.isIntersecting)).observe(vrai);
 		/* Passé en haut, sous la bande ; pas encore atteint, en bas, ne compte pas. */
-		new IntersectionObserver(([vu]) => fiche.classList.toggle('prix-passe', !vu.isIntersecting && vu.boundingClientRect.height > 0 && vu.boundingClientRect.top < vu.rootBounds.top), { root: defile, rootMargin: '-64px 0px 0px' }).observe(page.querySelector('.fiche__prix'));
+		new IntersectionObserver(([vu]) => fiche.classList.toggle('prix-passe', !vu.isIntersecting && vu.boundingClientRect.height > 0 && vu.boundingClientRect.top < vu.rootBounds.top), { root: cadre, rootMargin: '-64px 0px 0px' }).observe(page.querySelector('.fiche__prix'));
 		acheter.addEventListener('click', () => vrai.click());
 	}
 
@@ -40,6 +41,43 @@ window.CabFiche = (page) => {
 		new ResizeObserver(regler).observe(bande);
 	});
 
+	/* La scène. Chaque bloc de question sait la réponse prise ; sa vue passe devant la galerie. Sans vue, c'est le produit qu'on voit. */
+	const produit = page.querySelector('.scene > .galerie');
+	const vues = [...tous('.scene__vue')];
+	const blocs = [...tous('.variations tr, .supplement')].filter((b) => b.querySelector('.reponses')).map((bloc) => ({ bloc, question: bloc.querySelector('.choix')?.dataset.pour ?? bloc.querySelector('input').name }));
+	/* On ouvre sur le produit : la couleur est la première question, là où il y en a une. */
+	let encours = page.querySelector('tr:has(.choix--photos)') ?? undefined;
+	function regarder(bloc) {
+		encours = bloc;
+		const { question } = blocs.find((b) => b.bloc === bloc) ?? {};
+		const reponse = bloc?.querySelector('[aria-checked=true]')?.dataset.valeur ?? bloc?.querySelector('input:checked')?.value;
+		const vue = vues.find((v) => v.dataset.question === question && v.dataset.reponse === reponse);
+		vues.forEach((v) => { v.hidden = v !== vue; });
+		if (produit) produit.inert = Boolean(vue);
+	}
+	/* En lisant : un repère descend de la première à la dernière question pendant que le formulaire passe. Une question touchée garde la scène jusqu'au prochain vrai défilement. */
+	const formulaire = page.querySelector('form.cart');
+	let touche = 0;
+	function lire() {
+		if (!formulaire || Math.abs((cadre?.scrollTop ?? scrollY) - touche) < 48) return;
+		touche = -1e4;
+		const fenetre = cadre?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+		const scene = page.querySelector('.scene').getBoundingClientRect();
+		const haut = matchMedia('(max-width: 860px)').matches ? scene.bottom : Math.max(fenetre.top, scene.top);
+		const boite = formulaire.getBoundingClientRect();
+		const course = boite.height - (fenetre.bottom - haut);
+		const part = Math.min(1, Math.max(0, course > 0 ? (haut - boite.top) / course : Number(boite.top < haut)));
+		const repere = haut + 24 + part * (fenetre.bottom - haut - 200);
+		/* La dernière question passée au-dessus du repère, dans l'ordre de l'écran. En haut de la fiche, le produit. */
+		const [lue] = blocs.map(({ bloc }) => [bloc, bloc.getBoundingClientRect().top]).filter(([, y]) => y <= repere).sort((a, b) => b[1] - a[1])[0] ?? [page.querySelector('tr:has(.choix--photos)') ?? undefined];
+		if (lue !== encours) regarder(lue);
+	}
+	if (blocs.length) {
+		(cadre ?? document).addEventListener('scroll', () => requestAnimationFrame(lire), { passive: true });
+		formulaire.addEventListener('click', (e) => { const b = blocs.find(({ bloc }) => bloc.contains(e.target)); if (b && e.target.closest('.choix__bouton')) { touche = cadre?.scrollTop ?? scrollY; regarder(b.bloc); } });
+		formulaire.addEventListener('change', () => regarder(encours));
+	}
+
 	/* Le prix, options comprises, partout où il se lit : la même règle pour une version et pour un produit simple. */
 	const recap = page.querySelector('.recap');
 	if (!recap) return;
@@ -50,7 +88,7 @@ window.CabFiche = (page) => {
 	}
 	if (!form) {
 		const dire = () => compter(Number(recap.dataset.base));
-		page.querySelector('form.cart').addEventListener('change', dire);
+		formulaire.addEventListener('change', dire);
 		dire();
 		return;
 	}
@@ -79,23 +117,13 @@ window.CabFiche = (page) => {
 	const choisis = () => Object.fromEntries(groupes.map((g) => [g.dataset.pour, menu(g).value]));
 	const trouver = (voulu) => versions.find((v) => Object.entries(voulu).every(([nom, valeur]) => !v.attributes[nom] || v.attributes[nom] === valeur));
 
-	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide ; celle qu'on a choisie ne dit rien, sa couleur suffit. Tant que rien n'est choisi, chacune dit son prix. */
+	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide ; celle qu'on a prise est comprise. Tant que rien n'est choisi, chacune dit son prix. */
 	function direPrix(ou, v, actif, entier) {
 		const ecart = !v || actif || !version ? 0 : v.display_price - version.display_price;
 		const montant = !v?.is_in_stock ? '' : entier || !version ? euros(v.display_price) : ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : '';
 		ou.classList.toggle('est-prix', Boolean(montant));
-		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? '' : 'Même prix');
+		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? 'Compris' : 'Même prix');
 	}
-
-	/* Le tiret glisse sous la couleur choisie. Il se replace aussi quand la case change de taille ; caché, il n'a pas de place. */
-	const couleurs = groupes.find((g) => g.classList.contains('choix--photos'));
-	function souligner() {
-		const bouton = couleurs.querySelector('[aria-checked=true]');
-		if (!bouton?.offsetWidth) return;
-		couleurs.style.setProperty('--x', `${bouton.offsetLeft + bouton.offsetWidth / 2}px`);
-		couleurs.style.setProperty('--y', `${bouton.offsetTop + bouton.offsetHeight}px`);
-	}
-	if (couleurs) new ResizeObserver(souligner).observe(couleurs);
 
 	function dessiner() {
 		const voulu = choisis();
@@ -108,25 +136,25 @@ window.CabFiche = (page) => {
 				bouton.classList.toggle('est-absent', Boolean(v && !v.is_in_stock));
 				const prix = bouton.querySelector('.choix__prix');
 				if (prix) direPrix(prix, v, actif, groupe.classList.contains('choix--etat'));
-				if (actif && 'texte' in bouton.dataset) { const dit = groupe.nextElementSibling; dit.textContent = bouton.dataset.texte; dit.hidden = !bouton.dataset.texte; }
+				if (actif && bouton.dataset.texte) { const dit = groupe.parentElement.querySelector('.choix__dit'); dit.textContent = bouton.dataset.texte; dit.hidden = false; }
 			});
 		});
-		if (couleurs) souligner();
 		const couleur = voulu.attribute_pa_couleur;
-		const vues = [...tous('[data-couleur]')];
-		const vue = vues.find((v) => v.dataset.couleur === couleur);
+		const dessins = [...tous('.galerie [data-couleur]')];
+		const vue = dessins.find((v) => v.dataset.couleur === couleur);
 		if (vue) {
-			vues.forEach((v) => { v.hidden = v !== vue; });
+			dessins.forEach((v) => { v.hidden = v !== vue; });
 			tous('[data-recap-photo]').forEach((e) => { e.innerHTML = vue.innerHTML; });
 		}
 		if (acheter) acheter.disabled = !version?.is_in_stock;
+		tous('[data-choisi]').forEach((e) => { e.textContent = groupes.map((g) => g.querySelector('[aria-checked=true]')?.dataset.nom).filter(Boolean).join(' · '); });
 		if (version) recapituler();
+		regarder(encours);
 	}
 
 	function recapituler() {
 		compter(version.display_price);
 		tous('[data-stock]').forEach((e) => { e.textContent = version.is_in_stock ? 'En stock' : 'Épuisé'; });
-		tous('[data-ville]').forEach((e) => { e.hidden = !version.is_in_stock; });
 		vrai.textContent = version.is_in_stock ? 'Ajouter au panier' : 'Indisponible';
 		tous('[data-garantie]').forEach((e) => { e.textContent = version.cab_garantie ? `${version.cab_garantie} mois` : '2 ans'; });
 	}
@@ -141,7 +169,6 @@ window.CabFiche = (page) => {
 
 	groupes.forEach((groupe) => groupe.addEventListener('click', (e) => {
 		const bouton = e.target.closest('.choix__bouton');
-		if (bouton && groupe === couleurs) groupe.classList.add('est-touche');
 		if (bouton) $(menu(groupe)).val(bouton.dataset.valeur).trigger('change');
 	}));
 	form.addEventListener('change', (e) => {

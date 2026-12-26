@@ -84,11 +84,9 @@
 		const nombre = barre.querySelector('[data-poses]');
 		nombre.hidden = !poses;
 		nombre.textContent = poses;
-		nombre.parentElement.classList.toggle('est-pris', poses > 0);
 		const tri = tris.find((t) => t.dataset.tri === choix.tri) ?? tris[0];
 		tris.forEach((t) => { t.setAttribute('aria-selected', t === tri); t.tabIndex = t === tri ? 0 : -1; t.autofocus = t === tri; });
 		barre.querySelector('[data-tri-dit]').textContent = tri.textContent;
-		barre.querySelector('[data-ouvre=tri]').classList.toggle('est-pris', tri !== tris[0]);
 		const articles = `${visibles.length} article${visibles.length > 1 ? 's' : ''}`;
 		boite.querySelector('[data-voir]').textContent = visibles.length ? `Voir ${articles}` : 'Aucun article';
 		page.querySelectorAll('[data-annonce]').forEach((a) => { a.textContent = visibles.length ? articles : 'Aucun article'; });

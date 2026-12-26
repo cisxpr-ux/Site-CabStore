@@ -117,7 +117,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	function etiqueter(i, texte) {
 		const x = (i % COLS) * CASE.l, y = Math.floor(i / COLS) * CASE.h;
 		encre.clearRect(x, y, CASE.l, CASE.h);
-		encre.font = '500 50px Geist, system-ui, sans-serif';
+		encre.font = '50px Chiffres, Geist, system-ui, sans-serif';
 		const l = Math.min(CASE.l - 4, encre.measureText(texte).width + 74);
 		/* La même étiquette que partout : une pointe à gauche, son œillet, le prix. */
 		const g = x + (CASE.l - l) / 2, h = y + 2, H = CASE.h - 4, P = H * .56;

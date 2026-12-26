@@ -1,61 +1,29 @@
-/* La fiche dans sa fenêtre. Ordinateur : la photo à gauche, fixe, sur toute la hauteur, bordée par la vague ; à droite les choix défilent, le bouton reste en bas. */
-.apercu { width: min(1180px, calc(100vw - 48px)); max-width: none; height: min(860px, calc(100dvh - 48px)); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon-grand); overflow: hidden; }
-.apercu[open] { animation: etage .35s var(--elan); }
-.apercu__scene, .apercu .fiche-page { height: 100%; }
-/* Deux aplats nets : la photo sur le ton du fond, les choix sur le panneau blanc ; ce qu'on y pose est du gris du fond. */
-.apercu .fiche-page { --piece: var(--fond); background: var(--pose); }
-.apercu .fiche__gauche { background: var(--fond); }
-.apercu .galerie__vue { background: none; }
-/* Une photo à fond blanc se fond dans l'aplat. */
-.apercu .galerie__vue img { mix-blend-mode: multiply; }
-/* Les gestes de la fenêtre : la croix à droite, sur la bande du haut que le titre ne croise jamais ; revenir à la fiche d'avant, à gauche. */
-.apercu > .croix { position: absolute; z-index: 3; top: 10px; }
-.apercu__croix { right: 10px; }
-.apercu__retour { left: 10px; }
-
-/* Le nom reste en haut, et s'arrête avant la croix. */
-.apercu .fiche__nom { position: sticky; z-index: 2; top: 0; flex: none; height: 64px; margin-right: calc(-1 * var(--bord)); padding-right: 54px; background: var(--pose); }
-.apercu :is(.fiche__tete, .fiche__carte) { display: contents; }
-.apercu .fiche__droite { display: flex; flex-direction: column; --bord: 20px; padding-inline: var(--bord); }
-.apercu .fiche__droite > * { flex: none; }
-.apercu form.cart { display: contents; }
-.apercu .fiche__droite > :last-child { margin-bottom: 28px; }
-/* Un endroit visé s'arrête sous le nom. */
-.apercu .fiche__droite > section { scroll-margin-top: 76px; }
-.apercu .proches { --marge: var(--bord); --carte: var(--fond); margin-top: 28px; }
-.apercu .proches .glisse__tete { height: 24px; margin-bottom: 12px; }
-.apercu .proches h2 { font-size: 15px; line-height: 24px; }
-.apercu__vague { display: none; }
-
-/* La caisse, au pied de la fenêtre. */
-.apercu :is(.single_variation_wrap, .caisse) { position: sticky; z-index: 2; bottom: 0; order: 1; margin: auto calc(-1 * var(--bord)) 0; padding: 12px var(--bord) 20px; background: var(--pose); }
+/* La fiche dans sa fenêtre : presque tout l'écran, tout l'écran au téléphone. La même pièce que la page (modules/fiche) ; ici, seulement son cadre, la croix et le retour. */
+.apercu { width: calc(100vw - 48px); max-width: 1600px; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+.apercu[open] { animation: etage .3s var(--elan); }
+.apercu__scene { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+/* La ligne du haut reste : le fil, partager, garder, et la croix au bout. La scène se colle dessous. */
+.apercu .fiche-page { --colle: 56px; --bout: 24px; min-height: 100%; }
+.apercu .fiche__haut { position: sticky; z-index: 5; top: 0; height: 56px; padding-inline: 24px 56px; }
+.apercu > .croix { position: absolute; z-index: 6; top: 6px; }
+.apercu__croix { right: 12px; }
+.apercu__retour { left: 12px; }
+.apercu:has(.apercu__retour:not([hidden])) .fiche__haut { padding-left: 56px; }
+.apercu .cadre { --marge: 24px; }
+/* Un endroit visé s'arrête sous la ligne du haut. */
+.apercu .fiche__suite section { scroll-margin-top: 88px; }
+.apercu .achat { position: absolute; }
 @media (max-width: 860px) {
-	/* Téléphone : plein écran, tout défile, la photo d'abord. */
-	.apercu { --photo: max(38dvh, 280px); width: calc(100vw - 16px); height: calc(100dvh - 16px); }
-	.apercu .fiche { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-	.apercu .fiche__droite { min-height: calc(100% - var(--photo)); }
-	.apercu .achat { display: none; }
-	/* Au doigt, le nom défile sous ces gestes : revenir se range près de la croix. */
-	.apercu__retour { right: 54px; left: auto; }
-	.apercu:has(.apercu__retour:not([hidden])) .fiche__nom { padding-right: 98px; }
-	/* Le prix du haut est passé : il vient à côté du bouton. */
-	.apercu .prix-passe .recap__prix { display: block; }
+	.apercu { width: 100vw; max-width: none; height: 100dvh; border-radius: 0; }
+	.apercu .fiche-page { --bout: 20px; }
+	.apercu .fiche__haut { padding-inline: 20px 48px; }
+	.apercu > .croix { right: 8px; }
+	.apercu__retour { right: auto; left: 8px; }
+	.apercu .cadre { --marge: 20px; }
 }
 @media (min-width: 861px) {
-	/* La part de la photo, puis la place que la vague prend sur les choix. */
-	.apercu { --part: 45%; --vague: 72px; }
-	.apercu .fiche { position: relative; display: grid; grid-template-columns: var(--part) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
-	/* La photo se centre jusqu'au creux de la vague. */
-	.apercu .galerie__vue { padding-left: calc(.5 * var(--vague)); }
-	.apercu .fiche__droite { --bord: 32px; height: 100%; padding-left: var(--vague); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-	/* La vague de CIS, redressée pour une grande hauteur : le bord net de la photo. */
-	.apercu__vague { display: block; position: absolute; z-index: 3; inset: 0 auto 0 var(--part); width: var(--vague); margin-left: -1px; background: var(--fond); mask: url(vague.svg) 0 0 / 100% 100%; pointer-events: none; }
-	/* La fiche d'avant prend le coin : partager et garder se décalent. */
-	.apercu:has(.apercu__retour:not([hidden])) .galerie__gestes { left: 52px; }
-	.apercu :is(.single_variation_wrap, .caisse) { margin-left: calc(-1 * var(--vague)); padding-left: var(--vague); }
-	.apercu .proches .produit { width: 240px; }
-	/* Le prix est passé : l'achat monte dans la bande du haut, et la caisse du bas s'efface. Jamais deux barres. */
-	.apercu .achat { position: absolute; z-index: 2; inset: 0 0 auto var(--part); height: 64px; padding: 0 60px 0 var(--vague); background: var(--pose); visibility: hidden; }
-	.apercu .prix-passe .achat { visibility: visible; animation: etage .3s var(--elan); }
-	.apercu .prix-passe :is(.single_variation_wrap, .caisse) { display: none; }
+	.apercu .fiche-page { --scene: calc(100dvh - 104px); }
+	.apercu .fiche__droite { padding-right: 48px; }
+	.apercu .fiche { grid-template-columns: minmax(0, 1fr) calc(var(--bord) + var(--colonne) + 48px); }
+	.apercu .achat { padding-inline: max(24px, (100% - var(--large)) / 2); }
 }

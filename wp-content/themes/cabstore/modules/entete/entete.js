@@ -1,19 +1,30 @@
-/* La seconde ligne se replie quand on descend, et revient dès qu'on remonte. Le menu de Mon compte s'ouvre sous son bouton. */
+/* La plaque d'encre glisse sous l'entrée touchée. Le volet de la recherche s'ouvre à la hauteur de la barre ; le menu de Mon compte, sous son bouton. */
 (() => {
-	const racine = document.documentElement;
-	const depart = document.querySelector('.barre-suite').offsetTop + 56;
-	let avant = scrollY;
-	addEventListener('scroll', () => {
-		const ici = scrollY;
-		if (Math.abs(ici - avant) < 6) return;
-		racine.classList.toggle('est-descendu', ici > avant && ici > depart);
-		avant = ici;
-	}, { passive: true });
+	const barre = document.querySelector('.barre');
+	const entrees = barre.querySelector('.barre__rang .entrees');
+	const liens = [...entrees.children];
+	const ici = liens.find((l) => 'encre' in l.dataset);
+
+	/* Sans entrée donnée, la plaque revient à la page où l'on est. */
+	window.CabEntree = (entree = ici) => {
+		liens.forEach((l) => l.toggleAttribute('data-encre', l === entree));
+		if (entree) entrees.style.setProperty('--rang', liens.indexOf(entree));
+	};
+	entrees.addEventListener('click', (e) => {
+		const entree = e.target.closest('a:not([data-menu])');
+		if (entree && !e.metaKey && !e.ctrlKey && !e.shiftKey) CabEntree(entree);
+	});
+	/* Revenue par le bouton Précédent, la page a gardé la plaque partie : on la remet. */
+	addEventListener('pageshow', (e) => { if (e.persisted) CabEntree(); });
+
+	document.addEventListener('click', (e) => {
+		if (e.target.closest('[data-ouvre=recherche]')) document.getElementById('recherche').style.setProperty('--haut', `${Math.max(0, barre.getBoundingClientRect().top)}px`);
+	}, { capture: true });
 
 	const menu = document.getElementById('menu-compte');
 	menu?.addEventListener('beforetoggle', () => {
 		const bouton = document.querySelector('[popovertarget=menu-compte]').getBoundingClientRect();
 		menu.style.setProperty('--haut', `${bouton.bottom + 14}px`);
-		menu.style.setProperty('--droite', `${racine.clientWidth - bouton.right}px`);
+		menu.style.setProperty('--droite', `${document.documentElement.clientWidth - bouton.right + 12}px`);
 	});
 })();

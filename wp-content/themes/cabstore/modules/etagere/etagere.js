@@ -15,7 +15,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	async function apporter() { for (const src of JSON.parse(etagere.dataset.pieces)) await CabApporter(src); }
 	async function monter() {
 		await apporter();
-		await Promise.all([document.fonts.load('500 20px Geist'), document.fonts.load('500 20px "Funnel Display"')]);
+		await Promise.all([document.fonts.load('50px Chiffres'), document.fonts.load('500 20px "Funnel Display"')]);
 		const ton = (n) => { const e = document.createElement('i'); e.style.color = `var(${n})`; etagere.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
 		const chene = new Image();
 		chene.src = etagere.dataset.bois;

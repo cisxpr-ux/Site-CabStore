@@ -1,19 +1,7 @@
-/* La boule en grand, puis le titre en bas à gauche et l'action au bout de la même ligne. */
-.reserve__dit { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-top: 20px; }
-.reserve__dit :is(h1, h2) { font-size: min(12.500vw, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
-.reserve__dit .bouton { flex: none; margin-bottom: 5px; }
-/* Au téléphone, l'action se dit en un mot. */
-.reserve__suite { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
-.reserve__dit .icone { display: none; }
-.catalogue .reserve { margin-bottom: 28px; }
-/* À l'accueil : toute la largeur, en blanc. */
-.reserve-accueil { margin-top: var(--entre); padding-block: 24px 28px; background: var(--carte); }
-.reserve-accueil .six { margin-bottom: 28px; }
+/* La boule en grand, puis le nom, en bas à gauche. */
+.reserve { margin-bottom: 24px; }
+.reserve h1 { margin-top: 16px; font-size: min(15vw, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
 @media (min-width: 861px) {
-	.reserve__dit :is(h1, h2) { font-size: clamp(58px, 6.900vw, 112px); }
-	.reserve__dit .bouton { margin-bottom: 14px; }
-	.reserve__suite { position: static; width: auto; clip-path: none; }
-	.reserve__dit .icone { display: block; }
-	.catalogue .reserve { --boule: clamp(380px, calc(100svh - 320px), 640px); }
-	.reserve-accueil { padding-block: 40px; }
+	.reserve { --boule: clamp(380px, calc(100svh - 320px), 640px); }
+	.reserve h1 { font-size: clamp(58px, 6.900vw, 112px); }
 }

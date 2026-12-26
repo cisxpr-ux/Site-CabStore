@@ -1,35 +1,39 @@
-.catalogue { padding-block: 10px var(--entre); }
-.catalogue__rayons { margin: 22px 0; }
+.catalogue { padding-block: 12px var(--entre); }
+/* Les rayons voisins : une ligne chacun, le nom à gauche, l'objet au bout à droite. */
+.catalogue__rayons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
+.voisin { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 56px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--carte); white-space: nowrap; }
+.voisin i { flex: none; width: 40px; height: 40px; }
+.voisin i > * { width: 100%; height: 100%; object-fit: contain; }
 /* La barre va d'un bord à l'autre de la fenêtre pour cacher les cartes qui passent dessous ; ses capsules restent dans le cadre. */
-.barre-filtres { position: sticky; z-index: 10; top: var(--barre); display: flex; gap: var(--ecart); margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
+.barre-filtres { position: sticky; z-index: 10; top: var(--barre); display: flex; gap: 8px; margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
 .admin-bar .barre-filtres { top: calc(var(--barre) + var(--wp-admin--admin-bar--height, 0px)); }
-/* Une capsule : le nom de la question, puis la réponse. Répondue, elle passe au violet clair. */
-.capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 12px 0 14px; border-radius: var(--capsule); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
-.capsule-filtre:is(.est-pris, [aria-expanded=true], [aria-pressed=true]) { background: var(--choisi); }
+/* Une capsule : le nom de la question en gris ; répondue, sa réponse , et toute la capsule à l'encre (modules/repere). Ouverte, elle se teinte. */
+.capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
+.capsule-filtre[aria-expanded=true] { background: var(--choisi); }
 .capsule-filtre strong:empty { display: none; }
 /* Répondue, une capsule montre sa croix à la place de son chevron ; « En stock », allumée, montre la sienne. */
 .capsule-filtre [data-vide], .capsule-filtre.est-pris:has([data-vide]) > .icone, .capsule-filtre[aria-pressed=false] .icone, .bande-filtres .capsule-filtre:disabled { display: none; }
-.capsule-filtre.est-pris [data-vide] { display: grid; place-items: center; width: 28px; height: 42px; margin-right: -8px; }
-.capsule-filtre[aria-pressed=false] { padding-right: 14px; }
-.question__chercher { margin: 4px 8px 6px; background: var(--fond); }
+.capsule-filtre.est-pris [data-vide] { display: grid; place-items: center; width: 32px; height: 44px; margin-right: -8px; }
+.capsule-filtre[aria-pressed=false] { padding-right: 16px; }
+.question__chercher { margin: 4px 12px 8px; background: var(--fond); }
 .question__chercher input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
 .question__chercher input::-webkit-search-cancel-button { display: none; }
 /* Rien trouvé : de quoi repartir. */
 .pistes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ecart); }
-.pistes .capsule-filtre { padding-right: 14px; background: var(--fond); }
+.pistes .capsule-filtre { padding-right: 16px; background: var(--fond); }
 .capsule-filtre .icone { width: 16px; height: 16px; }
 .capsule-filtre__mot { display: none; }
-.capsule-filtre--tout, .capsule-filtre--vider { min-width: 42px; padding: 0 11px; }
+.capsule-filtre--tout, .capsule-filtre--vider { min-width: 44px; padding: 0 12px; }
 .capsule-filtre--vider { display: none; }
 .capsule-filtre:is(.capsule-filtre--tout, .capsule-filtre--vider) .icone { width: 20px; height: 20px; }
-.capsule-filtre__nombre { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--rayon-fin); background: var(--violet); color: var(--carte); font-size: 12px; }
+.capsule-filtre__nombre { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--rayon); background: var(--choix); color: var(--carte); font-size: 12px; font-variant-numeric: tabular-nums; }
 /* La bande fond du côté où il en reste. */
 .bande-filtres { --avant: 0px; --apres: 0px; position: relative; flex: 1; min-width: 0; }
 .bande-filtres:has(.fleches > :first-child:enabled) { --avant: 32px; }
 .bande-filtres:has(.fleches > :last-child:enabled) { --apres: 32px; }
-.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; border-radius: var(--capsule); mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
+.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; border-radius: var(--rayon); mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
 /* La boîte d'une seule question, et celle du tri. Au téléphone : une feuille en bas de l'écran. */
-.panneau { --dedans: var(--rayon-petit); width: calc(100% - 16px); max-width: none; max-height: 80dvh; margin: auto 8px 8px; padding: 0; border-radius: var(--rayon-grand); background: var(--carte); overflow: hidden; }
+.panneau { width: calc(100% - 16px); max-width: none; max-height: 80dvh; margin: auto 8px 8px; padding: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .panneau[open] { display: flex; flex-direction: column; animation: feuille .35s var(--elan); }
 @keyframes feuille { from { transform: translateY(104%); } }
 .panneau .tiroir__corps { padding: 0 8px 8px; }
@@ -37,7 +41,7 @@
 .panneau .filtres__pied { padding: 8px 20px 20px; }
 /* Une question du tiroir : son nom, sa réponse, puis ses choix quand on la déplie. */
 .question { background: var(--carte); }
-.question summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; font-weight: 500; }
+.question summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; font-weight: 500; }
 .question summary [data-dit] { margin-left: auto; font-size: 13px; font-weight: 400; }
 .question summary .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
 .question[open] summary .icone { rotate: 180deg; }
@@ -47,28 +51,29 @@
 /* Seule dans sa boîte, la question a déjà son nom : sur la capsule, ou en tête de la feuille. */
 .panneau .question summary { display: none; }
 /* Une ligne de choix. */
-.option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: var(--rayon-petit); text-align: left; white-space: nowrap; transition: background-color .2s; }
-.option[aria-selected=true] { background: var(--choisi); }
+.option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--rayon); text-align: left; white-space: nowrap; }
+/* Le tri : des mots l'un sous l'autre, le repère sous celui qui est pris. */
+[data-tri] { width: max-content; }
 .option:disabled { opacity: .4; }
 .option__nom { flex: 1; min-width: 0; }
 /* Une pointe de noir dans la teinte : même le blanc se voit sur la carte, sans contour. */
-.option__teinte { flex: none; width: 20px; height: 20px; margin-inline: 2px; border-radius: 50%; background: color-mix(in srgb, var(--teinte-point) 93%, black); }
+.option__teinte { flex: none; width: 20px; height: 20px; border-radius: var(--rayon); background: color-mix(in srgb, var(--teinte-point) 93%, black); }
 /* Qui l'a : quatre colonnes fixes, trois photos puis ce qu'il reste. D'une ligne à l'autre, tout tombe au même endroit, à la même taille. */
-.option__qui { flex: none; display: grid; grid-template-columns: repeat(3, 24px) 20px; align-items: center; column-gap: 6px; height: 28px; color: var(--doux); font-size: 12px; font-variant-numeric: tabular-nums; }
+.option__qui { flex: none; display: grid; grid-template-columns: repeat(3, 24px) 20px; align-items: center; column-gap: 8px; height: 28px; color: var(--doux); font-size: 12px; font-variant-numeric: tabular-nums; }
 .option__qui img { width: 24px; height: 28px; object-fit: contain; }
 .option__qui b { grid-column: 4; }
-.option .icone { width: 14px; height: 14px; stroke-width: 2.4; opacity: 0; }
-.option[aria-selected=true] .icone { opacity: 1; }
-.option[aria-selected=true] .icone { color: var(--violet); }
-.woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
-.woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
+.woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 48px; }
+.woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: var(--rayon); background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }
+@media (max-width: 359px) { .voisin { padding: 0 8px 0 12px; font-size: 13px; } .voisin i { width: 24px; height: 24px; } }
 @media (min-width: 861px) {
-	.catalogue { padding-top: 22px; }
-	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
-	.barre-filtres { margin-block: 24px 12px; }
+	.catalogue { padding-top: 24px; }
+	.catalogue__rayons { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+	.voisin { height: 72px; padding: 0 16px 0 24px; }
+	.voisin i { width: 48px; height: 48px; }
+	.barre-filtres { margin-block: 24px 8px; }
 	.capsule-filtre__mot { display: inline; }
-	.capsule-filtre--tout { padding-right: 14px; }
+	.capsule-filtre--tout { padding-right: 16px; }
 	.capsule-filtre--vider { display: flex; }
 	.bande-filtres { margin-inline: 24px; }
 	.bande-filtres:has(.fleches > :first-child:enabled) { --avant: 64px; }
@@ -76,7 +81,7 @@
 	.bande-filtres__rang { scroll-padding-inline: 64px; }
 	/* Les deux chevrons, posés sur le fondu ; celui qui ne mène nulle part disparaît. */
 	.bande-filtres__fleches { display: contents; }
-	.bande-filtres__fleches button { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 32px; height: 42px; border-radius: var(--capsule); }
+	.bande-filtres__fleches button { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 32px; height: 44px; border-radius: var(--rayon); }
 	.bande-filtres__fleches button:last-child { left: auto; right: 0; }
 	.bande-filtres__fleches :disabled { display: none; }
 	/* La boîte sous sa capsule (catalogue.js donne sa place). Un voile léger la détache des cartes, blanches elles aussi. */

@@ -1,67 +1,58 @@
-/* La galerie : la photo, ses vignettes, la grande vue. Sur ordinateur, les vignettes montent en colonne, quatre et demie à la fois, pour dire qu'il en reste ; au doigt, on glisse et des points disent où l'on est. */
+/* La galerie : la photo, ses vignettes, la grande vue. Sur ordinateur, les vignettes montent en colonne, seulement si elles montrent plus que les couleurs ; au doigt, on glisse et des points disent où l'on est. */
+.galerie, .galerie__vue { height: 100%; }
 .galerie { position: relative; }
-.galerie__vue { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: var(--visuel); overflow: hidden; }
-/* L'objet tient dans la moitié de sa photo : l'air autour fait la qualité. */
+.galerie__vue { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+/* L'air autour de l'objet fait la qualité ; une photo à fond blanc se fond dans la scène. */
 .galerie__vue > span { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; width: 100%; height: 100%; }
-.galerie__vue :is(img, svg, video) { width: 50%; height: 50%; object-fit: contain; }
+.galerie__vue :is(img, svg, video) { width: 64%; height: 64%; object-fit: contain; mix-blend-mode: multiply; }
 .galerie__ouvrir { position: absolute; inset: 0; }
-/* Partager et garder : en haut à gauche, dans l'air de la photo. */
-.galerie__gestes { position: absolute; z-index: 1; top: 8px; left: 8px; display: flex; }
+/* Partager et garder : au bout de la ligne du fil. */
+.galerie__gestes { flex: none; display: flex; }
 .galerie--liste .galerie__vue { touch-action: pan-y; user-select: none; }
-.galerie__liste { scrollbar-width: none; }
-.galerie__mini { position: relative; flex: none; }
+.galerie__liste { position: absolute; scrollbar-width: none; }
+.galerie__mini { position: relative; flex: none; border-radius: var(--rayon); overflow: hidden; }
 .galerie__mini :is(img, video) { width: 100%; height: 100%; object-fit: contain; }
 .galerie__mini .icone { position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; fill: currentColor; }
 .galerie__mini video + .icone { color: #ffffff; }
 .galerie__mini:has(video) { background: #1f2023; }
 
-main .galerie__vue { height: 300px; border-radius: var(--rayon-grand); }
-
 @media (max-width: 860px) {
-	/* L'objet commence sous les gestes : la capsule de partage s'ouvre sans le couvrir. */
-	.galerie__vue { padding-top: 36px; }
-	.galerie__liste { display: flex; justify-content: center; gap: 6px; }
-	.galerie__liste .galerie__mini { width: 6px; height: 6px; border-radius: 3px; background: var(--pale); transition: width .3s var(--elan); }
+	.galerie__vue > span { padding-bottom: 16px; }
+	.galerie__vue :is(img, svg, video) { height: 84%; }
+	.galerie__liste { inset: auto 0 12px; display: flex; justify-content: center; gap: 4px; }
+	.galerie__liste .galerie__mini { width: 8px; height: 4px; background: var(--pale); transition: width .3s var(--elan); }
 	.galerie__liste .galerie__mini.est-active { width: 20px; background: var(--texte); }
 	.galerie__liste .galerie__mini > * { display: none; }
-	main .galerie__liste { margin-top: 12px; }
-	.apercu .galerie__vue { height: var(--photo); padding-bottom: 16px; }
-	.apercu .galerie__liste { position: absolute; inset: auto 0 16px; }
 }
 @media (min-width: 861px) {
-	.galerie__liste { --haut: 76px; position: relative; display: grid; align-content: start; gap: var(--filet); width: 68px; max-height: calc(4.5 * var(--haut) + 4 * var(--filet)); border-radius: var(--rayon-petit); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; }
-	.galerie__liste .galerie__mini { width: 68px; height: var(--haut); padding: 10px; background: var(--case, var(--carte)); scroll-snap-align: start; }
-	.galerie__liste .galerie__mini.est-active { background: var(--choisi); }
+	.galerie__liste { --haut: 72px; top: 50%; left: 24px; translate: 0 -50%; display: grid; align-content: start; gap: var(--ecart); width: 72px; max-height: calc(4.5 * var(--haut) + 4 * var(--ecart)); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; }
+	.galerie__liste:not(:has([data-pour=""])) { display: none; }
+	.galerie__liste .galerie__mini { width: 72px; height: var(--haut); padding: 8px; background: var(--carte); scroll-snap-align: start; }
 	.galerie__liste .galerie__mini:has(video) { padding: 0; }
 	.galerie__liste .galerie__mini video { object-fit: cover; opacity: .5; }
-
-	main .galerie--liste { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 0 var(--ecart); align-items: start; }
-	main .galerie--liste .galerie__vue { order: 1; }
-	main .galerie__vue { height: 600px; }
-	.apercu .galerie, .apercu .galerie__vue { height: 100%; }
-	/* La colonne se pose dans l'air laissé à gauche de l'objet : la photo reste au milieu, et ne bouge pas quand elle arrive. */
-	.apercu .galerie__liste { position: absolute; top: 50%; left: 18px; translate: 0 -50%; }
 }
+/* La photo prise se voit entière, les autres s'effacent : ni trait, ni contour. */
+:is(.grande__liste, .galerie__liste) .galerie__mini { transition: opacity .2s; }
+:is(.grande__liste, .galerie__liste):has(.est-active) .galerie__mini:not(.est-active) { opacity: .45; }
 
 /* La grande vue : presque tout l'écran, l'objet au milieu, la petite galerie dessous. */
-.grande { width: calc(100vw - 48px); max-width: none; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon-grand); background: var(--visuel); overflow: hidden; }
-.grande[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; animation: etage .35s var(--elan); }
+.grande { width: calc(100vw - 48px); max-width: none; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--visuel); overflow: hidden; }
+.grande[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; animation: etage .3s var(--elan); }
 .grande__scene { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; overflow: hidden; touch-action: none; user-select: none; }
 .grande__scene > * { width: 76%; height: 76%; object-fit: contain; pointer-events: none; transition: transform .35s var(--elan); }
 .grande__scene.est-tenue > * { transition: none; }
-.grande__liste { position: relative; display: flex; gap: var(--filet); width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 20px; border-radius: var(--rayon-petit); overflow-x: auto; scrollbar-width: none; }
-.grande__liste .galerie__mini { width: 60px; height: 64px; padding: 9px; background: var(--touche); }
-.grande__liste .galerie__mini.est-active { background: var(--choisi); }
+.grande__liste { position: relative; display: flex; gap: var(--ecart); width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 24px; overflow-x: auto; scrollbar-width: none; }
+.grande__liste .galerie__mini { width: 64px; height: 64px; padding: 8px; background: var(--fond); }
 .grande > .croix { position: absolute; z-index: 1; }
-.grande__croix { top: 10px; right: 10px; }
+.grande__croix { top: 6px; right: 12px; }
 .grande__chevron { top: calc(50% - 22px); }
-.grande__chevron[data-pas="-1"] { left: 10px; }
-.grande__chevron[data-pas="1"] { right: 10px; }
+.grande__chevron[data-pas="-1"] { left: 12px; }
+.grande__chevron[data-pas="1"] { right: 12px; }
 .grande__chevron:disabled { opacity: .3; }
 @media (max-width: 860px) {
-	.grande { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+	.grande { width: 100vw; height: 100dvh; border-radius: 0; }
 	.grande__scene > * { width: 84%; height: 72%; }
 	/* Au doigt, on glisse. */
 	.grande__chevron { display: none; }
-	.grande__liste .galerie__mini { width: 50px; height: 54px; padding: 7px; }
+	.grande__liste .galerie__mini { width: 48px; height: 48px; padding: 4px; }
 }

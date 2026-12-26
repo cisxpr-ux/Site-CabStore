@@ -6,15 +6,13 @@
 
 	function ligne(l) {
 		const li = trouver('modele').content.firstElementChild.cloneNode(true);
-		const [photo, nom] = li.querySelectorAll('a');
-		photo.innerHTML = l.visuel;
-		photo.href = l.lien;
-		photo.setAttribute('aria-label', l.nom);
-		nom.href = l.lien;
-		nom.textContent = l.nom;
-		li.querySelector('[data-details]').textContent = l.details;
+		const morceau = (quoi) => li.querySelector(`.ligne__${quoi}`);
+		morceau('photo').innerHTML = l.visuel;
+		morceau('photo').href = morceau('nom').href = l.lien;
+		morceau('nom').textContent = l.nom;
+		morceau('details').textContent = l.details;
+		morceau('prix').textContent = euros(l.prix);
 		li.querySelector('[data-combien]').textContent = l.nombre;
-		li.querySelector('[data-prix-ligne]').textContent = euros(l.prix);
 		li.querySelector('[data-pas="-1"]').disabled = l.nombre < 2;
 		li.querySelector('[data-pas="1"]').disabled = l.nombre >= l.max;
 		li.addEventListener('click', (e) => {

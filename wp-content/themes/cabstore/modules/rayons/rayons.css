@@ -1,11 +1,10 @@
 /* Les vignettes de rayons, communes à la recherche, à l'accueil et aux rayons : une carte blanche, l'objet au-dessus, son nom dessous. */
 .vues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
-.vue { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--rayon-carte); background: var(--carte); overflow: hidden; }
+.vue { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .vue__case { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1.080; padding: 20% 20% 15%; }
 .vue__case :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
 .vue__nom { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; padding: 0 8px 10px 10px; font-size: 13px; line-height: 20px; letter-spacing: -.01em; white-space: nowrap; }
-.vue__nom .icone { width: 14px; height: 14px; color: var(--pale); }
-.vue[aria-current] { background: var(--choisi); }
+.vue__nom .icone { width: 16px; height: 16px; color: var(--doux); }
 .tiroir .vues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tiroir .vue__case { aspect-ratio: 1.500; padding: 12%; }
 /* Un produit en une ligne : l'objet, son nom et sa version, son prix. */
@@ -19,10 +18,6 @@
 @media (min-width: 861px) {
 	.vues { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 	.vue__nom { padding: 0 10px 12px 14px; }
-}
-@media (min-width: 1100px) {
-	.vues:not(.tiroir *) { display: flex; }
-	.vues:not(.tiroir *) > .vue { flex: 1; max-width: 150px; }
 }
 @media (max-width: 860px) {
 	.vue__case { aspect-ratio: 1.500; padding: 14% 14% 11%; }

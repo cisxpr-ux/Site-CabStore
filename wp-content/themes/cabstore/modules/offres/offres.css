@@ -1,9 +1,7 @@
-/* Une offre : la carte des produits (modules/carte), avec son bouton. */
-.offres__phrase { margin: 4px 0 26px; }
-.offres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.offre { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 12px 12px; border-radius: var(--rayon-carte); background: var(--carte); overflow: hidden; }
-.offre .produit__visuel { margin-inline: -12px; }
-.offre form { margin-top: auto; padding-top: 12px; }
-.offre .bouton { width: 100%; min-height: 40px; padding: 0 12px; border-radius: var(--rayon-dans); }
-@media (min-width: 861px) { .offres { grid-template-columns: repeat(3, 1fr); gap: 16px; } .offres__phrase { margin-bottom: 32px; } .offre { padding: 0 16px 16px; } .offre .produit__visuel { margin-inline: -16px; } }
-@media (min-width: 1081px) { .offres { grid-template-columns: repeat(4, 1fr); } }
+/* Une offre : la carte des produits (modules/carte), avec son bouton en pleine largeur sous le prix. */
+.offres__phrase { margin: 4px 0 24px; }
+.offre .produit__prix { margin-right: 0; }
+.offre__gain { color: var(--prix); }
+.offre form { margin: 16px var(--bord) 8px; }
+.offre .bouton { width: 100%; }
+@media (min-width: 861px) { .offres__phrase { margin-bottom: 32px; } }
