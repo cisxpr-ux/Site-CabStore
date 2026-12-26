@@ -23,6 +23,13 @@ document.querySelectorAll('.fleches').forEach((fleches) => {
 	new ResizeObserver(regler).observe(bande);
 });
 
+/* Un script demandé par plusieurs scènes ne se charge qu'une fois : chacune attend le même. */
+const posees = new Map();
+window.CabApporter = (src) => {
+	if (!posees.has(src)) posees.set(src, new Promise((fini, rate) => { document.head.append(Object.assign(document.createElement('script'), { src, onload: fini, onerror: rate })); }));
+	return posees.get(src);
+};
+
 /* Un rail de choix : la pastille glisse sous le mot touché. */
 window.CabRail = (rail, bouton) => {
 	const mots = [...rail.children];

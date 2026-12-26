@@ -95,6 +95,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .sceau--c path { fill: var(--sceau-c); }
 .sceau--c text { fill: var(--texte); }
 .sceau-bouton { display: grid; place-items: center; }
+.est-prix { color: var(--prix); }
 .prix-etiquette { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: var(--rayon-dans); background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--courant); white-space: nowrap; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }

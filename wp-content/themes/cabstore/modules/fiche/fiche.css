@@ -16,7 +16,7 @@
 .fiche__prix > strong { font: 500 28px/1.2 var(--courant); }
 .fiche__prix .etiquette { margin-left: auto; }
 /* Un prix est vert, partout. */
-.fiche-page :is([data-prix], .est-prix) { color: var(--prix); }
+.fiche-page [data-prix] { color: var(--prix); }
 
 /* Les questions : le nom, les choix dessous. */
 .fiche__question, .variations label { display: block; padding: 0; color: var(--texte); font: 500 15px/24px var(--titre); }

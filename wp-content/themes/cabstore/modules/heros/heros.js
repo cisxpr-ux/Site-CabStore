@@ -105,9 +105,8 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	}
 
 	/* Une pièce après l'autre : chacune se sert de la précédente. */
-	const charger = (src) => new Promise((fini, rate) => { document.head.append(Object.assign(document.createElement('script'), { src, onload: fini, onerror: rate })); });
 	async function animer() {
-		for (const src of JSON.parse(heros.dataset.pieces)) await charger(src);
+		for (const src of JSON.parse(heros.dataset.pieces)) await CabApporter(src);
 		await document.fonts.ready;
 		ecran = CabEcran(objets, boite);
 		scene = CabOrdinateur(ecran);
