@@ -1,28 +1,39 @@
-/* L'étagère. Les enseignes des planches, la scène, et ce qu'on lit de l'objet pris. Avant la 3D, et sans elle : les mêmes casiers en chêne, les photos debout, leur prix sur le bord. */
+/* L'écran et ses rayons : la scène, le menu posé sur la dalle, et ce qu'on lit de l'objet pris. Avant la 3D, et sans elle : les mêmes rayons dans un cadre noir, les photos et leur prix. */
 /* Le feutre des cartes en carton. */
 @font-face { font-family: "Permanent Marker"; src: url(../../assets/polices/permanent-marker-latin.woff2) format("woff2"); font-display: swap; }
-.etagere { position: relative; --chene: url(../../assets/images/armoire/chene.webp); }
-/* Une enseigne par planche : une plaque du chêne de l'armoire, son nom écrit à la main. Celle qu'on a choisie passe à l'encre. */
-.etagere__rayons { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; padding-inline: var(--marge); }
-.etagere__rayons button { flex: none; height: 44px; padding: 0 16px; border-radius: var(--rayon); font: 17px/44px var(--main); text-align: center; white-space: nowrap; }
-.etagere__rayons [aria-pressed=false] { background: var(--chene) 0 calc(var(--rang, 0) * 21%) / 420px; color: var(--sur-carton); }
+.etagere { position: relative; }
 /* Sa hauteur ne dépend pas de la barre du navigateur : rien ne saute quand elle se replie. */
-.etagere__scene { position: relative; height: min(100svh - 140px, 660px); margin-top: var(--ecart); overflow: clip; touch-action: pan-y; }
-.etagere__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(transparent, #000 2%, #000 98%, transparent); mask: linear-gradient(transparent, #000 2%, #000 98%, transparent); }
+.etagere__scene { position: relative; height: calc((100vw - 2 * var(--marge)) * 2.06); overflow: clip; touch-action: pan-y; }
+.etagere__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.etagere__meuble { position: absolute; inset: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--ecart); max-width: calc(var(--large) + 2 * var(--marge)); margin-inline: auto; padding: 12px var(--marge); }
-.etagere__planche { display: flex; justify-content: space-around; gap: 16px; overflow-x: auto; scrollbar-width: none; border-radius: var(--rayon); background: linear-gradient(var(--carte) 0 0) 0 0 / 100% calc(100% - 34px) no-repeat, var(--chene) 0 100% / 512px; }
+/* Le menu, à la mesure de la dalle (etagere.js la donne) : une ligne d'icônes qui glisse, celle du rayon choisi en blanc plein, son nom dessous. */
+.etagere__ecran { position: absolute; container-type: size; overflow: hidden; color: #fff; transition: opacity .3s, visibility .3s; }
+.est-prise .etagere__ecran { opacity: 0; visibility: hidden; }
+.etagere__rayons { --pas: 24cqw; position: absolute; top: 0; left: 9cqw; display: flex; height: 11.5cqh; transform: translateX(calc(var(--choisi, 0) * -1 * var(--pas))); transition: transform .5s var(--elan); }
+.etagere__rayons button { display: grid; grid-template-rows: 1fr 20px; justify-items: center; align-items: center; width: var(--pas); padding: 10px 0 4px; color: inherit; font: 500 14px/20px var(--titre); white-space: nowrap; opacity: .55; transition: opacity .3s; }
+.etagere__rayons .icone { width: 26px; height: 26px; transition: scale .5s var(--elan); }
+.etagere__rayons span { opacity: 0; transition: opacity .3s; }
+.etagere__rayons [aria-pressed=true], .etagere__rayons [aria-pressed=true] span { opacity: 1; }
+.etagere__rayons [aria-pressed=true] .icone { scale: 1.4; }
+/* Au bout de la ligne, le jeu : son nom se lit toujours. */
+.etagere__rayons [data-jouer], .etagere__rayons [data-jouer] span { opacity: 1; }
+.etagere__heure { display: none; position: absolute; top: 3.4cqh; right: 2cqw; font: 14px/20px var(--chiffres); white-space: pre; }
+.etagere__demarrage { position: absolute; inset: 0; display: grid; align-content: center; gap: 6px; padding-left: 9cqw; background: #06070a; font: 14px/22px ui-monospace, Menlo, monospace; white-space: nowrap; }
+
+.etagere__liste { position: absolute; inset: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--ecart); max-width: calc(var(--large) + 2 * var(--marge)); margin-inline: auto; padding: 12px var(--marge); }
+.etagere:not(.est-vivante) .etagere__liste { inset-inline: var(--marge); padding: 12px; border: 10px solid #0b0c10; border-radius: var(--rayon); background: var(--rayon-autre); }
+.etagere__planche { display: flex; justify-content: space-around; gap: 16px; overflow-x: auto; scrollbar-width: none; border-radius: var(--rayon); background: var(--carte); }
 .etagere__planche li { flex: 1 0 72px; max-width: 150px; }
 .etagere__planche a { display: grid; grid-template-rows: minmax(0, 1fr) 34px; justify-items: center; align-items: center; height: 100%; padding-top: 10px; }
 .etagere__photo { display: grid; grid-template-rows: minmax(0, 1fr); justify-items: center; align-items: end; width: 100%; height: 100%; min-height: 0; }
 .etagere__photo > * { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 
 /* Avec la 3D, chaque lien se pose sur son objet ; ce qu'il montrait, la scène le montre. */
-.est-vivante .etagere__meuble { display: block; max-width: none; padding: 0; }
+.est-vivante .etagere__liste { display: block; max-width: none; padding: 0; }
 .est-vivante .etagere__planche { display: contents; }
 .est-vivante .etagere__planche a { position: absolute; top: 0; left: 0; height: auto; padding: 0; border-radius: var(--rayon); }
 .est-vivante .etagere__planche a > :not(.cache) { visibility: hidden; }
-.est-prise .etagere__meuble { pointer-events: none; }
+.est-prise .etagere__liste { pointer-events: none; }
 
 .etagere__prise { position: absolute; inset: auto 0 12px; display: grid; justify-items: center; gap: 8px; padding-inline: var(--marge); outline: 0; animation: etagere-dit .3s .3s backwards; }
 [data-clavier] .etagere__prise:focus-visible { background-image: none; text-decoration: none; }
@@ -49,10 +60,13 @@
 .etagere-credits dd { margin: 0; }
 
 @media (min-width: 700px) {
-	.etagere__rayons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); padding-inline: max(var(--marge), 50% - var(--large) / 2); }
-	.etagere__rayons button { height: 48px; line-height: 48px; }
-	.etagere__scene { height: clamp(480px, min(100svh - 96px, 60vw), 860px); }
-	.etagere__meuble { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.etagere__scene { height: clamp(480px, min(100svh - 72px, 62vw), 900px); }
+	.etagere__rayons { --pas: 11.6cqw; left: 5cqw; height: 19cqh; }
+	.etagere__rayons button { grid-template-rows: 1fr 24px; padding: 2.4cqh 0 1.6cqh; font-size: 17px; line-height: 24px; }
+	.etagere__rayons .icone { width: clamp(26px, 7cqh, 40px); height: clamp(26px, 7cqh, 40px); }
+	.etagere__heure { display: block; }
+	.etagere__demarrage { padding-left: 5cqw; font-size: 17px; line-height: 28px; gap: 8px; }
+	.etagere__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.etagere__prise { inset: 0 auto 0 56%; align-content: center; justify-items: start; gap: 12px; width: min(38%, 440px); padding: 0; }
 	.etagere__nom { font-size: 36px; line-height: 40px; }
 	.etagere__couleurs { margin-left: -9px; }
