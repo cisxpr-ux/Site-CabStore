@@ -22,7 +22,7 @@
 	.magasin { min-height: 440px; padding: 14px; }
 	.magasin__repere { top: 48%; left: 64%; width: 46px; }
 	.magasin__bas { width: 330px; padding: 22px; }
-	.magasin h3 { font-size: 22px; }
+	.magasin h3 { font-size: 20px; }
 	.page-magasins { margin-top: 32px; }
 	.magasins--plusieurs { grid-template-columns: 1fr 1fr; }
 	.chercher-magasin { grid-template-columns: 320px 1fr; }

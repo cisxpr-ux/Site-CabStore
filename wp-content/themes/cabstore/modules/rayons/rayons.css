@@ -1,15 +1,21 @@
 /* Les vignettes de rayons, communes à la recherche, à l'accueil et aux rayons : deux tons soudés, l'objet au-dessus, son nom dessous. */
 .vues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
-.vue { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--dedans, var(--rayon)); background: var(--zone); overflow: hidden; }
-.vue__case { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1.080; padding: 12% 12% 9%; }
+.vue { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--rayon-carte); background: var(--zone); overflow: hidden; }
+.vue__case { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 1.080; padding: 20% 20% 15%; }
 .vue__case :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-.vue__nom { --pas: calc(30px / 18); grid-template-columns: minmax(0, 1fr) 30px; height: 30px; margin: 0 6px 6px; border-radius: var(--rayon-petit); font-size: 11.500px; letter-spacing: -.015em; line-height: 30px; white-space: nowrap; }
+.vue__nom { --pas: calc(30px / 18); grid-template-columns: minmax(0, 1fr) 30px; height: 30px; margin: 0 6px 6px; border-radius: var(--rayon-dans); font-size: 12px; letter-spacing: -.015em; line-height: 30px; white-space: nowrap; }
 .vue__nom > :first-child { padding-left: 9px; background: color-mix(in srgb, var(--zone), var(--texte) 8%); }
 .vue__nom > :last-child { display: grid; place-items: center end; padding-right: 7px; background: color-mix(in srgb, var(--zone), var(--texte) 20%); }
 .vue__nom .icone { width: 12px; height: 12px; stroke-width: 2.2; }
 .vue[aria-current] .vue__nom > * { background: var(--action); color: var(--sur-action); }
 .tiroir .vues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tiroir .vue__case { aspect-ratio: 1.500; padding: 7%; }
+.tiroir .vue__case { aspect-ratio: 1.500; padding: 12%; }
+/* Un produit en une ligne : l'objet, son nom et sa version, son prix. */
+.une { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; background: color-mix(in srgb, var(--zone, var(--zone-reserve)), var(--texte) 4%); line-height: 1.4; }
+.une i { height: 48px; padding: 4px; }
+.une :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.une__texte { display: grid; min-width: 0; }
+.une__texte strong { font: 500 15px/1.35 var(--titre); }
 .apercu__titre { margin: 22px 0 8px; color: var(--doux); font-size: 13px; }
 
 @media (min-width: 861px) {
@@ -20,7 +26,7 @@
 	.tiroir .vue { max-width: none; }
 }
 @media (max-width: 860px) {
-	.vue__case { aspect-ratio: 1.500; padding: 8% 8% 6%; }
+	.vue__case { aspect-ratio: 1.500; padding: 14% 14% 11%; }
 	/* Un rayon seul sur sa ligne la prend entière. */
 	.vues:not(.tiroir *) > .vue:last-child:nth-child(odd) { grid-column: 1 / -1; }
 	.vues:not(.tiroir *) > .vue:last-child:nth-child(odd) .vue__case { aspect-ratio: 3; padding-block: 3%; }

@@ -1,12 +1,12 @@
 .pied { padding-top: 48px; overflow: hidden; }
 .pied__haut { display: grid; gap: 48px; }
 .pied__lieu { display: grid; justify-items: start; font-size: 15px; line-height: 1.5; }
-.pied__lieu strong { margin-bottom: 8px; font: 500 34px/1.05 var(--titre); letter-spacing: -.03em; white-space: nowrap; }
+.pied__lieu strong { margin-bottom: 8px; font: 500 36px/1.05 var(--titre); letter-spacing: -.03em; white-space: nowrap; }
 .pied__aller { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 500; }
 .pied__aller .icone { width: 18px; height: 18px; }
 /* L'e-mail s'écrit sur sa ligne ; la flèche l'envoie. */
 .lettre { display: grid; gap: 10px; }
-.lettre label { font: 500 18px/1.2 var(--titre); letter-spacing: -.01em; }
+.lettre label { font: 500 17px/1.2 var(--titre); letter-spacing: -.01em; }
 .lettre__ligne { display: flex; align-items: center; border-bottom: 1px solid var(--pale); transition: border-color .2s; }
 .lettre__ligne:focus-within { border-color: var(--texte); }
 .lettre [type=email] { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; color: var(--texte); font: 400 20px/1 var(--courant); outline: 0; }

@@ -35,12 +35,12 @@
 		};
 	}
 	const compter = (p) => document.dispatchEvent(new CustomEvent('cab:panier', { detail: etat(p) }));
-	function dire(texte) {
+	function dire(texte, ou) {
 		document.querySelector('[data-vitrine-note]')?.remove();
 		const note = Object.assign(document.createElement('div'), { className: 'woocommerce-message', role: 'status', textContent: texte });
 		note.dataset.vitrineNote = '';
-		document.querySelector('main .cadre').prepend(note);
-		scrollTo({ top: 0, behavior: 'smooth' });
+		(ou.closest('dialog') ?? document.querySelector('main .cadre')).prepend(note);
+		note.scrollIntoView({ block: 'center', behavior: 'smooth' });
 	}
 
 	/* Ce que la fiche montre au moment de l'ajout. */
@@ -48,13 +48,14 @@
 		const fiche = document.querySelector('.fiche-page');
 		const choix = [...form.querySelectorAll('.choix')].map((g) => [g.getAttribute('aria-label'), g.querySelector('[aria-checked=true]')?.dataset.nom]);
 		if (choix.some(([, valeur]) => !valeur)) return null;
-		if (form.querySelector('[name=cab_batterie][value=neuve]:checked')) choix.push(['Batterie', 'Batterie neuve']);
-		return { nom: fiche.querySelector('.fiche__titre').textContent, choix, nombre: Number(form.querySelector('.qty')?.value) || 1, prix: nombre(fiche.querySelector('[data-prix]').textContent), lien: location.href, visuel: fiche.querySelector('.galerie__vue > :not([hidden])').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) };
+		/* Comme au vrai panier, la réponse d'origine ne s'écrit pas ; le prix montré compte déjà les suppléments. */
+		form.querySelectorAll('[data-option]:checked').forEach((o) => { if (!o.defaultChecked) choix.push([o.dataset.question, o.dataset.court]); });
+		return { nom: fiche.querySelector('.fiche__titre').textContent, choix, nombre: Number(form.querySelector('.qty')?.value) || 1, prix: nombre(fiche.querySelector('[data-prix]').textContent), lien: location.href, visuel: fiche.querySelector('[data-recap-photo]').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) };
 	}
 	function depuisOffre(form) {
 		const o = JSON.parse(form.dataset.offre);
-		const carte = form.closest('.offre');
-		return { nom: o.nom, choix: Object.entries(o.choix), nombre: 1, prix: o.prix, lien: carte.querySelector('a').href, visuel: carte.querySelector('.produit__visuel').firstElementChild.outerHTML, magasin: o.magasin };
+		const carte = form.closest('article');
+		return { nom: o.nom, choix: Object.entries(o.choix), nombre: 1, prix: o.prix, lien: carte.querySelector('a').href, visuel: carte.querySelector('img, svg').outerHTML, magasin: o.magasin };
 	}
 	/* Un ajout, une quantité, un retrait, ou rien : le panier tel qu'il devient. */
 	function repondre(saisie) {
@@ -62,7 +63,8 @@
 		const produit = saisie.get('add-to-cart');
 		if (produit) {
 			const memes = (f) => f.querySelector('[name=add-to-cart]')?.value === produit && (f.querySelector('[name=variation_id]')?.value ?? null) === saisie.get('variation_id');
-			const form = [...document.querySelectorAll('form.cart, [data-offre]')].find(memes);
+			/* La fiche ouverte passe d'abord : la page dessous peut proposer la même version (Les offres). */
+			const form = [...document.querySelectorAll('#apercu form.cart'), ...document.querySelectorAll('form.cart, [data-offre]')].find(memes);
 			const ligne = form.matches('[data-offre]') ? depuisOffre(form) : depuisFiche(form);
 			if (!ligne) return { ...etat(p), erreur: 'Choisissez une version.' };
 			ligne.cle = JSON.stringify([ligne.nom, ligne.choix]);
@@ -157,7 +159,7 @@
 			if (e.defaultPrevented) return;
 			if (e.target.matches('.recherche__champ')) { e.preventDefault(); return; }
 			e.preventDefault();
-			dire(NOTE);
+			dire(NOTE, e.target);
 		});
 	});
 	window.addEventListener('pageshow', () => compter());

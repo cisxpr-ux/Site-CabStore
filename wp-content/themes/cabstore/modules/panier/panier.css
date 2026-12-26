@@ -35,12 +35,12 @@
 .actions > .button:disabled { display: none; }
 
 .cart_totals, form.checkout #order_review { padding: 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.cart_totals h2, .woocommerce-checkout h3, .woocommerce-order h2, .woocommerce-account h2 { margin-bottom: 14px; font-size: 18px; }
+.cart_totals h2, .woocommerce-checkout h3, .woocommerce-order h2, .woocommerce-account h2 { margin-bottom: 14px; font-size: 17px; }
 .cart_totals .shop_table :is(th, td), #order_review .shop_table :is(th, td) { padding: 12px 0; border-top: 1px solid var(--trait); vertical-align: top; }
 .cart_totals .shop_table tr:first-child > *, #order_review .shop_table tbody tr:first-child > * { padding-top: 0; border-top: 0; }
 #order_review .shop_table thead { display: none; }
 .cart_totals td, #order_review td:last-child { text-align: right; }
-.order-total td strong { font: 500 18px/1.2 var(--titre); }
+.order-total td strong { font: 500 17px/1.2 var(--courant); color: var(--prix); }
 /* Les modes d'envoi et de paiement : le nom, puis le rond au bout. */
 .woocommerce-shipping-methods li { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 3px 0; }
 .woocommerce-shipping-methods li label { order: -1; font-size: 14px; white-space: nowrap; }
@@ -81,7 +81,7 @@ form.checkout:has(#ship-to-different-address-checkbox:not(:checked)) .shipping_a
 .select2-search__field { border: 0; border-radius: var(--rayon-fin); background: var(--carte); color: var(--texte); font-size: 16px; }
 
 .woocommerce:has(> .wc-empty-cart-message) { display: grid; justify-items: center; padding: 72px 20px; border-radius: var(--rayon-grand); background: var(--carte); text-align: center; }
-.wc-empty-cart-message .cart-empty { margin-bottom: 18px; padding: 0; background: none; font: 500 16px/1.3 var(--titre); }
+.wc-empty-cart-message .cart-empty { margin-bottom: 18px; padding: 0; background: none; font: 500 17px/1.3 var(--titre); }
 
 .woocommerce-account .woocommerce { display: grid; gap: 24px; }
 .woocommerce-account .woocommerce:not(:has(.woocommerce-MyAccount-navigation)) { max-width: 420px; }

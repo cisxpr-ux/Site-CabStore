@@ -1,35 +1,32 @@
-.barre__rayons { display: none; }
 .menu[open] { display: flex; flex-direction: column; }
-.menu .tiroir__tete { padding-left: 8px; }
+/* La loupe est sur l'axe des images de l'index ; les autres suivent d'un même pas. */
+.menu .tiroir__tete { padding-left: 7px; }
+.menu__gestes { display: flex; gap: 4px; }
 .menu__corps { flex: 1; display: grid; grid-template-columns: 66px minmax(0, 1fr); min-height: 0; }
 /* L'index : au téléphone l'image suffit, en grand le nom la suit. Le rayon lu prend la couleur de sa zone, sur une languette qui sort du bord gauche du tiroir. */
 .menu__index { padding: 0 8px 20px 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.menu__index button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; height: 60px; border-radius: 0 var(--rayon) var(--rayon) 0; color: var(--doux); font-size: 11px; line-height: 1.2; transition: background-color .2s, color .2s; }
+.menu__index button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; height: 60px; border-radius: 0 var(--rayon) var(--rayon) 0; color: var(--doux); font-size: 12px; line-height: 1.2; transition: background-color .2s, color .2s; }
 .menu__index [aria-current] { background: var(--zone, var(--touche)); color: var(--texte); }
 .menu__index i { display: grid; place-items: center; width: 42px; height: 42px; }
 .menu__mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .menu__index :is(img, svg:not(.icone)) { width: 100%; height: 100%; object-fit: contain; }
 .menu__tout { position: relative; margin: 0 8px 8px 0; padding-bottom: 12px; border-radius: var(--rayon); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.zone { --dedans: var(--rayon-petit); margin-top: var(--ecart); padding: 14px 12px 12px; border-radius: var(--rayon); background: var(--zone); }
-.menu__nom { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; padding-inline: 4px; }
+.zone { --dedans: var(--rayon-carte); margin-top: var(--ecart); padding: 14px 12px 12px; border-radius: var(--rayon); background: var(--zone); }
+.menu__nom { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .menu__nom h2 { font-size: 17px; }
 /* Dans sa zone, l'objet n'a plus de boîte : il est posé sur la couleur, son nom dans la bande. */
 .menu .vue { background: none; border-radius: 0; }
 .menu .vue__nom { margin: 0; }
 .menu .unes { grid-template-columns: 1fr; }
 .menu .vues + .unes { margin-top: 14px; }
-.une { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px 12px 6px 6px; background: color-mix(in srgb, var(--zone), var(--texte) 4%); line-height: 1.4; }
-.une i { height: 48px; padding: 4px; }
-.une img, .une svg { width: 100%; height: 100%; object-fit: contain; }
-.une span { display: grid; min-width: 0; }
 .menu__titre { padding: 14px 4px 0 16px; font-size: 17px; }
 .menu__pages { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; padding: 0 4px; font-size: 13px; }
 .menu__pages a { padding: 8px 0; }
 
 @media (min-width: 861px) {
-	.menu { max-width: 760px; }
-	.menu .tiroir__tete { padding-left: 8px; }
-.menu__corps { grid-template-columns: 212px minmax(0, 1fr); }
+	.menu { max-width: 840px; }
+	.menu .tiroir__tete { padding-left: 15px; }
+	.menu__corps { grid-template-columns: 212px minmax(0, 1fr); }
 	.menu__index { padding-right: 12px; }
 	.menu__index button { grid-template-columns: 34px 1fr; justify-items: start; align-items: center; gap: 12px; height: 54px; padding: 0 12px 0 20px; font-size: 14px; text-align: left; }
 	.menu__index i { width: 34px; height: 34px; }
@@ -41,9 +38,4 @@
 	.menu .vue__nom { grid-template-columns: minmax(0, 1fr) 26px; font-size: 12px; }
 	.menu .unes { grid-template-columns: 1fr 1fr; }
 	.menu__pages { grid-template-columns: repeat(3, 1fr); }
-}
-/* Les huit rayons ne tiennent dans la barre qu'à partir d'ici ; avant, le bouton du menu suffit. */
-@media (min-width: 1100px) {
-	.barre__rayons { display: flex; justify-content: center; height: 100%; font-size: 14px; }
-	.barre__rayons a { display: grid; place-items: center; padding: 0 13px; }
 }

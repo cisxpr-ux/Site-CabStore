@@ -1,23 +1,19 @@
-.reserve { position: relative; display: grid; align-content: end; height: 300px; padding: 22px 20px; border-radius: var(--rayon-grand); background: var(--visuel); overflow: hidden; }
-.reserve h1, .reserve h2 { font-size: clamp(44px, 14vw, 60px); line-height: 1; letter-spacing: -.04em; white-space: nowrap; }
-.reserve p { margin-top: 8px; }
-.reserve__pieces { position: absolute; inset: 0 0 auto; height: 190px; }
-.reserve__pieces :is(img, svg) { position: absolute; top: 24px; width: 132px; height: 132px; object-fit: contain; }
-.reserve__pieces > :nth-child(1) { left: 4%; rotate: -8deg; }
-.reserve__pieces > :nth-child(2) { left: 50%; translate: -50% 14px; }
-.reserve__pieces > :nth-child(3) { right: 4%; rotate: 8deg; }
-.reserve > div:first-child { position: relative; z-index: 1; }
-/* À l'accueil : une salle anthracite, l'entrée puis ses pièces. */
-.reserve-accueil { margin-top: var(--entre); padding-block: 20px 44px; }
-.reserve-accueil .six { margin-top: 20px; }
-.reserve-accueil .bouton { margin-top: 26px; }
+/* La boule en grand, puis le titre en bas à gauche et l'action au bout de la même ligne. */
+.reserve__dit { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-top: 20px; }
+.reserve__dit :is(h1, h2) { font-size: min(12.500vw, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
+.reserve__dit .bouton { flex: none; margin-bottom: 5px; }
+/* Au téléphone, l'action se dit en un mot. */
+.reserve__suite { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+.reserve__dit .icone { display: none; }
+.catalogue .reserve { margin-bottom: 28px; }
+/* À l'accueil : une salle anthracite. */
+.reserve-accueil { margin-top: var(--entre); padding-block: 24px 28px; }
+.reserve-accueil .six { margin-bottom: 28px; }
 @media (min-width: 861px) {
-	.reserve { height: 320px; padding: 36px 40px; }
-	.reserve h1, .reserve h2 { font-size: 84px; }
-	.reserve p { margin-top: 14px; font-size: 17px; }
-	.reserve__pieces { inset: 0 0 0 auto; width: 54%; height: auto; }
-	.reserve__pieces :is(img, svg) { top: 40px; width: 220px; height: 220px; }
-	.reserve__pieces > :nth-child(1) { left: 0; }
-	.reserve-accueil { padding-block: 40px 72px; }
-	.reserve-accueil .six { margin-top: 28px; }
+	.reserve__dit :is(h1, h2) { font-size: clamp(58px, 6.900vw, 112px); }
+	.reserve__dit .bouton { margin-bottom: 14px; }
+	.reserve__suite { position: static; width: auto; clip-path: none; }
+	.reserve__dit .icone { display: block; }
+	.catalogue .reserve { --boule: clamp(380px, calc(100svh - 320px), 640px); }
+	.reserve-accueil { padding-block: 40px; }
 }

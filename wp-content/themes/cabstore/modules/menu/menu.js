@@ -1,4 +1,4 @@
-/* Le menu : l'index mène à un rayon et suit la lecture ; un mot de la barre ouvre le tiroir à sa place. */
+/* Le menu : l'index mène à un rayon et suit la lecture. */
 (() => {
 	const menu = document.getElementById('menu');
 	const tout = menu.querySelector('.menu__tout');
@@ -12,12 +12,12 @@
 		index.forEach((b) => (b === bouton ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
 		bouton.scrollIntoView({ block: 'nearest' });
 	}
-	function aller(bouton, doux) {
+	function aller(bouton) {
 		vise = bouton;
 		montrer(bouton);
-		tout.scrollTo({ top: zone(bouton).offsetTop, behavior: doux && !calme.matches ? 'smooth' : 'instant' });
+		tout.scrollTo({ top: zone(bouton).offsetTop, behavior: calme.matches ? 'instant' : 'smooth' });
 	}
-	index.forEach((b) => b.addEventListener('click', () => aller(b, true)));
+	index.forEach((b) => b.addEventListener('click', () => aller(b)));
 
 	/* Le rayon lu est le dernier dont le haut est passé ; pendant un trajet, l'index reste sur l'arrivée. */
 	tout.addEventListener('scroll', () => {
@@ -27,11 +27,4 @@
 	}, { passive: true });
 	tout.addEventListener('scrollend', () => { vise = null; });
 	['wheel', 'touchstart'].forEach((geste) => tout.addEventListener(geste, () => { vise = null; }, { passive: true }));
-
-	document.querySelectorAll('[data-menu]').forEach((lien) => lien.addEventListener('click', (e) => {
-		if (e.metaKey || e.ctrlKey) return;
-		e.preventDefault();
-		menu.showModal();
-		aller(index.find((b) => b.dataset.vers === lien.dataset.menu), false);
-	}));
 })();

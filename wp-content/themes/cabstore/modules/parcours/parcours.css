@@ -1,6 +1,7 @@
 .parcours-page { width: min(100%, var(--parcours)); margin-inline: auto; }
 /* Sous des blocs en pleine largeur, le formulaire garde leurs marges et leur colonne. */
 main > .parcours-page { width: min(100% - 2 * var(--marge), var(--moyen)); padding-bottom: var(--entre); }
+main > .parcours-page:first-child { padding-top: 28px; }
 .parcours-page:not(.est-debut) .parcours__intro { display: none; }
 .parcours__intro { margin-bottom: 24px; }
 .parcours__intro > .doux { margin-top: 4px; }
@@ -15,7 +16,7 @@ main > .parcours-page { width: min(100% - 2 * var(--marge), var(--moyen)); paddi
 .parcours__etape { display: grid; gap: 16px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; transform: translateX(12px); } }
 .parcours__etape:focus { background: none; text-decoration: none; }
-.parcours__question { font-size: 22px; white-space: nowrap; }
+.parcours__question { font-size: 20px; white-space: nowrap; }
 .parcours__texte { margin-top: -12px; }
 .parcours__retour { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 32px; color: var(--doux); font-size: 14px; }
 .parcours__retour .icone { width: 16px; height: 16px; margin-left: -4px; }
@@ -63,7 +64,7 @@ main > .parcours-page { width: min(100% - 2 * var(--marge), var(--moyen)); paddi
 body:has(.a-pied) .ecrire { bottom: 92px; }
 
 .parcours__estime { display: grid; gap: 2px; padding: 22px 20px; border-radius: var(--rayon-grand); background: var(--carte); }
-.parcours__estime > strong { font: 500 40px/1.15 var(--titre); letter-spacing: -.03em; }
+.parcours__estime > strong { font: 500 36px/1.15 var(--titre); letter-spacing: -.03em; }
 .parcours__estime .titre-3 { margin-bottom: 12px; }
 .parcours__estime .petit { margin-top: 4px; }
 .parcours__estime ul { margin-top: 12px; }
@@ -81,7 +82,7 @@ body:has(.a-pied) .ecrire { bottom: 92px; }
 .parcours__merci .parcours__coche { width: 44px; height: 44px; background: var(--action); color: var(--sur-action); }
 .parcours__merci .icone { width: 22px; height: 22px; }
 @media (min-width: 861px) {
-	.parcours__question { font-size: 26px; }
+	.parcours__question { font-size: 28px; }
 	.parcours__choix--types { grid-template-columns: repeat(6, 1fr); }
 	.parcours__choix--types .parcours__bouton { grid-column: span 2; height: 168px; padding: 18px 20px; }
 	.parcours__choix--types .parcours__bouton:is(:nth-child(n+4), :last-child:nth-child(odd)) { grid-column: span 3; }

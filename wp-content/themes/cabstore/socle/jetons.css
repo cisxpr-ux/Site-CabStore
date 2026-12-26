@@ -17,7 +17,7 @@
 	--touche: light-dark(#e4e4e6, #34353a);
 	--choisi: light-dark(#d4d4d7, #45464c);
 	/* Le fond des photos. */
-	--visuel: linear-gradient(165deg, light-dark(#ffffff, #46474d), light-dark(#ffffff, #2b2c30));
+	--visuel: light-dark(#ffffff, #35363b);
 	/* Une zone de couleur douce par rayon : l'objet se pose dessus, sans boîte. */
 	--zone-smartphones: light-dark(#dbe4ee, #232b35);
 	--zone-pc-portables: light-dark(#e3def0, #2a2636);
@@ -46,6 +46,17 @@
 	--rayon: 14px;
 	--rayon-petit: 9px;
 	--rayon-fin: 5px;
+	/* Les cartes d'articles sont presque droites ; ce qui est posé dedans l'est encore plus. */
+	--rayon-carte: 5px;
+	--rayon-dans: 3px;
+	/* Les réseaux, à leur couleur, dans la capsule de partage seulement. */
+	--marque-whatsapp: #25d366;
+	--marque-facebook: #0866ff;
+	--marque-x: #17181a;
+	--marque-instagram: #e1306c;
+	/* Le vert des prix, seulement pour eux. */
+	--prix: light-dark(#0a6b40, #7fe3ad);
+	--prix-fond: light-dark(#c6efd6, #17442f);
 	--capsule: 10px;
 	--focus: light-dark(rgb(28 29 32 / .1), rgb(245 245 243 / .14));
 	--marge: 20px;
@@ -55,6 +66,8 @@
 	--ecart: 8px;
 	--filet: 2px;
 	--elan: cubic-bezier(.23, 1, .32, 1);
+	/* Deux polices, deux rôles. titre : les titres et les noms de produits. courant : tout le reste, prix compris.
+	   Tailles : 12, 13, 14, 15, 17, 20, 28, 36 ; 16 seulement dans un champ (l'iPhone zoome en dessous) ; au-delà de 40, une affiche. */
 	--titre: "Funnel Display", system-ui, sans-serif;
 	--courant: Geist, system-ui, sans-serif;
 	/* Le curseur de CIS : la flèche arrondie du Mac de Clément (S-RET, CIS.cursor), 32 points dessinés en 128. Jamais l'ancienne, pointue. */

@@ -1,17 +1,17 @@
 /* Le héros : de grands tableaux qui glissent. L'objet et le titre entrent quand leur tableau arrive. */
 .heros { position: relative; }
-.heros__scene { display: flex; height: clamp(520px, calc(100svh - 190px), 660px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.heros__scene { display: flex; height: clamp(440px, calc(100svh - 230px), 560px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 /* Au clavier, ce sont les traits qui répondent. */
 .heros__scene:focus-visible { text-decoration: none; }
 .heros:has(.heros__scene:focus-visible) .heros__traits i { height: 8px; }
-.tableau { --foyer: 50% 30%; position: relative; flex: none; width: 100%; color: var(--texte); scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
+.tableau { position: relative; flex: none; width: 100%; color: var(--texte); scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
 .tableau__dit { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; height: 100%; padding-bottom: 62px; pointer-events: none; }
 .tableau__dit > * { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .9s var(--elan); }
 .tableau__dit a { pointer-events: auto; }
 .tableau__titre { font: 500 clamp(50px, 14.500vw, 64px)/.94 var(--titre); letter-spacing: -.05em; text-wrap: balance; }
 .tableau p { max-width: 300px; margin: 12px 0 18px; line-height: 1.35; }
 .tableau__objets { position: absolute; inset: 0 0 38%; }
-.tableau__objets > * { position: absolute; top: 50%; left: 50%; width: 236px; max-width: none; height: auto; margin: -118px 0 0 -118px; opacity: 0; filter: drop-shadow(0 22px 22px rgb(0 0 0 / .22)); transform: translate(var(--x, 0), calc(var(--y, 0%) + 60px)) rotate(var(--angle, 0deg)) scale(.86); transition: opacity .5s, transform 1.100s var(--elan); }
+.tableau__objets > * { position: absolute; top: 50%; left: 50%; width: 164px; max-width: none; height: auto; margin: -82px 0 0 -82px; opacity: 0; filter: drop-shadow(0 22px 22px rgb(0 0 0 / .22)); transform: translate(var(--x, 0), calc(var(--y, 0%) + 60px)) rotate(var(--angle, 0deg)) scale(.86); transition: opacity .5s, transform 1.100s var(--elan); }
 .tableau__objets > :first-child { z-index: 1; }
 .tableau__objets > :only-child { scale: 1.2; }
 .tableau__objets > :nth-child(2) { --x: -56%; --y: -7%; --angle: -13deg; transition-delay: .08s; }
@@ -19,9 +19,14 @@
 .tableau.est-la .tableau__dit > * { opacity: 1; transform: none; }
 .tableau.est-la .tableau__objets > * { opacity: 1; transform: translate(var(--x, 0), var(--y, 0%)) rotate(var(--angle, 0deg)); }
 /* Tout le magasin : une bande de couleur par rayon, l'objet dessus. Un rayon de plus, une bande de plus. */
-.tableau__bandes { position: absolute; inset: 0 0 41%; display: flex; flex-wrap: wrap; }
-.tableau__bandes i { --foyer: 50% 45%; position: relative; flex: 1 0 25%; min-width: 0; }
-.tableau__bandes i > * { position: absolute; z-index: 1; top: 50%; left: 50%; width: 122%; max-width: 170px; height: auto; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 16px 16px rgb(0 0 0 / .2)); transform: translateY(-70px) rotate(-10deg); transition: opacity .5s, transform 1.100s var(--elan); transition-delay: calc(var(--rang) * 60ms); }
+/* Tout le magasin : le titre en bas à gauche, l'action au bout de la même ligne. Au téléphone, l'action se dit en un mot. */
+.tableau--tout .tableau__dit { flex-direction: row; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 28px; }
+.tableau--tout .tableau__titre { font-size: clamp(46px, 13.500vw, 64px); white-space: nowrap; }
+.tableau--tout a { flex: none; margin-bottom: 5px; }
+.tableau--tout .tableau__long { position: absolute; clip-path: inset(50%); }
+.tableau__bandes { position: absolute; inset: 0 0 104px; display: flex; flex-wrap: wrap; }
+.tableau__bandes i { position: relative; flex: 1 0 25%; min-width: 0; }
+.tableau__bandes i > * { position: absolute; z-index: 1; top: 50%; left: 50%; width: 62%; max-width: 100px; height: auto; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 16px 16px rgb(0 0 0 / .2)); transform: translateY(-70px) rotate(-10deg); transition: opacity .5s, transform 1.100s var(--elan); transition-delay: calc(var(--rang) * 60ms); }
 .tableau.est-la .tableau__bandes i > * { opacity: 1; transform: rotate(var(--angle, 0deg)); }
 .heros__outils { position: absolute; inset: auto 0 0; z-index: 2; display: flex; align-items: center; height: 56px; pointer-events: none; }
 .heros__outils.est-nuit { color-scheme: dark; color: var(--texte); }
@@ -58,7 +63,7 @@
 
 .etats { gap: 10px; }
 .etat { width: 252px; }
-.etat__photo { position: relative; display: block; width: 100%; aspect-ratio: 1.340; border-radius: var(--rayon-grand); overflow: hidden; }
+.etat__photo { position: relative; display: block; width: 100%; aspect-ratio: 1.340; border-radius: var(--rayon-carte); overflow: hidden; }
 .etat__photo img { width: 100%; height: 100%; object-fit: cover; }
 .etat h3 { margin: 14px 0 2px; font-size: 17px; }
 .etat ul { display: grid; gap: 4px; margin-top: 10px; }
@@ -77,22 +82,23 @@
 .accueil__fin { height: var(--entre); }
 
 @media (min-width: 861px) {
-	.heros__scene { height: clamp(560px, calc(100svh - 170px), 720px); }
-	.tableau { --foyer: 73% 46%; }
+	.heros__scene { height: clamp(500px, calc(100svh - 190px), 680px); }
 	.tableau__dit { justify-content: center; padding-bottom: 20px; }
 	.tableau__titre { max-width: 5.500em; font-size: clamp(58px, 6.900vw, 112px); }
-	.tableau p { max-width: 340px; margin: 24px 0 28px; font-size: 18px; }
+	.tableau p { max-width: 340px; margin: 24px 0 28px; font-size: 17px; }
 	.tableau__objets { inset: 0 0 0 46%; }
-	.tableau__objets { --cote: min(31vw, 460px); }
+	.tableau__objets { --cote: min(21vw, 300px); }
 	.tableau__objets > * { width: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2); }
 	.tableau__objets > :nth-child(n+2) { scale: .86; }
 	.tableau__bandes { inset: 0; flex-wrap: nowrap; }
 	.tableau__bandes i { flex-basis: 0; }
-	.tableau__bandes i > * { top: 43%; width: 122%; max-width: 360px; }
-	.tableau__bandes i:nth-child(odd) > * { top: 20%; }
-	.tableau--tout .tableau__dit { justify-content: end; padding-bottom: 64px; }
+	.tableau__bandes i > * { top: 43%; width: 64%; max-width: 170px; }
+	.tableau__bandes i:nth-child(odd) > * { top: 26%; }
 	.tableau--tout .tableau__titre { max-width: none; }
-	.tableau--tout p { margin: 14px 0 22px; }
+	.tableau--tout .tableau__dit { padding-bottom: 40px; }
+	.tableau--tout a { margin-bottom: 14px; }
+	.tableau--tout .tableau__court { display: none; }
+	.tableau--tout .tableau__long { position: static; clip-path: none; }
 	.six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; }
 	.six--deux { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 	.six .produit { width: auto; }

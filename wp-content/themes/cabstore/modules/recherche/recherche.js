@@ -1,4 +1,4 @@
-/* La recherche : de vraies cartes pendant la frappe. */
+/* La recherche : les produits pendant la frappe. */
 (() => {
 	const panneau = document.getElementById('recherche');
 	const champ = panneau.querySelector('[type=search]');
@@ -9,15 +9,15 @@
 	let attente;
 	let demande;
 
-	function carte(p) {
-		const lien = Object.assign(poser('a', 'resultat'), { href: p.lien });
-		const image = poser('span', 'resultat__visuel');
+	/* La même ligne que cab_une (modules/rayons). */
+	function ligne(p) {
+		const lien = Object.assign(poser('a', 'une'), { href: p.lien });
+		lien.style.cssText = p.zone;
+		const image = document.createElement('i');
 		image.innerHTML = p.visuel;
-		const texte = poser('span', 'resultat__texte');
-		const prix = poser('span', 'resultat__prix', p.stock ? 'Dès ' : 'Sur commande, dès ');
-		prix.append(poser('strong', '', euros(p.prix)));
-		texte.append(poser('strong', '', p.nom), prix);
-		lien.append(image, texte);
+		const texte = poser('span', 'une__texte');
+		texte.append(poser('strong', '', p.nom), poser('span', 'doux petit', p.version));
+		lien.append(image, texte, poser('strong', 'prix-etiquette', euros(p.prix)));
 		const li = document.createElement('li');
 		li.append(lien);
 		return li;
@@ -40,10 +40,15 @@
 			route.searchParams.set('mots', mots);
 			try {
 				const produits = await (await fetch(route, { signal: demande.signal })).json();
-				phrase.textContent = produits.length ? `Résultats pour « ${mots} »` : `Rien pour « ${mots} ». Essayez un autre mot.`;
-				liste.replaceChildren(...produits.map(carte));
+				/* Les produits se voient ; leur nombre se dit seulement à l'oreille. */
+				phrase.classList.toggle('cache', produits.length > 0);
+				phrase.textContent = produits.length ? `${produits.length} résultats pour « ${mots} »` : `Rien pour « ${mots} ». Essayez un autre mot.`;
+				liste.replaceChildren(...produits.map(ligne));
 			} catch (erreur) {
-				if (erreur.name !== 'AbortError') phrase.textContent = 'La recherche ne répond pas. Réessayez.';
+				if (erreur.name === 'AbortError') return;
+				liste.replaceChildren();
+				phrase.classList.remove('cache');
+				phrase.textContent = 'La recherche ne répond pas. Réessayez.';
 			}
 		}, 180);
 	});

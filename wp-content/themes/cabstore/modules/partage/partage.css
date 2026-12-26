@@ -1,0 +1,14 @@
+.partage { display: grid; place-items: center; width: 44px; height: 44px; }
+/* La capsule : un réseau par case, à sa couleur, joints par la vague. Elle sort du bouton. */
+.capsule-partage { --pas: calc(52px / 18); position: fixed; inset: auto; margin: 0; padding: 0; border: 0; border-radius: var(--rayon); background: none; overflow: hidden; transform-origin: var(--origine, 50%) 0; }
+.capsule-partage:popover-open { display: flex; animation: capsule .4s var(--elan); }
+@keyframes capsule { from { opacity: 0; transform: translateY(-6px) scale(.7, .5); } }
+.reseau { --droite: var(--vague-droite); --gauche: var(--vague-remonte); position: relative; display: grid; place-items: center; width: calc(58px + 6 * var(--pas)); height: 52px; margin-inline: calc(-3 * var(--pas)); background: var(--marque, var(--choisi)); color: #ffffff; clip-path: polygon(var(--droite), var(--gauche)); }
+.reseau:first-child { --gauche: 0 100%, 0 0; width: calc(58px + 3 * var(--pas)); margin-left: 0; padding-right: calc(3 * var(--pas)); }
+.reseau:last-child { --droite: 100% 0, 100% 100%; width: calc(58px + 3 * var(--pas)); margin-right: 0; padding-left: calc(3 * var(--pas)); }
+.reseau svg { grid-area: 1 / 1; width: 22px; height: 22px; transition: scale .3s var(--elan), opacity .2s; }
+.reseau:active svg { scale: .84; }
+[data-copier] { background: var(--choisi); color: var(--texte); }
+/* Copié : le maillon devient une coche. */
+[data-copier] .icone:last-child, [data-copier].est-copie .icone:first-child { opacity: 0; scale: .4; }
+[data-copier].est-copie .icone:last-child { opacity: 1; scale: 1; }

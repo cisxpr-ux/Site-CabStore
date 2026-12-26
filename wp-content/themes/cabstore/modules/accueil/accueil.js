@@ -5,6 +5,7 @@ document.querySelectorAll('[data-budget]').forEach((bloc) => {
 	const trancher = (budget) => {
 		const bonnes = cartes.filter((carte) => CabFiltre.convient(carte, { budget })).slice(0, 4);
 		cartes.forEach((carte) => { carte.hidden = !bonnes.includes(carte); });
+		if (budget) bonnes.forEach((carte) => CabFiltre.montrer(carte, CabFiltre.version(carte, { budget })));
 		bloc.querySelector('.six').classList.add('est-pret');
 		bloc.querySelector('[data-rien]').hidden = bonnes.length > 0;
 		const adresse = new URL(suite.href);

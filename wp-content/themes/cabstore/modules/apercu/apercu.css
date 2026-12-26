@@ -1,0 +1,52 @@
+/* La fiche dans sa fenêtre. Ordinateur : la photo à gauche, fixe, sur toute la hauteur ; à droite les choix défilent, la caisse reste en bas. */
+.apercu { width: min(1180px, calc(100vw - 48px)); max-width: none; height: min(860px, calc(100dvh - 48px)); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon-grand); overflow: hidden; }
+.apercu[open] { animation: etage .35s var(--elan); }
+.apercu__scene, .apercu .fiche-page { height: 100%; }
+.apercu .fiche-page { --piece: var(--pose); }
+/* Les gestes de la fenêtre : la croix à droite, sur la bande du haut que le titre ne croise jamais ; revenir à la fiche d'avant, à gauche. */
+.apercu > .croix { position: absolute; z-index: 3; top: 10px; }
+.apercu__croix { right: 10px; }
+.apercu__retour { left: 10px; }
+
+.apercu .fiche__rang { position: sticky; z-index: 2; top: 0; flex: none; height: 64px; background: var(--flottant); }
+/* Le partage, juste à gauche de la croix. */
+.apercu .partage { margin-left: auto; margin-right: calc(54px - var(--bord)); }
+.apercu .fiche__tete { display: contents; }
+.apercu .fiche__droite { display: flex; flex-direction: column; --bord: 20px; padding-inline: var(--bord); }
+.apercu .fiche__droite > * { flex: none; }
+/* La caisse dit déjà le prix. */
+.apercu .fiche__droite:has(.recap) .fiche__prix { display: none; }
+.apercu form.cart { display: contents; }
+.apercu .fiche__droite > :last-child { margin-bottom: 28px; }
+.apercu .proches { --marge: var(--bord); margin-top: 28px; }
+.apercu .proches h2 { margin-bottom: 12px; font-size: 15px; line-height: 24px; }
+
+/* La caisse : les choix, puis le prix et le geste sur une ligne, puis le délai pour changer d'avis. */
+.apercu :is(.single_variation_wrap, .caisse) { position: sticky; z-index: 2; bottom: 0; order: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px 14px; margin: auto calc(-1 * var(--bord)) 0; padding: 14px var(--bord); background: var(--pose); }
+.apercu .recap { display: contents; }
+.apercu :is(.recap__photo, .recap__nom) { display: none; }
+.apercu .recap__dit { grid-column: 1 / -1; }
+.apercu .recap__dit:has(.recap__choix:empty) { display: none; }
+@media (max-width: 860px) {
+	/* Téléphone : plein écran, tout défile, la photo d'abord. */
+	.apercu { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+	.apercu .fiche { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+	.apercu .fiche__gauche { background: var(--visuel); }
+	.apercu .fiche__droite { min-height: calc(100% - 46dvh); }
+	.apercu .proches .produit { width: 156px; }
+	.apercu :is(.achat, .change) { display: none; }
+	.apercu .recap__choix { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+	.apercu .recap__choix button { flex: none; }
+}
+@media (min-width: 861px) {
+	.apercu .fiche { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
+	.apercu .fiche__gauche { background: var(--visuel); }
+	.apercu .fiche__droite { --bord: 32px; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+	.apercu .recap__somme { display: flex; align-items: center; gap: 12px; }
+	.apercu .change { grid-column: 1 / -1; justify-content: start; min-height: 24px; }
+	.apercu .proches .produit { width: calc((100% - 20px) / 3); }
+	/* Le nom est passé : l'achat monte dans la bande du haut, et la caisse du bas s'efface. Jamais deux barres. */
+	.apercu .achat { position: absolute; z-index: 2; inset: 0 0 auto 50%; height: 64px; padding: 0 60px 0 32px; background: var(--flottant); visibility: hidden; }
+	.apercu .titre-passe .achat { visibility: visible; animation: etage .3s var(--elan); }
+	.apercu .titre-passe :is(.single_variation_wrap, .caisse) { display: none; }
+}

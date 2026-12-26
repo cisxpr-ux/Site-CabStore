@@ -1,16 +1,14 @@
 .catalogue { padding-block: 10px var(--entre); }
-.catalogue__retour { margin-left: -5px; color: var(--doux); font-size: 14px; }
-.catalogue__rayons { margin-top: 22px; }
-/* La barre de filtres : des cases assemblées, la question en gris, la réponse dessous. Une réponse posée se voit de loin. */
-.barre-filtres { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 26px 0 20px; border-radius: var(--rayon); }
-.case-filtre { display: grid; align-content: center; gap: 1px; height: 60px; padding: 0 14px; background: var(--carte); line-height: 1.35; text-align: left; white-space: nowrap; overflow: hidden; transition: background-color .2s, color .2s; }
+.catalogue__rayons { margin: 22px 0; }
+/* La barre de filtres : une case par question, la réponse dessous. Les cases se suivent, jointes par la vague. */
+.barre-filtres { --pas: calc(66px / 18); display: grid; grid-template-columns: 72px repeat(var(--cases), minmax(0, 1fr)); margin: 36px 0 24px; border-radius: var(--rayon-carte); overflow: hidden; }
+.case-filtre { --droite: var(--vague-droite); --gauche: var(--vague-remonte); display: grid; align-content: center; gap: 1px; height: calc(18 * var(--pas)); margin-inline: calc(-3 * var(--pas)); padding: 0 calc(10px + 6 * var(--pas)); background: var(--carte); line-height: 1.35; text-align: left; white-space: nowrap; clip-path: polygon(var(--droite), var(--gauche)); transition: background-color .2s, color .2s; }
+.case-filtre:first-child { --gauche: 0 100%, 0 0; margin-left: 0; padding-left: 16px; }
+.case-filtre:last-child { --droite: 100% 0, 100% 100%; margin-right: 0; }
 .case-filtre .doux { font-size: 12px; }
 .case-filtre strong { font-size: 14px; }
 .case-filtre.est-pris { background: var(--action); color: var(--sur-action); }
 .case-filtre.est-pris .doux { color: inherit; opacity: .65; }
-.case-filtre:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
-.case-filtre:last-child:nth-child(3n+2) { grid-column: span 2; }
-.tout-effacer { margin: -12px 0 8px; font-size: 14px; }
 /* Une ligne de choix, assemblée aux autres. */
 .option { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 16px; background: var(--pose); text-align: left; }
 .option:disabled { opacity: .4; }
@@ -26,10 +24,24 @@
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }
+/* La première case dit que c'est un filtre. */
+.case-filtre.case-filtre--signe { justify-items: center; padding: 0 calc(3 * var(--pas)) 0 0; background: var(--choisi); }
+/* La corbeille est la dernière case, présente seulement quand une réponse est posée. */
+.corbeille { justify-items: center; padding: 0 0 0 calc(3 * var(--pas)); }
+@media (max-width: 860px) {
+	.barre-filtres { display: none; }
+}
+/* Au téléphone : un bouton qui reste sous le pouce, puis la liste des questions. */
+.filtrer { position: fixed; z-index: 14; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; min-height: 48px; padding: 0 20px 0 16px; translate: -50% 0; }
+.filtrer [data-poses]:not([hidden]) { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--rayon-fin); background: var(--sur-action); color: var(--action); font-size: 12px; }
+body:has(.cookies:not([hidden])) .filtrer { visibility: hidden; }
+.filtres__gestes { display: flex; }
+.question { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 16px; background: var(--pose); text-align: left; white-space: nowrap; }
+.question strong { margin-left: auto; }
+.question .icone { width: 16px; height: 16px; color: var(--doux); }
 @media (min-width: 861px) {
 	.catalogue { padding-top: 22px; }
 	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
-	.barre-filtres { grid-template-columns: repeat(var(--cases), minmax(0, 1fr)); margin: 36px 0 24px; }
-	.case-filtre.case-filtre:last-child { grid-column: auto; }
-	.case-filtre { height: 66px; padding: 0 18px; }
+	.filtrer { display: none; }
+	.barre-filtres:has(.corbeille) { grid-template-columns: 72px repeat(var(--cases), minmax(0, 1fr)) 72px; }
 }

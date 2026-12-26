@@ -10,7 +10,7 @@
 .bloc__image > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bloc__image { position: relative; aspect-ratio: 1.6; border-radius: var(--rayon-grand); background: var(--touche); overflow: hidden; }
 .bloc__image img { width: 100%; height: 100%; object-fit: cover; }
-.bloc__long { font: 400 19px/1.45 var(--titre); letter-spacing: -.01em; }
+.bloc__long { font: 400 17px/1.45 var(--titre); letter-spacing: -.01em; }
 /* Une carte de lignes, un filet entre deux : le mot à gauche, le reste toujours sur la même colonne. */
 .lignes { padding: 4px 18px; border-radius: var(--rayon-grand); background: var(--carte); }
 .lignes > div, .lignes > li:not(:has(a)), .lignes a { display: grid; grid-template-columns: 112px 1fr; gap: 2px 14px; padding: 14px 0; }
@@ -33,7 +33,7 @@
 	.bloc--hero > .cadre:has(.bloc__image) { grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; }
 	.bloc--hero .suite { font-size: 17px; }
 	.bloc__image { aspect-ratio: 1.45; }
-	.bloc__long { margin-top: -4px; font-size: 26px; line-height: 1.35; }
+	.bloc__long { margin-top: -4px; font-size: 28px; line-height: 1.35; }
 	.lignes { padding: 6px 28px; }
 	.lignes > div { grid-template-columns: 180px 1fr; }
 	.lignes--prix > li:not(:has(a)) { grid-template-columns: 180px 1fr auto; }

@@ -1,17 +1,39 @@
-/* Le filtre commun à l'accueil et aux rayons : une carte convient si une même version réunit tous les choix. */
+/* Le filtre commun à l'accueil et aux rayons : une carte convient si une même version réunit tous les choix, et c'est elle qu'elle montre. */
 window.CabFiltre = {
-	convient(carte, choix) {
+	/* La version qui répond à tous les choix : la moins chère, en stock d'abord. */
+	version(carte, choix) {
 		const { budget, usage, dispo, promo, tri, ...attributs } = choix;
 		const [bas, haut] = (budget || '-').split('-').map((n) => (n ? Number(n) : null));
 		/* Une version sans valeur accepte tout : c'est « n'importe laquelle » dans WooCommerce. */
 		const dans = (liste, valeur) => !liste.length || valeur === '' || [valeur].flat().some((v) => liste.includes(v));
-		if (promo && carte.dataset.promo !== '1') return false;
-		if (usage && !carte.dataset.usages.split(' ').includes(usage)) return false;
-		return JSON.parse(carte.dataset.versions).some(([prix, stock, valeurs]) =>
+		if (promo && carte.dataset.promo !== '1') return undefined;
+		if (usage && !carte.dataset.usages.split(' ').includes(usage)) return undefined;
+		return JSON.parse(carte.dataset.versions).filter(([prix, stock, valeurs]) =>
 			(bas === null || prix >= bas) && (haut === null || prix <= haut) && (!dispo || stock)
-			&& Object.entries(attributs).every(([cle, liste]) => dans(liste, valeurs[cle])));
+			&& Object.entries(attributs).every(([cle, liste]) => dans(liste, valeurs[cle])))
+			.sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
 	},
-	prix: (carte) => Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix)),
+	convient: (carte, choix) => Boolean(CabFiltre.version(carte, choix)),
+	prix: (carte) => Number(carte.dataset.prix ?? Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix))),
+	/* La carte montre cette version-là : son prix exact, ses mots, sa photo, et la fiche s'ouvrira dessus. */
+	montrer(carte, version) {
+		const [prix, , valeurs, mots] = version;
+		carte.dataset.prix = prix;
+		carte.querySelector('.prix-etiquette').textContent = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: prix % 1 ? 2 : 0 }).format(prix);
+		if (mots) carte.querySelector('[data-mots]').textContent = mots;
+		const pastilles = [...carte.querySelectorAll('[data-photo]')];
+		const rang = pastilles.findIndex((p) => p.dataset.photo === valeurs.couleur);
+		if (rang >= 0) {
+			pastilles.forEach((p, i) => p.setAttribute('aria-pressed', i === rang));
+			const bande = carte.querySelector('.produit__photos');
+			if (Math.round(bande.scrollLeft / bande.clientWidth) !== rang) bande.scrollTo({ left: rang * bande.clientWidth, behavior: 'instant' });
+		}
+		carte.querySelectorAll('a').forEach((lien) => {
+			const adresse = new URL(lien.href);
+			adresse.searchParams.forEach((_, cle) => { const valeur = valeurs[cle.replace('attribute_pa_', '')]; if (typeof valeur === 'string') adresse.searchParams.set(cle, valeur); });
+			lien.href = adresse;
+		});
+	},
 };
 
 /*
@@ -102,11 +124,10 @@ window.CabPrix = (boite, cartes, dire) => {
 		const rang = Math.round(e.target.scrollLeft / e.target.clientWidth);
 		const pastilles = [...carte.querySelectorAll('[data-photo]')];
 		if (!pastilles[rang] || pastilles[rang].getAttribute('aria-pressed') === 'true') return;
-		pastilles.forEach((p, i) => p.setAttribute('aria-pressed', i === rang));
-		carte.querySelectorAll('a').forEach((lien) => {
-			const adresse = new URL(lien.href);
-			adresse.searchParams.set('attribute_pa_couleur', pastilles[rang].dataset.photo);
-			lien.href = adresse;
-		});
+		/* La même version dans cette couleur ; sinon la moins chère qui existe. */
+		const couleur = [pastilles[rang].dataset.photo];
+		const mots = carte.querySelector('[data-mots]').textContent;
+		const meme = JSON.parse(carte.dataset.versions).find((v) => v[1] && v[2].couleur === couleur[0] && v[3] === mots);
+		CabFiltre.montrer(carte, meme ?? CabFiltre.version(carte, { couleur }));
 	}, { capture: true, passive: true });
 })();

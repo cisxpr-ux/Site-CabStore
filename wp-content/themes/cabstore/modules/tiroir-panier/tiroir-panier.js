@@ -30,7 +30,6 @@
 		trouver('total').textContent = euros(total);
 		trouver('vide').hidden = nombre > 0;
 		trouver('pied').hidden = !nombre;
-		trouver('ailleurs').hidden = nombre > 0;
 		trouver('erreur').hidden = !erreur;
 		trouver('erreur').textContent = erreur;
 		document.querySelectorAll('.barre__compteur').forEach((c) => { c.hidden = !nombre; c.textContent = nombre; });

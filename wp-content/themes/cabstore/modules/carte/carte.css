@@ -1,17 +1,19 @@
 .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-/* L'objet éclairé par derrière, sur la couleur de son rayon. */
-.halo { --zone: var(--zone-reserve); background: radial-gradient(circle at var(--foyer, 50% 34%), light-dark(color-mix(in oklab, var(--zone) 30%, #fff), color-mix(in oklab, var(--zone) 74%, #fff)), var(--zone) 72%); }
+/* Mat : une seule couleur, celle du rayon, sans dégradé. */
+/* L'objet reste petit dans sa carte : l'air autour fait la qualité. */
+.produit, .offre { --air: 25% 25% 20%; }
+.mat { background: var(--zone, var(--zone-reserve)); }
 /* Une seule surface : l'objet, puis ce qu'on en dit. L'offre, elle, n'en donne qu'à sa photo. */
-.produit { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-radius: var(--rayon-grand); overflow: hidden; }
+.produit { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-radius: var(--rayon-carte); overflow: hidden; }
 .produit__lien { display: grid; gap: 2px; }
 .produit__lien, .produit__couleurs { margin-inline: 18px; }
-.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: .94; padding: 12%; overflow: hidden; }
+.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: .94; padding: var(--air); overflow: hidden; }
 .produit__visuel :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
 /* Une photo par couleur : elles glissent dans la case, et la pastille suit. */
 .produit__visuel:has(.produit__photos) { padding: 0; }
 .produit__photos { display: flex; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.produit__photos > span { flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; padding: 12%; scroll-snap-align: start; scroll-snap-stop: always; }
-.produit__prix { display: flex; align-items: baseline; gap: 6px; font-size: 14px; white-space: nowrap; }
+.produit__photos > span { flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; padding: var(--air); scroll-snap-align: start; scroll-snap-stop: always; }
+.produit__prix { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; white-space: nowrap; }
 .produit__couleurs { display: flex; align-items: center; min-height: 30px; margin-top: auto; --bord: color-mix(in srgb, var(--texte) 22%, transparent); }
 .produit__couleurs:empty { display: none; }
 .produit__couleurs i { width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: var(--teinte-point); outline: 1px solid var(--bord); outline-offset: -1px; }
