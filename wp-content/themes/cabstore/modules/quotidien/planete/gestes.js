@@ -1,5 +1,5 @@
 /*
- * La planète sous la main. Glisser la tourne et lui laisse son élan ; un appui, ou Entrée, fait sauter le cube ; les flèches gauche et droite le font reculer ou avancer, haut et bas penchent la planète.
+ * La planète sous la main. Glisser la tourne et lui laisse son élan ; un appui, ou Entrée, fait sauter le cube ; les flèches le conduisent.
  * Une image seulement quand on la voit ; si l'appareil peine, elle se dessine un peu plus gros, puis retente une fois sa pleine finesse.
  */
 window.CabScenes = window.CabScenes || {};
@@ -18,6 +18,7 @@ CabScenes.planete = async (zone) => {
 		const dt = t - avant;
 		avant = t;
 		s.vivre(Math.min(.05, dt / 1000));
+		invite.dire();
 		lentes = Math.max(0, lentes + (dt > 26 ? 1 : -.5));
 		if (lentes > 14 && s.part > .5) { lentes = vives = 0; s.finesse(Math.max(.5, s.part - .17)); }
 		vives = dt < 20 ? vives + 1 : 0;
@@ -39,11 +40,10 @@ CabScenes.planete = async (zone) => {
 	const lacher = (e) => { if (geste?.id !== e.pointerId) return; if (e.timeStamp - geste.t > 90) s.retenir(); geste = null; s.lacher(); };
 	for (const quoi of ['pointerup', 'pointercancel']) bouton.addEventListener(quoi, lacher);
 	bouton.addEventListener('click', (e) => { if (glisse && e.detail) { glisse = false; return; } s.sauter(); });
-	bouton.addEventListener('keydown', (e) => {
-		const sens = { ArrowLeft: -1, ArrowRight: 1 }[e.key], penche = { ArrowUp: -1, ArrowDown: 1 }[e.key];
-		if (!sens && !penche) return;
-		e.preventDefault();
-		if (sens) s.aller(sens); else { s.tourner(0, penche * 14); s.lacher(); }
-	});
-	return (oui) => { vit = oui && !perdu; if (vit && !image) { avant = performance.now() - 16; lentes = 0; image = requestAnimationFrame(battre); } };
+	const FLECHES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+	bouton.addEventListener('keydown', (e) => { if (!FLECHES[e.key]) return; e.preventDefault(); if (!e.repeat) s.piloter(...FLECHES[e.key]); });
+	bouton.addEventListener('keyup', (e) => { if (FLECHES[e.key]) s.piloter(0, 0); });
+	bouton.addEventListener('blur', () => s.piloter(0, 0));
+	const invite = CabTerminal(zone.querySelector('.terminal'), s);
+	return (oui) => { vit = oui && !perdu; if (vit) invite.reveiller(); if (vit && !image) { avant = performance.now() - 16; lentes = 0; image = requestAnimationFrame(battre); } };
 };

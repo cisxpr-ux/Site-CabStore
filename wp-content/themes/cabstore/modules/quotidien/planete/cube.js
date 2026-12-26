@@ -1,7 +1,7 @@
 /*
  * Le casse-tête 3 × 3 qui fait le tour de la planète, et la façon dont il roule.
- *   CabCube(cote)      { corps, tourner(axe, rang, quart), melanger(n), resoudre(), vivre(dt), occupe, mele }   vingt-six petits cubes ; corps se pose où l'on veut, centré sur son milieu
- *   CabRoule(cote)     la bascule : { avancer(dt, sauter), ecrire(corps), virer(sens), sens, angle, air }              sans glisser, de face en face, sur le chemin de relief.js
+ *   CabCube(cote)      { corps, tourner(axe, rang, quart), melanger(n), resoudre(), vivre(dt), naitre(k), occupe, mele }   vingt-six petits cubes ; corps se pose où l'on veut, centré sur son milieu
+ *   CabRoule(cote)     la bascule : { avancer(dt, sauter), ecrire(corps), virer(sens), arret, vif, sens, angle, air }              sans glisser, de face en face, sur le chemin de relief.js
  * Le chemin est un grand cercle : tout se passe dans son plan. Il se parcourt dans les deux sens : reculer, c'est la même bascule dans un miroir. Au repos, le cube touche le sol par le milieu de sa face ; il bascule autour de son arête de devant, qui ne bouge pas,
  * jusqu'à ce que la face suivante rencontre le sol. S'il se pose un peu de travers sur une bosse, sa face roule sur elle, toujours sans glisser, jusqu'à son milieu.
  */
@@ -87,7 +87,12 @@ window.CabCube = (cote) => {
 		file.push(...suite);
 	}
 	function melanger(n) { for (let i = 0; i < n; i += 1) lancer({ axe: i % 3, rang: Math.floor(h() * 3) - 1, quart: h() < .5 ? -1 : 1 }), vivre(9); }
-	return { corps, tourner, resoudre, melanger, vivre, get occupe() { return !!geste || file.length > 0; }, get reste() { return (file.length + (geste ? 1 : 0)) * DUREE.vif; }, get mele() { return faits.length; }, hasard: h };
+	/* Il se matérialise : ses vingt-six blocs arrivent de loin, l'un après l'autre, et s'emboîtent. k : de 0, rien, à 1, entier. */
+	function naitre(k) {
+		corps.visible = k > 0;
+		blocs.forEach((b, i) => { const e = 1 - (1 - Math.max(0, Math.min(1, k * 1.7 - i / blocs.length * .7))) ** 3; b.scale.setScalar(Math.max(1e-3, e)); b.position.copy(b.ou).multiplyScalar(P * (1 + (1 - e) * 6)); });
+	}
+	return { corps, tourner, resoudre, melanger, vivre, naitre, get occupe() { return !!geste || file.length > 0; }, get reste() { return (file.length + (geste ? 1 : 0)) * DUREE.vif; }, get mele() { return faits.length; }, hasard: h };
 };
 
 window.CabRoule = (cote) => {
@@ -125,8 +130,8 @@ window.CabRoule = (cote) => {
 		const s = pas.s + pas.ecart * k / sol(pas.s), a = pas.a + (pres(pente(s), pas.a) - pas.a) * k;
 		return { p: aller(point(s), a, D - (pas.d + pas.ecart * k)), a, s };
 	}
-	/* angle : la bascule en cours, de 0 à un quart de tour et un peu plus ; quarts : les faces déjà passées. */
-	const R = { angle: 0, quarts: 0, air: 0, pas: 0, get etat() { return etat; }, get sens() { return sens; }, get arete() { return pas?.e; }, get s() { return ici.s + (etat === 'roule' ? pas.angle && R.angle / pas.angle * cote * .96 : 0); } };
+	/* arret : il finit son pas et attend ; vif : il enchaîne, quelqu'un le conduit. angle : la bascule en cours, de 0 à un quart de tour et un peu plus ; quarts : les faces déjà passées. */
+	const R = { arret: false, vif: false, angle: 0, quarts: 0, air: 0, pas: 0, get etat() { return etat; }, get sens() { return sens; }, get arete() { return pas?.e; }, get s() { return ici.s + (etat === 'roule' ? pas.angle && R.angle / pas.angle * cote * .96 : 0); } };
 	const lisse = (k) => k * k * (3 - 2 * k);
 	/* sauter : l'envie de sauter ; combien : le temps qu'il lui faut en l'air. Rend « pose » quand il vient de se poser, « touche » quand il retombe, « part » quand il s'élance. */
 	R.avancer = (dt, sauter, combien) => {
@@ -135,7 +140,7 @@ window.CabRoule = (cote) => {
 			/* Il se hisse sur son arête, puis tombe de tout son poids. */
 			const k = Math.min(1, t / ROULE); R.angle = pas.angle * (.45 * lisse(k) + .55 * k ** 2.6);
 			if (k < 1) return '';
-			etat = 'pose'; t = 0; R.angle = pas.angle; attente = POSE; R.pas += 1;
+			etat = 'pose'; t = 0; R.angle = pas.angle; attente = R.vif ? .05 : POSE; R.pas += 1;
 			return 'pose';
 		}
 		if (etat === 'pose') {
@@ -148,7 +153,7 @@ window.CabRoule = (cote) => {
 				ici = { ...ici, s: Math.atan2(ici.p[0], ici.p[1]) }; pas = null;
 			}
 			if (sauter) { etat = 'saute'; t = 0; saut = Math.max(1.35, combien); return 'part'; }
-			if (t < attente) return '';
+			if (t < attente || R.arret) return '';
 			pas = preparer(); etat = 'roule'; t = 0; R.angle = 0;
 			return '';
 		}

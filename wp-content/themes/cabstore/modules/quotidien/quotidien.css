@@ -18,6 +18,15 @@
 /* La planète : toute la place de la photo. Un doigt de côté la tourne, vers le haut ou le bas il fait défiler la page. */
 .planete { position: absolute; inset: 0; pointer-events: auto; touch-action: pan-y; }
 .planete canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Le terminal de SEA : une ligne, à l'encre, en bas à droite de la planète ; au téléphone, au-dessus d'elle. 16 px : le téléphone ne grossit pas la page quand on y écrit. */
+.terminal { position: absolute; top: 8px; right: 8px; display: flex; height: 44px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); font: 400 16px/1 ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; pointer-events: auto; }
+.terminal label { display: flex; align-items: center; gap: 1ch; padding-left: 14px; }
+.terminal span { opacity: .6; }
+.terminal input { width: 11ch; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; caret-color: currentcolor; outline: none; }
+.terminal input::placeholder { color: inherit; opacity: 1; }
+.terminal button { display: grid; place-items: center; width: 44px; height: 44px; touch-action: none; }
+.terminal button + button { margin-left: -8px; }
+.terminal :is(input, button):focus-visible { text-decoration: underline; }
 /* Le cahier : la même place que la photo, calée à gauche ; la feuille se pose, au degré près, sur celle de l'image (ses mesures : les cotes de l'image). --cases : ses carreaux, en largeur puis en hauteur ; --coin : son coin corné, en carreaux. Placé sans transformation : l'encre se mêle ainsi à la photo. */
 .quotidien__photo--cahier img { object-position: 0 50%; }
 .cahier { --cadre: calc(1100 / 808); --l: max(100cqw, 100cqh * var(--cadre)); position: absolute; top: calc(50cqh - var(--l) / var(--cadre) / 2); left: 0; width: var(--l); aspect-ratio: var(--cadre); }
@@ -53,6 +62,7 @@
 	.cahier__coin { top: 70.8%; left: 38.28%; width: 8.85%; height: 13.28%; }
 	.cahier__table { top: 2.54%; left: 0; width: 48.89%; height: 85.94%; }
 	.cahier__gomme { top: 84.5%; left: 33%; }
+	.terminal { top: auto; bottom: 8px; font-size: 13px; }
 	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
 	.quotidien__bande > * { width: calc((100% - 48px) / 4); }
 }

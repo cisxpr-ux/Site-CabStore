@@ -6,14 +6,14 @@
 /* Devant l'ordinateur : en descendant, les lettres entrent dans son écran sous nos yeux. */
 .heros__lettres { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .heros:not(.est-en-lettres)::before { content: ""; position: absolute; inset: 0; background: url(../../assets/images/decor/haut.webp) 50% 0 / 100% auto no-repeat; }
-/* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. */
-.heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 130px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
+/* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. Au téléphone il se pose au-dessus du titre : le décor a le haut pour lui, et ne le touche jamais. */
+.heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc(var(--h) - 150px - var(--l) / 2.640); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
 /* La toile montre les poses du geste, exactement à la place de l'image. */
 .heros__ordinateur > :is(img:first-child, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Purple, la seule qui sort du cadre : elle jaillit de l'écran en veille et vole par-dessus son bord (Clément, 19 h 34). Sa place d'arrivée ; heros.js mène le vol. */
 .heros__purple { position: absolute; z-index: 1; top: -3%; left: 17%; width: 14%; height: auto; will-change: transform; }
-/* La bulle qui porte les objets (bulle.js) : son centre est au coin du héros, heros.js la déplace et la gonfle. Sa course finie, elle s'éteint et son film passe dans les vagues des cartes. */
-.heros__bulle { --o: 1; position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; opacity: var(--o); pointer-events: none; will-change: transform; transition: opacity .5s; }
+/* La bulle qui porte les objets (bulle.js) : son centre est au coin du héros, heros.js la déplace. Sa course finie, elle s'éteint et ses couleurs passent dans les vagues des cartes. */
+.heros__bulle { position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; pointer-events: none; will-change: transform; transition: opacity .5s; }
 .heros__bulle.est-partie { opacity: 0; }
 /* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */

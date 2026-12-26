@@ -3,7 +3,8 @@
  *   const s = await CabPlanete();      null sans WebGL
  *   s.toile ; s.cadrer(l, h)           à poser dans la page, à sa taille
  *   s.tourner(dx, dy) ; s.lacher()     en pixels : elle suit le doigt, puis garde son élan
- *   s.aller(sens)                     le cube part en avant (1) ou en arrière (-1)
+ *   s.lancer() ; s.ranger()            le cube se matérialise, ou s'en va ; s.la : il est là
+ *   s.piloter(x, y)                    on le conduit vers un côté de l'écran, tant qu'on ne rappelle pas avec 0, 0 ; laissé six secondes, SEA le reprend. s.mene : 'sea' ou 'toi'
  *   s.sauter()                         le cube bondit, ses tranches tournent en l'air, il retombe résolu ; les feuilles tourbillonnent, les oiseaux partent
  *   s.vivre(dt)                        un pas de temps, dessiné · s.finesse(k) : la part des pixels dessinés, de 0,5 à 1
  */
@@ -73,7 +74,7 @@ window.CabPlanete = async () => {
 	/* Le cube, dans le plan du chemin. Il part déjà mélangé. */
 	const COTE = .15, TOUR = Math.ceil(2 * PI / COTE), cube = CabCube(COTE), roulement = CabRoule(COTE), piste = new THREE.Group();
 	piste.matrixAutoUpdate = false; piste.matrix.copy(cap); piste.add(cube.corps); roule.add(piste);
-	cube.melanger(8);
+	cube.melanger(8); cube.naitre(0);
 
 	/* --- Les feuilles au vent et les oiseaux, hors de la terre. --- */
 	const feuille = moule();
@@ -95,8 +96,17 @@ window.CabPlanete = async () => {
 	function tourner(dx, dy) { tenue = true; repos = 0; const x = dx / rayon, y = dy / rayon; pivoter(x, y); elan.x = elan.x * .6 + x * 24; elan.y = elan.y * .6 + y * 24; }
 	/* Il fait demi-tour dès qu'il est posé. */
 	function aller(sens) { vers = sens; reste = TOUR; }
+	let la = false, naissance = 0, mene = 'sea', tenu = false, laisse = 0;
+	function lancer() { la = true; repos = 9; }
+	function ranger() { la = tenu = false; mene = 'sea'; }
+	/* Le sens de sa course qui va du côté demandé, là où il est : à droite en haut, c'est à gauche la tête en bas. */
+	function piloter(x, y) {
+		tenu = Boolean(x || y); laisse = 0;
+		if (!tenu || !la) return;
+		mene = 'toi'; roulement.arret = false; aller(x * Math.cos(vu) - y * Math.sin(vu) >= 0 ? 1 : -1);
+	}
 	/* Si la main l'a mise de côté, la planète ramène le cube vers nous. */
-	function sauter() { if (envie || roulement.etat === 'saute') return; envie = true; repos = 9; elan.x = elan.y = 0; }
+	function sauter() { if (!la || envie || roulement.etat === 'saute') return; envie = true; repos = 9; elan.x = elan.y = 0; }
 	function cadrer(l, H) {
 		taille = { l, h: H };
 		rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * part);
@@ -126,21 +136,27 @@ window.CabPlanete = async () => {
 		}
 		/* Le cube avance ; posé, il tourne parfois sa tranche du haut ou celle du milieu ; en l'air, il se résout. */
 		roulement.virer(vers);
-		const quoi = roulement.avancer(dt, envie, cube.mele * .15 + .55);
+		if (naissance !== (la ? 1 : 0)) { naissance = Math.max(0, Math.min(1, naissance + (la ? dt / 1.3 : -dt / .5))); cube.naitre(naissance); bourrasque = Math.max(bourrasque, .8); }
+		/* SEA le conduit ; dès qu'on touche une commande, c'est nous ; on le laisse, elle le reprend. */
+		if (mene === 'toi' && !tenu && (laisse += dt) > 6) mene = 'sea';
+		roulement.vif = mene === 'toi';
+		if (mene === 'sea') roulement.arret = false;
+		const quoi = naissance < 1 ? '' : roulement.avancer(dt, envie, cube.mele * .15 + .55);
 		if (quoi === 'part') { envie = false; cube.resoudre(); bourrasque = Math.max(bourrasque, .75); prochain = 4; }
 		if (quoi === 'touche') bourrasque = 1;
 		/* Un tour complet, puis le même à reculons. */
-		if (quoi === 'pose' && (reste -= 1) < 0) aller(-vers);
+		if (quoi === 'pose' && mene === 'toi') { roulement.arret = !tenu; prochain = 5; }
+		if (quoi === 'pose' && (reste -= 1) < 0 && mene === 'sea') aller(-vers);
 		if (quoi === 'pose' && (prochain -= 1) < 0 && cube.mele < 12) { const [axe, sens] = roulement.ciel(); cube.tourner(axe, cube.hasard() < .7 ? sens : 0, cube.hasard() < .5 ? -1 : 1); roulement.patienter(.9); prochain = 5 + Math.floor(cube.hasard() * 5); }
 		cube.vivre(dt);
 		const c = roulement.ecrire(cube.corps).position;
 		bourrasque *= Math.exp(-dt * .6);
 		/* La terre se penche avec lui : en haut, en bas, sur les côtés, son chemin passe devant nous, et on ne le perd jamais de vue. */
 		haut.copy(c).applyMatrix4(cap);
-		const la = Math.atan2(haut.x, haut.y);
+		const cote = Math.atan2(haut.x, haut.y);
 		/* La première fois, on tourne le chemin pour qu'il parte d'en haut. */
-		if (vu === null) { roule.rotation.z = la + .35; vu = -.35; }
-		vu += Math.atan2(Math.sin(la - roule.rotation.z - vu), Math.cos(la - roule.rotation.z - vu)) * (1 - Math.exp(-dt * 4));
+		if (vu === null) { roule.rotation.z = cote + .35; vu = -.35; }
+		vu += Math.atan2(Math.sin(cote - roule.rotation.z - vu), Math.cos(cote - roule.rotation.z - vu)) * (1 - Math.exp(-dt * 4));
 		penchee.quaternion.setFromAxisAngle(pente.set(Math.cos(vu), -Math.sin(vu), 0), .56);
 		scene.updateMatrixWorld();
 
@@ -167,5 +183,5 @@ window.CabPlanete = async () => {
 	vivre(.001, false);
 	cadrer(2, 2);
 	await rendu.compileAsync(scene, camera);
-	return { toile, cadrer, tourner, lacher: () => { tenue = false; }, retenir: () => { elan.x = elan.y = 0; }, aller, sauter, vivre, cube, roulement, finesse: (k) => { part = k; cadrer(taille.l, taille.h); }, get part() { return part; }, rendu };
+	return { toile, cadrer, tourner, lacher: () => { tenue = false; }, retenir: () => { elan.x = elan.y = 0; }, lancer, ranger, piloter, sauter, vivre, get la() { return la; }, get mene() { return mene; }, cube, roulement, finesse: (k) => { part = k; cadrer(taille.l, taille.h); }, get part() { return part; }, rendu };
 };
