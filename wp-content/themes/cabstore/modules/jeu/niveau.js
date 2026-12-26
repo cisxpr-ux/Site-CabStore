@@ -11,7 +11,7 @@
 	/* genre, largeur et hauteur à l'écran, en unités du jeu ; Rush en fait 140 de haut. */
 	const PIECES = {
 		cones: ['bloc', 82, 75], carton: ['bloc', 80, 78], boites: ['bloc', 92, 74], chargeur: ['bloc', 52, 85], coque: ['bloc', 60, 100], telephone: ['bloc', 61, 99],
-		'longue-boite': ['caisse', 340, 70], planche: ['planche', 330, 52], cable: ['ressort', 170, 12],
+		'longue-boite': ['caisse', 340, 70], planche: ['planche', 330, 52], cactus: ['bloc', 76, 90], coussin: ['ressort', 124, 46],
 		bouton: ['bonus', 44, 42], 'bouton-jaune': ['bonus', 44, 44], coeur: ['bonus', 54, 50], eclair: ['bonus', 40, 60],
 	};
 	/* Un motif : sa difficulté, sa durée en temps, et ses pièces [temps du saut, type, hauteur, décalage en unités]. Un « ~ » devant le temps : la pièce est posée pile là, sans l'élan du saut. */
@@ -21,6 +21,7 @@
 		carton: [0, 3, [[0, 'carton', 0], [0, 'bouton', 132]]],
 		boites: [0, 3, [[0, 'boites', 0]]],
 		chargeur: [0, 3, [[0, 'chargeur', 0], [0, 'bouton', 140]]],
+		cactus: [0, 3, [[0, 'cactus', 0], [0, 'bouton-jaune', 146]]],
 		coque: [1, 3, [[0, 'coque', 0], [0, 'bouton-jaune', 165]]],
 		telephone: [1, 3, [[0, 'telephone', 0], [0, 'bouton', 165]]],
 		duo: [1, 5, [[0, 'cones', 0], [2, 'carton', 0], [0, 'bouton', 130], [2, 'bouton', 130]]],
@@ -29,14 +30,14 @@
 		caisseCone: [2, 6, [[.35, 'longue-boite', 0, 130], [.35, 'bouton', 100, 110], [3.4, 'cones', 0], [3.4, 'bouton-jaune', 140]]],
 		pont: [1, 5, [[0, 'planche', 74, 150], [0, 'cones', 0, 110], [0, 'cones', 0, 200], [0, 'bouton', 158, 90], [0, 'bouton', 158, 160], [0, 'bouton', 158, 230]]],
 		ponts: [2, 8, [[0, 'planche', 74, 150], [0, 'cones', 0, 110], [0, 'cones', 0, 200], [0, 'bouton', 158, 160], [3, 'cones', 0], [5, 'planche', 74, 150], [5, 'carton', 0, 150], [5, 'bouton-jaune', 158, 160]]],
-		ressort: [1, 6, [['~1', 'cable', 0], ['~1', 'bouton', 190, 20], ['~1', 'bouton-jaune', 262, 110], ['~1', 'bouton', 230, 200], ['~1', 'carton', 0, 145], ['~1', 'boites', 78, 145], [4.2, 'cones', 0]]],
+		ressort: [1, 6, [['~1', 'coussin', 0], ['~1', 'bouton', 190, 20], ['~1', 'bouton-jaune', 262, 110], ['~1', 'bouton', 230, 200], ['~1', 'carton', 0, 145], ['~1', 'boites', 78, 145], [4.2, 'cones', 0]]],
 		trio: [2, 7, [[0, 'cones', 0], [2, 'boites', 0], [4, 'chargeur', 0], [0, 'bouton', 130], [2, 'bouton', 130], [4, 'bouton', 140]]],
 		mur: [2, 5, [[0, 'cones', 0, -4], [0, 'coque', 0, 72], [0, 'bouton-jaune', 176, 40]]],
 		coeur: [1, 3, [[0, 'carton', 0], [0, 'coeur', 158]]],
 		eclair: [1, 6, [[0, 'cones', 0], [0, 'eclair', 140], [2, 'carton', 0], [3, 'boites', 0], [4, 'coque', 0]]],
 	};
 	/* Le début est écrit : on apprend un geste à la fois. Ensuite, un tirage qui monte en difficulté, avec un souffle de temps en temps. */
-	const DEBUT = ['souffle', 'cone', 'carton', 'souffle', 'boites', 'caisse', 'cone', 'chargeur', 'pont', 'coque', 'souffle', 'duo', 'ressort', 'coeur', 'caisse', 'telephone', 'eclair', 'tour', 'pont'];
+	const DEBUT = ['souffle', 'cone', 'carton', 'souffle', 'boites', 'caisse', 'cactus', 'chargeur', 'pont', 'coque', 'souffle', 'duo', 'ressort', 'coeur', 'caisse', 'telephone', 'eclair', 'tour', 'pont'];
 
 	window.CabJeuNiveau = class {
 		static temps = TEMPS;

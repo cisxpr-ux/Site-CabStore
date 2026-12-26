@@ -1,7 +1,7 @@
 /*
  * Les objets de l'étagère : le modèle du produit s'il en a un (modele.js), sinon notre objet dessiné, aux proportions du vrai, le logo de sa marque au dos.
  *   const atelier = CabObjets(netteté, marques);   marques : { apple: image, … }, le logo blanc sur rien, pris sur une vraie photo (assets/images/marques), jamais redessiné
- *   const o = await atelier.creer({ forme, variante, teinte, image, modele });
+ *   const o = await atelier.creer({ forme, variante, teinte, image, modele, vues });   vues : { ecran, dos, cadran… } les photos officielles mises à plat (officiels/, outils/habiller.py), posées sur le volume
  *   o.tout           à poser dans la scène ; son milieu est à l'origine ; o.l, o.h, o.p : sa boîte
  *   o.teindre(hex)   ses matières et son écran passent à cette couleur ; o.allumer(k) : son écran, de 0 à 1
  *   o.jumeau         le même appareil, à part : la scène le pose de dos, à côté de lui, et il y reste quand on prend o.tout ; o.ecart : où ils se tiennent
@@ -82,15 +82,17 @@ window.CabObjets = (nettete, marques = {}) => {
 		diagonale: { socle: [.205, .215, .056], ou: [.118, .124], yeux: [[-.045, .047, .042], [.045, -.047, .042]], eclair: [.052, .056] },
 		carre: { socle: [.215, .225, .05], ou: [.124, .13], yeux: [[-.05, .053, .04], [-.05, -.053, .04], [.05, -.053, .04]], eclair: [.05, .053] },
 		colonne: { socle: null, ou: [.082, .16], yeux: [[0, .088, .036], [0, 0, .036], [0, -.088, .036]], eclair: [.072, .066] },
-		barre: { socle: [0, .105, .008], ou: [0, .165], yeux: [[-.075, 0, .032], [.01, 0, .032]], eclair: [.115, 0] },
+		barre: { socle: [0, .105, .008], ou: [0, .165], pastille: [.2, .078, -.06], yeux: [[-.112, 0, .029], [-.018, 0, .029]], eclair: [.105, 0] },
 		duo: { socle: [.1, .215, .05], ou: [.078, .135], yeux: [[0, .05, .038], [0, -.05, .038]], eclair: [.075, .05] },
 		seul: { socle: null, ou: [.075, .075], yeux: [[0, 0, .03]], eclair: null },
+		/* Le dos est une vue officielle : elle montre déjà tout. */
+		lisse: { socle: null, ou: [0, 0], yeux: [], eclair: null },
 	};
 
 	/* Largeur, épaisseur et arrondi pour une hauteur de 1, d'après les cotes publiées : Galaxy S23 70,9 x 146,3 x 7,6 mm ; Pixel 8 70,8 x 150,5 x 8,9 ; Xiaomi 13 71,5 x 152,8 x 8. */
 	const GABARITS = { colonne: [.485, .052, .058], barre: [.47, .059, .088], carre: [.468, .052, .07] };
 	/* Les boutons : côté, hauteur du milieu, longueur. L'iPhone en a des deux côtés ; les autres, à droite. */
-	const DROITE = [[1, .2, .13], [1, .05, .075]], BOUTONS = { diagonale: [[-1, .24, .035], [-1, .15, .07], [-1, .06, .07], [1, .13, .11]], colonne: DROITE, carre: DROITE, duo: DROITE, barre: [[1, .19, .075], [1, .04, .13]], seul: [[1, .37, .045], [1, .31, .045]] };
+	const DROITE = [[1, .2, .13], [1, .05, .075]], BOUTONS = { diagonale: [[-1, .24, .035], [-1, .15, .07], [-1, .06, .07], [1, .13, .11]], colonne: DROITE, carre: DROITE, duo: DROITE, lisse: DROITE, barre: [[1, .19, .075], [1, .04, .13]], seul: [[1, .37, .045], [1, .31, .045]] };
 	/* Le logo au dos d'un appareil : sa largeur et la hauteur de son milieu, en parts de l'appareil, comme sur le vrai. Il prend la couleur de la coque, plus claire ou plus sombre qu'elle. */
 	const LOGOS = { apple: { telephone: [.2, 0], tablette: [.15, 0] }, samsung: { telephone: [.36, -.33], tablette: [.2, -.4] }, google: { telephone: [.15, .02] }, xiaomi: { telephone: [.26, -.4] } };
 	function logo(marque, genre, l, h, z) {
@@ -101,7 +103,7 @@ window.CabObjets = (nettete, marques = {}) => {
 		return { mesh: () => mesh(new THREE.PlaneGeometry(large, large * im.height / im.width).rotateY(Math.PI), encre, 0, y * h, z), teindre(hex) { const clair = new THREE.Color(hex).getHSL({}, THREE.SRGBColorSpace).l; encre.color.set(hex).lerp(new THREE.Color(clair < .45 ? '#ffffff' : '#101114'), clair < .45 ? .5 : .55); } };
 	}
 	/* Une plaque à écran : téléphone et tablette. */
-	function plaque(nom, { l, h, e, r, bord, bloc, points, marque }) {
+	function plaque(nom, { l, h, e, r, bord, bloc, points, marque, vues = {} }) {
 		const f = une(nom, () => {
 			const b = BLOCS[bloc], avant = rond(l - .012, h - .012, r - .006), dos = -e / 2;
 			const vus = b.ou[0] ? [l / 2 - b.ou[0], h / 2 - b.ou[1]] : [0, h / 2 - b.ou[1]];
@@ -111,19 +113,20 @@ window.CabObjets = (nettete, marques = {}) => {
 			return {
 				coque: unir([dalle(rond(l, h, r), e, .007), ...boutons]),
 				dos: unir([dalle(avant, .004, .0018, 3).translate(0, 0, dos), ...(b.socle ? [dalle(rond(b.socle[0] || l - .008, b.socle[1], b.socle[2]), .026, .006).translate(vus[0], vus[1], dos + .001)] : [])]),
-				noir: unir([dalle(avant, .004, .0018, 3).translate(0, 0, e / 2), prise, ...yeux.map((y) => y.verre)]),
-				bagues: unir(yeux.map((y) => y.bague)), oeil: unir(yeux.map((y) => y.oeil)),
+				noir: unir([dalle(avant, .004, .0018, 3).translate(0, 0, e / 2), prise, ...yeux.map((y) => y.verre), ...(b.pastille ? [dalle(rond(b.pastille[0], b.pastille[1], b.pastille[1] / 2), .006, .002, 3).translate(vus[0] - b.pastille[2], vus[1], dos - saut)] : [])]),
+				bagues: yeux.length && unir(yeux.map((y) => y.bague)), oeil: yeux.length && unir(yeux.map((y) => y.oeil)),
 				eclair: b.eclair && tour([[.0135, 0], [.0135, .003], [0, .003]], 20).rotateX(-Q).translate(vus[0] - b.eclair[0], vus[1] + b.eclair[1], dos - saut - .001),
-				ecran: face(rond(l - 2 * bord, h - 2 * bord, r - bord)).translate(0, 0, e / 2 + .0028), vitre: face(avant).translate(0, 0, e / 2 + .0032),
+				ecran: face(rond(l - 2 * bord, h - 2 * bord, r - bord)).translate(0, 0, e / 2 + .0028), plein: face(avant).translate(0, 0, e / 2 + .0028), envers: face(avant).rotateY(Math.PI).translate(0, 0, dos - .0022), vitre: face(avant).translate(0, 0, e / 2 + .0032),
 			};
 		});
 		const coque = matiere({ roughness: .3, metalness: .82 }), dos = matiere({ roughness: .3, metalness: .16 }), verre = new THREE.MeshBasicMaterial({ toneMapped: false });
 		const oeil = une('oeil', () => new THREE.MeshBasicMaterial({ map: lentille(), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-		const signe = logo(marque, nom.split('-')[0], l, h, -e / 2 - .0046);
-		const un = () => groupe(mesh(f.coque, coque), mesh(f.dos, dos), mesh(f.noir, M.noir), mesh(f.bagues, coque), mesh(f.oeil, oeil), mesh(f.ecran, verre), mesh(f.vitre, M.vitre), ...(f.eclair ? [mesh(f.eclair, M.eclat)] : []), ...(signe ? [signe.mesh()] : []));
+		const signe = vues.dos ? null : logo(marque, nom.split('-')[0], l, h, -e / 2 - .0046), photo = vues.dos && matiere({ map: vues.dos, roughness: .42, metalness: .2 });
+		if (vues.ecran) verre.map = vues.ecran;
+		const un = () => groupe(mesh(f.coque, coque), mesh(f.dos, dos), mesh(f.noir, M.noir), ...(f.oeil ? [mesh(f.bagues, coque), mesh(f.oeil, oeil)] : []), ...(photo ? [mesh(f.envers, photo)] : []), mesh(vues.ecran ? f.plein : f.ecran, verre), mesh(f.vitre, M.vitre), ...(f.eclair ? [mesh(f.eclair, M.eclat)] : []), ...(signe ? [signe.mesh()] : []));
 		return {
 			tout: un(), jumeau: un(), l, h, p: e, penche: .1,
-			teindre(hex) { teinter(coque, hex, .1); teinter(dos, hex, .04); signe?.teindre(hex); verre.map = ecran(nom, points[0], points[1], hex, points[2]); verre.needsUpdate = true; },
+			teindre(hex) { teinter(coque, hex, .1); teinter(dos, hex, .04); signe?.teindre(hex); if (!vues.ecran) verre.map = ecran(nom, points[0], points[1], hex, points[2]); verre.needsUpdate = true; },
 			allumer(k) { verre.color.setScalar(k); },
 		};
 	}
@@ -137,15 +140,21 @@ window.CabObjets = (nettete, marques = {}) => {
 		tablette: [800, 1150, heure(120, .17)], montre: [480, 588, chiffres], ordinateur: [1200, 780, () => {}],
 	};
 
+	/* L'écran d'un modèle repris, selon le nom de sa matière (outils/modeles.mjs) : « ecran » porte notre encoche ; « ecran-nu », rien : le modèle a la sienne ; « ecran-ile », l'îlot de l'iPhone 15. */
+	const DESSUS = {
+		ecran: {}, 'ecran-nu': { telephone: heure(132, .2), console() {} },
+		'ecran-ile': { telephone(p, l, h) { heure(132, .22)(p, l, h); p.fillStyle = '#000'; p.beginPath(); p.roundRect(l * .345, h * .0135, l * .31, h * .0425, 40); p.fill(); } },
+	};
+
 	const FORMES = {
-		telephone({ variante, marque }) {
+		telephone({ variante, marque, vues }) {
 			const bloc = BLOCS[variante] ? variante : 'duo';
-			const o = plaque(`telephone-${bloc}`, { l: GABARITS[bloc]?.[0] ?? .485, h: 1, e: GABARITS[bloc]?.[1] ?? .052, r: GABARITS[bloc]?.[2] ?? .078, bord: .017, bloc, marque, points: [540, 1156, (p, l, h) => { heure(132, .2)(p, l, h); camera(p, l, 15, 42); }] });
+			const o = plaque(`telephone-${bloc}`, { l: GABARITS[bloc]?.[0] ?? .485, h: 1, e: GABARITS[bloc]?.[1] ?? .052, r: GABARITS[bloc]?.[2] ?? .078, bord: .017, bloc, marque, vues, points: [540, 1156, (p, l, h) => { heure(132, .2)(p, l, h); camera(p, l, 15, 42); }] });
 			return { ...o, ecart: { x: .19, z: .06 }, cap: 0, pied: .3 };
 		},
-		tablette({ variante, marque }) {
+		tablette({ variante, marque, vues }) {
 			/* iPad Air M1 : 178,5 x 247,6 x 6,1 mm ; Galaxy Tab S8 : 165,3 x 253,8 x 6,3. */
-			const o = plaque(`tablette-${variante}`, variante === 'longue' ? { l: .7, h: 1.075, e: .03, r: .045, bord: .035, bloc: 'duo', marque, points: [700, 1116, heure(110, .17)] } : { l: .757, h: 1.05, e: .03, r: .074, bord: .044, bloc: 'seul', marque, points: [800, 1150, heure(120, .17)] });
+			const o = plaque(`tablette-${variante}${vues?.dos ? '-vues' : ''}`, variante === 'longue' ? { l: .7, h: 1.075, e: .03, r: .045, bord: .035, bloc: vues?.dos ? 'lisse' : 'duo', marque, vues, points: [700, 1116, heure(110, .17)] } : { l: .757, h: 1.05, e: .03, r: .074, bord: .044, bloc: 'seul', marque, vues, points: [800, 1150, heure(120, .17)] });
 			return { ...o, ecart: { x: .25, z: .06 }, cap: 0, pied: .46 };
 		},
 		ordinateur() {
@@ -166,7 +175,7 @@ window.CabObjets = (nettete, marques = {}) => {
 				allumer(k) { pc.verre.color.setScalar(k); },
 			};
 		},
-		montre({ variante }) {
+		montre({ variante, vues = {} }) {
 			const ronde = variante === 'ronde', L = .4, H = ronde ? .4 : .47;
 			const f = une(`montre-${ronde}`, () => {
 				/* Le bracelet : une boucle vue de côté, dont le boîtier ferme le devant. */
@@ -180,7 +189,7 @@ window.CabObjets = (nettete, marques = {}) => {
 				const plat = () => dalle(rond(.022, .085, .009, 5), .034, .008, 4), haut = ronde ? plat().rotateZ(.4).translate(.18, .076, 0) : tour([[0, -.02], [.034, -.02], ...arc(.03, .016, .006, 0, Q, 3), [0, .022]], 28).rotateZ(-Q).translate(L / 2 + .012, .08, 0);
 				const bas = ronde ? plat().rotateZ(-.4).translate(.18, -.076, 0) : dalle(rond(.016, .1, .007, 5), .03, .006, 4).translate(L / 2, -.075, 0);
 				const glace = ronde ? tour([[.172, .05], ...arc(.16, .052, .012, 0, Q, 5), [0, .066]], 64).rotateX(Q) : dalle(rond(L - .03, H - .03, .1, 18), .05, .02, 8).translate(0, 0, .044);
-				const cadran = ronde ? face(rond(.3, .3, .15, 18)).translate(0, 0, .0668) : face(rond(L - .085, H - .085, .072, 14)).translate(0, 0, .0695);
+				const cadran = ronde ? face(rond(.32, .32, .16, 18)).translate(0, 0, .0668) : face(rond(L - .085, H - .085, .072, 14)).translate(0, 0, .0695);
 				return { bracelet: unir([bracelet, passant]), boitier: unir([boitier, haut, bas]), glace, cadran };
 			});
 			const boitier = matiere({ roughness: .28, metalness: .85 }), bracelet = matiere({ roughness: .72 }), verre = new THREE.MeshBasicMaterial({ toneMapped: false });
@@ -190,7 +199,7 @@ window.CabObjets = (nettete, marques = {}) => {
 				tout: groupe(dedans), l: L, h: .7, p: .6, cap: -.42, penche: .06, pied: 0,
 				teindre(hex) {
 					teinter(boitier, hex, .16); teinter(bracelet, hex, .02);
-					verre.map = ecran(`montre-${ronde}`, 480, ronde ? 480 : 588, hex, (p, l, h) => {
+					if (vues.cadran) verre.map = vues.cadran; else verre.map = ecran(`montre-${ronde}`, 480, ronde ? 480 : 588, hex, (p, l, h) => {
 						const x = l / 2, y = h / 2;
 						if (ronde) for (let i = 0; i < 60; i += 1) { p.save(); p.translate(x, y); p.rotate(i * Math.PI / 30); p.globalAlpha = i % 5 ? .45 : 1; p.fillRect(-2, -y + 22, i % 5 ? 3 : 6, i % 5 ? 14 : 26); p.restore(); }
 						if (ronde) { p.font = titre(128); p.fillText('10:24', x, y + 44); } else chiffres(p, l, h);
@@ -264,12 +273,13 @@ window.CabObjets = (nettete, marques = {}) => {
 		chargeur() {
 			const f = une('chargeur', () => {
 				const broche = (x) => tour([[0, -.09], [.021, -.09], [.021, .06], ...arc(.0, .06, .021, 0, Q, 6)], 18).rotateX(-Q).translate(x, 0, -.4);
-				return { corps: unir([dalle(rond(.4, .4, .09, 14), .34, .04, 8), dalle(rond(.26, .22, .1, 12), .16, .02, 6).translate(0, 0, -.24)]), acier: unir([broche(-.075), broche(.075)]), prise: dalle(rond(.13, .042, .02, 8), .006, .002, 2).translate(0, 0, .17), langue: dalle(rond(.09, .01, .004, 4), .004, .001, 1).translate(0, 0, .174) };
+				return { /* Le chargeur Samsung 25 W, d'après ses vues officielles : plat, la prise au milieu de la face, un cou plus étroit, deux broches. */
+				corps: unir([dalle(rond(.42, .243, .058, 12), .33, .016, 7), dalle(rond(.35, .2, .07, 12), .18, .016, 6).translate(0, 0, -.25)]), acier: unir([broche(-.075), broche(.075)]), prise: dalle(rond(.096, .034, .0165, 8), .006, .002, 2).translate(0, 0, .163), langue: dalle(rond(.066, .008, .0035, 4), .004, .001, 1).translate(0, 0, .1665) };
 			});
 			const corps = matiere({ roughness: .3 });
 			const dedans = groupe(mesh(f.corps, corps), mesh(f.acier, M.acier), mesh(f.prise, M.mat), mesh(f.langue, M.acier));
 			dedans.position.z = .12;
-			return { tout: groupe(dedans), l: .4, h: .4, p: .6, cap: -.62, penche: 0, pied: 0, incline: .14, teindre(hex) { teinter(corps, hex, .45); }, allumer() {} };
+			return { tout: groupe(dedans), l: .42, h: .243, p: .6, cap: -.62, penche: 0, pied: 0, incline: .14, teindre(hex) { teinter(corps, hex, .45); }, allumer() {} };
 		},
 		coque() {
 			const f = une('coque', () => {
@@ -308,6 +318,10 @@ window.CabObjets = (nettete, marques = {}) => {
 			return { tout: groupe(dedans), l: .95, h: 1.09, p: .75, cap: -.28, penche: 0, pied: 0, teindre(hex) { teinter(blanc, hex, .3); teinter(gris, hex, 0); gris.color.multiplyScalar(.86); }, allumer() {} };
 		},
 	};
+
+	/* Les volumes faits pour leurs vues officielles : enceinte, ordinateur, câble (officiels.js). */
+	const OFFICIELS = CabOfficiels({ V, M, une, matiere, mesh, groupe });
+	const texture = async (adresse) => { const im = new Image(); im.src = adresse; await im.decode(); const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = nettete; t.needsUpdate = true; return t; };
 
 	/* Le présentoir : la photo détourée, debout, sur une planchette taillée à sa silhouette et qui ne la déborde pas. */
 	/* Une photo de fabricant arrive sur un carré blanc : on l'enlève en partant des bords, tant que c'est blanc ; un blanc à l'intérieur de l'objet reste. */
@@ -366,33 +380,33 @@ window.CabObjets = (nettete, marques = {}) => {
 		ordinateur: { place: [1.36, 1], cap: -.16, penche: 0, pied: 0, recul: .64 }, console: { place: [1, 1.06], cap: -.5, penche: 0, pied: 0 }, montre: { place: [.6, .7], cap: -.42, penche: 0, pied: 0 },
 		casque: { place: [.86, .84], cap: -.5, penche: 0, pied: 0 }, enceinte: { place: [.94, .5], cap: -.42, penche: 0, pied: 0, incline: .1 }, ecouteurs: { place: [.62, .5], cap: -.3, penche: 0, pied: 0, incline: .16 }, chargeur: { place: [.5, .42], cap: -.5, penche: 0, pied: 0, incline: .14 },
 	};
-	/* Un modèle déposé ou repris : à sa place, à sa taille. Sa matière « teinte » prend la couleur du produit, « bracelet » aussi, « ecran » reçoit notre fond d'écran. */
+	/* Un modèle déposé ou repris : à sa place, à sa taille. Sa matière « teinte » prend la couleur du produit, « bracelet » aussi, « ecran » reçoit notre fond d'écran. Un modèle qui a déjà son logo (matière « logo ») garde le sien. */
 	async function repris({ forme, modele, marque }) {
 		const { place, ...pose } = POSES[forme] ?? { place: [1, .95], cap: -.4, penche: 0, pied: 0 }, corps = await CabModele(modele);
 		corps.updateMatrixWorld(true);
-		const bas = new THREE.Vector3(1e9, 1e9, 1e9), haut = new THREE.Vector3(-1e9, -1e9, -1e9), coin = new THREE.Vector3(), matieres = new Set();
+		const bas = new THREE.Vector3(1e9, 1e9, 1e9), haut = new THREE.Vector3(-1e9, -1e9, -1e9), coin = new THREE.Vector3(), matieres = new Set(), verres = {};
 		corps.traverse((m) => {
 			if (!m.isMesh) return;
 			m.geometry.computeBoundingBox();
 			const b = m.geometry.boundingBox;
 			for (let i = 0; i < 8; i += 1) { coin.set(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z).applyMatrix4(m.matrixWorld); bas.min(coin); haut.max(coin); }
-			if (m.material.name === 'ecran') m.material = new THREE.MeshBasicMaterial({ name: 'ecran', toneMapped: false });
+			if (m.material.name in DESSUS) m.material = verres[m.material.name] ??= new THREE.MeshBasicMaterial({ name: m.material.name, toneMapped: false });
 			matieres.add(m.material);
 		});
 		const taille = haut.clone().sub(bas), k = Math.min(place[0] / taille.x, place[1] / taille.y), milieu = haut.clone().add(bas).multiplyScalar(-.5 * k);
 		corps.scale.multiplyScalar(k);
 		corps.position.multiplyScalar(k).add(milieu);
 		const tout = groupe(corps), jumeau = pose.ecart ? tout.clone(true) : null, dit = ECRANS[forme] ?? [540, 540, () => {}], de = (n) => [...matieres].filter((m) => m.name === n);
-		const signe = pose.ecart && logo(marque, forme, taille.x * k, taille.y * k, -taille.z * k / 2 - .002);
+		const signe = pose.ecart && ![...matieres].some((m) => m.name.toLowerCase() === 'logo') ? logo(marque, forme, taille.x * k, taille.y * k, -taille.z * k / 2 - .002) : null;
 		if (signe) { tout.add(signe.mesh()); jumeau.add(signe.mesh()); }
 		return {
 			...pose, tout, jumeau, l: taille.x * k, h: taille.y * k, p: taille.z * k,
 			teindre(hex) {
 				signe?.teindre(hex);
 				de('teinte').forEach((m) => teinter(m, hex, .05)); de('bracelet').forEach((m) => teinter(m, hex, .02));
-				de('ecran').forEach((m) => { m.map = une(`repris-${forme}${hex}`, () => { const t = image(dit[0], dit[1], (p, l, h) => { voiles(p, l, h, hex); p.fillStyle = '#fff'; p.textAlign = 'center'; p.textBaseline = 'alphabetic'; dit[2](p, l, h); }); t.flipY = false; return t; }); m.needsUpdate = true; });
+				Object.values(verres).forEach((m) => { m.map = une(`repris-${forme}-${m.name}${hex}`, () => { const t = image(dit[0], dit[1], (p, l, h) => { voiles(p, l, h, hex); p.fillStyle = '#fff'; p.textAlign = 'center'; p.textBaseline = 'alphabetic'; (DESSUS[m.name][forme] ?? dit[2])(p, l, h); }); t.flipY = false; return t; }); m.needsUpdate = true; });
 			},
-			allumer(v) { de('ecran').forEach((m) => m.color.setScalar(v)); },
+			allumer(v) { Object.values(verres).forEach((m) => m.color.setScalar(v)); },
 		};
 	}
 
@@ -400,7 +414,8 @@ window.CabObjets = (nettete, marques = {}) => {
 		image, matiere, unir, une,
 		async creer(o) {
 			/* Un modèle illisible ne casse rien : notre objet dessiné reste. */
-			const fait = (o.modele && await repris(o).catch(() => null)) || (FORMES[o.forme] ? FORMES[o.forme](o) : await presentoir(o));
+			const vues = Object.fromEntries((await Promise.all(Object.entries(o.vues ?? {}).map(async ([nom, adresse]) => [nom, await texture(adresse).catch(() => null)]))).filter(([, t]) => t));
+			const fait = (o.modele && await repris(o).catch(() => null)) || OFFICIELS[o.forme]?.(vues) || (FORMES[o.forme] ? FORMES[o.forme]({ ...o, vues }) : await presentoir(o));
 			fait.teindre(o.teinte);
 			return { ...fait, nom: o.nom, marque: o.marque };
 		},

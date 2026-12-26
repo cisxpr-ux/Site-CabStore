@@ -4,6 +4,7 @@
  *   face(contour)                   une face plate, son image étalée dessus
  *   tour(profil)                    un profil [rayon, hauteur], de bas en haut, tourné autour de l'axe y
  *   balayage(chemin, section, …)    une section glissée le long d'un chemin plan : un arceau, un bracelet, un coussinet
+ *   volume(p, n, uv, index)         un volume donné par ses points, ses normales, son image et ses triangles
  *   unir([...])                     plusieurs volumes en un seul : une matière, un dessin
  */
 window.CabVolumes = (() => {
@@ -136,5 +137,5 @@ window.CabVolumes = (() => {
 		s.holes.push(chemin([...trou].reverse(), THREE.Path));
 		return new THREE.ExtrudeGeometry(s, { depth: e, bevelEnabled: false });
 	};
-	return { rond, trait, face, dalle, arc, tour, balayage, unir, percee };
+	return { volume: geometrie, rond, trait, face, dalle, arc, tour, balayage, unir, percee };
 })();

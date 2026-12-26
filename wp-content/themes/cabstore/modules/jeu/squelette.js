@@ -1,6 +1,6 @@
 /*
  * Le squelette commun à tous les WoKps : mêmes os, mêmes poses ; seules les pièces changent (assets/images/jeu/<nom>.webp et .json, faits par outils/jeu/decouper.py).
- *   new CabJeuPantin(fiche, image)   fiche : { pieces, buste, tete, bras-…, jambe-…, ordre, allure }
+ *   new CabJeuPantin(fiche, image)   fiche : { pieces, taille, repos, buste, tete, bras-…, jambe-…, ordre, allure }
  *   .aller(pose, duree)   passe en douceur à « attente », « course », « saut », « chute », « choc », « calin », « pendu »
  *   .avancer(dt, { dx, vy })   le temps passe ; dx : le chemin fait, qui règle la foulée ; vy : la vitesse verticale, qui balance la tête et les oreilles
  *   .elan   la hauteur de ses bonds, de 0 à 1 : celui qu'on joue reste près du sol, là où l'on se cogne vraiment
@@ -38,6 +38,8 @@
 			const s = Math.sin(t * 2.1), l = Math.sin(t * .9);
 			return vers({ buste: l * 1.6, tete: l * 3.4 + s * .8, ba: 14 + s * 3, ca: 16 + s * 4, br: -14 - s * 3, cr: 14, ja: 9, pa: -9, jr: -7, pr: 7, oreille: s * 3 });
 		},
+		/* Domi montre toujours quelque chose du doigt. */
+		pointe(t) { const v = POSES.attente(t), s = Math.sin(t * 1.3); v[3] = 88 + s * 3; v[4] = 0; v[2] -= 4; return v; },
 		course(t, p) {
 			const jambe = (q) => [boucle(HANCHE, q), boucle(GENOU, q), boucle(PIED, q)], bras = (q) => [boucle(BRAS, q), boucle(COUDE, q)];
 			return [boucle(ENVOL, p * 2), 13 + 3 * Math.sin(p * 4 * Math.PI), -3 + 2.6 * Math.sin(p * 4 * Math.PI + .9), ...bras(p), ...bras(p + .5), ...jambe(p), ...jambe(p + .5), 6 * Math.sin(p * 4 * Math.PI)];
@@ -72,7 +74,7 @@
 			this.tranches = Object.fromEntries(['bras-avant', 'bras-arriere', 'jambe-avant', 'jambe-arriere'].map((n) => [n, trancher(fiche[n], fiche.pieces[n][3])]));
 			this.depart = null; this.vue = this.lire();
 		}
-		lire() { return POSES[this.pose === 'course' ? this.fiche.allure : this.pose](this.temps, this.phase); }
+		lire() { return POSES[{ course: this.fiche.allure, attente: this.fiche.repos }[this.pose] ?? this.pose](this.temps, this.phase); }
 		aller(pose, duree = .09) {
 			if (pose === this.pose) return;
 			this.depart = this.vue; this.melange = 0; this.duree = duree; this.pose = pose; this.temps = pose === 'choc' ? 0 : this.temps;
@@ -103,7 +105,8 @@
 			return { places, bas };
 		}
 		dessiner(g, x, y, taille, tourne = 0, seulement = null) {
-			const f = this.fiche, [haut, buste, tete, ba, ca, br, cr, ja, ga, pa, jr, gr, pr, oreille] = this.vue;
+			const f = this.fiche; taille *= f.taille ?? 1;
+			const [haut, buste, tete, ba, ca, br, cr, ja, ga, pa, jr, gr, pr, oreille] = this.vue;
 			const B = f.buste, inclin = buste * RAD, place = (nom) => this.constructor.tourner(B[nom], B.bassin, inclin);
 			const sur = {
 				'bras-avant': this.chemin('bras-avant', ...place('epaule-avant'), ba * RAD, ca * RAD, 0), 'bras-arriere': this.chemin('bras-arriere', ...place('epaule-arriere'), br * RAD, cr * RAD, 0),

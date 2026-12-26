@@ -20,7 +20,7 @@ window.CabJeuFiche = (lieu, w, t, { image, jouer }) => {
 	texte.append(ligne(t.nom, w.secret ? faire('span', 'cab-fiche__blanco', t.inconnu) : w.nom), ligne(t.numero, w.numero), ligne(t.description, w.description.join(' '), 'cab-fiche__ligne--description'));
 	if (w.secret) texte.firstChild.lastChild.append(faire('span', 'cab-fiche__note', t.cache));
 	const droite = faire('div', 'cab-fiche__droite'); droite.append(texte);
-	if (jouer) { const b = faire('button', 'bouton', t.jouer_avec.replace('%s', nom)); b.type = 'button'; b.addEventListener('click', () => { fiche.hidePopover(); jouer(); }); droite.append(b); }
+	if (jouer) { const b = faire('button', 'bouton', w.secret ? t.jouer_mystere : t.jouer_avec.replace('%s', nom)); b.type = 'button'; b.addEventListener('click', () => { fiche.hidePopover(); jouer(); }); droite.append(b); }
 	feuille.append(dechirure, fermer, photo, droite); fiche.append(feuille); lieu.append(fiche);
 	fiche.addEventListener('toggle', (e) => { if (e.newState === 'closed') setTimeout(() => fiche.remove(), 400); });
 	fiche.showPopover();
