@@ -15,17 +15,19 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 	const TOUR = Math.PI * 2;
 	/* Au repos : la vitesse, en radians par seconde, et le penchant qui laisse voir le fond de la forme. */
 	const LENTE = .14;
-	const PENCHE = { anneau: .42, spirale: .1, boule: .16 };
+	const PENCHE = { anneau: .36, spirale: .1, boule: .16 };
 	/* Sur un écran étroit, l'anneau se penche plus : ses objets se rangent en hauteur au lieu de se toucher. */
 	const DEBOUT = .3;
 	/* Jusqu'à combien d'objets : l'anneau, puis la spirale. Au-delà, la boule. */
+	/* L'air gardé entre la forme et les bords de sa zone. */
+	const AIR = 20;
 	const ANNEAU = 12, SPIRALE = 36, PAR_TOUR = 9;
 	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 	const doux = (a, b, v) => { const t = borner((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 	const meler = (a, b, t) => a + (b - a) * t;
 	const vers = (a, b, vite, dt) => (calme.matches || Math.abs(b - a) < .0004 ? b : b + (a - b) * Math.exp(-vite * dt));
 	/* L'état : ce qui est, et vers quoi ça va. */
-	const L = { l: 0, h: 0, dpr: 1, objet: 0 };
+	const L = { l: 0, h: 0, dpr: 1, objet: 0, etire: 1, milieu: 0 };
 	const angle = { x: 0, y: 0, vx: 0, vy: 0 };
 	const main = { tient: false, bouge: 0 };
 	const photos = liens.map(() => null);
@@ -34,10 +36,14 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 	/* Les points de la forme, de rayon 1 ; a, l'angle autour de l'axe. */
 	function former() {
 		const n = liens.length, etroit = L.l < 700;
+		L.etire = 1;
 		forme = n <= ANNEAU ? 'anneau' : n <= SPIRALE ? 'spirale' : 'boule';
 		if (forme === 'anneau') {
-			L.r = Math.min(L.l * (etroit ? .37 : .36), 90 * n + 60, 520);
-			L.objet = Math.min(n > 2 ? L.r * 2 * Math.sin(Math.PI / n) * .62 : L.r, L.h * .4, etroit ? 108 : 220);
+			/* L'anneau est large, puis aussi profond que la hauteur le permet : sur une fenêtre basse il s'aplatit, ses objets restent grands. */
+			const large = Math.min(L.l * (etroit ? .37 : .36), 90 * n + 60, 520), libre = L.h - 2 * AIR;
+			L.objet = Math.min(n > 2 ? large * 2 * Math.sin(Math.PI / n) * .62 : large, libre * .5, etroit ? 108 : 220);
+			L.r = Math.min(large, (libre - L.objet * .75) / 2 / Math.sin(penchant()));
+			L.etire = large / L.r;
 			points = liens.map((_, i) => ({ a: i / n * TOUR, r: 1, y: 0 }));
 		} else if (forme === 'spirale') {
 			const tours = n / PAR_TOUR;
@@ -51,6 +57,7 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 			points = liens.map((_, i) => { const y = 1 - 2 * (i + .5) / n; return { a: i * Math.PI * (3 - Math.sqrt(5)), r: Math.sqrt(1 - y * y), y }; });
 		}
 		zone.dataset.forme = forme;
+		tenir();
 	}
 
 	/* Chaque photo est gardée aussi en moitié, quart, huitième : réduite d'un coup, elle scintille quand elle bouge. bas : où finit l'objet dans son carré. */
@@ -101,19 +108,34 @@ document.querySelectorAll('[data-boule]').forEach((zone) => {
 		dessiner();
 	}
 
+	/* Un point de la forme, vu de face : a, son angle ; t, le penchant. Autour de son milieu, en pixels. */
+	function projeter(p, a, t) {
+		const x = p.r * Math.sin(a), z0 = p.r * Math.cos(a);
+		const y = p.y * Math.cos(t) + z0 * Math.sin(t), z = z0 * Math.cos(t) - p.y * Math.sin(t), pres = (z + 1) / 2;
+		return { x: x * L.r * L.etire * meler(.9, 1, pres), y: y * L.r, z, large: L.objet * (forme === 'anneau' ? meler(.5, 1, pres) : meler(.25, 1, borner(z))) };
+	}
+	const penchant = () => PENCHE[forme] + (forme === 'anneau' && L.l < 700 ? DEBOUT : 0);
+	/* La forme tient en entier dans sa zone : on mesure tout un tour, puis on la réduit et on la centre. Rien n'est jamais coupé, ni en haut ni en bas. */
+	function tenir() {
+		let gauche = 0, haut = 0, bas = 0;
+		for (let tour = 0; tour < TOUR; tour += TOUR / 60) for (const p of points) {
+			const o = projeter(p, p.a - tour, penchant()), demi = o.large / 2;
+			gauche = Math.max(gauche, Math.abs(o.x) + demi); haut = Math.min(haut, o.y - demi); bas = Math.max(bas, o.y + demi);
+		}
+		const part = Math.min(1, (L.h - 2 * AIR) / (bas - haut), (L.l / 2 - AIR) / gauche);
+		L.r *= part; L.objet *= part;
+		L.milieu = L.h / 2 - (haut + bas) / 2 * part;
+	}
+
 	/* Où va un objet. La forme arrive de plus loin (pose), et s'ouvre quand un objet est pris (devant). */
 	function placer(o) {
-		const p = points[o], a = p.a - angle.x, loin = 1 + (1 - pose) ** 3 * .8;
-		const x = p.r * Math.sin(a), z0 = p.r * Math.cos(a), t = PENCHE[forme] + angle.y + (forme === 'anneau' && L.l < 700 ? DEBOUT : 0);
-		const y = p.y * Math.cos(t) + z0 * Math.sin(t), z = z0 * Math.cos(t) - p.y * Math.sin(t);
-		const pres = (z + 1) / 2;
+		const p = projeter(points[o], points[o].a - angle.x, penchant() + angle.y), loin = 1 + (1 - pose) ** 3 * .8;
 		return {
-			o, z,
-			x: L.l / 2 + x * L.r * loin * meler(.9, 1, pres),
-			y: L.h / 2 + y * L.r * loin,
+			o, z: p.z, large: p.large,
+			x: L.l / 2 + p.x * loin,
+			y: L.milieu + p.y * loin,
 			/* L'anneau se voit en entier, son fond plus petit et plus pâle. Les deux autres n'ont que leur face : un objet diminue et s'efface avant de toucher son voisin. */
-			large: L.objet * (forme === 'anneau' ? meler(.5, 1, pres) : meler(.25, 1, borner(z))),
-			voir: pose * (forme === 'anneau' ? meler(.4, 1, doux(-1, -.1, z)) : doux(.12, .42, z)),
+			voir: pose * (forme === 'anneau' ? meler(.4, 1, doux(-1, -.1, p.z)) : doux(.12, .42, p.z)),
 		};
 	}
 

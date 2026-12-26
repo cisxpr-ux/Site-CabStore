@@ -41,9 +41,11 @@
 .parcours__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
 .parcours__appareil { display: block; }
 .parcours__appareil :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-.parcours__choix--types .parcours__bouton { position: relative; align-items: start; height: 128px; padding: 16px; overflow: hidden; }
+/* Quel appareil ? L'objet au milieu, son nom dessous, sur le même axe : comme les rayons de l'accueil. */
+.parcours__choix--types .parcours__bouton { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 12px; height: 160px; padding: 20px 12px 16px; text-align: center; }
 .parcours__choix--modeles .icone { width: 16px; height: 16px; color: var(--doux); }
-.parcours__choix--types .parcours__appareil { position: absolute; right: 8px; bottom: 8px; width: 80px; height: 80px; }
+.parcours__choix--types .parcours__appareil { order: -1; width: 88px; height: 100%; min-height: 0; }
+.parcours__choix--types .parcours__nom strong { font-size: 15px; line-height: 20px; }
 .parcours__choix--modeles { gap: var(--filet); }
 .parcours__choix--modeles .parcours__bouton { min-height: 56px; padding-block: 8px; border-radius: 0; }
 .parcours__choix--modeles .parcours__nom strong { font: 400 15px/1.3 var(--courant); letter-spacing: 0; }
@@ -106,7 +108,8 @@ body:has(.parcours__caisse) .ecrire { display: none; }
 	.parcours__affiche + .doux { font-size: 17px; }
 	.parcours__etape { gap: 32px; }
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
-	.parcours__entree--photo { padding: 48px; }
+	/* Sur une fenêtre basse, l'affiche se tasse : les appareils restent à l'écran. */
+	.parcours__entree--photo { min-height: clamp(280px, calc(100svh - 360px), 440px); padding: 48px; }
 	.parcours__entree--photo img { object-position: 0 50%; }
 	.parcours__chercher { width: 440px; }
 	.parcours__entree .parcours__chercher { width: 216px; transition: width .4s var(--elan); }
@@ -118,7 +121,7 @@ body:has(.parcours__caisse) .ecrire { display: none; }
 	.parcours__choix--types { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 	.parcours__choix--types .parcours__bouton { height: 200px; }
 	.parcours__choix--types .parcours__nom strong { font-size: 17px; }
-	.parcours__choix--types .parcours__appareil { right: 16px; bottom: 16px; width: 112px; height: 112px; }
+	.parcours__choix--types .parcours__appareil { width: 112px; }
 	.parcours__choix--modeles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.parcours__choix--modeles .parcours__bouton { padding-inline: 24px; }
 	.parcours__choix--photos .parcours__nom { padding: 16px 24px 24px; }

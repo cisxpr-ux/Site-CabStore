@@ -162,7 +162,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const grille = seuls.length ? creer('div', { className: 'parcours__rangs' }, rang('parcours__choix--pannes', dessines), rang('parcours__choix--reponses', seuls)) : rang(`parcours__choix--${forme}${e.source === 'modeles' ? ' colle' : ''}`, boutons);
 		Object.assign(grille, { role: e.plusieurs ? 'group' : 'radiogroup', ariaLabel: e.question || parcours.titre });
 		if (e.source === 'types') {
-			if (parcours.autre) grille.append(touche(parcours.autre.titre, { sous: doux(parcours.autre.texte), suite: dessin(autre, 'parcours__appareil'), clic: () => { reponses = { Appareil: 'Autre' }; suivre(); } }));
+			if (parcours.autre) grille.append(touche(parcours.autre.titre, { suite: dessin(autre, 'parcours__appareil'), clic: () => { reponses = { Appareil: 'Autre' }; suivre(); } }));
 			const [champ, trouves] = chercheur(tous, (m) => {
 				reponses = m.appareil ? { Appareil: m.appareil, Marque: m.marque, Modèle: m.nom } : { Appareil: 'Autre', Modèle: m.nom };
 				etape = parcours.etapes.find((x) => x.source === 'types');

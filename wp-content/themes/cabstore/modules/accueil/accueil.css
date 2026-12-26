@@ -5,7 +5,6 @@
 /* Le titre d'une section : la phrase forte à l'encre, sa précision en gris, de la même taille et sur la même ligne ; au téléphone, dessous et plus petite. */
 .fort { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 24px; }
 .fort h2 { font-size: 28px; line-height: 32px; white-space: nowrap; }
-.fort > p { flex-basis: 100%; color: var(--doux); }
 .fort .fleches { gap: 0; align-self: center; margin: -8px -14px -8px auto; }
 
 /* Le magasin : son plan, et à côté ce que coûte la livraison, une ligne par mode. */
@@ -27,7 +26,6 @@
 @media (max-width: 359px) { .fort h2 { font-size: 20px; line-height: 24px; } }
 @media (min-width: 861px) {
 	.fort { margin-bottom: 32px; }
-	.fort > p { flex-basis: auto; font: 500 28px/32px var(--titre); letter-spacing: -.02em; }
 	.lieux { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
 	.livre { padding: 24px; }
 }
