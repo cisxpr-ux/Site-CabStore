@@ -131,9 +131,10 @@
 		const dessiner = () => {
 			const m = doux(Math.min(1, Math.max(0, vu)));
 			const hauteur = (30 + 59.9 * m) * Math.PI / 180;
-			const loin = n * (3.050 - .65 * m);
+			/* Vu de haut, tout le sol tient dans le carré avec 8 % d'air de chaque côté : le QR ne touche jamais un bord. */
+			const loin = n * (3.500 - 1.1 * m) + m * Math.max(0, cote * 1.19 / (2 * Math.tan(Math.PI / 12)) - n * 2.4);
 			camera.position.set(Math.sin(lacet) * Math.cos(hauteur) * loin, Math.sin(hauteur) * loin + n * .12 * (1 - m), Math.cos(lacet) * Math.cos(hauteur) * loin);
-			camera.lookAt(0, n * .3 * (1 - m), 0);
+			camera.lookAt(0, n * .2 * (1 - m), 0);
 			groupe.scale.setScalar(Math.max(.0001, 1 - m));
 			groupe.rotation.y = m * 1.4;
 			rendu.render(scene, camera);

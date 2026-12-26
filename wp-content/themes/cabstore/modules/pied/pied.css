@@ -1,6 +1,6 @@
 /* La bande : deux panneaux d'un bord à l'autre, emboîtés. Les mots en haut à gauche ; à droite, un dessin posé sur le bord bas. La lettre sur l'encre, le magasin sur
    son plan. --cote : le bord du cadre du site. */
-.pied { --cote: max(var(--marge), (100vw - var(--large)) / 2); margin-top: var(--entre); background: var(--carte); }
+.pied { --cote: max(var(--marge), (100vw - var(--large)) / 2); margin-top: var(--avant-pied, var(--entre)); background: var(--carte); }
 .lettre { color-scheme: dark; position: relative; display: grid; align-content: start; gap: 12px; padding: 40px var(--marge) 136px; background: var(--choix); color: var(--texte); overflow: hidden; }
 .lettre label { font: 500 20px/24px var(--titre); letter-spacing: -.02em; }
 .lettre__champ { display: flex; gap: var(--ecart); }
@@ -34,15 +34,16 @@
 .pied__liens h2 { padding-bottom: 8px; color: var(--doux); font: 400 13px/20px var(--courant); letter-spacing: 0; }
 .pied__liens a { display: block; padding-block: 8px; line-height: 20px; white-space: nowrap; }
 /* Chaque réseau dans sa vraie couleur ; le fantôme de Snapchat est blanc cerné de noir, comme le vrai. */
-.pied__reseaux { display: flex; gap: 8px; margin-top: 40px; }
-.pied__reseaux a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rayon); background: var(--reseau); color: #ffffff; }
+/* Et chacun sa forme (17 h 47) : hexagone, cercle, carré, fleur, losange. Aux angles adoucis, dans un même carré de 44 px. */
+.pied__reseaux { display: flex; gap: 12px; margin-top: 40px; }
+.pied__reseaux a { display: grid; place-items: center; width: 44px; height: 44px; background: var(--reseau); color: #ffffff; mask: var(--forme) center / 100% 100% no-repeat; }
 .pied__reseaux svg { width: 20px; height: 20px; overflow: visible; }
-.est-tiktok { --reseau: #000000; }
-.est-facebook { --reseau: var(--facebook); }
-.est-snapchat { --reseau: var(--snapchat); }
+.est-tiktok { --forme: url(formes/hexagone.svg); --reseau: #000000; }
+.est-facebook { --forme: url(formes/cercle.svg); --reseau: var(--facebook); }
+.est-snapchat { --forme: url(formes/carre.svg); --reseau: var(--snapchat); }
 .est-snapchat path { stroke: #000000; stroke-width: 1.500; stroke-linejoin: round; }
-.est-whatsapp { --reseau: var(--whatsapp); }
-.est-instagram { --reseau: var(--instagram); }
+.est-whatsapp { --forme: url(formes/fleur.svg); --reseau: var(--whatsapp); }
+.est-instagram { --forme: url(formes/losange.svg); --reseau: var(--instagram); }
 .pied__bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 16px 32px; font-size: 14px; line-height: 20px; }
 .pied__bas p { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .pied__bas nav { display: flex; flex-wrap: wrap; column-gap: 24px; order: 1; flex-basis: 100%; }

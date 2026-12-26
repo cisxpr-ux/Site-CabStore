@@ -41,9 +41,11 @@
 
 /* Une réponse : son nom à gauche, son image, sa couleur ou son dessin au bout. Choisie, elle passe à l'encre. */
 .parcours__rangs { display: grid; gap: var(--ecart); }
+.parcours__rangs > .titre-3 { padding-block: 8px; }
+.parcours__rangs > .titre-3:not(:first-child) { padding-top: 24px; }
 .parcours__choix { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
 .parcours__bouton { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 12px 16px; border-radius: var(--rayon); background: var(--carte); text-align: left; transition: background-color .2s, color .2s; }
-.parcours__choix:not(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton[aria-checked=true], :is(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton[aria-checked=true] .parcours__nom { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.parcours__choix:not(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__bouton[aria-checked=true], :is(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__bouton[aria-checked=true] .parcours__nom { color-scheme: dark; background: var(--choix); color: var(--texte); }
 .parcours__nom { display: grid; gap: 4px; min-width: 0; }
 .parcours__nom strong { font: 500 17px/1.2 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
 .parcours__nom > span { line-height: 1.4; }
@@ -53,6 +55,23 @@
 /* Une image et son nom : deux zones, bord à bord. L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, le bandeau seul passe à l'encre : l'image reste entière. */
 :is(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 :is(.parcours__choix--types, .parcours__choix--photos) .parcours__nom { background: var(--touche); transition: background-color .2s, color .2s; }
+/* Quel modèle ? Chacun de dos : son bloc d'appareils photo le fait reconnaître. */
+.parcours__choix--vrais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.parcours__choix--vrais .parcours__bouton { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0; height: 168px; padding: 0; overflow: hidden; text-align: center; }
+.parcours__choix--vrais .parcours__bouton[hidden] { display: none; }
+.parcours__choix--vrais .parcours__appareil { order: -1; min-height: 0; padding: 12px; }
+.parcours__choix--vrais .parcours__nom { align-content: center; height: 48px; padding: 0 8px; background: var(--touche); transition: background-color .2s, color .2s; }
+.parcours__choix--vrais .parcours__nom strong { font-size: 13px; line-height: 16px; }
+/* Une capsule par génération ; celle qu'on touche passe à l'encre. Le même geste choisit un jour de passage. */
+.parcours__generations { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scrollbar-width: none; }
+:is(.parcours__generations, .parcours__creneaux) button { flex: none; height: 40px; padding: 0 14px; border-radius: var(--rayon); font-weight: 500; white-space: nowrap; transition: background-color .2s, color .2s; }
+.parcours__generations button { background: var(--carte); }
+.parcours__creneaux button { background: var(--touche); }
+.parcours__creneaux button::first-letter { text-transform: uppercase; }
+:is(.parcours__generations, .parcours__creneaux) [aria-pressed=true] { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.parcours__passage { display: grid; gap: 12px; padding-bottom: 8px; }
+.parcours__creneaux { display: flex; flex-wrap: wrap; gap: 8px; }
+.parcours__creneaux:empty { display: none; }
 /* Quel appareil ? L'objet au milieu, son nom sur le même axe : comme les rayons de l'accueil. */
 .parcours__choix--types .parcours__bouton { grid-template-rows: minmax(0, 1fr) auto; height: 168px; text-align: center; }
 .parcours__choix--modeles .icone { width: 16px; height: 16px; color: var(--doux); }
@@ -75,20 +94,23 @@
 .parcours__dessin { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--rayon); background: var(--dessin-case); }
 .parcours__dessin .dessin { width: 32px; height: 32px; }
 
-/* La caisse : à l'encre, collée au bas. En haut ce qui est dit, dessous le prix et les gestes. */
-.parcours__caisse { position: sticky; z-index: 16; bottom: 0; color-scheme: dark; background: var(--choix); color: var(--texte); }
-.parcours__caisse > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: min(100% - 2 * var(--marge), var(--large)); margin-inline: auto; padding-top: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-.parcours__caisse > div > :first-child { grid-column: 1 / -1; min-width: 0; }
-.parcours__objet { display: flex; align-items: center; gap: 12px; }
-.parcours__objet .parcours__appareil { display: none; }
-.parcours__objet > span:last-child { display: grid; gap: 4px; line-height: 1.2; }
-.parcours__objet strong { font-size: 28px; line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.parcours__dit { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, auto); overflow-x: auto; scrollbar-width: none; }
-.parcours__dit button { display: grid; align-content: center; gap: 0; min-width: 0; height: 56px; padding: 0 16px 0 0; border-top: 2px solid transparent; text-align: left; line-height: 1.4; }
+/* La caisse : à l'encre, collée au bas. L'appareil et ce qui est dit, puis le prix quand il y en a un, puis les gestes. */
+.parcours__caisse { position: sticky; z-index: 16; bottom: 0; color-scheme: dark; border-bottom: 1px solid var(--trait); background: var(--choix); color: var(--texte); }
+.parcours__caisse > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(100% - 2 * var(--marge), var(--large)); margin-inline: auto; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.parcours__resume { flex: 1 0 100%; min-width: 0; }
+.parcours__portrait { display: none; }
+.parcours__objet:not([hidden]) { display: grid; gap: 4px; line-height: 1.2; }
+.parcours__objet strong { font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.parcours__caisse .gestes { flex: 1; justify-content: flex-end; }
+.parcours__objet[hidden] + .gestes .parcours__continuer { flex: 1; }
+.parcours__dit { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.parcours__dit button { scroll-snap-align: start; display: grid; align-content: center; gap: 0; min-width: 0; height: 60px; padding: 0 16px 0 0; border-top: 2px solid transparent; text-align: left; line-height: 1.4; }
 .parcours__dit button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .parcours__dit button > :last-child { min-height: 21px; }
 .parcours__dit [aria-current] { border-color: var(--texte); }
 .parcours__dit :disabled .doux { color: var(--pale); }
+/* La caisse touche le pied : aucune bande vide entre les deux. */
+:root:has(.parcours:not(.est-debut)) { --avant-pied: 0px; }
 
 /* La fin : le montant en affiche, puis ce qui a été dit, puis comment répondre. */
 .parcours__revenir { justify-self: start; margin: -8px 0 -16px -4px; }
@@ -133,6 +155,11 @@
 	.parcours__choix--types .parcours__appareil { padding-block: 28px; }
 	.parcours__choix--types .parcours__appareil > * { width: 112px; }
 	.parcours__choix--types .parcours__nom { padding: 16px 12px; }
+	.parcours__choix--vrais { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	.parcours__choix--vrais .parcours__bouton { height: 224px; min-height: 0; padding: 0; }
+	.parcours__choix--vrais .parcours__appareil { padding: 20px; }
+	.parcours__choix--vrais .parcours__nom strong { font-size: 15px; line-height: 20px; }
+	.parcours__generations { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
 	.parcours__choix--modeles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.parcours__choix--modeles .parcours__bouton { padding-inline: 24px; }
 	.parcours__choix--photos .parcours__nom { padding: 16px 24px 24px; }
@@ -142,16 +169,16 @@
 	.parcours__dessin .dessin { width: 40px; height: 40px; }
 	.parcours__choix--pannes .parcours__nom strong { font-size: 17px; }
 
-	.parcours__caisse > div { gap: 16px 24px; padding-bottom: 20px; }
-	/* Sans prix à montrer, une seule rangée : les réponses, puis les gestes. */
-	.parcours--trouver .parcours__caisse > div { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 8px; }
-	.parcours--trouver .parcours__caisse > div > :first-child { grid-column: 1; }
-	.parcours--trouver .parcours__objet { display: none; }
-	.parcours__objet { gap: 16px; }
-	.parcours__objet .parcours__appareil { display: block; width: 64px; height: 64px; }
-	.parcours__objet strong { font-size: 48px; line-height: 1; }
+	.parcours__caisse > div { flex-wrap: nowrap; gap: 32px; padding-bottom: 0; }
+	.parcours__resume { flex: 1 1 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; }
+	.parcours__portrait { display: block; width: 56px; }
+	.parcours__portrait:empty { display: none; }
+	.parcours__portrait:empty + div { grid-column: 1 / -1; }
+	.parcours__portrait .parcours__appareil { height: 56px; }
+	.parcours__caisse .gestes { flex: none; }
+	.parcours__objet strong { font-size: 28px; }
 	.parcours__dit { grid-auto-columns: minmax(0, 1fr); }
-	.parcours__dit button { height: 64px; }
+	.parcours__dit button { height: 88px; }
 	.parcours__continuer { min-width: 160px; }
 
 	.parcours__montant { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 48px; }
