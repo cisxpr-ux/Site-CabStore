@@ -41,6 +41,18 @@
 	--kraft-fonce: #b98a52;
 	--barre-fond: #eef9f2;
 	--barre-vive: #7fe3ad;
+	/* Les réseaux, chacun dans sa couleur ; le pouce de l'inscription. */
+	--facebook: #1877f2;
+	--snapchat: #fffc00;
+	--whatsapp: #25d366;
+	--instagram: #e1306c;
+	--pouce: #1877f2;
+	/* Le plan du pied : le sol, le bâti, le parc, l'eau, le bord des rues. */
+	--carte-sol: #f1efe9;
+	--carte-bati: #e2dfd6;
+	--carte-parc: #c4e8b8;
+	--carte-eau: #a5d8f5;
+	--carte-bord: #d9d5ca;
 	/* La boîte du panier (modules/emballage) : violette dehors, crème dedans, et leurs côtés à l'ombre. */
 	--boite-dessus: #7c51d3;
 	--boite-cote: #5631a3;

@@ -2,11 +2,12 @@
 :root { --ligne: 60px; --barre: var(--ligne); }
 .barre { position: sticky; top: 0; z-index: 20; background: var(--carte); }
 .admin-bar .barre { top: var(--wp-admin--admin-bar--height, 0); }
+.barre__debut { display: flex; align-items: center; gap: 24px; }
 .barre__rang { display: flex; align-items: center; justify-content: space-between; height: var(--ligne); }
 /* Le trait de la dernière icône finit pile au bord du cadre : on retire l'air de sa case et celui de son dessin. */
 .barre__actions { display: flex; margin-right: -14.670px; }
 .barre__bouton { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
-.barre__compte, .barre__rang .entrees { display: none; }
+.barre__compte, .barre__services, .barre__boutique, .barre__champ { display: none; }
 .barre__compteur { position: absolute; top: 6px; left: 24px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; text-align: center; }
 .barre__initiale { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--rayon); background: var(--choix); color: var(--sur-action); font: 500 13px/1 var(--courant); }
 /* Ouvert, le menu devient une croix, à la même place. */
@@ -16,22 +17,19 @@
 /* Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
 .logo__signe { width: 20px; height: 20px; border-radius: var(--rayon); background: radial-gradient(circle at 100% 0, transparent 0 6px, var(--action) 6.500px); }
 
-/* Les entrées : un seul bloc, des parts égales, et la plaque d'encre sous celle où l'on est. */
-.entrees { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 44px; padding: 4px; border-radius: var(--rayon); background: var(--touche); }
-.entrees__plaque { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--nombre)); border-radius: var(--rayon); background: var(--choix); transform: translateX(calc(100% * var(--rang))); transition: transform .24s var(--elan); }
-.entrees:not(:has([data-encre])) .entrees__plaque { opacity: 0; }
-.entrees a { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--rayon); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; transition: color .24s; }
-.entrees [data-encre] { color: var(--sur-action); }
-.entrees .icone { width: 16px; height: 16px; transition: rotate .24s var(--elan); }
-.entrees [aria-expanded=true] .icone { rotate: 180deg; }
+/* « Boutique » : à l'encre dans la boutique et quand son menu est ouvert. */
+.barre__boutique { align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--touche); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
+.barre__boutique:is([data-ici], [aria-expanded=true]) { background: var(--choix); color: var(--sur-action); }
+.barre__boutique .icone { width: 16px; height: 16px; transition: rotate .24s var(--elan); }
+.barre__boutique[aria-expanded=true] .icone { rotate: 180deg; }
+/* Le champ de la barre : il ouvre le volet de la recherche. */
+.barre__champ { align-items: center; justify-content: space-between; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--touche); color: var(--doux); font-size: 14px; line-height: 1; white-space: nowrap; }
+.barre__champ .icone { width: 20px; height: 20px; color: var(--texte); }
 
-/* D'une page à l'autre, la plaque continue de glisser : le navigateur garde l'ancienne page le temps du passage et relie les deux barres. Les mots passent devant elle. */
+/* D'une page à l'autre, un court fondu. */
 @media (prefers-reduced-motion: no-preference) {
 	@view-transition { navigation: auto; }
 }
-.barre__rang .entrees__plaque { view-transition-name: plaque; }
-.barre__rang .entrees a { view-transition-name: var(--mot); }
-::view-transition-group(plaque) { animation-duration: .38s; animation-timing-function: var(--elan); }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 
 /* Le volet de la recherche. Un panneau blanc sur toute la largeur, posé à la hauteur de la barre (--haut, entete.js) : le logo reste où il est. */
@@ -55,13 +53,16 @@
 
 @media (min-width: 901px) {
 	:root { --ligne: 72px; }
-	/* Deux côtés égaux : les entrées sont au centre exact de la page. */
-	.barre__rang { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-	.barre__rang .entrees { display: grid; width: 528px; }
+	/* Deux côtés égaux : le champ est au centre exact de la page. */
+	.barre__rang { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px) minmax(0, 1fr); gap: 24px; }
+	
+	.barre__boutique { display: flex; }
+	.barre__champ { display: flex; }
+	.barre__services { display: grid; }
 	.barre__compte { display: block; }
+	.barre__loupe { display: none; }
 	.barre__menu { display: none; }
 	.barre__actions { justify-self: end; margin-right: -15.500px; }
-	.entrees a { font-size: 14px; }
 	.volet { height: min(760px, 100dvh - var(--haut, 0px)); }
 	/* Le haut et le bord droit viennent du bouton (entete.js). */
 	.menu-compte { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 264px; }

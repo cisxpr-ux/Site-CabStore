@@ -104,6 +104,13 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 :is(.est-prix, .prix, [data-prix]:not(.produit, button), .woocommerce-Price-amount) { font-family: var(--chiffres); letter-spacing: 0; }
 /* L'étiquette du prix : la pointe et son œillet à gauche (socle/etiquette.svg), le prix à droite. Tout suit sa hauteur. */
 .prix-etiquette { --h: 28px; --pointe: calc(var(--h) * 15 / 26); display: inline-flex; align-items: center; height: var(--h); padding: 0 calc(var(--h) * .36) 0 calc(var(--h) * .66); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--chiffres); white-space: nowrap; mask: url(etiquette.svg) left / var(--pointe) 100% no-repeat, linear-gradient(black 0 0) right / calc(100% - var(--pointe) + .5px) 100% no-repeat; }
+/* Le prix et le grade, emboîtés : l'étiquette, une vague, la plaque du grade (cab_prix_grade). Aucun arrondi là où ils se touchent. --h : la hauteur des deux. */
+.prix-grade { --h: 32px; display: inline-flex; font-size: 17px; }
+.prix-grade .prix-etiquette { --h: inherit; font-size: inherit; }
+.prix-grade:has(.sceau) .prix-etiquette { padding-right: calc(var(--h) * .56); border-radius: 0; }
+.prix-grade__grade:empty { display: none; }
+.prix-grade__grade { position: relative; width: calc(var(--h) * 1.25); height: var(--h); margin-left: calc(var(--h) * -.25); border-radius: 0 var(--rayon) var(--rayon) 0; overflow: hidden; mask: url(vague-grade.svg) left / 100% 100% no-repeat; }
+.prix-grade__grade .sceau { width: 100%; height: 100%; border-radius: 0; object-fit: cover; scale: 1.18; translate: 8% 0; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }
 .fil .icone { width: 12px; height: 12px; }

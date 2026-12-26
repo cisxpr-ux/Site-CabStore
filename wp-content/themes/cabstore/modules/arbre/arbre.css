@@ -1,0 +1,5 @@
+/* L'île tient dans un carré ; l'image fixe laisse la place à la scène dès qu'elle est prête. */
+.arbre { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.arbre > :is(img, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.arbre:has(canvas) > img { visibility: hidden; }
+@media (max-width: 860px) { .arbre { pointer-events: none; } }

@@ -1,0 +1,7 @@
+/* Six tuiles, trois par rangée : le dessin au milieu, le mot dessous, sur le même axe. */
+.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.services a { display: grid; justify-items: center; align-content: center; gap: 12px; height: 112px; border-radius: var(--rayon); background: var(--fond); font-size: 13px; line-height: 16px; text-align: center; white-space: nowrap; }
+.services svg { width: 44px; height: 44px; }
+.services-panneau { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 408px; margin: 0; padding: 12px; border: 0; border-radius: var(--rayon); background: var(--carte); color: var(--texte); }
+.services-panneau::backdrop { background: rgb(10 10 11 / .25); }
+.services-panneau:popover-open { animation: voile .15s; }

@@ -17,7 +17,6 @@
 		barre.style.setProperty('--haut', `${Math.max(0, barre.getBoundingClientRect().top)}px`);
 		menu.toggleAttribute('data-ouvert', oui);
 		boutons.forEach((b) => b.setAttribute('aria-expanded', oui));
-		CabEntree(oui ? boutons[0] : undefined);
 		/* Les photos arrivent toutes à l'ouverture : ensuite, plus aucune attente. */
 		if (oui) menu.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
 		/* Le clavier entre par le rayon montré, et ressort par le bouton. */
@@ -43,11 +42,24 @@
 		e.preventDefault();
 		montrer(nom);
 	}));
+	/* Une marque, un budget, une famille : le menu montre ses modèles, sans quitter la page. « Tout voir » mène au rayon, déjà filtré. */
+	menu.addEventListener('click', (e) => {
+		const choix = e.target.closest('[data-choix]');
+		if (!choix) return;
+		const rayon = choix.closest('.menu__rayon');
+		const [cle, valeur] = choix.dataset.choix.split('=');
+		const [bas, haut] = (valeur ?? '').split('-').map(Number);
+		const convient = (li) => !cle || (cle === 'budget' ? Number(li.dataset.montant) >= bas && (!haut || Number(li.dataset.montant) <= haut) : li.dataset[cle].split(' ').includes(valeur));
+		rayon.querySelectorAll('[data-choix]').forEach((c) => c.setAttribute('aria-pressed', c === choix));
+		let vus = 0;
+		rayon.querySelectorAll('.menu__modeles > li').forEach((li) => { li.hidden = !convient(li) || ++vus > rayon.dataset.lignes; });
+		rayon.querySelector('.menu__suite').href = choix.dataset.lien;
+	});
 	menu.addEventListener('keydown', (e) => {
 		const ici = noms.indexOf(document.activeElement);
 		if (e.key === 'ArrowLeft' && document.activeElement.closest('.menu__rayon')) montre().focus();
 		if (ici < 0) return;
-		if (e.key === 'ArrowRight') { montrer(noms[ici]); noms[ici].nextElementSibling.querySelector('a').focus(); }
+		if (e.key === 'ArrowRight') { montrer(noms[ici]); noms[ici].nextElementSibling.querySelector('button, a').focus(); }
 		const suivant = noms[ici + ({ ArrowDown: 1, ArrowUp: -1 }[e.key] ?? NaN)];
 		if (!suivant) return;
 		e.preventDefault();

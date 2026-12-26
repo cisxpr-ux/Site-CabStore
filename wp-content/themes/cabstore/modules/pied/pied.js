@@ -7,12 +7,14 @@ document.querySelector('[data-lettre]')?.addEventListener('submit', async (e) =>
 	const saisie = new FormData(form);
 	saisie.append('type', 'lettre');
 	bouton.disabled = true;
+	form.classList.remove('est-notee');
 	try {
 		const retour = await fetch(form.dataset.lettre, { method: 'POST', body: saisie });
 		const corps = await retour.json();
 		if (!retour.ok) throw new Error(corps.message);
 		reponse.textContent = corps.message || 'C\'est noté, à bientôt.';
 		form.reset();
+		form.classList.add('est-notee');
 	} catch (panne) {
 		reponse.textContent = panne.message || 'L\'inscription n\'est pas partie. Réessayez.';
 	}

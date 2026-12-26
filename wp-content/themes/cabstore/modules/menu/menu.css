@@ -23,13 +23,12 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 .menu__photo strong { position: absolute; top: 12px; left: 12px; font: 500 17px/20px var(--titre); letter-spacing: -.02em; white-space: nowrap; }
 .menu__photo > span { display: none; }
 .menu__services { padding-block: 16px 24px; }
-.menu__services a { display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
-.menu__compte a { border-bottom: 0; }
+.menu__services a { display: flex; align-items: center; justify-content: space-between; height: 56px; white-space: nowrap; }
 .menu__services .icone { width: 16px; height: 16px; margin-right: -5.500px; color: var(--doux); }
 
 @media (min-width: 901px) {
 	.menu { height: auto; max-height: calc(100dvh - var(--haut, 0px) - var(--ligne)); }
-	.menu__entrees, .menu__compte, .menu__services .icone { display: none; }
+	.menu__entrees, .menu__services { display: none; }
 	/* Un titre, puis huit lignes de 52 px, toujours : changer de rayon ne fait rien bouger. --haut-titre : la place des titres, la même dans chaque colonne. */
 	.menu { --haut-titre: 48px; --pas: 52px; }
 	.menu__titre--rayons { position: absolute; z-index: 1; top: 16px; left: 50%; translate: -50%; padding-block: 0; line-height: 40px; pointer-events: none; }
@@ -45,10 +44,13 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 	.menu__colonne { display: block; min-width: 0; overflow: hidden; }
 	.menu__colonne > .menu__titre, .menu__colonne > .volet__titre { height: var(--haut-titre); padding: 0; color: var(--texte); font: 500 17px/40px var(--titre); letter-spacing: -.01em; }
 	.menu__sous { height: 32px; font: 400 13px/32px var(--courant); letter-spacing: 0; }
-	.menu__ligne { display: flex; align-items: center; justify-content: space-between; height: 44px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
-	.menu__ligne .icone { width: 16px; height: 16px; margin-right: -5.500px; color: var(--doux); }
-	.menu__ligne:has(+ :not(.menu__ligne)), .menu__ligne:last-child { border-bottom: 0; }
-	.menu__ligne + .menu__sous { margin-top: 12px; }
+	/* Une ligne de choix : le mot reste au bord de son titre, la plaque dépasse de 12 px de chaque côté. */
+	.menu__colonne:has(> .menu__ligne) { padding-inline: 12px; margin-inline: -12px; }
+	.menu__ligne { display: flex; align-items: center; justify-content: space-between; width: calc(100% + 24px); height: 40px; margin-inline: -12px; padding-inline: 12px; border-radius: var(--rayon); text-align: left; white-space: nowrap; }
+	.menu__ligne .icone { width: 16px; height: 16px; color: var(--doux); }
+	.menu__ligne[aria-pressed=true] { color-scheme: dark; background: var(--choix); color: var(--texte); }
+	.menu__ligne + .menu__sous { margin-top: 8px; }
+	.menu__suite { height: 52px; border-bottom: 0; font-weight: 500; }
 	.menu__colonne .rang { height: 60px; }
 	.menu__photo, .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: auto; }
 	.menu__photo i { padding: 24% 16% 8%; }
@@ -56,8 +58,4 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 	.menu__photo > span { position: absolute; top: 24px; right: 24px; color-scheme: light; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 12px; border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 13px; font-weight: 500; line-height: 1; }
 	.menu__photo > span .icone { width: 16px; height: 16px; }
 	@media (max-width: 1100px) { .menu__rayon { grid-template-columns: 180px minmax(0, 1fr); } .menu__photo { display: none; } }
-	/* Sur un petit portable, les services restent en vue. */
-	.menu__services { position: sticky; bottom: 0; padding-block: 8px; background: var(--fond); }
-	.menu__services > .cadre { display: flex; gap: 32px; }
-	.menu__services a { height: 44px; border: 0; }
 }
