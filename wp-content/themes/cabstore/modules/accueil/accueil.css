@@ -5,8 +5,6 @@
 .heros h1 { font-size: 34px; line-height: 1.08; letter-spacing: -.03em; }
 .heros h1 span { display: block; white-space: nowrap; }
 .heros p { max-width: 330px; margin: 12px 0 22px; }
-.heros__boutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
-.heros__boutons .bouton { padding: 0 12px; }
 .section--haut { margin-top: 44px; }
 .section__lien { margin-top: 14px; }
 
@@ -53,8 +51,7 @@
 	.heros__rang { justify-content: center; padding-bottom: 0; }
 	.heros h1 { font-size: 60px; }
 	.heros p { max-width: 380px; margin: 18px 0 30px; font-size: 17px; }
-	.heros__boutons { grid-template-columns: max-content max-content; }
-	.heros__boutons .bouton { padding: 0 26px; }
+	.heros__boutons { width: 360px; }
 	.six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 14px; margin: 0; padding: 0; }
 	.six--deux { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 	.six .produit { width: auto; }

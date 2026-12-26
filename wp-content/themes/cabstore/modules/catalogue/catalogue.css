@@ -8,6 +8,7 @@
 .case-filtre.est-pris { background: var(--action); color: var(--sur-action); }
 .case-filtre.est-pris .doux { color: inherit; opacity: .65; }
 .case-filtre:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+.case-filtre:last-child:nth-child(3n+2) { grid-column: span 2; }
 .tout-effacer { margin: -12px 0 8px; font-size: 14px; }
 /* Une ligne de choix, assemblée aux autres. */
 .option { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 16px; background: var(--pose); text-align: left; }
@@ -22,8 +23,6 @@
 .option .option__teinte { background: var(--teinte-point); outline: 1px solid color-mix(in srgb, var(--texte) 22%, transparent); outline-offset: -1px; }
 .option[aria-pressed=true] .option__teinte { outline: 2px solid var(--action); outline-offset: 2px; }
 .option .option__teinte .icone { color: white; filter: drop-shadow(0 0 1px black); }
-.filtres__pied { grid-auto-flow: column; grid-auto-columns: auto; grid-template-columns: auto; gap: var(--ecart); }
-.filtres__pied:has(> :nth-child(2)) { grid-template-columns: auto 1fr; }
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 40px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 50%; background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }
@@ -31,6 +30,6 @@
 	.catalogue { padding-top: 44px; }
 	.catalogue .catalogue__rayons { justify-content: flex-start; margin-top: 28px; }
 	.barre-filtres { grid-template-columns: repeat(var(--cases), minmax(0, 1fr)); margin: 36px 0 24px; }
-	.case-filtre:last-child:nth-child(3n+1) { grid-column: auto; }
+	.case-filtre.case-filtre:last-child { grid-column: auto; }
 	.case-filtre { height: 66px; padding: 0 18px; }
 }

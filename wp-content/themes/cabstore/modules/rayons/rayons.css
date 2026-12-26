@@ -10,11 +10,6 @@
 .tiroir .vues:has(> :nth-child(2):last-child, > :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tiroir .vues:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .vue__case { aspect-ratio: 1.250; padding: 9%; }
 .apercu__titre { margin: 22px 0 8px; color: var(--doux); font-size: 13px; }
-.une img { width: 100%; height: 100%; object-fit: contain; }
-.apercu__tout { margin-top: 18px; }
-.une { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--trait); }
-.apercu__titre + .une { border-top: 0; }
-.une i { width: 48px; height: 48px; padding: 5px; border-radius: var(--rayon-petit); background: var(--visuel); }
 
 @media (min-width: 861px) {
 	.vues { display: flex; justify-content: space-between; gap: 16px; }

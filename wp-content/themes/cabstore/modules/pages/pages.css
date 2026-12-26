@@ -24,7 +24,7 @@
 .niveaux__photo { display: block; margin-bottom: 12px; border-radius: var(--rayon); overflow: hidden; }
 .niveaux__photo img { width: 100%; height: auto; }
 .niveaux h3 + p { margin-top: 2px; }
-.bloc__liens { display: grid; gap: var(--ecart); }
+.bloc__liens:not(.bicapsule) { display: grid; gap: var(--ecart); }
 @media (min-width: 861px) {
 	.bloc > .cadre { grid-template-columns: 1fr 2fr; gap: 16px 40px; }
 	.bloc--hero { padding-top: 44px; }
@@ -40,5 +40,6 @@
 	.lignes--liens a { grid-template-columns: 180px 1fr 16px; }
 	.bloc--etats > .cadre { grid-template-columns: 1fr; gap: 28px; }
 	.niveaux { grid-template-columns: repeat(4, 1fr); gap: 16px; }
-	.bloc__liens { display: flex; }
+	.bloc__liens:not(.bicapsule) { display: flex; }
+	.bloc__liens.bicapsule { width: 420px; }
 }

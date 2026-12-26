@@ -1,27 +1,26 @@
 .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 16px; }
 .produit__lien { display: grid; gap: 2px; }
-.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: .94; margin-bottom: 12px; padding: 21% 11% 9%; border-radius: var(--rayon-grand); background: var(--visuel); overflow: hidden; }
+.produit__visuel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: .94; margin-bottom: 12px; padding: 12%; border-radius: var(--rayon-grand); background: var(--visuel); overflow: hidden; }
 .produit__visuel :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-.produit__etat { position: absolute; top: 12px; left: 12px; }
 .produit__prix { display: flex; align-items: baseline; gap: 6px; font-size: 14px; white-space: nowrap; }
 .produit__couleurs { display: flex; align-items: center; gap: 5px; min-height: 22px; }
 .produit__couleurs i { width: 11px; height: 11px; border-radius: 50%; background: var(--teinte-point); outline: 1px solid color-mix(in srgb, var(--texte) 22%, transparent); outline-offset: -1px; }
 @media (max-width: 960px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 10px; } .produit__visuel { padding-top: 25%; border-radius: 20px; } .produit__etat { top: 10px; left: 10px; } }
-
-/* Le sélecteur de prix : le diagramme posé sur la piste, les deux poignées, les deux montants. */
-.prix { min-width: 0; --hors: color-mix(in srgb, var(--texte) 18%, transparent); --poignee: 26px; }
-.prix__barres { display: flex; align-items: flex-end; gap: 3px; height: 76px; margin-inline: calc(var(--poignee) / 2); }
-.prix__barres i { flex: 1; min-width: 0; border-radius: 3px 3px 0 0; background: var(--texte); transition: background-color .2s; }
+@media (max-width: 640px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 10px; } .produit__visuel { border-radius: 20px; } 
+/* Le sélecteur de prix : le diagramme, la piste dessous avec ses deux hexagones, les deux montants. */
+.prix { min-width: 0; --hors: color-mix(in srgb, var(--texte) 18%, transparent); --poignee: 21px; --hexagone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.82 1.4 18.36 21.2'%3E%3Cpath d='M9.23 3.00Q12.00 1.40 14.77 3.00L18.41 5.10Q21.18 6.70 21.18 9.90L21.18 14.10Q21.18 17.30 18.41 18.90L14.77 21.00Q12.00 22.60 9.23 21.00L5.59 18.90Q2.82 17.30 2.82 14.10L2.82 9.90Q2.82 6.70 5.59 5.10Z'/%3E%3C/svg%3E"); }
+.prix__barres { display: flex; align-items: flex-end; gap: 3px; height: 76px; padding-inline: 2px; }
+.prix__barres i { flex: 1; min-width: 0; border-radius: 3px; background: var(--texte); transition: background-color .2s; }
 .prix__barres .est-hors { background: var(--hors); }
-.prix__piste { position: relative; height: var(--poignee); margin-top: calc(var(--poignee) / -2 + 1px); }
-.prix__piste::before { content: ""; position: absolute; inset: calc(50% - 1px) calc(var(--poignee) / 2); height: 2px; background: linear-gradient(90deg, var(--hors) calc(var(--bas) * 100%), var(--texte) 0 calc(var(--haut) * 100%), var(--hors) 0); }
+.prix__piste { position: relative; height: 24px; margin-top: 4px; }
+/* La piste va d'un bord à l'autre, et chaque hexagone s'arrête pile au bout. */
+.prix__piste::before { content: ""; position: absolute; inset: calc(50% - 1px) 0; height: 2px; border-radius: 1px; --debut: calc(var(--bas) * (100% - var(--poignee)) + var(--poignee) / 2); --fin: calc(var(--haut) * (100% - var(--poignee)) + var(--poignee) / 2); background: linear-gradient(90deg, var(--hors) var(--debut), var(--texte) 0 var(--fin), var(--hors) 0); }
 .prix__piste input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; }
-.prix__piste input::-webkit-slider-thumb { appearance: none; width: var(--poignee); height: var(--poignee); border: 7px solid var(--action); border-radius: 50%; background: var(--sur-action); pointer-events: auto; touch-action: none; }
-.prix__piste input::-moz-range-thumb { box-sizing: border-box; width: var(--poignee); height: var(--poignee); border: 7px solid var(--action); border-radius: 50%; background: var(--sur-action); pointer-events: auto; touch-action: none; }
+.prix__piste input::-webkit-slider-thumb { appearance: none; width: var(--poignee); height: 24px; border: 0; background: var(--action); mask: var(--hexagone) center / contain no-repeat; pointer-events: auto; touch-action: none; transition: scale .2s var(--elan); }
+.prix__piste input::-moz-range-thumb { width: var(--poignee); height: 24px; border: 0; border-radius: 0; background: var(--action); mask: var(--hexagone) center / contain no-repeat; pointer-events: auto; touch-action: none; transition: scale .2s var(--elan); }
 .prix__piste input:focus-visible { outline: 0; }
-.prix__piste input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--texte); outline-offset: 2px; }
-.prix__piste input:focus-visible::-moz-range-thumb { outline: 2px solid var(--texte); outline-offset: 2px; }
+.prix__piste input:is(:active, :focus-visible)::-webkit-slider-thumb { scale: 1.2; }
+.prix__piste input:is(:active, :focus-visible)::-moz-range-thumb { scale: 1.2; }
 .prix__montants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); margin-top: 16px; }
 .prix__montants label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 13px; }
 .prix__montant { display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: var(--rayon-petit); background: color-mix(in srgb, var(--texte) 8%, transparent); font-size: 16px; }

@@ -1,27 +1,45 @@
-.menu { position: relative; }
-.menu[open] { position: fixed; display: block; }
-.menu__bas-etage, .menu__etage { display: flex; flex-direction: column; height: 100%; }
-.menu__etage { position: absolute; inset: 0; background: var(--flottant); visibility: hidden; transform: translateX(100%); transition: transform .4s var(--elan), visibility .4s; }
-.menu__bas-etage { transition: transform .4s var(--elan); }
-.menu.est-monte .menu__bas-etage { transform: translateX(-24%); }
-.menu.est-monte .est-la { visibility: visible; transform: none; }
-.menu__etage .tiroir__tete { padding-left: 8px; }
-.menu__rayon { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 46px; border-top: 1px solid var(--trait); text-align: left; }
-.menu__rayon:first-child { border-top: 0; }
-.menu__rayon i { width: 34px; height: 34px; }
-.menu__rayon img { width: 100%; height: 100%; object-fit: contain; }
-.menu__pied { flex: none; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 16px; padding: 10px 20px 14px; border-top: 1px solid var(--trait); color: var(--doux); font-size: 13px; }
-.menu__pied a { padding: 7px 0; white-space: nowrap; }
+.barre__rayons { display: none; }
+.menu[open] { display: flex; flex-direction: column; }
+.menu__corps { flex: 1; display: grid; grid-template-columns: 82px minmax(0, 1fr); min-height: 0; }
+/* L'index : l'image et le nom. Le rayon lu est posé sur sa carte, qui touche ce qui défile. */
+.menu__index { padding: 0 0 20px 8px; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.menu__index button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 100%; height: 76px; border-radius: var(--rayon) 0 0 var(--rayon); color: var(--doux); font-size: 11px; line-height: 1.2; transition: background-color .2s, color .2s; }
+.menu__index [aria-current] { background: var(--creux); color: var(--texte); }
+.menu__index i { display: grid; place-items: center; width: 40px; height: 40px; }
+.menu__index img { width: 100%; height: 100%; object-fit: contain; }
+.menu__tout { position: relative; margin-right: 8px; margin-bottom: 8px; padding: 0 12px 24px; border-radius: 0 0 18px 18px; border-top-right-radius: 18px; background: var(--creux); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.menu__tout section { padding-top: 12px; }
+.menu__tout section + section { padding-top: 26px; }
+.menu__nom { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; padding-inline: 4px; }
+.menu__nom h2 { font-size: 17px; }
+.menu .vues { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px var(--ecart); }
+.menu .vue__case { aspect-ratio: 1.250; padding: 9%; }
+.menu .unes { grid-template-columns: 1fr; border-radius: var(--rayon); }
+.menu .vues + .unes { margin-top: 14px; }
+.une { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 12px 8px 8px; background: var(--pose); line-height: 1.4; }
+.une i { height: 48px; padding: 4px; }
+.une img, .une svg { width: 100%; height: 100%; object-fit: contain; }
+.une span { display: grid; min-width: 0; }
+.menu .scene { height: 108px; padding: 11px 12px; }
+.menu__pages { display: grid; grid-template-columns: 1fr 1fr; margin-top: 26px; padding: 0 4px; font-size: 13px; }
+.menu__pages a { padding: 8px 0; }
 
 @media (min-width: 861px) {
-	.menu { max-width: 800px; }
-	.menu__bas-etage { width: 400px; border-right: 1px solid var(--trait); }
-	.menu.est-monte .menu__bas-etage { transform: none; }
-	.menu__bas-etage .croix, .menu__retour { display: none; }
-	.menu__etage { inset: 0 0 0 400px; transform: none; transition: none; }
-	.menu__etage .tiroir__tete { padding-left: 20px; }
-	.menu__etage.est-la { visibility: visible; }
-	.est-la .tiroir__corps { animation: etage .4s var(--elan); }
-	.menu__rayon { color: var(--doux); transition: color .2s; }
-	.menu__rayon[aria-expanded=true] { color: var(--texte); }
+	.barre__rayons { display: flex; justify-content: center; height: 100%; font-size: 14px; }
+	.barre__rayons a { display: grid; place-items: center; padding: 0 13px; }
+	.menu { max-width: 760px; }
+	.menu__corps { grid-template-columns: 212px minmax(0, 1fr); }
+	.menu__index { padding-left: 12px; }
+	.menu__index button { grid-template-columns: 34px 1fr; justify-items: start; align-items: center; gap: 12px; height: 54px; padding: 0 12px; font-size: 14px; text-align: left; }
+	.menu__index i { width: 34px; height: 34px; }
+	.menu__tout { padding: 0 20px 32px; }
+	.menu__tout section { padding-top: 20px; }
+	.menu__tout section + section { padding-top: 36px; }
+	.menu .scenes { grid-template-columns: repeat(2, 1fr); }
+	.menu .scene { height: 132px; }
+	.menu .vues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+	.menu .vue { max-width: none; font-size: 13px; }
+	.menu .vue__case { aspect-ratio: 1; }
+	.menu .unes { grid-template-columns: 1fr 1fr; }
+	.menu__pages { grid-template-columns: repeat(3, 1fr); }
 }
