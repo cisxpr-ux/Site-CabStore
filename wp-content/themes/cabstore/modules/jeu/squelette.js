@@ -3,6 +3,7 @@
  *   new CabJeuPantin(fiche, image)   fiche : { pieces, buste, tete, bras-…, jambe-…, ordre, allure }
  *   .aller(pose, duree)   passe en douceur à « attente », « course », « saut », « chute », « choc », « calin », « pendu »
  *   .avancer(dt, { dx, vy })   le temps passe ; dx : le chemin fait, qui règle la foulée ; vy : la vitesse verticale, qui balance la tête et les oreilles
+ *   .elan   la hauteur de ses bonds, de 0 à 1 : celui qu'on joue reste près du sol, là où l'on se cogne vraiment
  *   .taper(force)   s'écrase (positif) ou s'étire (négatif), puis revient : réception, impulsion
  *   .dessiner(g, x, y, taille, tourne, seulement)   pieds posés en (x, y) ; taille : l’échelle des pièces ; seulement(nom) : ne garder que certaines pièces
  *
@@ -67,7 +68,7 @@
 
 	window.CabJeuPantin = class {
 		constructor(fiche, image) {
-			Object.assign(this, { fiche, image, temps: Math.random() * 9, phase: 0, pose: 'attente', visage: 'tete', ecrase: 0, ecraseV: 0, retard: 0, retardV: 0, melange: 1, duree: .1 });
+			Object.assign(this, { fiche, image, temps: Math.random() * 9, phase: 0, pose: 'attente', visage: 'tete', elan: 1, ecrase: 0, ecraseV: 0, retard: 0, retardV: 0, melange: 1, duree: .1 });
 			this.tranches = Object.fromEntries(['bras-avant', 'bras-arriere', 'jambe-avant', 'jambe-arriere'].map((n) => [n, trancher(fiche[n], fiche.pieces[n][3])]));
 			this.depart = null; this.vue = this.lire();
 		}
@@ -110,7 +111,7 @@
 			};
 			/* Le pied le plus bas touche le sol ; pendu, c'est le bassin qui tient. */
 			const sol = this.pose === 'pendu' ? 0 : Math.max(sur['jambe-avant'].bas, sur['jambe-arriere'].bas), e = Math.max(-.3, Math.min(.34, this.ecrase));
-			g.save(); g.translate(x, y); g.rotate(tourne); g.scale(taille * (1 + e * .55), taille * (1 - e)); g.translate(0, -sol - haut);
+			g.save(); g.translate(x, y); g.rotate(tourne); g.scale(taille * (1 + e * .55), taille * (1 - e)); g.translate(0, -sol - haut * this.elan);
 			const cou = place('cou'), T = f.tete, penche = tete * RAD + this.retard * RAD * .5;
 			const piece = (nom, [px, py], a, pivot) => { const [sx, sy, l, h] = f.pieces[nom]; g.save(); g.translate(px, py); g.rotate(a); g.drawImage(this.image, sx, sy, l, h, -pivot[0], -pivot[1], l, h); g.restore(); };
 			for (const nom of f.ordre) {

@@ -17,8 +17,9 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		await apporter();
 		await Promise.all([document.fonts.load('50px "Permanent Marker"')]);
 		const ton = (n) => { const e = document.createElement('i'); e.style.color = `var(${n})`; etagere.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
-		const [chene, tasseaux] = await Promise.all(JSON.parse(etagere.dataset.bois).map(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }));
-		const scene = await CabMeuble(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, tasseaux, fond: ton('--fond'), encre: ton('--texte') });
+		const ouvrir = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }, logos = JSON.parse(etagere.dataset.marques);
+		const [chene, tasseaux, ...signes] = await Promise.all([...JSON.parse(etagere.dataset.bois), ...Object.values(logos)].map(ouvrir)), marques = Object.fromEntries(Object.keys(logos).map((nom, n) => [nom, signes[n]]));
+		const scene = await CabMeuble(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, tasseaux, marques, fond: ton('--fond'), encre: ton('--texte') });
 		if (!scene) return;
 		liens.forEach((a, i) => etiqueter(scene, i));
 		boite.prepend(scene.toile);

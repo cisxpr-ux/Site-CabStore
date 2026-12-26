@@ -40,6 +40,8 @@
 .cahier__vol { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cahier__avion { position: absolute; top: 0; left: 0; aspect-ratio: 1; touch-action: none; pointer-events: auto; }
 .cahier__gomme { position: absolute; top: 78%; left: 52%; width: 66px; aspect-ratio: 190 / 118; rotate: -8deg; touch-action: none; pointer-events: auto; }
+/* Le bureau : chaque morceau à sa place dans la photo (outils/cahier/bureau.py donne les cotes). Vu du dessus, le capot se lève vers nous autour de son bord gauche ; son envers est l'écran. */
+.bureau { display: none; }
 /* Une capsule par usage (Clément, 16 h 48 : « faut une identité ») : une pellicule, une façade de console aux coins en pixels, une page arrachée d'un cahier, une étiquette
    de tissu crantée. La découpe fait la forme, la photo (--matiere) fait la matière. */
 .usage { position: absolute; z-index: 2; bottom: 8px; left: 8px; display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; background: var(--matiere, linear-gradient(var(--choix) 0 0)) 0 50% / cover; font: 500 17px/1 var(--titre); letter-spacing: -.02em; white-space: nowrap; }
@@ -62,6 +64,21 @@
 	.cahier__coin { top: 70.8%; left: 38.28%; width: 8.85%; height: 13.28%; }
 	.cahier__table { top: 2.54%; left: 0; width: 48.89%; height: 85.94%; }
 	.cahier__gomme { top: 84.5%; left: 33%; }
+	.bureau { display: block; position: absolute; inset: 0; perspective: calc(var(--l) * 1.900); perspective-origin: 48% 50%; }
+	.bureau span { position: absolute; display: block; }
+	.bureau img { width: 100%; height: 100%; }
+	.bureau :is(.bureau__porte, .bureau__ombre, .bureau__ouvre) { visibility: hidden; }
+	.bureau__porte { inset: 0; }
+	.bureau :is(.bureau__socle, .bureau__capot) { top: 32.86%; left: 61.47%; width: 28.45%; height: 58.6%; }
+	.bureau__capot { transform-origin: 0 50%; transform-style: preserve-3d; }
+	.bureau__capot > * { backface-visibility: hidden; }
+	/* L'envers : la dalle noire, ses coins, et l'image qui y tient. */
+	.bureau__capot > span { inset: 0; padding: 2% 3%; border-radius: 12px; background: #0b0b0d; transform: rotateY(180deg); }
+	.bureau__ecran { display: block; width: 100%; height: 100%; border-radius: 7px; }
+	.bureau__tasse { top: 10.09%; left: 66.9%; width: 13.36%; height: 18.76%; }
+	.bureau__ombre { top: 11%; left: 65.17%; width: 15.52%; height: 22.12%; }
+	.bureau__main { top: -4.66%; left: 76.03%; width: 38.79%; height: 27.68%; }
+	.bureau__ouvre { top: 49.29%; left: 78.19%; width: 36.64%; height: 23.67%; }
 	.terminal { top: auto; bottom: 8px; font-size: 13px; }
 	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
 	.quotidien__bande > * { width: calc((100% - 48px) / 4); }

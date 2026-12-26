@@ -7,8 +7,9 @@
 window.CabJeuDecor = class {
 	constructor(images, objets) {
 		Object.assign(this, { images, objets: objets.pieces, motifs: {} });
-		/* Les plans lointains prennent la couleur du mur, une fois pour toutes : l'air qui les sépare. */
+		/* Plus un plan est loin, plus il prend la couleur du mur, une fois pour toutes : la course se lit devant : l'air qui les sépare. */
 		this.loin = Object.fromEntries(['palmier-court', 'palmier-long'].map((n) => [n, this.teinter(images[n], .58)]));
+		this.pres = Object.fromEntries(['palmier-court', 'palmier-long'].map((n) => [n, this.teinter(images[n], .24)]));
 		this.sable = this.teinter(images.beton, .72);
 	}
 	teinter(im, force) {
@@ -22,11 +23,12 @@ window.CabJeuDecor = class {
 	rang(g, vue, x, { pas, decale = 0, dessin }) {
 		for (let i = Math.floor((x - 260 - decale) / pas); i * pas + decale < x + vue.l + 260; i += 1) dessin(i, i * pas + decale - x);
 	}
+	/* Elle déborde de l'écran : la secousse d'un choc ne montre jamais son bord. */
 	vague(g, vue, x, haut, onde, motif, echelle = 1) {
-		g.save(); g.beginPath(); g.moveTo(0, vue.h);
-		for (let i = 0; i <= vue.l + 10; i += 10) g.lineTo(i, haut - onde(i + x));
-		g.lineTo(vue.l + 10, vue.h); g.closePath(); g.clip();
-		const k = (x / echelle) % motif.taille; g.scale(echelle, echelle); g.translate(-k, 0); g.fillStyle = motif.trame; g.fillRect(k, 0, vue.l / echelle + 2, vue.h / echelle + 2); g.restore();
+		g.save(); g.beginPath(); g.moveTo(-20, vue.h + 20);
+		for (let i = -20; i <= vue.l + 20; i += 10) g.lineTo(i, haut - onde(i + x));
+		g.lineTo(vue.l + 20, vue.h + 20); g.closePath(); g.clip();
+		const k = (x / echelle) % motif.taille; g.scale(echelle, echelle); g.translate(-k, 0); g.fillStyle = motif.trame; g.fillRect(k - 40, 0, vue.l / echelle + 80, vue.h / echelle + 40); g.restore();
 	}
 	/* pose : à l'accueil, un seul palmier, entre deux WoKps, et l'étoile à sa place : { palmier, etoile } en unités ; sinon tout défile. */
 	fond(g, vue, x, pose = null) {
@@ -40,7 +42,7 @@ window.CabJeuDecor = class {
 		}
 		this.vague(g, vue, x * .3, vue.sol - 46, (a) => Math.sin(a / 160) * 13, { trame: this.motif(g, 'sable', this.sable), taille: 640 }, .8);
 		if (pose?.palmier) palmier(pose.palmier, vue.sol + 14, 'palmier-long', 380);
-		if (!pose) this.rang(g, vue, x * .55, { pas: 1180, decale: -40, dessin: (i, px) => palmier(px, vue.sol + 14, i % 2 ? 'palmier-long' : 'palmier-court', i % 2 ? 400 : 300) });
+		if (!pose) this.rang(g, vue, x * .55, { pas: 1180, decale: -40, dessin: (i, px) => palmier(px, vue.sol + 14, i % 2 ? 'palmier-long' : 'palmier-court', i % 2 ? 400 : 300, this.pres[i % 2 ? 'palmier-long' : 'palmier-court']) });
 	}
 	avant(g, vue, x) { this.vague(g, vue, x, vue.sol, (a) => this.sol(a), { trame: this.motif(g, 'beton', this.images.beton), taille: 640 }, 1); }
 	piece(g, nom, x, y, l, h, angle = 0) {

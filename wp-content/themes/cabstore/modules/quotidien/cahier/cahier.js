@@ -5,7 +5,7 @@
  */
 window.CabScenes = window.CabScenes || {};
 CabScenes.cahier = async (zone) => {
-	const vue = zone.querySelector('canvas'), gomme = zone.querySelector('.cahier__gomme'), cahier = zone.querySelector('.cahier'), coin = zone.querySelector('.cahier__coin'), prise3d = zone.querySelector('.cahier__avion'), etroit = matchMedia('(max-width: 860px)'), calme = matchMedia('(prefers-reduced-motion: reduce)'), p = vue.getContext('2d');
+	const vue = zone.querySelector('.cahier__feuille'), gomme = zone.querySelector('.cahier__gomme'), cahier = zone.querySelector('.cahier'), coin = zone.querySelector('.cahier__coin'), prise3d = zone.querySelector('.cahier__avion'), etroit = matchMedia('(max-width: 860px)'), calme = matchMedia('(prefers-reduced-motion: reduce)'), p = vue.getContext('2d');
 	/* encre : ce qui est sec, et que la gomme enlève ; par-dessus, à chaque image, ce qui est en train de s'écrire. */
 	const encre = document.createElement('canvas'), e = encre.getContext('2d');
 	let L = 0, H = 0, U = 1, fin = 1, cases = [1, 1], angle = 0, vit = false, image = 0, trait = null, montre = 0, avion = null;
@@ -207,7 +207,9 @@ CabScenes.cahier = async (zone) => {
 	const lancer = (force) => { const v = zone.offsetWidth * (.3 + 1.5 * force); avion.lancer(v * .92, -v * .38); };
 	prise3d.addEventListener('click', (ev) => { if (!ev.detail) { clavier = true; lancer(.85); } });
 
+	/* Le bureau autour de la feuille s'anime d'abord ; la main qui dessine vient après. */
+	const bureau = etroit.matches || calme.matches ? null : CabBureau(zone.querySelector('.bureau'));
 	mesurer();
 	new ResizeObserver(mesurer).observe(vue);
-	return (oui) => { vit = oui; if (oui) { mesurer(); appeler(); reveiller(); setTimeout(() => { if (vit) montrer(); }, 600); } };
+	return (oui) => { vit = oui; bureau?.vivre(oui); if (oui) { mesurer(); appeler(); reveiller(); setTimeout(async () => { await bureau?.jouer(); if (vit) montrer(); }, bureau ? 0 : 600); } };
 };

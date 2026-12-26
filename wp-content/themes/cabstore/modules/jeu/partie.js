@@ -4,7 +4,7 @@
  * Trois moments : « accueil », les WoKps vivent et leur fiche s'ouvre ; « course » ; « pris », où le même geste relance. Une unité du jeu = 1/140 de la hauteur de Rush.
  */
 window.CabJeuPartie = (fenetre, { wokps, textes: t, adresse }, images, fiches) => {
-	const TAILLE = .265, Course = window.CabJeuCourse, PAS = Course.dt, ECARTS = [34, 104, 158, 214];
+	const TAILLE = .265, poursuivant = (cle) => (cle === 'mvleon' ? 'rush' : 'mvleon'), Course = window.CabJeuCourse, PAS = Course.dt, ECARTS = [34, 104, 158, 214];
 	const calme = matchMedia('(prefers-reduced-motion: reduce)'), $ = (nom) => fenetre.querySelector(`[data-jeu-${nom}]`);
 	const toile = $('toile'), g = toile.getContext('2d'), decor = new window.CabJeuDecor(images, fiches.objets), son = new window.CabJeuSon(window.CabJeuNiveau.temps);
 	const vue = { l: 900, h: 560, sol: 430, k: 1, debout: false };
@@ -58,8 +58,8 @@ window.CabJeuPartie = (fenetre, { wokps, textes: t, adresse }, images, fiches) =
 	function accueillir() { aller('accueil'); son.musique(false); $('record').textContent = record ? t.record.replace('%s', nombre(record)) : ''; mesurer(); }
 
 	function partir(cle = qui) {
-		qui = cle; course = new Course(1 + Math.floor(Math.random() * 1e6)); heros = pantin(qui); chasseur = pantin(qui === 'mvleon' ? 'rush' : 'mvleon');
-		heros.pose = chasseur.pose = 'course'; heros.vue = heros.lire(); chasseur.vue = chasseur.lire(); chasseur.visage = 'tete-choc';
+		qui = cle; course = new Course(1 + Math.floor(Math.random() * 1e6)); heros = pantin(qui); chasseur = pantin(poursuivant(qui));
+		heros.pose = chasseur.pose = 'course'; heros.vue = heros.lire(); chasseur.vue = chasseur.lire(); chasseur.visage = qui === 'mvleon' ? 'tete' : 'tete-choc'; heros.elan = .25;
 		trace = []; ecart = vue.x + 120; reste = 0; eclats = []; fini = 0; secousse = 0; montre = '';
 		aller('course'); $('suite').textContent = t.aide; son.musique(true); $('boutons').textContent = 0; toile.focus({ preventScroll: true });
 	}
@@ -112,13 +112,13 @@ window.CabJeuPartie = (fenetre, { wokps, textes: t, adresse }, images, fiches) =
 			ecart += (ECARTS[course.recul] - ecart) * Math.min(1, dt * (course.recul < 3 ? 3.4 : 1.4));
 			const cx = course.x - ecart, haut = hauteur(cx), base = haut;
 			chasseur.haut = (chasseur.haut ?? 0) + (base - (chasseur.haut ?? 0)) * Math.min(1, dt * 18);
-			chasseur.aller(chasseur.haut > 12 && fiches[qui === 'mvleon' ? 'rush' : 'mvleon'].allure === 'bond' ? 'plane' : chasseur.haut > 12 ? 'saut' : 'course', .12);
-			chasseur.avancer(dt, { dx: dx / (fiches[qui === 'mvleon' ? 'rush' : 'mvleon'].foulee * 230) });
+			chasseur.aller(chasseur.haut > 12 && fiches[poursuivant(qui)].allure === 'bond' ? 'plane' : chasseur.haut > 12 ? 'saut' : 'course', .12);
+			chasseur.avancer(dt, { dx: dx / (fiches[poursuivant(qui)].foulee * 230) });
 			const m = t.metres.replace('%s', nombre(course.metres)); if (m !== montre) $('metres').textContent = montre = m;
 		} else if (fini) {
 			/* Attrapé : il lui tombe dessus, et c'est un câlin. */
 			fini += dt; ecart += (62 - ecart) * Math.min(1, dt * 9); course.y = Math.max(0, course.y - 700 * dt); chasseur.haut = Math.max(0, (chasseur.haut ?? 0) - 700 * dt);
-			heros.visage = 'tete-choc'; heros.aller('serre', .16); chasseur.aller('calin', .16); heros.avancer(calme.matches ? 0 : dt); chasseur.avancer(calme.matches ? 0 : dt);
+			heros.visage = 'tete-choc'; chasseur.visage = 'tete-choc'; heros.aller('serre', .16); chasseur.aller('calin', .16); heros.avancer(calme.matches ? 0 : dt); chasseur.avancer(calme.matches ? 0 : dt);
 			if (moment === 'course' && fini > .35) { const neuf = garder(course.metres); aller('pris'); $('mot').textContent = neuf ? t.nouveau : t.pris; $('suite').textContent = t.repartir; }
 		}
 		for (const e of eclats) { e.t += dt; e.vy -= (e.pris ? 0 : 2300) * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.a += e.va * dt; }
@@ -142,8 +142,8 @@ window.CabJeuPartie = (fenetre, { wokps, textes: t, adresse }, images, fiches) =
 		}
 		if (!course) return;
 		const f = fini || pause ? 0 : reste, x = course.x + f * course.v, cam = x - vue.x, y = Math.max(0, course.y + (course.auSol ? 0 : course.vy * f)), S = vue.sol;
-		const tremble = secousse * secousse * 9; g.save(); g.translate(Math.sin(tour * 71) * tremble, Math.cos(tour * 57) * tremble);
-		decor.fond(g, vue, cam);
+		const tremble = secousse * secousse * 9; decor.fond(g, vue, cam);
+		g.save(); g.translate(Math.sin(tour * 71) * tremble, Math.cos(tour * 57) * tremble);
 		const { liste } = course.niveau;
 		for (let i = Math.max(0, course.premier - 6); i < liste.length; i += 1) {
 			const p = liste[i], px = p.x - cam; if (px - p.l / 2 > vue.l + 40) break;
@@ -161,7 +161,7 @@ window.CabJeuPartie = (fenetre, { wokps, textes: t, adresse }, images, fiches) =
 		chasseur.dessiner(g, cx - cam, pied(cx, chasseur.haut ?? 0), TAILLE, 0, fini ? (n) => !bras(n) : null);
 		/* Protégé après un choc : il clignote. */
 		g.globalAlpha = course.sauf > 0 && course.choc <= 0 && !fini && !course.eclair && Math.floor(tour * 14) % 2 ? .55 : 1;
-		if (course.eclair > 0) for (let i = 3; i > 0; i -= 1) { g.globalAlpha = .34 - i * .08; heros.dessiner(g, x - cam - i * 34, pied(x, y), TAILLE); g.globalAlpha = 1; }
+		if (course.eclair > 0) for (let i = 2; i > 0; i -= 1) { g.globalAlpha = .4 - i * .12; heros.dessiner(g, x - cam - i * 34, pied(x, y), TAILLE); g.globalAlpha = 1; }
 		heros.dessiner(g, x - cam, pied(x, y), TAILLE); g.globalAlpha = 1;
 		if (fini) chasseur.dessiner(g, cx - cam, pied(cx, chasseur.haut ?? 0), TAILLE, 0, bras);
 		for (const e of eclats) if (e.pris) { g.globalAlpha = Math.max(0, 1 - (e.t - .3) / .32); decor.piece(g, e.type, e.x - cam, S - e.y, e.l, e.h); g.globalAlpha = 1; }

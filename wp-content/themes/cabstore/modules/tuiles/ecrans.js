@@ -5,7 +5,7 @@
  *   monter() rend peindre( c, l, t, k )   100 unités de haut, l de large ; t : secondes jouées ; k : pixels réels par unité
  * Une horloge pour tous, à 30 images par seconde : une scène n'avance que si sa tuile se voit.
  */
-window.CabScenes = {};
+window.CabScenes = window.CabScenes || {};
 
 /* Les gestes communs aux scènes. pas : où en est t entre a et b, de 0 à 1. doux : part et arrive lentement. */
 window.CabTrace = {

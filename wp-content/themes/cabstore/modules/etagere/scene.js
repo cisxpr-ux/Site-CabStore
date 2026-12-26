@@ -1,7 +1,7 @@
 /*
  * L'armoire de l'étagère et sa caméra. Une unité = la hauteur d'un téléphone ; le devant de l'armoire est à z = 0.
- *   const s = await CabMeuble(planches, { serre, chene, tasseaux, fond, encre });   null sans WebGL ; planches : [[objet, …], …], ce que lit CabObjets
- *                                serre : l'armoire étroite d'un téléphone, une seule colonne ; chene, tasseaux : les images du bois, chargées
+ *   const s = await CabMeuble(planches, { serre, chene, tasseaux, marques, fond, encre });   null sans WebGL ; planches : [[objet, …], …], ce que lit CabObjets
+ *                                serre : l'armoire étroite d'un téléphone, une seule colonne ; chene, tasseaux : les images du bois, chargées ; marques : les logos, chargés, par nom
  *   s.toile ; s.cadrer(l, h, utile) à poser dans la page, à sa taille ; utile : la largeur de l'armoire, celle du contenu de la page
  *   s.regarder(planche)            la caméra monte ou descend jusqu'à cette planche ; l'armoire garde toute sa largeur. s.glisser(dx) : de côté, en pixels ; s.lacher() : l'élan continue
  *   s.viser(x, y)                  de -1 à 1 : la vue se décale, le devant de l'armoire reste en place, sa profondeur glisse
@@ -17,7 +17,7 @@
  * Le chemin d'un objet n'a qu'une mesure, sa sortie, de 0 (posé) à 1 (tenu) : place, taille et pose en découlent, à l'aller comme au retour.
  * Il quitte d'abord sa planche tout droit ; une fois dehors seulement, il glisse à sa place et se tourne. L'appareil montré de dos, lui, ne quitte pas la planche.
  */
-window.CabMeuble = async (planches, { serre, chene, tasseaux, fond, encre }) => {
+window.CabMeuble = async (planches, { serre, chene, tasseaux, marques, fond, encre }) => {
 	const toile = document.createElement('canvas'), gl = toile.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
 	if (!gl) return null;
 	const rendu = new THREE.WebGLRenderer({ canvas: toile, context: gl, alpha: true });
@@ -37,7 +37,7 @@ window.CabMeuble = async (planches, { serre, chene, tasseaux, fond, encre }) => 
 	const partout = new THREE.HemisphereLight('#ffffff', '#f3e6d4', .75);
 	partout.layers.enable(1);
 	scene.add(partout);
-	const atelier = CabObjets(Math.min(8, rendu.capabilities.getMaxAnisotropy()));
+	const atelier = CabObjets(Math.min(8, rendu.capabilities.getMaxAnisotropy()), marques);
 
 	/* Les cotes. clair : la hauteur libre d'un casier ; bas : les portes, sous la dernière planche. */
 	const CLAIR = 1.34, PLANCHE = .06, PAS = CLAIR + PLANCHE, FLANC = .08, PROFOND = 1.46, PIED = .14, BAS = .6, AIR = serre ? .2 : .22, CHAMP = 27;

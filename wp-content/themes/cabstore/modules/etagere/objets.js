@@ -1,6 +1,6 @@
 /*
- * Les objets de l'étagère : le modèle du produit s'il en a un (modele.js), sinon notre objet dessiné, aux proportions du vrai. Ni marque ni logo.
- *   const atelier = CabObjets(netteté);
+ * Les objets de l'étagère : le modèle du produit s'il en a un (modele.js), sinon notre objet dessiné, aux proportions du vrai, le logo de sa marque au dos.
+ *   const atelier = CabObjets(netteté, marques);   marques : { apple: image, … }, le logo blanc sur rien, pris sur une vraie photo (assets/images/marques), jamais redessiné
  *   const o = await atelier.creer({ forme, variante, teinte, image, modele });
  *   o.tout           à poser dans la scène ; son milieu est à l'origine ; o.l, o.h, o.p : sa boîte
  *   o.teindre(hex)   ses matières et son écran passent à cette couleur ; o.allumer(k) : son écran, de 0 à 1
@@ -8,7 +8,7 @@
  *   o.cap, o.penche  comment il se tient sur sa planche ; o.pied : la largeur de son support, 0 sans support
  * Une forme inconnue, ou la photo d'une peluche : un présentoir découpé d'après l'image.
  */
-window.CabObjets = (nettete) => {
+window.CabObjets = (nettete, marques = {}) => {
 	const V = CabVolumes, { rond, dalle, face, tour, arc, balayage, unir } = V, Q = Math.PI / 2;
 	const garde = new Map();
 	/* Une forme, une image ou une matière se fait une seule fois. */
@@ -91,8 +91,17 @@ window.CabObjets = (nettete) => {
 	const GABARITS = { colonne: [.485, .052, .058], barre: [.47, .059, .088], carre: [.468, .052, .07] };
 	/* Les boutons : côté, hauteur du milieu, longueur. L'iPhone en a des deux côtés ; les autres, à droite. */
 	const DROITE = [[1, .2, .13], [1, .05, .075]], BOUTONS = { diagonale: [[-1, .24, .035], [-1, .15, .07], [-1, .06, .07], [1, .13, .11]], colonne: DROITE, carre: DROITE, duo: DROITE, barre: [[1, .19, .075], [1, .04, .13]], seul: [[1, .37, .045], [1, .31, .045]] };
+	/* Le logo au dos d'un appareil : sa largeur et la hauteur de son milieu, en parts de l'appareil, comme sur le vrai. Il prend la couleur de la coque, plus claire ou plus sombre qu'elle. */
+	const LOGOS = { apple: { telephone: [.2, 0], tablette: [.15, 0] }, samsung: { telephone: [.36, -.33], tablette: [.2, -.4] }, google: { telephone: [.15, .02] }, xiaomi: { telephone: [.26, -.4] } };
+	function logo(marque, genre, l, h, z) {
+		const cle = (marque ?? '').toLowerCase(), im = marques[cle], [part, y] = LOGOS[cle]?.[genre] ?? [];
+		if (!im || !part) return null;
+		const map = une(`logo-${cle}`, () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = nettete; t.needsUpdate = true; return t; });
+		const encre = matiere({ map, transparent: true, roughness: .22, metalness: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), large = part * l;
+		return { mesh: () => mesh(new THREE.PlaneGeometry(large, large * im.height / im.width).rotateY(Math.PI), encre, 0, y * h, z), teindre(hex) { const clair = new THREE.Color(hex).getHSL({}, THREE.SRGBColorSpace).l; encre.color.set(hex).lerp(new THREE.Color(clair < .45 ? '#ffffff' : '#101114'), clair < .45 ? .5 : .55); } };
+	}
 	/* Une plaque à écran : téléphone et tablette. */
-	function plaque(nom, { l, h, e, r, bord, bloc, points }) {
+	function plaque(nom, { l, h, e, r, bord, bloc, points, marque }) {
 		const f = une(nom, () => {
 			const b = BLOCS[bloc], avant = rond(l - .012, h - .012, r - .006), dos = -e / 2;
 			const vus = b.ou[0] ? [l / 2 - b.ou[0], h / 2 - b.ou[1]] : [0, h / 2 - b.ou[1]];
@@ -110,10 +119,11 @@ window.CabObjets = (nettete) => {
 		});
 		const coque = matiere({ roughness: .3, metalness: .82 }), dos = matiere({ roughness: .3, metalness: .16 }), verre = new THREE.MeshBasicMaterial({ toneMapped: false });
 		const oeil = une('oeil', () => new THREE.MeshBasicMaterial({ map: lentille(), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-		const un = () => groupe(mesh(f.coque, coque), mesh(f.dos, dos), mesh(f.noir, M.noir), mesh(f.bagues, coque), mesh(f.oeil, oeil), mesh(f.ecran, verre), mesh(f.vitre, M.vitre), ...(f.eclair ? [mesh(f.eclair, M.eclat)] : []));
+		const signe = logo(marque, nom.split('-')[0], l, h, -e / 2 - .0046);
+		const un = () => groupe(mesh(f.coque, coque), mesh(f.dos, dos), mesh(f.noir, M.noir), mesh(f.bagues, coque), mesh(f.oeil, oeil), mesh(f.ecran, verre), mesh(f.vitre, M.vitre), ...(f.eclair ? [mesh(f.eclair, M.eclat)] : []), ...(signe ? [signe.mesh()] : []));
 		return {
 			tout: un(), jumeau: un(), l, h, p: e, penche: .1,
-			teindre(hex) { teinter(coque, hex, .1); teinter(dos, hex, .04); verre.map = ecran(nom, points[0], points[1], hex, points[2]); verre.needsUpdate = true; },
+			teindre(hex) { teinter(coque, hex, .1); teinter(dos, hex, .04); signe?.teindre(hex); verre.map = ecran(nom, points[0], points[1], hex, points[2]); verre.needsUpdate = true; },
 			allumer(k) { verre.color.setScalar(k); },
 		};
 	}
@@ -128,15 +138,15 @@ window.CabObjets = (nettete) => {
 	};
 
 	const FORMES = {
-		telephone({ variante }) {
+		telephone({ variante, marque }) {
 			const bloc = BLOCS[variante] ? variante : 'duo';
-			const o = plaque(`telephone-${bloc}`, { l: GABARITS[bloc]?.[0] ?? .485, h: 1, e: GABARITS[bloc]?.[1] ?? .052, r: GABARITS[bloc]?.[2] ?? .078, bord: .017, bloc, points: [540, 1156, (p, l, h) => { heure(132, .2)(p, l, h); camera(p, l, 15, 42); }] });
+			const o = plaque(`telephone-${bloc}`, { l: GABARITS[bloc]?.[0] ?? .485, h: 1, e: GABARITS[bloc]?.[1] ?? .052, r: GABARITS[bloc]?.[2] ?? .078, bord: .017, bloc, marque, points: [540, 1156, (p, l, h) => { heure(132, .2)(p, l, h); camera(p, l, 15, 42); }] });
 			return { ...o, ecart: { x: .19, z: .06 }, cap: 0, pied: .3 };
 		},
-		tablette({ variante }) {
+		tablette({ variante, marque }) {
 			/* iPad Air M1 : 178,5 x 247,6 x 6,1 mm ; Galaxy Tab S8 : 165,3 x 253,8 x 6,3. */
-			const o = plaque(`tablette-${variante}`, variante === 'longue' ? { l: .7, h: 1.075, e: .03, r: .045, bord: .035, bloc: 'duo', points: [700, 1116, heure(110, .17)] } : { l: .757, h: 1.05, e: .03, r: .074, bord: .044, bloc: 'seul', points: [800, 1150, heure(120, .17)] });
-			return { ...o, ecart: { x: .16, z: .06 }, cap: 0, pied: .46 };
+			const o = plaque(`tablette-${variante}`, variante === 'longue' ? { l: .7, h: 1.075, e: .03, r: .045, bord: .035, bloc: 'duo', marque, points: [700, 1116, heure(110, .17)] } : { l: .757, h: 1.05, e: .03, r: .074, bord: .044, bloc: 'seul', marque, points: [800, 1150, heure(120, .17)] });
+			return { ...o, ecart: { x: .25, z: .06 }, cap: 0, pied: .46 };
 		},
 		ordinateur() {
 			const E = .42, pieces = une('ordinateur', () => ORDINATEUR.pieces('ronde')), pc = ORDINATEUR.creer('#d3d5db', pieces);
@@ -300,11 +310,26 @@ window.CabObjets = (nettete) => {
 	};
 
 	/* Le présentoir : la photo détourée, debout, sur une planchette taillée à sa silhouette et qui ne la déborde pas. */
-	async function presentoir({ image: adresse }) {
+	/* Une photo de fabricant arrive sur un carré blanc : on l'enlève en partant des bords, tant que c'est blanc ; un blanc à l'intérieur de l'objet reste. */
+	async function detourer(adresse) {
 		const photo = new Image();
 		photo.src = adresse;
 		await photo.decode();
-		const N = 160, c = document.createElement('canvas'), p = c.getContext('2d', { willReadFrequently: true }), k = (N - 12) / Math.max(photo.naturalWidth, photo.naturalHeight), lp = photo.naturalWidth * k, hp = photo.naturalHeight * k;
+		const [l, h] = [photo.naturalWidth, photo.naturalHeight], c = Object.assign(document.createElement('canvas'), { width: l, height: h }), p = c.getContext('2d', { willReadFrequently: true });
+		p.drawImage(photo, 0, 0);
+		const px = p.getImageData(0, 0, l, h), d = px.data, clair = (n) => Math.min(d[n * 4], d[n * 4 + 1], d[n * 4 + 2]), file = [], vu = new Uint8Array(l * h);
+		const voir = (n) => { if (!vu[n] && d[n * 4 + 3] > 250 && clair(n) > 247) { vu[n] = 1; file.push(n); } };
+		for (let x = 0; x < l; x += 1) { voir(x); voir((h - 1) * l + x); }
+		for (let y = 0; y < h; y += 1) { voir(y * l); voir(y * l + l - 1); }
+		while (file.length) { const n = file.pop(), x = n % l; if (x) voir(n - 1); if (x < l - 1) voir(n + 1); if (n >= l) voir(n - l); if (n < (h - 1) * l) voir(n + l); }
+		/* Au bord de l'objet, un point mêlé de blanc s'efface à proportion. */
+		for (let n = 0; n < l * h; n += 1) if (vu[n]) d[n * 4 + 3] = 0; else if ((vu[n - 1] || vu[n + 1] || vu[n - l] || vu[n + l]) && clair(n) > 200) d[n * 4 + 3] = (255 - clair(n)) * 4.6;
+		p.putImageData(px, 0, 0);
+		return c;
+	}
+	async function presentoir({ image: adresse }) {
+		const photo = await detourer(adresse);
+		const N = 160, c = document.createElement('canvas'), p = c.getContext('2d', { willReadFrequently: true }), k = (N - 12) / Math.max(photo.width, photo.height), lp = photo.width * k, hp = photo.height * k;
 		c.width = c.height = N;
 		p.filter = 'blur(2px)';
 		p.drawImage(photo, (N - lp) / 2, (N - hp) / 2, lp, hp);
@@ -328,7 +353,7 @@ window.CabObjets = (nettete) => {
 		for (let i = 0; i < 3; i += 1) points = points.map((q, k) => [0, 1].map((j) => q[j] * .5 + (points.at(k - 1)[j] + points[(k + 1) % points.length][j]) * .25));
 		const xs = points.map((q) => q[0]), ys = points.map((q) => q[1]), [g, d, b, h] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], E = Math.min(1.02 / (h - b), 1.1 / (d - g)), mx = (g + d) / 2, my = (b + h) / 2;
 		const large = V.trait(points.map(([x, y]) => [(x - mx) * E, (y - my) * E]), 4).map((q) => ({ ...q, x: q.x - q.nx * .008, y: q.y - q.ny * .008 }));
-		const carte = image(photo.naturalWidth, photo.naturalHeight, (t) => t.drawImage(photo, 0, 0)), feuille = new THREE.PlaneGeometry(lp * E, hp * E);
+		const carte = image(photo.width, photo.height, (t) => t.drawImage(photo, 0, 0)), feuille = new THREE.PlaneGeometry(lp * E, hp * E);
 		const carton = matiere({ color: '#fbfbfb', roughness: .7 }), encre = matiere({ map: carte, transparent: true, roughness: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
 		const devant = mesh(feuille, encre, -mx * E, -my * E, .0155), derriere = mesh(feuille, encre, -mx * E, -my * E, -.0155);
 		derriere.material = Object.assign(encre.clone(), { side: THREE.BackSide });
@@ -337,12 +362,12 @@ window.CabObjets = (nettete) => {
 
 	/* Comment chaque forme se tient sur sa planche, et la place qu'elle prend : [largeur, hauteur] au plus. */
 	const POSES = {
-		telephone: { place: [.6, 1], ecart: { x: .19, z: .06 }, cap: 0, penche: .1, pied: .3 }, tablette: { place: [.9, 1.05], ecart: { x: .16, z: .06 }, cap: 0, penche: .1, pied: .46 }, coque: { place: [.6, 1], cap: .3, penche: .12, pied: .3 },
+		telephone: { place: [.6, 1], ecart: { x: .19, z: .06 }, cap: 0, penche: .1, pied: .3 }, tablette: { place: [.9, 1.05], ecart: { x: .25, z: .06 }, cap: 0, penche: .1, pied: .46 }, coque: { place: [.6, 1], cap: .3, penche: .12, pied: .3 },
 		ordinateur: { place: [1.36, 1], cap: -.16, penche: 0, pied: 0, recul: .64 }, console: { place: [1, 1.06], cap: -.5, penche: 0, pied: 0 }, montre: { place: [.6, .7], cap: -.42, penche: 0, pied: 0 },
 		casque: { place: [.86, .84], cap: -.5, penche: 0, pied: 0 }, enceinte: { place: [.94, .5], cap: -.42, penche: 0, pied: 0, incline: .1 }, ecouteurs: { place: [.62, .5], cap: -.3, penche: 0, pied: 0, incline: .16 }, chargeur: { place: [.5, .42], cap: -.5, penche: 0, pied: 0, incline: .14 },
 	};
 	/* Un modèle déposé ou repris : à sa place, à sa taille. Sa matière « teinte » prend la couleur du produit, « bracelet » aussi, « ecran » reçoit notre fond d'écran. */
-	async function repris({ forme, modele }) {
+	async function repris({ forme, modele, marque }) {
 		const { place, ...pose } = POSES[forme] ?? { place: [1, .95], cap: -.4, penche: 0, pied: 0 }, corps = await CabModele(modele);
 		corps.updateMatrixWorld(true);
 		const bas = new THREE.Vector3(1e9, 1e9, 1e9), haut = new THREE.Vector3(-1e9, -1e9, -1e9), coin = new THREE.Vector3(), matieres = new Set();
@@ -358,9 +383,12 @@ window.CabObjets = (nettete) => {
 		corps.scale.multiplyScalar(k);
 		corps.position.multiplyScalar(k).add(milieu);
 		const tout = groupe(corps), jumeau = pose.ecart ? tout.clone(true) : null, dit = ECRANS[forme] ?? [540, 540, () => {}], de = (n) => [...matieres].filter((m) => m.name === n);
+		const signe = pose.ecart && logo(marque, forme, taille.x * k, taille.y * k, -taille.z * k / 2 - .002);
+		if (signe) { tout.add(signe.mesh()); jumeau.add(signe.mesh()); }
 		return {
 			...pose, tout, jumeau, l: taille.x * k, h: taille.y * k, p: taille.z * k,
 			teindre(hex) {
+				signe?.teindre(hex);
 				de('teinte').forEach((m) => teinter(m, hex, .05)); de('bracelet').forEach((m) => teinter(m, hex, .02));
 				de('ecran').forEach((m) => { m.map = une(`repris-${forme}${hex}`, () => { const t = image(dit[0], dit[1], (p, l, h) => { voiles(p, l, h, hex); p.fillStyle = '#fff'; p.textAlign = 'center'; p.textBaseline = 'alphabetic'; dit[2](p, l, h); }); t.flipY = false; return t; }); m.needsUpdate = true; });
 			},
