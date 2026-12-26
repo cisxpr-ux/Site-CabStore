@@ -43,8 +43,8 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	const tarif = (...cles) => tarifs[cles.filter(Boolean).join('|').toLowerCase()];
 
 	/* L'image de l'appareil : celle de sa marque, dans la couleur dite si on l'a, sinon dans la première. */
-	const FAMILLES = { Smartphone: { Apple: 'iphone', Samsung: 'samsung', Google: 'pixel', '': 'iphone', autre: 'android' }, Tablette: { Apple: 'ipad', '': 'ipad', autre: 'tablette' }, Ordinateur: { Apple: 'macbook', '': 'macbook', autre: 'pc' }, Montre: { Apple: 'montre', '': 'montre', autre: 'montre-ronde' }, Console: { '': 'console', autre: 'console' } };
-	const PREMIERES = { iphone: 'bleu', samsung: 'noir', montre: 'noir' };
+	const FAMILLES = { Smartphone: { Apple: 'iphone-13', Samsung: 'galaxy-s23', Google: 'pixel-8', '': 'iphone-13', autre: 'xiaomi-13' }, Tablette: { Apple: 'ipad-air-m1', '': 'ipad-air-m1', autre: 'galaxy-tab-s8' }, Ordinateur: { Apple: 'macbook-pro-16', '': 'macbook-pro-16', autre: 'thinkpad-t14' }, Montre: { Apple: 'apple-watch-se-2', '': 'apple-watch-se-2', autre: 'galaxy-watch-5' }, Console: { Microsoft: 'xbox-series-x', Nintendo: 'nintendo-switch', autre: 'playstation-5' } };
+	const PREMIERES = { 'iphone-13': 'bleu' };
 	function image(appareil, marque = '', couleur = '') {
 		const famille = FAMILLES[appareil]?.[marque] ?? FAMILLES[appareil]?.autre;
 		if (!famille) return null;

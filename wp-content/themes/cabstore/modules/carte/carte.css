@@ -17,7 +17,7 @@
 .produit__couleurs [aria-pressed=true]::before { scale: 1.4; }
 .produit__lien { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: var(--bord); }
 /* Le nom tient toujours sur une ligne : trop long pour la carte, il se fait plus petit. */
-.produit .titre-3 { --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .64), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.produit .titre-3 { --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .57), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* La version, puis ce qui rassure ; ce second mot s'efface de lui-même quand la carte est trop étroite. La note des acheteurs a sa place au bout. */
 .produit__ligne { display: flex; justify-content: space-between; gap: 8px; height: 20px; line-height: 20px; white-space: nowrap; }
 .produit__dit { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }
@@ -72,7 +72,7 @@
 @media (max-width: 860px) { .catalogue .grille { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 @media (max-width: 640px) {
 	.catalogue .produit { --bord: 16px; --objet: 120px; --pastilles: 20px; min-height: 204px; padding: 24px 16px 16px; }
-	.catalogue .produit .titre-3 { --plein: 17px; --coeur: 32px; line-height: 24px; }
+	.catalogue .produit .titre-3 { --plein: 15px; --coeur: 32px; line-height: 24px; }
 	.catalogue .produit__ligne { margin-top: 4px; }
 	.catalogue .produit .coeur { top: 12px; }
 	.catalogue .produit__geste { bottom: 10px; }

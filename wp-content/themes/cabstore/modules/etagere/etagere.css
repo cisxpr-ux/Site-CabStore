@@ -4,9 +4,10 @@
 .etagere { position: relative; }
 /* Sa hauteur ne dépend pas de la barre du navigateur : rien ne saute quand elle se replie. */
 .etagere__scene { position: relative; height: calc((100vw - 2 * var(--marge)) * 2.06); overflow: clip; touch-action: pan-y; }
-.etagere__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.etagere__scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Le menu, à la mesure de la dalle (etagere.js la donne) : une ligne d'icônes qui glisse, celle du rayon choisi en blanc plein, son nom dessous. */
+.etagere__ecran, .etagere__vagues { transform-origin: 0 0; }
 .etagere__ecran { position: absolute; container-type: size; overflow: hidden; color: #fff; transition: opacity .3s, visibility .3s; }
 .est-prise .etagere__ecran { opacity: 0; visibility: hidden; }
 .etagere__rayons { --pas: 24cqw; position: absolute; top: 0; left: 9cqw; display: flex; height: 11.5cqh; transform: translateX(calc(var(--choisi, 0) * -1 * var(--pas))); transition: transform .5s var(--elan); }
@@ -15,6 +16,31 @@
 .etagere__rayons span { opacity: 0; transition: opacity .3s; }
 .etagere__rayons [aria-pressed=true], .etagere__rayons [aria-pressed=true] span { opacity: 1; }
 .etagere__rayons [aria-pressed=true] .icone { scale: 1.4; }
+/* L'icône qu'on vient de choisir dépasse sa taille, puis s'y pose : le coup sec des vieux menus. */
+:is(.etagere__rayons, .etagere__ligne) [aria-pressed=true] .icone { animation: etagere-coup .34s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes etagere-coup { 0% { scale: .9; } 45% { scale: 1.68; } }
+
+/* Dedans : la croix. --ax, --ay : son centre ; la ligne des rayons passe à --ay, la colonne descend de lui. Tout se cale sur la hauteur et la largeur de la scène. */
+.etagere__scene { container-type: size; }
+.etagere__croisee { --ax: 16cqw; --ay: 9cqh; --pas: 21cqw; --debut: 56cqh; --rang: 7cqh; position: absolute; inset: 0; overflow: hidden; color: #fff; animation: etagere-dit .35s .3s backwards; }
+.etagere__croisee[hidden], .etagere__colonne[hidden] { display: none; }
+.etagere__ligne { position: absolute; top: var(--ay); left: calc(var(--ax) - var(--pas) / 2); display: flex; translate: calc(var(--choisi, 0) * -1 * var(--pas)) -50%; transition: translate .32s var(--elan); }
+.etagere__ligne button { position: relative; display: grid; place-items: center; width: var(--pas); height: 64px; color: inherit; opacity: .5; transition: opacity .25s; }
+.etagere__ligne .icone { width: 28px; height: 28px; transition: scale .3s var(--elan); }
+.etagere__ligne span { position: absolute; top: 100%; font: 500 13px/16px var(--titre); white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.etagere__ligne [aria-pressed=true], .etagere__ligne [aria-pressed=true] span { opacity: 1; }
+.etagere__ligne [aria-pressed=true] .icone { scale: 1.4; }
+.etagere__colonne { position: absolute; inset: 0; pointer-events: none; animation: etagere-colonne .32s var(--elan); }
+@keyframes etagere-colonne { from { opacity: 0; translate: 40px 0; } }
+.etagere__colonne button { --y: calc(var(--debut) + var(--loin) * var(--rang)); position: absolute; top: 0; left: var(--marge); display: flex; align-items: center; gap: 12px; height: var(--rang); color: inherit; font: 500 15px/20px var(--titre); white-space: nowrap; pointer-events: auto; opacity: .55; translate: 0 var(--y); transition: translate .28s var(--elan), opacity .28s; }
+.etagere__colonne canvas { width: 5.6cqh; height: 5.6cqh; transition: scale .28s var(--elan); }
+.etagere__colonne strong { font: inherit; transform-origin: 0 50%; transition: scale .28s var(--elan); }
+.etagere__colonne [aria-pressed=true] { opacity: 1; }
+.etagere__colonne [aria-pressed=true] strong { scale: 1.34; }
+/* Au téléphone, le choisi et les deux suivants : le prix et l'achat sont dessous. */
+.etagere__colonne :is([data-cote="-1"], [data-bas]) { opacity: 0; pointer-events: none; }
+.etagere__son { position: absolute; top: 0; left: var(--son, auto); }
+.etagere__son[aria-pressed=false] { opacity: .45; }
 /* Au bout de la ligne, le jeu : son nom se lit toujours. */
 .etagere__rayons [data-jouer], .etagere__rayons [data-jouer] span { opacity: 1; }
 .etagere__heure { display: none; position: absolute; top: 3.4cqh; right: 2cqw; font: 14px/20px var(--chiffres); white-space: pre; }
@@ -35,9 +61,15 @@
 .est-vivante .etagere__planche a > :not(.cache) { visibility: hidden; }
 .est-prise .etagere__liste { pointer-events: none; }
 
-.etagere__prise { position: absolute; inset: auto 0 12px; display: grid; justify-items: center; gap: 8px; padding-inline: var(--marge); outline: 0; animation: etagere-dit .3s .3s backwards; }
+.etagere__prise { position: absolute; inset: auto 0 12px; display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center; gap: 8px 12px; padding-inline: var(--marge); color: #fff; outline: 0; animation: etagere-dit .3s .3s backwards; }
+.etagere__prise > :is(.etagere__couleurs, .etagere__gestes) { grid-column: 1 / -1; }
+.etagere__prise .doux, .etagere__indice.doux { color: rgb(255 255 255 / .82); }
+.etagere__prise .fleche-ronde { color: var(--texte); background: var(--carte); }
+.etagere__prise .bouton--doux { background: var(--carte); }
+.est-prise .etagere__croix { color: #fff; }
 [data-clavier] .etagere__prise:focus-visible { background-image: none; text-decoration: none; }
-.etagere__nom { font-size: 20px; line-height: 24px; white-space: nowrap; }
+/* Son nom se lit dans la colonne ; ici, il ne se dit qu'à l'oreille. */
+.etagere__nom { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
 .etagere__etat { display: flex; align-items: center; gap: 8px; line-height: 20px; white-space: nowrap; }
 .etagere__prix { display: flex; align-items: center; gap: 8px; height: 32px; }
 /* La même hauteur, une couleur ou quatre : rien ne bouge d'un objet à l'autre. */
@@ -67,13 +99,23 @@
 	.etagere__heure { display: block; }
 	.etagere__demarrage { padding-left: 5cqw; font-size: 17px; line-height: 28px; gap: 8px; }
 	.etagere__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.etagere__prise { inset: 0 auto 0 56%; align-content: center; justify-items: start; gap: 12px; width: min(38%, 440px); padding: 0; }
-	.etagere__nom { font-size: 36px; line-height: 40px; }
-	.etagere__couleurs { margin-left: -9px; }
-	/* L'achat d'abord, au bord des textes ; les flèches ensuite. */
-	.etagere__gestes { grid-template-columns: 240px 40px 40px; justify-content: start; margin-top: 8px; }
+	.etagere__prise { inset: auto 0 5cqh 50cqw; }
+	.etagere__croisee { --ax: 15cqw; --ay: 22cqh; --pas: 7.8cqw; --debut: 36cqh; --rang: 9.5cqh; }
+	.etagere__ligne button { height: 84px; }
+	.etagere__ligne .icone { width: 38px; height: 38px; }
+	.etagere__ligne span { font-size: 15px; line-height: 20px; }
+	.etagere__colonne button { left: calc(var(--ax) - 4.2cqh); gap: 24px; font-size: 17px; line-height: 24px; }
+	.etagere__colonne canvas { width: 8.4cqh; height: 8.4cqh; }
+	.etagere__colonne [aria-pressed=true] canvas { scale: 1.18; }
+	.etagere__colonne [aria-pressed=true] strong { scale: 1.7; }
+	/* Ceux d'avant passent au-dessus de la ligne, comme sur la console. */
+	.etagere__colonne [data-bas] { opacity: .55; pointer-events: auto; }
+	.etagere__colonne [data-cote="-1"] { --y: calc(var(--ay) - 12cqh + (var(--loin) + 1) * var(--rang) - 4cqh); opacity: .4; pointer-events: auto; }
+	.etagere__son { top: 8px; }
+	/* La colonne et le clavier passent d'un appareil à l'autre : pas de flèches. */
+	.etagere__gestes { grid-template-columns: 260px; margin-top: 4px; }
 	.etagere__gestes > form { grid-area: 1 / 1; }
-	.etagere__gestes [data-pas="-1"] { grid-area: 1 / 2; }
+	.etagere__gestes [data-pas] { display: none; }
 	.etagere__croix { top: 8px; }
 	.etagere__indice { top: 20px; text-align: center; }
 }

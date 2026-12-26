@@ -1,13 +1,16 @@
 /*
  * L'écran qui présente les rayons, et sa caméra : un Dell UltraSharp U2724D sur son pied, posé sur un sol de chêne ; dedans, un menu à l'ancienne, un rayon par page, les appareils debout sur des tablettes de verre (Clément, 26/12/2026, 22 h 03).
  * Une unité = la hauteur d'un téléphone ; la dalle de l'écran est à z = 0, le sol à y = 0. Les cotes viennent des photos officielles de Dell. Au téléphone, il pivote debout, comme le vrai.
- *   const s = await CabEcran(planches, { serre, chene, cou, marques, fond, encre });   null sans WebGL ; planches : [[objet, …], …], ce que lit CabObjets
+ *   const s = await CabEcran(planches, { serre, chene, cou, marques, encre });   null sans WebGL ; planches : [[objet, …], …], ce que lit CabObjets
  *                                serre : l'écran debout d'un téléphone ; chene : l'image du sol ; cou : celle du pied ; marques : les logos, chargés, par nom
  *   s.toile ; s.cadrer(l, h, utile) à poser dans la page, à sa taille ; utile : la largeur du contenu de la page
+ *   s.repos                        la dalle quand on est dehors, au même format
  *   s.dalle                        où est l'image de l'écran, dans la toile, en pixels : { x, y, l, h }. La toile y est transparente : le fond (vagues.js) passe dessous, le menu dessus
  *   s.regarder(planche)            la page de ce rayon glisse dans l'écran. s.glisser(dx) : de côté, en pixels ; s.lacher() : la page la plus proche se cale
  *   s.viser(x, y)                  de -1 à 1 : la dalle reste en place, ce qu'elle contient glisse derrière, comme derrière une vitre
- *   s.prendre(i) ; s.poser()       l'objet sort de l'écran et vient à nous ; il y retourne. s.tourner(dx, dy) en pixels, puis s.lacher()
+ *   s.prendre(i, sens)             on entre dans l'écran : la caméra plonge, le cadre sort de la vue, l'objet passe en première page, le reste s'efface devant le fond (Clément, 22 h 18). Déjà dedans, l'autre s'en va et lui arrive, du bas (sens 1) ou du haut (-1)
+ *   s.poser()                      on ressort, l'objet retourne à sa place. s.tourner(dx, dy) en pixels, puis s.lacher()
+ *   s.vignette(i, taille)          l'objet seul, de face, dans une petite toile à lui
  *   s.colorer(i, teinte) ; s.etiqueter(i, prix)
  *   s.vivre(dt)                    un pas de temps, dessiné ; rend faux quand plus rien ne bouge ; vivre(dt, false) avance sans dessiner
  *   s.place(i)                     où est l'objet posé, dans la toile, en pixels : { x, y, l, h } ; s.tenu() : de même pour l'objet pris
@@ -19,7 +22,7 @@
  * Le chemin d'un objet n'a qu'une mesure, sa sortie, de 0 (posé) à 1 (tenu) : place, taille et pose en découlent, à l'aller comme au retour.
  * Il quitte d'abord l'écran tout droit ; une fois dehors seulement, il glisse à sa place et se tourne. L'appareil montré de dos, lui, reste dans l'écran.
  */
-window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) => {
+window.CabEcran = async (planches, { serre, chene, cou, marques, encre }) => {
 	const toile = document.createElement('canvas'), gl = toile.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
 	if (!gl) return null;
 	const rendu = new THREE.WebGLRenderer({ canvas: toile, context: gl, alpha: true });
@@ -82,7 +85,7 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 			/* depart : d'où part l'appareil qu'on prend ; creux : ce qu'il lui faut avancer pour être tout entier hors de l'écran. */
 			const depart = { x: lieu.x + (o.ecart?.x ?? 0) * g, y: lieu.y, z: z + (o.ecart?.z ?? 0) * g };
 			const creux = .06 - depart.z + (o.p * Math.cos(o.cap) + o.l * Math.abs(Math.sin(o.cap)) + o.h * Math.sin(o.penche)) / 2 * g;
-			return { ...o, page, g, sol: y, lieu, depart, creux, fiche, large: sien * g, dehors: 0, base: o.cap, sortie: ressort(0, 46), tour: ressort(o.cap, 40), pique: ressort(0, 60), ecartTour: ressort(0, 90), chute: ressort(0, 60), teinte: ressort(1, 30) };
+			return { ...o, page, g, sol: y, lieu, depart, creux, fiche, large: sien * g, dehors: 0, base: o.cap, sortie: ressort(0, 46), tour: ressort(o.cap, 40), pique: ressort(0, 60), ecartTour: ressort(0, 90), chute: ressort(0, 60), teinte: ressort(1, 30), entre: ressort(1, 62), sens: 1, part: false };
 		});
 	}));
 
@@ -184,21 +187,24 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 		planche.needsUpdate = true;
 		reveil = true;
 	}
-	/* Le voile : quand un objet est pris, l'écran s'efface vers le fond de la page. */
-	const brume = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: fond, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
+	/* La gomme : quand un objet passe en première page, elle efface les tablettes et le reste, jusqu'à la transparence ; le fond qui ondule dessous reste seul. */
+	const brume = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false, blending: 5, blendEquation: 100, blendSrc: 200, blendDst: 205, blendSrcAlpha: 200, blendDstAlpha: 205 }));
 	brume.renderOrder = 9;
 	brume.layers.set(2);
 	scene.add(brume);
 
 	/* --- La caméra --- */
 	const camera = new THREE.PerspectiveCamera(CHAMP, 1, .8, 40), TAN = Math.tan(CHAMP * Math.PI / 360);
-	const vue = { page: ressort(0, 52), dx: ressort(0, 40), dy: ressort(0, 40) };
-	/* Sous cette sortie, celui qui rentre laisse partir le suivant. */
-	const CROISE = .35;
-	let taille = { l: 1, h: 1 }, haut = 1, dalleVue = { x: 0, y: 0, l: 1, h: 1 }, etroit = false, choisie = 0, pris = -1, reveil = true, saisie = false, part = 1;
+	const vue = { page: ressort(0, 52), zoom: ressort(0, 34), dx: ressort(0, 40), dy: ressort(0, 40) };
+	let taille = { l: 1, h: 1 }, haut = 1, dalleVue = { x: 0, y: 0, l: 1, h: 1 }, repos = dalleVue, etroit = false, choisie = 0, pris = -1, reveil = true, saisie = false, part = 1;
 	const ratio = () => taille.l / taille.h, decale = (o) => (o.page - vue.page.x) * PAGE;
 	function regarder(p) { choisie = vue.page.vers = p; reveil = true; }
-	/* L'écran entier, son pied et un peu de sol, aussi grand que la place le permet. */
+	/* Dehors : l'écran entier, son pied et un peu de sol, aussi grand que la place le permet. Dedans : l'image de l'écran couvre toute la vue, son cadre est sorti. */
+	const zoom = () => borner(vue.zoom.x, 0, 1), dedans = () => Math.min(H, L / ratio()) * .985, hauteur = () => haut * (dedans() / haut) ** zoom();
+	const milieuDehors = () => SOMMET + .1 - haut / 2;
+	/* Le milieu suit la hauteur : le point qu'on vise reste sur sa droite, la plongée est une seule poussée. */
+	const centre = () => meler(BAS + H / 2, milieuDehors(), haut === dedans() ? 1 : (hauteur() - dedans()) / (haut - dedans()));
+	function situer() { const k = taille.h / hauteur(); return { x: Math.round(taille.l / 2 - L / 2 * k), y: Math.round(taille.h / 2 - (BAS + H - centre()) * k), l: Math.round(L * k), h: Math.round(H * k) }; }
 	function cadrer(l, h, utile = l) {
 		taille = { l, h };
 		etroit = l < 700;
@@ -206,14 +212,12 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 		rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * part);
 		rendu.setSize(l, h, false);
 		camera.aspect = l / h;
-		const k = h / haut;
-		dalleVue = { x: Math.round(l / 2 - L / 2 * k), y: Math.round(h / 2 - (BAS + H - centre()) * k), l: Math.round(L * k), h: Math.round(H * k) };
+		const ici = vue.zoom.x;
+		vue.zoom.x = 0; repos = situer(); vue.zoom.x = ici; dalleVue = situer();
 		reveil = true;
 	}
-	/* Le milieu de la vue : un filet d'air au-dessus de l'écran, le reste au sol. */
-	const centre = () => SOMMET + .1 - haut / 2;
 	/* Où se tient l'objet pris : son milieu dans la toile, de -1 à 1, et la part de la hauteur qu'il remplit. */
-	const tenue = () => etroit ? { u: 0, v: .4, part: .44, large: .6 } : { u: -.24, v: .02, part: .66, large: .32 };
+	const tenue = () => etroit ? { u: 0, v: .3, part: .33, large: .56 } : { u: .42, v: .16, part: .56, large: .34 };
 
 	const sommet3 = new THREE.Vector3();
 	function placer(o) {
@@ -228,12 +232,16 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 			meler(o.depart.x + decale(o), camera.position.x + (t.u + e[8]) * ici / e[0], k),
 			meler(o.depart.y, camera.position.y + (t.v + e[9] - o.chute.x * 2 / taille.h) * ici / e[5], k),
 			D - ici);
-		o.tout.scale.setScalar(meler(o.g, pres / d, k));
+		/* Il arrive en première page, ou la quitte, en glissant : la page tourne. */
+		const e2 = o.entre.x;
+		o.tout.position.y -= (1 - e2) * o.sens * hauteur() * .8;
+		o.tout.scale.setScalar(meler(o.g, pres / d, k) * (.7 + .3 * e2));
 		o.tout.rotation.set(meler(-o.penche, o.pique.x, k), meler(o.base, o.tour.x, k) + o.ecartTour.x, 0, 'XYZ');
 		o.tout.visible = s > .002 || Math.abs(decale(o)) < PAGE;
 	}
 	function viserCamera() {
-		const D = haut / 2 / TAN, e = camera.projectionMatrix.elements;
+		dalleVue = situer();
+		const D = hauteur() / 2 / TAN, e = camera.projectionMatrix.elements;
 		camera.position.set(vue.dx.x, centre() + vue.dy.x, D);
 		camera.updateProjectionMatrix();
 		/* Le centre de l'image reste sur la dalle : seule la profondeur glisse, comme derrière une vitre. */
@@ -244,17 +252,24 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 		pages.forEach((p) => { p.groupe.position.x = (p.page - vue.page.x) * PAGE; p.groupe.visible = Math.abs(p.groupe.position.x) < PAGE; });
 	}
 
-	/* Un seul objet dehors à la fois : le suivant attend que le précédent soit presque rentré, leurs chemins ne se croisent pas (vivre). */
-	function prendre(i) {
-		const o = objets[i];
+	/* Le premier sort de sa tablette pendant que la caméra plonge ; ensuite, une page chasse l'autre. */
+	function prendre(i, sens = 1) {
+		const o = objets[i], avant = objets[pris];
 		if (pris === i) return;
-		if (pris >= 0) reposer(objets[pris]);
 		pris = i;
+		vue.zoom.vers = 1;
 		o.tour.vers = o.base - o.cap - .42;
 		o.pique.vers = o.incline ?? .06;
-		if (!o.sortie.x) { o.tour.x = o.tour.vers; o.pique.x = o.pique.vers; o.tour.v = o.pique.v = 0; }
+		o.tour.x = o.tour.vers; o.pique.x = o.pique.vers; o.tour.v = o.pique.v = 0;
+		if (avant) {
+			avant.part = true; avant.entre.vers = 0; avant.sens = -sens; avant.chute.vers = 0;
+			if (!o.part) { o.entre.x = 0; o.sens = sens; }
+			o.part = false; o.entre.vers = 1; o.sortie.x = o.sortie.vers = 1; o.sortie.v = 0;
+		} else o.sortie.vers = 1;
 		regarder(o.page);
 	}
+	/* Celui qui a quitté la première page est de retour sur sa tablette, sans qu'on l'ait vu faire. */
+	function rentrer(o) { o.part = false; o.sortie.x = o.sortie.vers = o.chute.x = o.chute.vers = 0; o.entre.x = o.entre.vers = 1; o.base = o.tour.x = o.tour.vers = o.cap; o.ecartTour.x = 0; }
 	function reposer(o) {
 		o.sortie.vers = o.chute.vers = 0;
 		o.tour.vers = o.tour.x + o.tour.v * .1;
@@ -304,13 +319,11 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 		if (saisie) { const r = pris < 0 ? vue.page : objets[pris].chute.x > 0 ? objets[pris].chute : objets[pris].tour; r.v *= Math.exp(-14 * dt); bouge = bouge || Math.abs(r.v) > .01; }
 		reveil = false;
 		for (const k in vue) if (!(saisie && k === 'page' && pris < 0)) bouge = avancer(vue[k], dt) || bouge;
-		if (pris >= 0 && !objets[pris].sortie.vers) {
-			bouge = true;
-			if (objets.every((o, i) => i === pris || o.sortie.x < CROISE)) objets[pris].sortie.vers = 1;
-		}
 		for (const o of objets) {
 			bouge = avancer(o.sortie, dt) || bouge;
 			bouge = avancer(o.ecartTour, dt) || bouge;
+			bouge = avancer(o.entre, dt) || bouge;
+			if (o.part && o.entre.x < .03) rentrer(o);
 			if (!(saisie && objets[pris] === o)) { bouge = avancer(o.tour, dt) || bouge; bouge = avancer(o.pique, dt) || bouge; bouge = avancer(o.chute, dt) || bouge; }
 			if (o.teinte.x !== o.teinte.vers) {
 				bouge = avancer(o.teinte, dt) || bouge;
@@ -337,13 +350,13 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 		rendu.setScissorTest(true);
 		rendu.clear();
 		rendu.render(scene, camera);
-		rendu.setScissorTest(false);
-		if (!dehors) return;
-		/* Le voile ; puis, par-dessus, encore une fois ce qui est pris, au même endroit : il ne s'efface pas, et rien ne change à l'image où il part. */
+		if (!dehors) { rendu.setScissorTest(false); return; }
+		/* La gomme, dans la dalle seulement ; puis, par-dessus, encore une fois ce qui est pris, au même endroit : il ne s'efface pas, et rien ne change à l'image où il part. */
 		brume.material.opacity = doux(sorti);
 		brume.position.set(camera.position.x, camera.position.y, camera.position.z - 2);
 		camera.layers.set(2);
 		rendu.render(scene, camera);
+		rendu.setScissorTest(false);
 		camera.layers.set(1);
 		rendu.render(scene, camera);
 	}
@@ -365,9 +378,20 @@ window.CabEcran = async (planches, { serre, chene, cou, marques, fond, encre }) 
 
 	return {
 		toile, cadrer, regarder, glisser, tirer, lacher, tourner, prendre, vivre, montrer: dessiner, place, tenu, etiqueter,
-		get dalle() { return dalleVue; }, get choisie() { return choisie; }, get pris() { return pris; }, get pages() { return pages.length; },
+		get dalle() { return situer(); }, get repos() { return repos; }, get choisie() { return choisie; }, get pris() { return pris; }, get pages() { return pages.length; },
 		viser(x, y) { vue.dx.vers = x * .42; vue.dy.vers = -y * .2; reveil = true; },
-		poser() { if (pris < 0) return; reposer(objets[pris]); pris = -1; saisie = false; reveil = true; },
+		poser() { if (pris < 0) return; objets.filter((o) => o.part).forEach(rentrer); reposer(objets[pris]); vue.zoom.vers = 0; pris = -1; saisie = false; reveil = true; },
+		vignette(i, n) {
+			const o = objets[i], c = Object.assign(document.createElement('canvas'), { width: n, height: n }), cam = new THREE.PerspectiveCamera(8, 1, 1, 60), vus = [], place = [o.tout.position.clone(), o.tout.rotation.clone(), o.tout.scale.x];
+			scene.children.forEach((m) => { if (!m.isLight && m !== o.tout && m.visible) { vus.push(m); m.visible = false; } });
+			o.tout.visible = true; o.tout.position.set(0, 0, 0); o.tout.rotation.set(.05, o.cap * .7, 0); o.tout.scale.setScalar(1);
+			cam.position.z = Math.max(o.h, o.l * 1.02) * .56 / Math.tan(Math.PI / 45) + o.p / 2; cam.layers.set(0);
+			rendu.setPixelRatio(1); rendu.setSize(n, n, false); rendu.setScissorTest(false); rendu.clear(); rendu.render(scene, cam);
+			c.getContext('2d').drawImage(toile, 0, 0);
+			o.tout.position.copy(place[0]); o.tout.rotation.copy(place[1]); o.tout.scale.setScalar(place[2]); vus.forEach((m) => { m.visible = true; });
+			rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * part); rendu.setSize(taille.l, taille.h, false); reveil = true;
+			return c;
+		},
 		colorer(i, hex) { const o = objets[i]; o.attend = hex; o.teinte.x = o.teinte.x < .5 ? o.teinte.x : Math.max(0, 1 - o.teinte.x); o.teinte.vers = 1; reveil = true; },
 		amener(i) { regarder(objets[i].page); },
 		volumes() {

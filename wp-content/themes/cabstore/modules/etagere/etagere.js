@@ -1,7 +1,8 @@
 /*
  * Les gestes de l'étagère. La 3D (ecran.js) se charge à l'approche de l'écran ; tant qu'elle n'est pas là, et sans WebGL, l'étagère en HTML tient la place.
  * Ses vrais liens restent : chacun se pose sur son objet, pour le doigt, la souris et le clavier. Glisser de côté, ou les flèches du clavier, passe d'un rayon à l'autre ;
- * un objet touché vient à nous, avec son prix, son état et l'achat : glisser dessus le tourne, le tirer vers le bas ou toucher à côté le repose, glisser à côté passe au suivant.
+ * un objet touché nous fait entrer dans l'écran (Clément, 22 h 18) : il passe en première page, avec son prix, son état et l'achat, et le menu devient une croix : les rayons en ligne, les appareils du rayon en colonne.
+ * Dedans : gauche et droite changent de rayon, haut et bas d'appareil, Échap ressort. Glisser sur l'objet le tourne, le tirer vers le bas ou toucher à côté fait ressortir, glisser à côté passe au suivant.
  */
 document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -9,19 +10,21 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	const [nom, etat, prix, couleurs] = ['nom', 'etat', 'prix', 'couleurs'].map((n) => prise.querySelector(`.etagere__${n}`)), achat = prise.querySelector('form'), [champs, capsule] = achat.children, [acheter, voir] = capsule.children, dedans = voir.querySelector('.cache');
 	const planches = [...etagere.querySelectorAll('.etagere__planche')].map((p) => [...p.querySelectorAll('a')]);
 	const liens = planches.flat(), objets = liens.map((a) => { const o = JSON.parse(a.dataset.objet); return { ...o, teinte: o.offres[0].teinte, vue: 0 }; });
-	let vagues = null, allume = false, onde = 0, vitrine = null, visible = false, image = 0, avant = 0, geste = null, glisse = false, lentes = 0, reprise = 1;
+	let bruits = null, croisee = null, vagues = null, allume = false, onde = 0, vitrine = null, visible = false, image = 0, avant = 0, geste = null, glisse = false, lentes = 0, reprise = 1;
 
 	/* Une pièce après l'autre : chacune se sert de la précédente. Celles du héros ne se chargent pas deux fois. */
 	async function apporter() { for (const src of JSON.parse(etagere.dataset.pieces)) await CabApporter(src); }
 	async function monter() {
 		await apporter();
+		bruits = CabBruits();
 		await Promise.all([document.fonts.load('50px "Permanent Marker"')]);
 		const ton = (n) => { const e = document.createElement('i'); e.style.color = `var(${n})`; etagere.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
 		const ouvrir = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }, logos = JSON.parse(etagere.dataset.marques);
 		const [chene, cou, ...signes] = await Promise.all([...JSON.parse(etagere.dataset.images), ...Object.values(logos)].map(ouvrir)), marques = Object.fromEntries(Object.keys(logos).map((nom, n) => [nom, signes[n]]));
-		const scene = await CabEcran(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, cou, marques, fond: ton('--fond'), encre: ton('--texte') });
+		const scene = await CabEcran(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, cou, marques, encre: ton('--texte') });
 		if (!scene) return;
 		liens.forEach((a, i) => etiqueter(scene, i));
+		croiser(scene);
 		boite.prepend(scene.toile);
 		vitrine = scene;
 		vagues = CabVagues(rayons.firstElementChild.dataset.couleur);
@@ -29,7 +32,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		ecran.hidden = false;
 		mesurer();
 		new ResizeObserver(mesurer).observe(boite);
-		scene.toile.addEventListener('webglcontextlost', () => { fermer(false); vitrine = null; etagere.classList.remove('est-vivante'); ecran.hidden = true; vagues?.toile.remove(); vagues = null; });
+		scene.toile.addEventListener('webglcontextlost', () => { fermer(false); vitrine = null; croisee?.remove(); etagere.classList.remove('est-vivante'); ecran.hidden = true; vagues?.toile.remove(); vagues = null; });
 		scene.vivre(.001);
 		suivre();
 		etagere.classList.add('est-vivante');
@@ -42,16 +45,17 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	function demarrer() {
 		if (allume || !vitrine || !visible || boite.getBoundingClientRect().top > innerHeight * .55) return;
 		allume = true;
+		bruits.jouer('allumer');
 		[...demarrage.children].forEach((p, i) => p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 350 + i * 480, fill: 'both' }));
 		const fin = demarrage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 2300, fill: 'forwards' });
 		demarrage.addEventListener('pointerdown', () => fin.finish(), { once: true });
 		fin.finished.then(() => demarrage.remove());
 	}
 	addEventListener('scroll', demarrer, { passive: true });
-	/* Le fond ondule tant qu'on le voit, trente fois par seconde ; il s'arrête derrière un objet pris. */
+	/* Le fond ondule tant qu'on le voit, trente fois par seconde. */
 	function onduler(t = 0) {
 		cancelAnimationFrame(onde);
-		if (!vagues || !visible || vitrine?.pris >= 0) return;
+		if (!vagues || !visible) return;
 		if (t - (onduler.avant ?? 0) > 30) { onduler.avant = t; vagues.vivre(t / 1000); }
 		onde = requestAnimationFrame(onduler);
 	}
@@ -60,7 +64,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	function mesurer() {
 		if (!vitrine || !boite.clientWidth) return;
 		vitrine.cadrer(boite.clientWidth, boite.clientHeight, Math.min(boite.clientWidth - 2 * parseFloat(getComputedStyle(boite).getPropertyValue('--marge')), 1160));
-		const { x, y, l, h } = vitrine.dalle, lieu = (m) => `left: ${x - m}px; top: ${y - m}px; width: ${l + 2 * m}px; height: ${h + 2 * m}px`;
+		const { x, y, l, h } = vitrine.repos, lieu = (m) => `left: ${x - m}px; top: ${y - m}px; width: ${l + 2 * m}px; height: ${h + 2 * m}px`;
 		ecran.style.cssText = lieu(0);
 		/* Le fond passe un peu sous le cadre : aucun jour entre les deux. */
 		if (vagues) vagues.toile.style.cssText = lieu(2);
@@ -69,9 +73,9 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		reveiller();
 	}
 
-	/* La croix se tient sur l'axe du panier de la barre, où qu'il soit. */
+	/* La croix se tient sur l'axe du panier de la barre, où qu'il soit ; le bouton des bruits, juste à sa gauche. */
 	const panier = [...document.querySelectorAll('.barre__compteur')].map((c) => c.parentElement).find((b) => !b.closest('dialog'))?.querySelector('.icone');
-	function aligner() { const r = panier?.getBoundingClientRect(); if (r?.width) croix.style.left = `${r.left + r.width / 2 - boite.getBoundingClientRect().left - croix.offsetWidth / 2}px`; }
+	function aligner() { const r = panier?.getBoundingClientRect(); if (r?.width) { const x = r.left + r.width / 2 - boite.getBoundingClientRect().left - croix.offsetWidth / 2; croix.style.left = `${x}px`; croisee?.style.setProperty('--son', `${x - 48}px`); } }
 
 	/* Une image seulement quand quelque chose bouge, et rien hors de l'écran. */
 	function battre(maintenant) {
@@ -92,6 +96,10 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	function reveiller() { if (!image && visible && vitrine) { if (reprise < 1) { vitrine.finesse(reprise); reprise = 1; } avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
 	/* Chaque lien suit son objet. */
 	function suivre() {
+		/* Pendant la plongée, le fond et le menu grandissent avec l'écran. */
+		const d = vitrine.dalle, r = vitrine.repos, k = d.l / r.l, pousse = `translate(${d.x - r.x}px, ${d.y - r.y}px) scale(${k})`;
+		ecran.style.transform = pousse;
+		if (vagues) vagues.toile.style.transform = `translate(${d.x - r.x + 2 - 2 * k}px, ${d.y - r.y + 2 - 2 * k}px) scale(${k})`;
 		liens.forEach((a, i) => {
 			const { x, y, l, h } = i === vitrine.pris ? vitrine.tenu() : vitrine.place(i);
 			if (i === vitrine.pris) poignee.style.cssText = `transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px); width: ${l.toFixed(1)}px; height: ${h.toFixed(1)}px`;
@@ -109,7 +117,42 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		const ici = new Date();
 		ecran.querySelector('time').textContent = `${ici.toLocaleDateString('fr-FR', { day: 'numeric', month: 'numeric' })}  ${ici.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
 	}
-	function changer(p) { if (p < 0 || p >= vitrine.pages) return; vitrine.regarder(p); marquer(); reveiller(); }
+	/* D'un rayon à l'autre : dehors, sa page ; dedans, l'appareil qu'on y avait laissé. */
+	const vus = planches.map(() => 0), page = (i) => planches.findIndex((p) => p.includes(liens[i])), premier = (p) => liens.indexOf(planches[p][vus[p]]);
+	function changer(p) {
+		if (p < 0 || p >= vitrine.pages || p === vitrine.choisie) return;
+		if (vitrine.pris >= 0) { ouvrir(premier(p), 1, 'rayon'); return; }
+		bruits.jouer('rayon'); vitrine.regarder(p); marquer(); reveiller();
+	}
+	/* La croix : les mêmes icônes, puis la colonne des appareils du rayon, chacun avec sa petite vue 3D. */
+	function croiser(scene) {
+		const creer = (balise, classe, plus = {}) => Object.assign(document.createElement(balise), { className: classe, ...plus });
+		croisee = creer('div', 'etagere__croisee', { hidden: true });
+		const ligne = creer('div', 'etagere__ligne'), colonnes = planches.map((p, n) => {
+			const c = creer('div', 'etagere__colonne');
+			c.append(...p.map((a) => {
+				const i = liens.indexOf(a), b = creer('button', '', { type: 'button' });
+				b.append(scene.vignette(i, 192), creer('strong', '', { textContent: objets[i].nom }));
+				b.addEventListener('click', () => { if (i !== vitrine.pris) ouvrir(i, i > vitrine.pris ? 1 : -1); });
+				return b;
+			}));
+			return c;
+		});
+		ligne.append(...[...rayons.querySelectorAll('[data-planche]')].map((b) => { const c = b.cloneNode(true); c.removeAttribute('data-planche'); return c; }));
+		[...ligne.children].forEach((b, p) => b.addEventListener('click', () => changer(p)));
+		const son = creer('button', 'croix etagere__son', { type: 'button', innerHTML: etagere.querySelector('template[data-son]').innerHTML, ariaLabel: 'Les bruits du menu', ariaPressed: String(!bruits.coupe) });
+		son.addEventListener('click', () => { bruits.coupe = !bruits.coupe; son.ariaPressed = String(!bruits.coupe); bruits.jouer('rayon'); });
+		croisee.append(ligne, ...colonnes, son);
+		boite.insertBefore(croisee, poignee);
+	}
+	/* Où en est la croix : le rayon et l'appareil choisis tiennent son centre, le reste glisse autour. */
+	function pointer(i) {
+		const p = page(i), rang = planches[p].indexOf(liens[i]);
+		vus[p] = rang;
+		croisee.style.setProperty('--choisi', p);
+		[...croisee.querySelector('.etagere__ligne').children].forEach((b, n) => b.setAttribute('aria-pressed', n === p));
+		croisee.querySelectorAll('.etagere__colonne').forEach((c, n) => { c.hidden = n !== p; if (n === p) [...c.children].forEach((b, k) => { b.style.setProperty('--loin', k - rang); b.dataset.cote = Math.sign(k - rang); b.toggleAttribute('data-bas', k - rang > 2); b.setAttribute('aria-pressed', k === rang); }); });
+	}
 	const offre = (o) => o.offres[o.vue];
 	/* Ce qu'on lit et ce qu'on achète : la version de la couleur montrée. */
 	function chiffrer(i) {
@@ -146,10 +189,15 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		etiqueter(vitrine, i);
 		chiffrer(i);
 		reveiller();
+		/* Sa petite vue prend la couleur, elle aussi, une fois la grande changée. */
+		setTimeout(() => { const p = page(i); croisee.querySelectorAll('.etagere__colonne')[p].children[planches[p].indexOf(liens[i])].querySelector('canvas').replaceWith(vitrine.vignette(i, 192)); reveiller(); }, 1100);
 	}
-	function ouvrir(i) {
-		vitrine.prendre(i);
+	function ouvrir(i, sens = 1, bruit = 'appareil') {
+		bruits.jouer(vitrine.pris < 0 ? 'entrer' : bruit);
+		vitrine.prendre(i, sens);
 		dire(i);
+		pointer(i);
+		croisee.hidden = false;
 		prise.hidden = croix.hidden = poignee.hidden = false;
 		/* La première fois seulement, on dit comment le reposer. */
 		if (!sessionStorage.cabEtagere) { indice.hidden = false; sessionStorage.cabEtagere = 1; }
@@ -163,15 +211,17 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	function fermer(rendre = true) {
 		if (!vitrine || vitrine.pris < 0) return;
 		const i = vitrine.pris;
+		bruits.jouer('sortir');
 		vitrine.poser();
-		prise.hidden = croix.hidden = poignee.hidden = indice.hidden = true;
+		croisee.hidden = prise.hidden = croix.hidden = poignee.hidden = indice.hidden = true;
 		etagere.classList.remove('est-prise');
 		liens.forEach((a) => { a.removeAttribute('tabindex'); });
 		if (rendre) liens[i].focus({ preventScroll: true });
 		reveiller();
 		onduler();
 	}
-	const passer = (pas) => ouvrir((vitrine.pris + pas + objets.length) % objets.length);
+	/* L'appareil d'à côté, dans le même rayon ; au bout de la colonne, on ne bouge plus, comme sur la console. */
+	const passer = (pas) => { const p = page(vitrine.pris), a = planches[p][planches[p].indexOf(liens[vitrine.pris]) + pas]; if (a) ouvrir(liens.indexOf(a), pas); };
 
 	rayons.addEventListener('click', (e) => {
 		const b = e.target.closest('[data-planche]');
@@ -192,8 +242,10 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		if (!vitrine || document.querySelector('dialog[open]')) return;
 		const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
 		if (vitrine.pris < 0) { if (pas) { e.preventDefault(); changer(vitrine.choisie + pas); if (rayons.contains(document.activeElement)) rayons.children[vitrine.choisie].focus({ preventScroll: true }); } return; }
+		const haut = { ArrowDown: 1, ArrowUp: -1 }[e.key];
 		if (e.key === 'Escape') fermer();
-		else if (pas) passer(pas);
+		else if (pas) changer(vitrine.choisie + pas);
+		else if (haut) passer(haut);
 		else return;
 		e.preventDefault();
 	});
@@ -202,7 +254,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	const point = (e) => { const r = boite.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 	boite.addEventListener('pointerdown', (e) => {
 		glisse = false;
-		if (!vitrine || geste || e.button || e.target.closest('.etagere__prise button, .etagere__prise a, .croix')) return;
+		if (!vitrine || geste || e.button || e.target.closest('.etagere__prise button, .etagere__prise a, .etagere__croisee button, .croix')) return;
 		const p = point(e), t = vitrine.pris >= 0 ? vitrine.tenu() : null;
 		geste = { id: e.pointerId, x: p.x, y: p.y, debut: p, dessus: Boolean(t && p.x > t.x && p.x < t.x + t.l && p.y > t.y && p.y < t.y + t.h), pris: Boolean(t), panneau: prise.contains(e.target) };
 	});
