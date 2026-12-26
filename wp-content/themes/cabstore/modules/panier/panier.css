@@ -32,7 +32,7 @@ wc-order-attribution-inputs { display: none; }
 .promo { border-top: 1px solid var(--trait); }
 .promo > :is(summary, .showcoupon) { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
 .promo > :is(summary, .showcoupon) .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
-:is(.promo[open] > summary, .showcoupon[aria-expanded=true]) .icone { rotate: 45deg; }
+:is(.promo[open] > summary, .showcoupon[aria-expanded=true]) .icone { rotate: 180deg; }
 .promo > :not(summary, .showcoupon) { padding-bottom: 16px; }
 .promo__saisie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ecart); align-items: start; }
 .coupon-error-notice { display: block; margin-top: 8px; color: var(--alerte); font-size: 13px; }
@@ -81,10 +81,9 @@ wc-order-attribution-inputs { display: none; }
 /* Au retrait, il n'y a pas d'autre adresse à donner. */
 .etape--envoi:has([value^=local_pickup]:checked) .woocommerce-shipping-fields { display: none; }
 
-/* Une réponse à prendre : son nom, un mot, son prix au bout. Prise, elle passe à l'encre. */
+/* Une réponse à prendre : son nom, un mot, son prix au bout. Prise, elle porte l'arc (modules/repere). */
 .prise { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; background: var(--fond); color: var(--texte); font-size: 15px; line-height: 20px; }
 .prise input { position: absolute; opacity: 0; pointer-events: none; }
-.prise:has(:checked, [type=hidden]) { color-scheme: dark; background: var(--choix); color: var(--texte); }
 .prise:has(:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .prise__dit { display: grid; }
 .prise__bout { font-weight: 500; font-variant-numeric: tabular-nums; }

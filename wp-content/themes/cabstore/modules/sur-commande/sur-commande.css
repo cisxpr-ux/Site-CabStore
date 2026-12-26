@@ -1,0 +1,4 @@
+/* Sous le prix : le mot, puis le délai. Sur une carte, le mot suffit (modules/carte). */
+.sur-commande { display: flex; align-items: start; justify-content: space-between; gap: 16px; line-height: 20px; }
+.sur-commande .icone { order: 1; }
+.recap__faits [data-stock=commande] { font-weight: 500; }

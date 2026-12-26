@@ -64,7 +64,8 @@
 	/* Ce que la fiche montre au moment de l'ajout. */
 	function depuisFiche(form) {
 		const fiche = document.querySelector('.fiche-page');
-		const choix = [...form.querySelectorAll('.choix')].map((g) => [g.getAttribute('aria-label'), g.querySelector('[aria-checked=true]')?.dataset.nom]);
+		/* Dans l'ordre du vrai panier (data-rang) ; un choix unique n'a pas de bouton, il porte lui-même son nom (cab_fiche_fixe). */
+		const choix = [...form.querySelectorAll('.choix')].sort((a, b) => a.dataset.rang - b.dataset.rang).map((g) => [g.getAttribute('aria-label') ?? g.firstElementChild.textContent, g.dataset.nom ?? g.querySelector('[aria-checked=true]')?.dataset.nom]);
 		if (choix.some(([, valeur]) => !valeur)) return null;
 		/* Comme au vrai panier, la réponse d'origine ne s'écrit pas ; le prix montré compte déjà les suppléments. */
 		form.querySelectorAll('[data-option]:checked').forEach((o) => { if (!o.defaultChecked) choix.push([o.dataset.question, o.dataset.court]); });

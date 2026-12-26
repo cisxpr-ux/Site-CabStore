@@ -1,0 +1,28 @@
+/* La fiche technique : les grands chiffres, puis un groupe par ligne. Le nom, la valeur et le chevron ont chacun leur colonne (--nom : la première), ouvert ou fermé ; les filets vont d'un bord à l'autre (Clément, 27 décembre, 0 h 36). */
+.technique { --nom: 128px; --bord: 16px; container-type: inline-size; }
+/* Les grands chiffres sont ceux de la fiche (fiche.css) ; celui qui ouvre son groupe se touche sur toute sa case. */
+.technique .chiffres { margin-block: 0 var(--ecart); }
+.technique .chiffres div { position: relative; }
+.technique .chiffres dd { white-space: nowrap; }
+.chiffres button { display: flex; align-items: center; gap: 4px; line-height: 20px; }
+.chiffres button::after { content: ""; position: absolute; inset: 0; }
+.chiffres .icone { width: 12px; height: 12px; }
+.technique__liste { border-radius: var(--rayon); background: var(--piece, var(--pose)); overflow: hidden; }
+.technique__groupe + .technique__groupe { border-top: 1px solid var(--trait); }
+.technique h3 { font-size: 15px; line-height: 20px; white-space: nowrap; }
+.technique :is(summary, .technique__groupe--seul) { display: grid; grid-template-columns: var(--nom) minmax(0, 1fr) 16px; align-items: center; gap: 12px; min-height: 56px; padding-inline: var(--bord); line-height: 20px; }
+.technique summary .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
+.technique [open] > summary .icone { rotate: 180deg; }
+.technique__bref { padding-block: 8px; }
+.technique [open] .technique__bref { visibility: hidden; }
+.technique details dl { padding: 0 var(--bord) 16px; }
+.technique details dl div { display: grid; grid-template-columns: var(--nom) minmax(0, 1fr); gap: 12px; padding-block: 6px; line-height: 20px; }
+.technique dt { color: var(--doux); }
+.technique__groupe--seul dl { grid-column: 2 / 4; padding-block: 8px; }
+.technique__groupe--seul dl div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.technique dd { overflow-wrap: anywhere; }
+.technique__sources { display: grid; gap: 4px; margin-top: 12px; }
+.technique__sources .lien { min-height: 0; }
+@container (min-width: 640px) {
+	.technique__liste { --nom: 240px; --bord: 24px; }
+}

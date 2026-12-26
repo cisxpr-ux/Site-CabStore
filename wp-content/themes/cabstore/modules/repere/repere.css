@@ -1,4 +1,6 @@
-/* Le repère : la réponse prise passe à l'encre, comme partout sur le site (la barre du haut, les états, les parcours). Jamais un trait dessous.
-   Le conteneur porte la classe « reperes » ; ses enfants disent leur état (aria-pressed, aria-selected, aria-current, ou est-pris). */
+/* Le repère de ce qui est choisi (Clément, 27/12/2026) : un arc de cercle, à l'encre, entre par le bord droit de la capsule ; elle se fonce à peine. L'encre pleine reste au seul bouton qui compte.
+   « reperes » : le conteneur, dont les enfants disent leur état (aria-pressed, aria-selected, aria-current, aria-checked, une case cochée, ou est-pris). --arc : sa couleur ; --pris : le fond de la capsule. */
 .reperes > * { transition: background-color .2s; }
-.reperes > :is([aria-pressed=true], [aria-selected=true], [aria-current], .est-pris) { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.reperes > :is([aria-pressed=true], [aria-selected=true], [aria-checked=true], [aria-current], .est-pris, :has(> :checked)), .prise:has(:checked, [type=hidden]) { background: radial-gradient(circle, var(--arc, var(--texte)) 59.5px, transparent 60px) right -109px center / 120px 120px no-repeat, var(--pris, color-mix(in srgb, var(--choisi) 60%, var(--fond))); animation: arc .4s var(--elan); }
+@keyframes arc { from { background-position: right -121px center; } }
+@media (prefers-reduced-motion: reduce) { .reperes > *, .prise { animation: none; } }

@@ -115,6 +115,10 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .prix-grade__grade:empty { display: none; }
 .prix-grade__grade { position: relative; width: calc(var(--h) * 1.25); height: var(--h); margin-left: calc(var(--h) * -.25); border-radius: 0 var(--rayon) var(--rayon) 0; overflow: hidden; mask: url(vague-grade.svg) left / 100% 100% no-repeat; }
 .prix-grade__grade .sceau { width: 100%; height: 100%; border-radius: 0; object-fit: cover; scale: 1.18; translate: 8% 0; }
+/* Par où part un colis : le logo du transporteur, à sa taille, ou le mot du retrait. */
+.voie { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.2; }
+.voie img { width: auto; max-width: 84px; height: auto; max-height: 20px; }
+.voie .icone { width: 18px; height: 18px; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }
 .fil .icone { width: 12px; height: 12px; }
@@ -139,7 +143,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .colle { display: grid; gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
 .colle > * { border-radius: 0; }
 
-/* Une capsule qui s'ouvre devient la carte ; plusieurs à la suite se collent. */
+/* Une capsule qui s'ouvre devient la carte ; plusieurs à la suite se collent. Ce qui s'ouvre le dit par un chevron au bout, le même partout : à droite, une fenêtre ou une page ; vers le bas, la suite ici même. */
 .depliant { background: var(--pose); overflow: hidden; }
 .depliant:first-of-type { border-radius: var(--rayon) var(--rayon) 0 0; }
 .depliant:last-of-type { border-radius: 0 0 var(--rayon) var(--rayon); }
@@ -147,7 +151,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .depliant + .depliant { margin-top: var(--filet); }
 .depliant summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; font-weight: 500; }
 .depliant summary .icone { width: 16px; height: 16px; margin-left: auto; color: var(--doux); transition: rotate .3s var(--elan); }
-.depliant[open] summary .icone { rotate: 45deg; }
+.depliant[open] summary .icone { rotate: 180deg; }
 .depliant__corps { padding: 2px 16px 18px; color: var(--doux); }
 
 .champ { display: grid; gap: 8px; }

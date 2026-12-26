@@ -1,0 +1,36 @@
+/* La flèche de classe : 28 de haut, sa lettre à la taille du prix qu'elle accompagne (--h). Elle se touche sur 44. */
+.energie { --h: 28px; flex: none; display: grid; place-items: center; height: 44px; }
+.energie svg { width: calc(var(--h) * 60 / 28); height: var(--h); }
+/* Sur la fiche, au bout du prix ; sur une carte, au bout de la ligne du prix, au même endroit d'une carte à l'autre. */
+.fiche__prix .energie { --h: 36px; margin-block: -6px; }
+.produit > .energie { position: absolute; right: var(--bord); bottom: 10px; }
+.produit:has(> .energie) .produit__prix { margin-right: 68px; }
+.catalogue .produit > .energie { bottom: 18px; }
+@media (max-width: 640px) {
+	.produit > .energie { --h: 24px; bottom: 4px; }
+	.produit:has(> .energie) .produit__prix { margin-right: 56px; }
+	.catalogue .produit > .energie { bottom: 8px; }
+}
+
+/* La fenêtre : l'étiquette officielle d'un côté, ses mesures à notre façon de l'autre. Au téléphone, les mesures d'abord. */
+.fenetre--energie { width: min(760px, calc(100% - 32px)); }
+.energie__feuille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.energie__officielle { order: 1; justify-self: center; width: 240px; height: auto; border-radius: var(--rayon); background: #ffffff; }
+.energie__dit { display: grid; align-content: start; gap: 16px; }
+.energie__gamme { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 4px; height: 56px; }
+.energie__gamme span { display: grid; align-items: end; justify-items: center; gap: 4px; color: var(--doux); font-size: 13px; line-height: 16px; }
+.energie__gamme span::before { content: ""; width: 100%; height: 8px; border-radius: 3px; background: var(--energie); }
+.energie__gamme .est-prise { color: var(--texte); font-size: 20px; font-weight: 500; line-height: 24px; }
+.energie__gamme .est-prise::before { height: 28px; }
+.energie__dit dl { border-radius: var(--rayon); background: var(--pose); }
+.energie__dit dl div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding-inline: 16px; line-height: 20px; }
+.energie__dit dl div + div { border-top: 1px solid var(--trait); }
+.energie__dit dd { font-variant-numeric: tabular-nums; }
+.energie__echelle { display: grid; grid-auto-flow: column; grid-auto-columns: 24px; text-align: center; line-height: 24px; }
+.energie__echelle i { color: var(--pale); font-size: 13px; }
+.energie__echelle b { color-scheme: dark; border-radius: var(--rayon); background: var(--choix); color: var(--texte); }
+.energie__liens { display: grid; justify-items: start; gap: 4px; }
+@media (min-width: 700px) {
+	.energie__feuille { grid-template-columns: 280px minmax(0, 1fr); gap: 32px; }
+	.energie__officielle { order: 0; width: 280px; }
+}

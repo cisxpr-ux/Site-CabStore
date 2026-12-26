@@ -1,6 +1,6 @@
 /* Le filtre commun à l'accueil et aux rayons : une carte convient si une même version réunit tous les choix, et c'est elle qu'elle montre. */
 window.CabFiltre = {
-	/* La version qui répond à tous les choix : la moins chère, en stock d'abord. */
+	/* La version qui répond à tous les choix : la moins chère, en stock d'abord, puis sur commande. */
 	version(carte, choix) {
 		const { budget, usage, dispo, promo, tri, ...attributs } = choix;
 		const [bas, haut] = (budget || '-').split('-').map((n) => (n ? Number(n) : null));
@@ -10,13 +10,13 @@ window.CabFiltre = {
 		return JSON.parse(carte.dataset.versions).filter(([prix, stock, valeurs, , , , , avant]) =>
 			(!promo || avant) && (bas === null || prix >= bas) && (haut === null || prix <= haut) && (!dispo || stock)
 			&& Object.entries(attributs).every(([cle, liste]) => dans(liste, valeurs[cle])))
-			.sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+			.sort((a, b) => b[1] - a[1] || (a[8] === 'epuise') - (b[8] === 'epuise') || a[0] - b[0])[0];
 	},
 	convient: (carte, choix) => Boolean(CabFiltre.version(carte, choix)),
 	prix: (carte) => Number(carte.dataset.prix ?? Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix))),
 	/* La carte montre cette version-là : son prix exact, sa photo, et la fiche s'ouvrira dessus. */
 	montrer(carte, version) {
-		const [prix, stock, valeurs, mots, , , ajout, avant] = version;
+		const [prix, stock, valeurs, mots, , , ajout, avant, dispo] = version;
 		const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 		carte.dataset.prix = prix;
 		carte.querySelector('.prix-etiquette').textContent = euros(prix);
@@ -30,7 +30,7 @@ window.CabFiltre = {
 		if (promotion) promotion.hidden = !avant;
 		carte.dataset.mots = mots;
 		const sur = carte.querySelector('[data-sur]');
-		sur.textContent = stock ? sur.dataset.reste : 'Sur commande';
+		sur.textContent = stock ? sur.dataset.reste : dispo === 'commande' ? 'Sur commande' : 'Épuisé';
 		const pastilles = [...carte.querySelectorAll('[data-photo]')];
 		const rang = pastilles.findIndex((p) => p.dataset.photo === valeurs.couleur);
 		if (rang >= 0) {
@@ -114,7 +114,7 @@ window.CabPrix = (boite, cartes, dire) => {
 	};
 };
 
-/* « Caractéristiques techniques » : la fenêtre commune prend le nom et les lignes de la carte touchée, puis s'ouvre (data-ouvre, socle.js). */
+/* « Fiche technique » : la fenêtre commune prend le nom et les lignes de la carte touchée, puis s'ouvre (data-ouvre, socle.js). */
 document.addEventListener('click', (e) => {
 	const lien = e.target.closest('.produit__technique');
 	if (!lien) return;

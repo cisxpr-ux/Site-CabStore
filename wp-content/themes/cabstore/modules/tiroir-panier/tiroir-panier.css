@@ -6,7 +6,7 @@
 .ligne__photo { grid-area: photo; height: 104px; padding: 8px; border-radius: var(--rayon); background: var(--fond); }
 .ligne__photo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
 .ligne__dit { display: contents; }
-.ligne__details { grid-area: details; line-height: 20px; }
+.ligne__details { grid-area: details; line-height: 20px; text-wrap: balance; }
 .ligne__nom { grid-area: nom; overflow: hidden; font: 500 17px/24px var(--titre); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .ligne__prix { grid-area: prix; line-height: 24px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .ligne__nombre { grid-area: nombre; align-self: end; margin-top: 12px; }

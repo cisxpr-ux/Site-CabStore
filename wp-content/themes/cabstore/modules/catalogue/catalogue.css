@@ -7,7 +7,7 @@
 /* La barre va d'un bord à l'autre de la fenêtre pour cacher les cartes qui passent dessous ; ses capsules restent dans le cadre. L'air du haut garde entier le nœud de « Promotion », qui dépasse de 12 px, quand la barre se colle. */
 .barre-filtres { position: sticky; z-index: 10; top: var(--colle); transition: top .28s var(--elan); display: flex; gap: 8px; margin: 8px calc(50% - 50vw) 8px; padding: 16px calc(50vw - 50%) 8px; background: var(--fond); }
 .admin-bar .barre-filtres { top: calc(var(--colle) + var(--wp-admin--admin-bar--height, 0px)); }
-/* Une capsule : le nom de la question, et rien d'autre. Répondue, elle passe à l'encre (modules/repere) et sa croix prend la place exacte du chevron : elle garde sa taille, la barre ne bouge jamais. La réponse se lit dans la boîte, et à l'oreille (aria-label). Ouverte, seul son chevron se retourne : aucune teinte. */
+/* Une capsule : le nom de la question, et rien d'autre. Répondue, elle porte l'arc (modules/repere) et sa croix prend la place exacte du chevron : elle garde sa taille, la barre ne bouge jamais. La réponse se lit dans la boîte, et à l'oreille (aria-label). Ouverte, seul son chevron se retourne : aucune teinte. */
 .capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
 .capsule-filtre > .icone { transition: rotate .24s var(--elan); }
 .capsule-filtre[aria-expanded=true] > .icone { rotate: 180deg; }
@@ -17,6 +17,8 @@
 .bande-filtres .capsule-filtre:disabled { color: var(--pale); }
 .bande-filtres .languette:disabled { opacity: .4; }
 .capsule-filtre.est-pris [data-vide] { display: grid; place-items: center; width: 32px; height: 44px; margin-inline: -8px; }
+/* L'arc (modules/repere) prend le bord droit : la croix lui laisse la place, prise à gauche. */
+.capsule-filtre.est-pris { padding-inline: 12px 16px; }
 /* Au téléphone, un seul bouton sur toute la largeur ; la bande et le tri sont dans le tiroir. Sur ordinateur, l'inverse. */
 @media (max-width: 860px) {
 	.capsule-filtre--tout { flex: 1; }
