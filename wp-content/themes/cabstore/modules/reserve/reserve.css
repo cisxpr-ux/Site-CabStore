@@ -1,7 +1,0 @@
-/* La forme en entier, puis le nom, en bas à gauche. */
-.reserve { margin-bottom: 24px; }
-.reserve h1 { margin-top: 16px; font-size: min(15vw, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
-@media (min-width: 861px) {
-	.reserve { --boule: clamp(280px, calc(100svh - 350px), 640px); }
-	.reserve h1 { font-size: clamp(58px, 6.900vw, 112px); }
-}

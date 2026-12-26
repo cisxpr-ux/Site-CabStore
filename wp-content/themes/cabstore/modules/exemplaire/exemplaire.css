@@ -1,5 +1,0 @@
-/* L'appareil exact : trois photos par rangée, deux au téléphone. */
-.exemplaire { grid-column: 1 / -1; margin-top: 48px; }
-.exemplaire__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.exemplaire__photos img { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: var(--rayon); object-fit: cover; }
-@media (min-width: 861px) { .exemplaire { margin-top: 64px; } .exemplaire__photos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }

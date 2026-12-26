@@ -1,4 +1,0 @@
-/* Le repère : la réponse prise passe à l'encre, comme partout sur le site (la barre du haut, les états, les parcours). Jamais un trait dessous.
-   Le conteneur porte la classe « reperes » ; ses enfants disent leur état (aria-pressed, aria-selected, aria-current, ou est-pris). */
-.reperes > * { transition: background-color .2s; }
-.reperes > :is([aria-pressed=true], [aria-selected=true], [aria-current], .est-pris) { color-scheme: dark; background: var(--choix); color: var(--texte); }
