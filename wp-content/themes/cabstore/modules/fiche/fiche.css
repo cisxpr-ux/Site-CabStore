@@ -2,14 +2,14 @@
  * La fiche, la même sur sa page et dans la fenêtre (modules/apercu) : le fil et les gestes ; puis des rangées, l'image d'une question à gauche et ses réponses en face,
  * qui défilent ensemble ; dessous, de larges sections. Panneau blanc, images et réponses sur le gris du fond ; ce qui est pris passe à l'encre, une couleur prend sa teinte.
  */
-.fiche-page { --bout: max(var(--marge), (100vw - var(--large)) / 2); --piece: var(--fond); background: var(--carte); }
+.fiche-page { --bout: max(var(--marge), (100vw - var(--large)) / 2); --piece: var(--fond); --air: 80px; background: var(--carte); overflow-x: clip; }
 .fiche-page [data-prix] { color: var(--prix); font-variant-numeric: tabular-nums; }
 .fiche__haut { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: var(--bout) calc(var(--bout) - 12px); background: var(--carte); }
 .fiche__haut .fil { margin: 0; }
 .fiche__haut .fil .icone { width: 16px; height: 16px; }
 
 /* Une rangée. Toutes les images ont la même taille ; la question est centrée en face, ou commence en haut si elle est plus haute. Au téléphone, l'image passe au-dessus. */
-.fiche__corps { padding-bottom: 64px; }
+.fiche__corps { padding-bottom: calc(var(--air) / 2); }
 .rangee { display: grid; gap: 20px; }
 .rangee + .rangee, .variations ~ .rangee, .cart > .rangee { margin-top: 48px; }
 .face { position: relative; aspect-ratio: 3 / 2; border-radius: var(--rayon); background: var(--fond); overflow: hidden; }
@@ -110,8 +110,12 @@ body:has(main .achat) { padding-bottom: 101px; }
 .cart .single_add_to_cart_button.button { flex: 1; min-width: 0; min-height: 44px; }
 .stock { display: none; }
 
+/* Entre deux grandes sections, un filet d'un bord à l'autre de l'écran, ou de la fenêtre (.fiche-page le coupe), au milieu de leur écart (--air). Dans une liste, les filets gardent sa largeur. */
+:is(.details, .accords), .fiche__suite > .cadre > * + section { position: relative; margin-top: var(--air); }
+:is(.details, .accords)::before, .fiche__suite > .cadre > * + section::before { content: ""; position: absolute; inset: calc(var(--air) / -2) -100vw auto; height: 1px; background: var(--trait); }
+
 /* Après les questions : une liste nue, un filet entre deux lignes. Le texte à gauche, la valeur, l'icône au bout. */
-.details, .accords { min-width: 0; margin-top: 64px; }
+.details, .accords { min-width: 0; }
 .details__liste { margin-top: 8px; }
 .details__liste > * + * { border-top: 1px solid var(--trait); }
 .details__liste > button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 20px; align-items: center; column-gap: 12px; width: 100%; height: 56px; text-align: left; white-space: nowrap; }
@@ -156,9 +160,9 @@ body:has(main .achat) { padding-bottom: 101px; }
 .comparer__note { margin-top: 16px; }
 
 /* Les larges sections, cartes blanches sur le fond. */
-.fiche__suite { --piece: var(--carte); padding-bottom: var(--entre); background: var(--fond); overflow: hidden; }
+.fiche__suite { --piece: var(--carte); padding-bottom: var(--entre); border-top: 1px solid var(--trait); background: var(--fond); }
 .fiche__suite .section__tete { gap: 16px; }
-.fiche__suite > .cadre > .section:first-child { padding-top: 64px; margin-top: 0; }
+.fiche__suite > .cadre > .section:first-child { padding-top: calc(var(--air) / 2); margin-top: 0; }
 .fiche__suite .detail { max-width: 720px; margin-bottom: 24px; }
 /* Ce qu'on a vérifié : le point, son icône au bout, sa phrase dessous. */
 .verifie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
@@ -191,7 +195,8 @@ body:has(main .achat) { padding-bottom: 101px; }
 @media (max-width: 359px) { .verifie { grid-template-columns: minmax(0, 1fr); } .fiche__prix .etiquette { margin-left: 0; } .face__vue { padding: 16px; } .reponses:not(.choix--photos) .choix__bouton { padding-inline: 12px; } }
 
 @media (min-width: 861px) {
-	.fiche__corps { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 64px; padding-block: 8px 104px; }
+	.fiche-page { --air: 128px; }
+	.fiche__corps { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 64px; padding-block: 8px calc(var(--air) / 2); }
 	.fiche__corps > * { grid-column: 1 / -1; }
 	.rangee:not(.rangee--seule) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
 	.rangee + .rangee, .variations ~ .rangee, .cart > .rangee { margin-top: 64px; }
@@ -212,9 +217,9 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.face__lieu { inset: auto 24px 24px; padding: 16px 24px; gap: 4px; }
 	.fiche__question { white-space: nowrap; }
 	/* Après les questions, deux colonnes sur la même grille. */
-	.fiche__corps > .details { grid-column: 1; margin-top: 104px; }
+	.fiche__corps > .details { grid-column: 1; }
 	.fiche__corps > .details:not(:has(~ .accords)) { grid-column: 1 / -1; }
-	.fiche__corps > .accords { grid-column: 2; margin-top: 104px; }
+	.fiche__corps > .accords { grid-column: 2; }
 
 	body:has(main .achat) { padding-bottom: 73px; }
 	.achat { flex-wrap: nowrap; gap: 24px; }
@@ -229,7 +234,6 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.modele__photo { height: 168px; }
 	.modele__photo :is(img, svg) { height: 112px; }
 
-	.fiche__suite > .cadre > .section:first-child { padding-top: 104px; }
 	.verifie { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.verifie li { padding: 24px; }
 	.planche { padding: 64px 48px 48px; }

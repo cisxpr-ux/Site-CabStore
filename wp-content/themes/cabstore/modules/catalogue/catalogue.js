@@ -8,7 +8,8 @@
 	const boite = document.getElementById('filtres');
 	const questions = [...boite.querySelectorAll('[data-question]')];
 	const listeTri = document.getElementById('tri');
-	const tris = [...listeTri.querySelectorAll('[data-tri]')];
+	/* Le tri est dans sa boîte, et dans le tiroir au téléphone. */
+	const tris = [...listeTri.querySelectorAll('[data-tri]')], triTiroir = boite.querySelector('[data-trier]'), tousTris = [...page.querySelectorAll('[data-tri]')];
 	const LISTES = [...new Set(boutons.map((b) => b.dataset.filtre))].filter((cle) => !['usage', 'dispo', 'promo'].includes(cle));
 	const ordre = {
 		ventes: (a, b) => b.dataset.ventes - a.dataset.ventes,
@@ -93,7 +94,8 @@
 		nombre.hidden = !poses;
 		nombre.textContent = poses;
 		const tri = tris.find((t) => t.dataset.tri === choix.tri) ?? tris[0];
-		tris.forEach((t) => { t.setAttribute('aria-selected', t === tri); t.tabIndex = t === tri ? 0 : -1; t.autofocus = t === tri; });
+		tousTris.forEach((t) => { const pris = t.dataset.tri === tri.dataset.tri; t.setAttribute('aria-selected', pris); t.tabIndex = pris || triTiroir.contains(t) ? 0 : -1; t.autofocus = t === tri; });
+		triTiroir.querySelector('[data-dit-tri]').textContent = tri.textContent;
 		[...barre.querySelector('[data-tri-dit]').children].forEach((d, n) => d.classList.toggle('est-dit', tris[n] === tri));
 		const articles = `${visibles.length} article${visibles.length > 1 ? 's' : ''}`;
 		boite.querySelector('[data-voir]').textContent = visibles.length ? `Voir ${articles}` : 'Aucun article';
@@ -122,11 +124,13 @@
 	}
 	/* Avant que le socle ouvre la boîte : une seule question, ou toutes (le prix et celles qui ont une réponse sont dépliées). */
 	function preparer(seule) {
-		const titre = seule ? barre.querySelector(`[data-seule=${seule}]`).firstChild.textContent : 'Filtrer';
+		const titre = seule ? barre.querySelector(`[data-seule=${seule}]`).firstChild.textContent : barre.querySelector('[data-titre]').innerText;
 		boite.className = seule ? 'panneau' : 'tiroir tiroir--droite';
 		boite.dataset.seule = seule;
 		boite.setAttribute('aria-label', titre);
 		boite.querySelector('h2').textContent = titre;
+		boite.classList.toggle('est-entier', !seule);
+		triTiroir.open = false;
 		questions.forEach((q) => {
 			const { question } = q.dataset;
 			q.hidden = seule ? question !== seule : question === 'budget' && zonePrix.hidden;
@@ -137,7 +141,7 @@
 
 	const VIDE = { budget: '', usage: '', dispo: '', promo: '', ...Object.fromEntries(LISTES.map((cle) => [cle, []])) };
 	/* Une capsule d'un toucher qui ne donnerait rien dans tout le rayon n'a pas lieu d'être. */
-	barre.querySelectorAll('[data-filtre]').forEach((b) => { b.hidden = !cartes.some((carte) => CabFiltre.convient(carte, { ...VIDE, [b.dataset.filtre]: b.dataset.valeur })); });
+	page.querySelectorAll('.languette').forEach((b) => { b.hidden = !cartes.some((carte) => CabFiltre.convient(carte, { ...VIDE, [b.dataset.filtre]: b.dataset.valeur })); });
 	const vider = (cles) => {
 		cles.forEach((cle) => { choix[cle] = VIDE[cle]; });
 		if (cles.includes('budget')) prix.poser('');
@@ -157,7 +161,7 @@
 		}
 		const tri = e.target.closest('[data-tri]');
 		/* L'interrupteur glisse, puis la boîte se ferme. */
-		if (tri) { choix.tri = tri.dataset.tri; changer(); setTimeout(() => listeTri.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); return; }
+		if (tri) { choix.tri = tri.dataset.tri; changer(); if (listeTri.open) setTimeout(() => listeTri.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); return; }
 		const efface = e.target.closest('[data-effacer]');
 		if (efface) {
 			/* La corbeille d'une question n'efface qu'elle ; les autres remettent tout à zéro. */

@@ -1,10 +1,10 @@
 /*
- * Le meuble de l'étagère et sa caméra. Une unité = la hauteur d'un téléphone ; le devant du meuble est à z = 0.
- *   const s = await CabMeuble(planches, { serre, chene, fond, prix, prixFond });   null sans WebGL ; planches : [[objet, …], …], ce que lit CabObjets
- *                                serre : un meuble étroit, pour un téléphone ; chene : l'image du bois, chargée
- *   s.toile ; s.cadrer(l, h)       à poser dans la page, à sa taille
- *   s.regarder(planche)            la caméra devant cette planche ; -1 : tout le meuble. s.glisser(dx) : de côté, en pixels ; s.lacher() : l'élan continue
- *   s.viser(x, y)                  de -1 à 1 : la vue se décale, le devant du meuble reste en place, sa profondeur glisse
+ * L'armoire de l'étagère et sa caméra. Une unité = la hauteur d'un téléphone ; le devant de l'armoire est à z = 0.
+ *   const s = await CabMeuble(planches, { serre, chene, tasseaux, fond, prix, prixFond });   null sans WebGL ; planches : [[objet, …], …], ce que lit CabObjets
+ *                                serre : l'armoire étroite d'un téléphone, une seule colonne ; chene, tasseaux : les images du bois, chargées
+ *   s.toile ; s.cadrer(l, h, utile) à poser dans la page, à sa taille ; utile : la largeur de l'armoire quand on la voit toute, celle du contenu de la page
+ *   s.regarder(planche)            la caméra devant cette planche ; -1 : toute l'armoire. s.glisser(dx) : de côté, en pixels ; s.lacher() : l'élan continue
+ *   s.viser(x, y)                  de -1 à 1 : la vue se décale, le devant de l'armoire reste en place, sa profondeur glisse
  *   s.prendre(i) ; s.poser()       l'objet vient à nous ; il se repose. s.tourner(dx, dy) en pixels, puis s.lacher()
  *   s.colorer(i, teinte) ; s.etiqueter(i, texte)
  *   s.vivre(dt)                    un pas de temps, dessiné ; rend faux quand plus rien ne bouge ; vivre(dt, false) avance sans dessiner
@@ -12,9 +12,12 @@
  *   s.montrer()                    dessine sans avancer
  *   s.tirer(dy)                    l'objet pris descend sous le doigt, en pixels ; s.lacher() rend vrai si on l'a tiré assez pour le reposer
  *   s.finesse(k)                   la part des pixels de l'écran que la scène dessine, de 0,5 à 1
+ *   s.volumes()                    pour les essais : chaque objet et chaque pièce de bois, en boîtes { nom, centre, demi, axes }
  * Tout ce qui bouge est un ressort amorti : il arrive sans dépasser, et on peut l'interrompre à tout moment.
+ * Le chemin d'un objet n'a qu'une mesure, sa sortie, de 0 (posé) à 1 (tenu) : place, taille et pose en découlent, à l'aller comme au retour.
+ * Il quitte d'abord sa planche tout droit ; une fois dehors seulement, il glisse à sa place et se tourne. L'appareil montré de dos, lui, ne quitte pas la planche.
  */
-window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
+window.CabMeuble = async (planches, { serre, chene, tasseaux, fond, prix, prixFond }) => {
 	const toile = document.createElement('canvas'), gl = toile.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
 	if (!gl) return null;
 	const rendu = new THREE.WebGLRenderer({ canvas: toile, context: gl, alpha: true });
@@ -24,87 +27,151 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	rendu.autoClear = false;
 	const { rond, dalle, unir } = CabVolumes, scene = new THREE.Scene(), Q = Math.PI / 2;
 	const lampe = ORDINATEUR.eclairer(scene, rendu, { force: 1.15 });
-	/* Ses ombres sont peintes, une fois pour toutes : rien à recalculer quand un objet bouge. */
-	rendu.shadowMap.enabled = lampe.castShadow = false;
+	/* Une seule lampe porte des ombres : celles des planches et des objets sur le bois. Elles ne se recalculent que lorsqu'un objet sort ou rentre. */
+	rendu.shadowMap.enabled = lampe.castShadow = true;
+	rendu.shadowMap.type = THREE.PCFShadowMap;
+	rendu.shadowMap.autoUpdate = false;
 	lampe.layers.enable(1);
-	/* Le sol blanc renvoie la lumière : le dessous des planches reste clair. */
-	const plancher = new THREE.DirectionalLight('#ffffff', .95);
-	plancher.position.set(1.5, -5, 6);
-	plancher.layers.enable(1);
-	scene.add(plancher);
+	lampe.intensity = 1.25;
+	/* Une lumière qui vient de partout, sans éclat dans les écrans : le dessous des planches reste clair. */
+	const partout = new THREE.HemisphereLight('#ffffff', '#f3e6d4', .75);
+	partout.layers.enable(1);
+	scene.add(partout);
 	const atelier = CabObjets(Math.min(8, rendu.capabilities.getMaxAnisotropy()));
 
-	const PAS = 1.53, BOIS = .19, PROFOND = 1.46, COTE = .075, PIED = .3, AIR = serre ? .2 : .3, LARGE = serre ? 0 : 6.3, CHAMP = 27;
+	/* Les cotes. clair : la hauteur libre d'un casier ; bas : les portes, sous la dernière planche. */
+	const CLAIR = 1.3, PLANCHE = .06, PAS = CLAIR + PLANCHE, FLANC = .08, PROFOND = 1.46, PIED = .14, BAS = serre ? 0 : .8, AIR = serre ? .2 : .22, PAR_RANG = 4, CHAMP = 27;
 	const borner = (v, a, b) => Math.min(b, Math.max(a, v)), meler = (a, b, k) => a + (b - a) * k;
+	/* De 0 à 1, sans à-coup au départ ni à l'arrivée. */
+	const doux = (t) => { const k = borner(t, 0, 1); return k * k * k * (k * (6 * k - 15) + 10); };
 
-	/* --- Les objets, puis le meuble à leur mesure. --- */
-	const rangs = await Promise.all(planches.map((p) => Promise.all(p.map(atelier.creer))));
+	/* --- Les objets, puis l'armoire à leur mesure. --- */
+	const garnis = await Promise.all(planches.map((p) => Promise.all(p.map(atelier.creer))));
+	/* Au téléphone, l'appareil est seul : son double de dos prendrait la place d'un autre. */
+	if (serre) garnis.flat().forEach((o) => { o.jumeau = o.ecart = null; });
 	const tient = (o) => o.ecart ? o.l + 2 * o.ecart.x : o.l * Math.cos(o.cap) + o.p * Math.abs(Math.sin(o.cap)) * .6;
-	const L = Math.max(LARGE, ...rangs.map((r) => r.reduce((s, o) => s + tient(o) + AIR, AIR))), N = rangs.length, H = N * PAS + PIED + COTE;
-	const sol = (r) => PIED + (N - 1 - r) * PAS + BOIS;
-	const objets = rangs.flatMap((r, rang) => {
-		const vide = (L - r.reduce((s, o) => s + tient(o), 0)) / r.length;
+	const couper = (p) => { const n = Math.ceil(p.length / (serre ? PAR_RANG : Infinity)) || 1, t = Math.ceil(p.length / n); return Array.from({ length: n }, (_, i) => p.slice(i * t, (i + 1) * t)); };
+	/* Un casier : ce qu'il porte et la largeur qu'il lui faut. Deux casiers par rang sur grand écran : le montant se place là où leurs objets le demandent. */
+	const casiers = garnis.flatMap((p, planche) => couper(p).map((liste) => ({ planche, liste, besoin: liste.reduce((t, o) => t + tient(o) + AIR, AIR) })));
+	const rangs = [];
+	casiers.forEach((c, i) => { if (serre || i % 2 === 0) rangs.push([c]); else rangs.at(-1).push(c); });
+	const somme = (r) => r.reduce((t, c) => t + c.besoin, 0), R = rangs.length, L = Math.max(...rangs.map((r) => somme(r) + PLANCHE * (r.length - 1)));
+	const SOCLE = PIED + PLANCHE + (BAS ? BAS + PLANCHE : 0), sol = (rang) => SOCLE + (R - 1 - rang) * PAS, H = sol(0) + CLAIR + FLANC;
+	rangs.forEach((r, rang) => {
 		let x = -L / 2;
-		return r.map((o) => {
-			const t = tient(o), socle = o.pied ? .05 : 0;
-			x += vide / 2 + t / 2;
-			const lieu = { x, y: sol(rang) + socle + (o.assise ?? o.h / 2) - (socle ? .014 : 0), z: -(o.recul ?? .42) };
-			x += t / 2 + vide / 2;
-			return { ...o, rang, lieu, large: t, sortie: ressort(0, 34), tour: ressort(o.cap, 40), pique: ressort(-o.penche, 60), chute: ressort(0, 60), teinte: ressort(1, 30) };
+		const libre = L - PLANCHE * (r.length - 1) - somme(r);
+		r.forEach((c) => { c.l = c.besoin + libre * c.besoin / somme(r); c.x = x + c.l / 2; c.rang = rang; c.y = sol(rang); x += c.l + PLANCHE; });
+	});
+	const objets = casiers.flatMap((c) => {
+		const vide = (c.l - c.liste.reduce((t, o) => t + tient(o), 0)) / (c.liste.length + 1);
+		let x = c.x - c.l / 2;
+		return c.liste.map((o) => {
+			const t = tient(o), socle = o.pied ? .05 : 0, z = -(o.recul ?? .42);
+			x += vide + t / 2;
+			const lieu = { x, y: c.y + socle + (o.assise ?? o.h / 2) - (socle ? .014 : 0), z };
+			x += t / 2;
+			/* depart : d'où part l'appareil qu'on prend ; creux : ce qu'il lui faut avancer pour être tout entier hors de l'armoire. */
+			const depart = { x: lieu.x + (o.ecart?.x ?? 0), y: lieu.y, z: z + (o.ecart?.z ?? 0) };
+			const creux = .06 - depart.z + (o.p * Math.cos(o.cap) + o.l * Math.abs(Math.sin(o.cap)) + o.h * Math.sin(o.penche)) / 2;
+			return { ...o, casier: c, lieu, depart, creux, large: t, dehors: 0, base: o.cap, sortie: ressort(0, 46), tour: ressort(o.cap, 40), pique: ressort(0, 60), ecartTour: ressort(0, 90), chute: ressort(0, 60), teinte: ressort(1, 30) };
 		});
 	});
 	/* Un ressort : x va vers vers, avec sa vitesse v. Son frein est le plus petit qui l'empêche d'osciller. */
 	function ressort(x, raideur) { return { x, v: 0, vers: x, raideur, frein: 2 * Math.sqrt(raideur) }; }
 
-		/* Le chêne clair : la même image que l'étagère en HTML. */
-	const bois = new THREE.Texture(chene);
-	bois.wrapS = bois.wrapT = THREE.RepeatWrapping;
-	bois.colorSpace = THREE.SRGBColorSpace;
-	bois.anisotropy = 8;
-	bois.needsUpdate = true;
-	const M = { laque: atelier.matiere({ color: '#ffffff', roughness: .62, emissive: '#ffffff', emissiveIntensity: .14 }), bois: atelier.matiere({ map: bois, roughness: .58, emissive: '#e2c08f', emissiveIntensity: .13 }), socle: atelier.matiere({ color: '#fdfdfd', roughness: .45 }) };
-	const boite = (l, h, p, x, y, z, b = .012) => dalle(rond(l, h, b * 1.4, 3), p, b, 3).translate(x, y, z);
-	/* Le fil du bois suit la planche, à la même échelle partout. */
-	const veiner = (g, decale) => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i += 1) uv.setXY(i, p.getX(i) / 3.6 + decale, (Math.abs(n.getY(i)) > .6 ? p.getZ(i) : p.getY(i)) / 1.1 + decale * 3); return g; };
+	/* --- L'armoire : du chêne partout, des portes à tasseaux, un filet de laiton. --- */
+	const essence = (source, roughness) => {
+		const t = new THREE.Texture(source);
+		t.wrapS = t.wrapT = THREE.RepeatWrapping;
+		t.colorSpace = THREE.SRGBColorSpace;
+		t.anisotropy = 8;
+		t.needsUpdate = true;
+		return atelier.matiere({ map: t, roughness });
+	};
+	const M = { chene: essence(chene, .56), porte: essence(tasseaux, .62), laiton: atelier.matiere({ color: '#c8a566', roughness: .3, metalness: .9 }), plinthe: atelier.matiere({ color: '#2a2320', roughness: .8 }), socle: atelier.matiere({ color: '#fdfdfd', roughness: .45 }) };
+	const pieces = [], boite = (l, h, p, x, y, z, b = .012) => dalle(rond(l, h, b * 1.4, 4), p, b, 4).translate(x, y, z);
+	/* Le fil du bois suit la pièce, couchée ou debout, à la même échelle partout ; chaque pièce est coupée ailleurs dans la planche. */
+	const veiner = (g, debout) => {
+		const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, d = pieces.length * .37, T = 1.9;
+		for (let i = 0; i < p.count; i += 1) {
+			const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+			if (debout) uv.setXY(i, y / T + d, (Math.abs(n.getX(i)) > .6 ? z : x) / T + d * 1.7); else uv.setXY(i, x / T + d, (Math.abs(n.getY(i)) > .6 ? z : y) / T + d * 1.7);
+		}
+		return g;
+	};
+	/* Une pièce de bois, retenue aussi en boîte pour les essais. */
+	const tailler = (nom, l, h, p, x, y, z, debout, b) => { const g = veiner(boite(l, h, p, x, y, z, b), debout); pieces.push({ nom, centre: [x, y, z], demi: [l / 2, h / 2, p / 2] }); return g; };
 	const meuble = new THREE.Group();
 	const poser = (g, m, ou = meuble) => { const o = new THREE.Mesh(g, m); ou.add(o); return o; };
-	const dehors = L + 2 * COTE, fondZ = -PROFOND;
-	poser(unir([
-		boite(COTE, H - PIED + .06, PROFOND + .02, -L / 2 - COTE / 2, (H + PIED - .06) / 2, -PROFOND / 2), boite(COTE, H - PIED + .06, PROFOND + .02, L / 2 + COTE / 2, (H + PIED - .06) / 2, -PROFOND / 2),
-		boite(dehors, COTE, PROFOND + .02, 0, H + .001, -PROFOND / 2), boite(dehors, H - PIED, .03, 0, (H + PIED) / 2, fondZ - .015, .004),
-		boite(dehors - .3, PIED - .05, PROFOND - .2, 0, (PIED - .05) / 2, -PROFOND / 2 - .06),
-	]), M.laque);
-	poser(unir(rangs.map((_, r) => veiner(boite(L, BOIS, PROFOND, 0, sol(r) - BOIS / 2, -PROFOND / 2), r * .37))), M.bois);
-	/* La réglette, clipsée sur le bord de chaque planche. */
-	poser(unir(rangs.map((_, r) => boite(L, .012, .016, 0, sol(r) - BOIS + .014, .018, .004))), M.laque);
+	const porter = (o) => { o.castShadow = o.receiveShadow = true; return o; };
+	const dehors = L + 2 * FLANC, fondZ = -PROFOND, corps = H - PIED, RETRAIT = .035;
+	porter(poser(unir([
+		...[-1, 1].map((c) => tailler('flanc', FLANC, corps - FLANC, PROFOND, c * (L + FLANC) / 2, PIED + (corps - FLANC) / 2, -PROFOND / 2, true)),
+		tailler('dessus', dehors + .06, FLANC, PROFOND + .03, 0, H - FLANC / 2, -PROFOND / 2 + .015, false, .018),
+		tailler('fond', L, corps - .02, .03, 0, PIED + corps / 2, fondZ - .015, false, .004),
+		...(BAS ? [tailler('bas', L, PLANCHE, PROFOND - RETRAIT, 0, PIED + PLANCHE / 2, -(PROFOND + RETRAIT) / 2)] : []),
+		...rangs.flatMap((r, rang) => [
+			tailler('planche', L, PLANCHE, PROFOND - RETRAIT, 0, sol(rang) - PLANCHE / 2, -(PROFOND + RETRAIT) / 2),
+			...r.slice(1).map((c) => tailler('montant', PLANCHE, CLAIR, PROFOND - RETRAIT - .02, c.x - c.l / 2 - PLANCHE / 2, sol(rang) + CLAIR / 2, -(PROFOND + RETRAIT + .02) / 2, true)),
+		]),
+	]), M.chene));
+	porter(poser(boite(dehors - .24, PIED + .02, PROFOND - .2, 0, PIED / 2, -PROFOND / 2 - .04), M.plinthe));
+	/* Le filet de laiton, au bord de chaque planche. */
+	poser(unir(rangs.map((_, rang) => boite(L, .014, .012, 0, sol(rang) - PLANCHE / 2, -RETRAIT + .003, .003))), M.laiton);
+	if (BAS) {
+		/* Les portes, deux par deux, à la largeur d'un nombre entier de tasseaux ; leur bouton, là où elles se rejoignent. */
+		const n = 2 * Math.max(1, Math.round(L / 3.2)), l = L / n, LATTE = 1.36, y = PIED + PLANCHE + BAS / 2;
+		porter(poser(unir(Array.from({ length: n }, (_, i) => {
+			const x = -L / 2 + l * (i + .5), g = boite(l - .014, BAS - .014, .04, x, y, -RETRAIT - .03, .008), p = g.attributes.position, uv = g.attributes.uv, lattes = Math.round(l / LATTE * 16) / 16;
+			for (let k = 0; k < p.count; k += 1) uv.setXY(k, (p.getX(k) - x + l / 2) / l * lattes, p.getY(k) / LATTE + i * .23);
+			return g;
+		})), M.porte));
+		poser(unir(Array.from({ length: n }, (_, i) => CabVolumes.tour([[0, 0], [.012, 0], [.012, .03], [.026, .034], ...CabVolumes.arc(.022, .048, .006, 0, Q, 4), [0, .054]], 24).rotateX(Q).translate(-L / 2 + l * (i + (i % 2 ? .07 : .93)), y + BAS * .3, -RETRAIT - .01))), M.laiton);
+	}
 
-	/* Les ombres peintes : une image de dégradé, étirée là où la lumière manque. */
-	const noir = (map, force) => new THREE.MeshBasicMaterial({ map, color: '#2b2622', transparent: true, opacity: force, depthWrite: false, toneMapped: false });
+	/* La lumière qui manque dans les coins, et celle du bandeau sous chaque planche : une image de dégradé, étirée là où il faut. */
+	const teinte = (map, color, opacity, plus) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity, depthWrite: false, toneMapped: false, ...plus });
 	const plan = (l, h, x, y, z, a = 0, b = 0) => new THREE.PlaneGeometry(l, h).rotateX(a).rotateY(b).translate(x, y, z);
 	const voile = (points) => atelier.image(4, 128, (p, l, h) => { const g = p.createLinearGradient(0, 0, 0, h); points.forEach(([k, a]) => g.addColorStop(k, `rgb(255 255 255 / ${a})`)); p.fillStyle = g; p.fillRect(0, 0, l, h); });
-	const haut = PAS - BOIS, milieu = (r) => sol(r) + haut / 2;
-	const tombe = voile([[0, 1], [.12, .62], [.34, .26], [.7, .06], [.9, .05], [1, .3]]), coin = voile([[0, 1], [.25, .4], [.6, .1], [1, 0]]);
-	poser(unir(rangs.map((_, r) => plan(L, haut, 0, milieu(r), fondZ + .003))), noir(tombe, .18));
-	poser(unir(rangs.map((_, r) => plan(L, PROFOND, 0, sol(r) + .003, -PROFOND / 2, -Q))), noir(coin, .2));
-	poser(unir(rangs.flatMap((_, r) => [plan(PROFOND, haut, -L / 2 + .003, milieu(r), -PROFOND / 2, 0, Q), plan(PROFOND, haut, L / 2 - .003, milieu(r), -PROFOND / 2, 0, -Q)])), noir(tombe, .14));
-	poser(unir(rangs.map((_, r) => plan(L, PROFOND, 0, sol(r) + haut - .003, -PROFOND / 2, Q))), noir(voile([[0, .55], [1, .85]]), .08));
-	/* Les coins du fond, de chaque côté. */
-	poser(unir(rangs.flatMap((_, r) => [-1, 1].map((c) => new THREE.PlaneGeometry(haut, .7).rotateZ(-c * Q).translate(c * (L / 2 - .35), milieu(r), fondZ + .005)))), noir(coin, .1));
+	const coin = voile([[0, 1], [.25, .4], [.6, .1], [1, 0]]), OMBRE = '#3b2512', cy = (c) => c.y + CLAIR / 2;
+	poser(unir(casiers.map((c) => plan(c.l, PROFOND - RETRAIT, c.x, c.y + .003, -(PROFOND + RETRAIT) / 2, -Q))), teinte(coin, OMBRE, .34));
+	poser(unir(casiers.flatMap((c) => [-1, 1].map((k) => new THREE.PlaneGeometry(CLAIR, .55).rotateZ(-k * Q).translate(c.x + k * (c.l / 2 - .275), cy(c), fondZ + .004)))), teinte(coin, OMBRE, .22));
+	poser(unir(casiers.map((c) => plan(c.l, .5, c.x, c.y + .25, fondZ + .005, 0, 0).rotateZ(0))), teinte(voile([[0, 0], [.5, .12], [1, 1]]), OMBRE, .2));
+	poser(unir(casiers.map((c) => plan(c.l, CLAIR, c.x, cy(c), fondZ + .006))), teinte(voile([[0, 1], [.16, .62], [.42, .24], [.75, .05], [1, 0]]), '#ffe6c2', .24, { blending: THREE.AdditiveBlending }));
+	poser(unir(casiers.map((c) => boite(c.l - .06, .014, .03, c.x, c.y + CLAIR - .007, -.16, .004))), new THREE.MeshBasicMaterial({ color: '#fff4e0', toneMapped: false }));
 	const flou = atelier.image(128, 128, (p, l, h) => { p.filter = 'blur(11px)'; p.fillStyle = '#fff'; p.beginPath(); p.roundRect(30, 30, l - 60, h - 60, 16); p.fill(); });
-	const contact = (l, p, x, y, z, force, ou) => poser(plan(l * 1.6, p * 1.6, x, y, z, -Q), noir(flou, force), ou);
+	const contact = (l, p, x, y, z, force) => poser(plan(l * 1.6, p * 1.6, x, y, z, -Q), teinte(flou, OMBRE, force));
+	contact(dehors * .96, PROFOND * .9, 0, .002, -PROFOND / 2 + .1, .3);
 
 	/* Les supports : un petit bloc blanc fendu où l'appareil se tient debout. */
 	const supports = objets.flatMap((o) => {
 		if (!o.pied) return [];
-		const bloc = (x, z) => boite(o.pied, .055, .2, o.lieu.x + x, sol(o.rang) + .0275, o.lieu.z + z, .014);
+		const bloc = (x, z) => { pieces.push({ nom: 'support', de: o, centre: [o.lieu.x + x, o.casier.y + .0275, o.lieu.z + z], demi: [o.pied / 2, .0275, .1] }); return boite(o.pied, .055, .2, o.lieu.x + x, o.casier.y + .0275, o.lieu.z + z, .014); };
 		return o.ecart ? [bloc(-o.ecart.x, -o.ecart.z), bloc(o.ecart.x, o.ecart.z)] : [bloc(0, 0)];
 	});
-	if (supports.length) poser(unir(supports), M.socle);
+	if (supports.length) porter(poser(unir(supports), M.socle));
+	const ombrer = (g) => g.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = false; } });
 	objets.forEach((o) => {
 		const p = o.ecart ? .38 : borner(o.p * Math.cos(o.cap) + o.l * Math.abs(Math.sin(o.cap)), .22, .8);
-		o.ombre = contact(o.large * .94, p, o.lieu.x, sol(o.rang) + .006, o.lieu.z - .01, .18);
+		contact(o.large * .94, p, o.lieu.x, o.casier.y + .006, o.lieu.z - .01, .3);
+		ombrer(o.tout);
 		scene.add(o.tout);
+		if (!o.jumeau) return;
+		/* Le même appareil, vu de dos : il reste sur la planche quand on prend l'autre. */
+		o.jumeau.position.set(o.lieu.x - o.ecart.x, o.lieu.y, o.lieu.z - o.ecart.z);
+		o.jumeau.rotation.set(-o.penche, Math.PI, 0);
+		ombrer(o.jumeau);
+		scene.add(o.jumeau);
 	});
+	/* La lampe éclaire de face, un peu haut, de gauche, hors du reflet des écrans : chaque planche ombre le haut de son casier, pas plus. */
+	const portee = Math.max(dehors, H) / 2 + .6;
+	lampe.position.set(-6, H / 2 + 4.8, 9);
+	lampe.target.position.set(0, H / 2, -.6);
+	scene.add(lampe.target);
+	Object.assign(lampe.shadow.camera, { left: -portee, right: portee, top: portee, bottom: -portee, near: 3, far: 20 });
+	Object.assign(lampe.shadow, { radius: 5, bias: -.0006, normalBias: .012 });
+	lampe.shadow.mapSize.set(1536, 1536);
+	lampe.shadow.camera.updateProjectionMatrix();
 
 	/* Les étiquettes : une seule planche d'images, un petit carton vert par objet. */
 	const CASE = { l: 300, h: 84 }, COLS = 3, rangees = Math.ceil(objets.length / COLS), cartons = document.createElement('canvas'), encre = cartons.getContext('2d');
@@ -112,8 +179,8 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	const planche = new THREE.CanvasTexture(cartons);
 	planche.colorSpace = THREE.SRGBColorSpace;
 	planche.anisotropy = 4;
-	const papier = new THREE.MeshBasicMaterial({ map: planche, transparent: true, toneMapped: false }), GRAND = .142 / CASE.h;
-	objets.forEach((o, i) => { o.carton = poser(new THREE.PlaneGeometry(CASE.l * GRAND, CASE.h * GRAND), papier); o.carton.position.set(o.lieu.x, sol(o.rang) - BOIS / 2 + .006, .012); const uv = o.carton.geometry.attributes.uv, [c, r] = [i % COLS, Math.floor(i / COLS)]; for (let k = 0; k < 4; k += 1) uv.setXY(k, (c + uv.getX(k)) / COLS, 1 - (r + 1 - uv.getY(k)) / rangees); });
+	const papier = new THREE.MeshBasicMaterial({ map: planche, transparent: true, toneMapped: false }), GRAND = .17 / CASE.h;
+	objets.forEach((o, i) => { o.carton = poser(new THREE.PlaneGeometry(CASE.l * GRAND, CASE.h * GRAND), papier); const uv = o.carton.geometry.attributes.uv, [c, r] = [i % COLS, Math.floor(i / COLS)]; for (let k = 0; k < 4; k += 1) uv.setXY(k, (c + uv.getX(k)) / COLS, 1 - (r + 1 - uv.getY(k)) / rangees); });
 	function etiqueter(i, texte) {
 		const x = (i % COLS) * CASE.l, y = Math.floor(i / COLS) * CASE.h;
 		encre.clearRect(x, y, CASE.l, CASE.h);
@@ -131,7 +198,7 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	}
 	scene.add(meuble);
 
-	/* Le voile : quand un objet est pris, le reste s'efface vers le fond de la page. */
+	/* Le voile : quand un objet est pris, l'armoire s'efface vers le fond de la page. */
 	const brume = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: fond, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
 	brume.renderOrder = 9;
 	brume.layers.set(2);
@@ -140,97 +207,93 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	/* --- La caméra --- */
 	const camera = new THREE.PerspectiveCamera(CHAMP, 1, .8, 40), TAN = Math.tan(CHAMP * Math.PI / 360);
 	const vue = { x: ressort(0, 34), y: ressort(H / 2, 34), h: ressort(H, 34), dx: ressort(0, 40), dy: ressort(0, 40) };
-	let taille = { l: 1, h: 1 }, etroit = false, choisie = -1, pris = -1, reveil = true, saisie = false, part = 1;
+	/* Sous cette sortie, celui qui rentre laisse partir le suivant. */
+	const CROISE = .35;
+	let taille = { l: 1, h: 1, utile: 1 }, etroit = false, choisie = -1, pris = -1, reveil = true, ombres = true, saisie = false, part = 1;
 	const ratio = () => taille.l / taille.h;
 	const largeVue = () => vue.h.vers * ratio();
-	const borneX = () => Math.max(0, dehors / 2 + .02 - largeVue() / 2);
+	/* L'air laissé autour de l'armoire, dans l'image. */
+	const TOUR = .2;
+	const borneX = () => Math.max(0, (dehors + TOUR - largeVue()) / 2);
+	/* La hauteur de la vue et son milieu, pour une planche ou pour toute l'armoire. */
 	const cadre = (r) => {
-		if (r < 0) return { h: Math.max(H + .5, (dehors + .5) / ratio()), y: H / 2 - .02 };
-		/* Au doigt, deux planches à la fois ; sinon la planche, et un bout de ses voisines. */
-		if (!etroit || N < 2) {
-			const h = PAS * 1.74;
-			return { h, y: borner(sol(r) + haut / 2 - .06, h / 2 - .3, H + .22 - h / 2) };
-		}
-		const haute = Math.min(r, N - 2);
-		return { h: PAS * 2 + .24, y: sol(haute) + haut - .02 - PAS };
+		if (r < 0) return { h: Math.max(H + TOUR, (dehors + .06) * taille.l / taille.utile / ratio()), x: 0, y: H / 2 };
+		const siens = casiers.filter((c) => c.planche === r), haut = siens[0].y + CLAIR, bas = siens.at(-1).y;
+		/* Au doigt, deux rangs à la fois ; sinon le casier entier, et un bout de ses voisins. */
+		const h = etroit ? Math.min(2, R) * PAS + TOUR : Math.max(PAS * 1.3, (Math.max(...siens.map((c) => c.l)) + .7) / ratio());
+		return { h, x: etroit ? -Infinity : siens[0].x, y: borner((haut + bas) / 2 - .04, h / 2 - TOUR / 2, Math.max(h / 2 - TOUR / 2, H + TOUR / 2 - h / 2)) };
 	};
 	function regarder(r, x = null) {
-		const change = r !== choisie;
-		choisie = etroit ? Math.max(0, r) : r;
-		const c = cadre(choisie);
+		const change = r !== choisie, c = cadre(r);
+		choisie = r;
 		vue.h.vers = c.h; vue.y.vers = c.y;
-		if (x !== null) vue.x.vers = x; else if (change) vue.x.vers = etroit ? -Infinity : 0;
+		if (x !== null) vue.x.vers = x; else if (change) vue.x.vers = c.x;
 		vue.x.vers = borner(vue.x.vers, -borneX(), borneX());
 		reveil = true;
 	}
-	function cadrer(l, h) {
-		const avant = etroit;
-		taille = { l, h };
+	function cadrer(l, h, utile = l) {
+		taille = { l, h, utile };
 		etroit = l < 700;
 		rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * part);
 		rendu.setSize(l, h, false);
 		camera.aspect = l / h;
-		if (avant === etroit) regarder(choisie); else { choisie = NaN; regarder(etroit ? 0 : -1); }
+		regarder(choisie);
 		for (const k of ['x', 'y', 'h']) { vue[k].x = vue[k].vers; vue[k].v = 0; }
 	}
 	/* Où se tient l'objet pris : son milieu dans la toile, de -1 à 1, et la part de la hauteur qu'il remplit. */
-	const tenue = () => etroit ? { u: 0, v: .4, part: .44, large: .6 } : { u: -.24, v: .02, part: .58, large: .32 };
+	const tenue = () => etroit ? { u: 0, v: .4, part: .44, large: .6 } : { u: -.24, v: .02, part: .66, large: .32 };
 
 	const sommet3 = new THREE.Vector3();
 	function placer(o) {
 		const s = borner(o.sortie.x, 0, 1), t = tenue(), petit = .6 + .4 * Math.min(1, Math.max(o.l, o.h)), D = camera.position.z, e = camera.projectionMatrix.elements;
-		const d = Math.max(o.h / (t.part * 2 * TAN), Math.hypot(o.l, o.p * .6) / (t.large * 2 * TAN * ratio())) / petit;
 		/* petit : une petite pièce ne se montre pas aussi grande qu'un ordinateur. */
-		/* Toujours devant le meuble : s'il devait s'éloigner davantage pour tenir, il rapetisse. */
-		const pres = Math.min(d, D - 1.2);
-		/* Son chemin se compte dans l'image : il vient d'abord droit vers nous, puis glisse à sa place. Il ne sort jamais du cadre. */
-		const loin = D - o.lieu.z, avance = 1 - (1 - Math.min(1, s)) ** 2, cote = s * s * (3 - 2 * s);
-		const u = meler((o.lieu.x - camera.position.x) * e[0] / loin - e[8], t.u, cote), v = meler((o.lieu.y - camera.position.y) * e[5] / loin - e[9], t.v, cote) - o.chute.x * 2 / taille.h;
-		const ici = loin * (pres / loin) ** avance;
-		o.tout.position.set(camera.position.x + (u + e[8]) * ici / e[0], camera.position.y + (v + e[9]) * ici / e[5], D - ici);
-		o.tout.scale.setScalar(meler(1, pres / d, cote));
-		o.tout.rotation.set(o.pique.x, o.tour.x, 0, 'XYZ');
-		if (o.jumeau) {
-			const k = 1 - borner(s * 1.7, 0, 1), doux = k * k * (3 - 2 * k);
-			o.devant.position.set(o.ecart.x * doux, 0, o.ecart.z * doux);
-			o.jumeau.position.set(-o.ecart.x * doux, 0, -o.ecart.z * doux);
-			o.jumeau.rotation.y = Math.PI;
-			o.jumeau.visible = doux > .002;
-		}
-		/* Son étiquette glisse sur la réglette pour rester sous lui, d'où qu'on regarde. */
-		o.carton.position.x = camera.position.x + (o.lieu.x - camera.position.x) * D / (D - o.lieu.z);
-		o.carton.scale.setScalar(borner(21 * vue.h.x / taille.h / .142, 1, 1.3));
-		o.ombre.material.opacity = .18 * borner(1 - s * 3, 0, 1);
+		const d = Math.max(o.h / (t.part * 2 * TAN), Math.hypot(o.l, o.p * .6) / (t.large * 2 * TAN * ratio())) / petit;
+		/* Toujours devant l'armoire : s'il devait s'éloigner davantage pour tenir, il rapetisse. */
+		const pres = Math.min(d, D - 1.2), loin = D - o.depart.z, ici = loin * (pres / loin) ** s;
+		/* seuil : la sortie où il a tout entier quitté l'armoire. Avant, il va droit ; après, dehors va de 0 à 1 et mène le côté, la taille et la pose. */
+		const seuil = Math.log(loin / (loin - o.creux)) / Math.log(loin / pres), k = o.dehors = doux((s - seuil) / (1 - seuil));
+		o.tout.position.set(
+			meler(o.depart.x, camera.position.x + (t.u + e[8]) * ici / e[0], k),
+			meler(o.depart.y + (o.pied ? .02 * doux(s / .03) : 0), camera.position.y + (t.v + e[9] - o.chute.x * 2 / taille.h) * ici / e[5], k),
+			D - ici);
+		o.tout.scale.setScalar(meler(1, pres / d, k));
+		o.tout.rotation.set(meler(-o.penche, o.pique.x, k), meler(o.base, o.tour.x, k) + o.ecartTour.x, 0, 'XYZ');
+		/* Son étiquette glisse au bord de la planche pour rester sous lui, d'où qu'on regarde ; elle garde une taille qui se lit. */
+		const g = borner(23 * vue.h.x / taille.h / .17, .8, 1.5);
+		o.carton.position.set(camera.position.x + (o.lieu.x - camera.position.x) * D / (D - o.lieu.z), o.casier.y - .085 * g, .012);
+		o.carton.scale.setScalar(g);
 	}
 	function viserCamera() {
-		/* Le meuble recule quand un objet vient. */
+		/* L'armoire recule quand un objet vient. */
 		const sorti = borner(Math.max(...objets.map((o) => o.sortie.x)), 0, 1), D = vue.h.x * (1 + .16 * sorti) / 2 / TAN, e = camera.projectionMatrix.elements;
 		camera.position.set(vue.x.x + vue.dx.x, vue.y.x + vue.dy.x, D);
 		camera.updateProjectionMatrix();
-		/* Le centre de l'image reste sur le devant du meuble : seule la profondeur glisse, comme derrière une vitre. */
+		/* Le centre de l'image reste sur le devant de l'armoire : seule la profondeur glisse, comme derrière une vitre. */
 		e[8] = -e[0] * vue.dx.x / D;
 		e[9] = -e[5] * vue.dy.x / D;
 		camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 		camera.updateMatrixWorld();
 	}
 
+	/* Un seul objet dehors à la fois : le suivant attend que le précédent soit presque rentré, leurs chemins ne se croisent pas (vivre). */
 	function prendre(i) {
 		const o = objets[i];
 		if (pris === i) return;
 		if (pris >= 0) reposer(objets[pris]);
 		pris = i;
-		o.sortie.vers = 1;
-		o.tour.vers = -.42;
+		o.tour.vers = o.base - o.cap - .42;
 		o.pique.vers = o.incline ?? .06;
-		if (etroit || choisie >= 0) regarder(o.rang, borner(o.lieu.x, -borneX(), borneX()));
+		if (!o.sortie.x) { o.tour.x = o.tour.vers; o.pique.x = o.pique.vers; o.tour.v = o.pique.v = 0; }
+		if (choisie >= 0) regarder(o.casier.planche, borner(o.lieu.x, -borneX(), borneX()));
 		reveil = true;
 	}
 	function reposer(o) {
 		o.sortie.vers = o.chute.vers = 0;
-		/* Le plus court chemin vers sa pose, sans défaire les tours. */
-		o.tour.x -= Math.round((o.tour.x - o.cap) / (4 * Q)) * 4 * Q;
-		o.tour.vers = o.cap;
-		o.pique.vers = -o.penche;
+		o.tour.vers = o.tour.x + o.tour.v * .1;
+		/* Le plus court chemin vers sa pose, sans défaire les tours : la base change de tour, et l'écart que cela ferait s'efface en douceur. */
+		const ici = meler(o.base, o.tour.x, o.dehors) + o.ecartTour.x, base = o.cap + Math.round((ici - o.cap) / (4 * Q)) * 4 * Q;
+		o.ecartTour.x += (o.base - base) * (1 - o.dehors);
+		o.base = base;
 	}
 	function tourner(dx, dy) {
 		const o = objets[pris], k = 2 * Math.PI / Math.min(620, taille.l * 1.15);
@@ -272,8 +335,13 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		if (saisie) { const r = pris < 0 ? vue.x : objets[pris].chute.x > 0 ? objets[pris].chute : objets[pris].tour; r.v *= Math.exp(-14 * dt); bouge = bouge || Math.abs(r.v) > .01; }
 		reveil = false;
 		for (const k in vue) if (!(saisie && k === 'x' && pris < 0)) bouge = avancer(vue[k], dt) || bouge;
+		if (pris >= 0 && !objets[pris].sortie.vers) {
+			bouge = true;
+			if (objets.every((o, i) => i === pris || o.sortie.x < CROISE)) objets[pris].sortie.vers = 1;
+		}
 		for (const o of objets) {
-			bouge = avancer(o.sortie, dt) || bouge;
+			if (avancer(o.sortie, dt)) bouge = ombres = true;
+			bouge = avancer(o.ecartTour, dt) || bouge;
 			if (!(saisie && objets[pris] === o)) { bouge = avancer(o.tour, dt) || bouge; bouge = avancer(o.pique, dt) || bouge; bouge = avancer(o.chute, dt) || bouge; }
 			if (o.teinte.x !== o.teinte.vers) {
 				bouge = avancer(o.teinte, dt) || bouge;
@@ -289,14 +357,16 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 	function dessiner() {
 		viserCamera();
 		objets.forEach(placer);
+		rendu.shadowMap.needsUpdate = ombres;
+		ombres = false;
 		const sorti = Math.max(...objets.map((o) => o.sortie.x)), dehors = objets.filter((o) => o.sortie.x > .002);
-		/* Le meuble et les objets posés ; le voile ; puis, par-dessus, ce qui est pris. */
-		for (const o of objets) { const c = o.sortie.x > .002 ? 1 : 0; if (o.couche !== c) { o.couche = c; o.tout.traverse((m) => m.layers.set(c)); } }
+		/* Tout ; le voile ; puis, par-dessus, encore une fois ce qui est pris, au même endroit : il ne s'efface pas, et rien ne change à l'image où il part. */
+		for (const o of objets) { const c = o.sortie.x > .002 ? 1 : 0; if (o.couche !== c) { o.couche = c; o.tout.traverse((m) => { if (c) m.layers.enable(1); else m.layers.disable(1); }); } }
 		rendu.clear();
 		camera.layers.set(0);
 		rendu.render(scene, camera);
 		if (!dehors.length) return;
-		brume.material.opacity = borner(sorti, 0, 1);
+		brume.material.opacity = doux(sorti);
 		brume.position.set(camera.position.x, camera.position.y, camera.position.z - 2);
 		camera.layers.set(2);
 		rendu.render(scene, camera);
@@ -310,16 +380,22 @@ window.CabMeuble = async (planches, { serre, chene, fond, prix, prixFond }) => {
 		for (const i of [-1, 1]) for (const j of [-1, 1]) for (const k of [-1, 1]) { sommet3.set(x + i * l / 2, y + j * h / 2, z + k * p / 2).project(camera); g = Math.min(g, sommet3.x); d = Math.max(d, sommet3.x); t = Math.min(t, -sommet3.y); b = Math.max(b, -sommet3.y); }
 		return { x: (g + 1) / 2 * taille.l, y: (t + 1) / 2 * taille.h, l: (d - g) / 2 * taille.l, h: (b - t) / 2 * taille.h };
 	}
-	const place = (i) => { const o = objets[i], bas = sol(o.rang) - BOIS, sommet = o.lieu.y + o.h / 2; return boiteEcran(o.lieu.x, (bas + sommet) / 2, o.lieu.z, Math.max(o.large, .5), sommet - bas, .1); };
+	const place = (i) => { const o = objets[i], bas = o.casier.y - .17, sommet = o.lieu.y + o.h / 2; return boiteEcran(o.lieu.x, (bas + sommet) / 2, o.lieu.z, Math.max(o.large, .5), sommet - bas, .1); };
 	const tenu = () => { const o = objets[pris], p = o.tout.position, l = Math.hypot(o.l, o.p); return boiteEcran(p.x, p.y, p.z, l * o.tout.scale.x, o.h * o.tout.scale.x, .1); };
 
 	return {
 		toile, cadrer, regarder, glisser, tirer, lacher, tourner, prendre, vivre, montrer: dessiner, place, tenu, etiqueter,
 		get etroit() { return etroit; }, get choisie() { return choisie; }, get pris() { return pris; },
-		viser(x, y) { vue.dx.vers = x * .95; vue.dy.vers = -y * .5; reveil = true; },
+		viser(x, y) { vue.dx.vers = x * .6; vue.dy.vers = -y * .3; reveil = true; },
 		poser() { if (pris < 0) return; reposer(objets[pris]); pris = -1; saisie = false; regarder(choisie); },
 		colorer(i, hex) { const o = objets[i]; o.attend = hex; o.teinte.x = o.teinte.x < .5 ? o.teinte.x : Math.max(0, 1 - o.teinte.x); o.teinte.vers = 1; reveil = true; },
-		amener(i) { const o = objets[i]; regarder(choisie < 0 ? -1 : o.rang, o.lieu.x); },
+		amener(i) { const o = objets[i]; regarder(choisie < 0 ? -1 : o.casier.planche, o.lieu.x); },
+		volumes() {
+			viserCamera();
+			objets.forEach(placer);
+			const boiteDe = (nom, g, o) => { g.updateMatrixWorld(true); const m = g.matrixWorld.elements, k = g.scale.x; return { nom, de: objets.indexOf(o), centre: [m[12], m[13], m[14]], demi: [o.l * k / 2, o.h * k / 2, o.p * k / 2], axes: [0, 4, 8].map((c) => [m[c] / k, m[c + 1] / k, m[c + 2] / k]) }; };
+			return [...objets.map((o) => boiteDe('objet', o.tout, o)), ...objets.filter((o) => o.jumeau).map((o) => boiteDe('dos', o.jumeau, o)), ...pieces.map((p) => ({ ...p, de: p.de ? objets.indexOf(p.de) : -1, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }))];
+		},
 		finesse(k) { part = k; rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * k); reveil = true; },
 		get finesseVue() { return part; },
 	};

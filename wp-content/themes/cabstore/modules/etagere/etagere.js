@@ -1,6 +1,6 @@
 /*
  * Les gestes de l'étagère. La 3D (scene.js) se charge à l'approche de l'écran ; tant qu'elle n'est pas là, et sans WebGL, l'étagère en HTML tient la place.
- * Ses vrais liens restent : chacun se pose sur son objet, pour le doigt, la souris et le clavier. Glisser de côté fait défiler le meuble ;
+ * Ses vrais liens restent : chacun se pose sur son objet, pour le doigt, la souris et le clavier. Glisser de côté fait défiler l'armoire ;
  * un objet touché vient à nous, avec son prix, son état et l'achat : glisser dessus le tourne, le tirer vers le bas ou toucher à côté le repose, glisser à côté passe au suivant.
  */
 document.querySelectorAll('[data-etagere]').forEach((etagere) => {
@@ -17,27 +17,25 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		await apporter();
 		await Promise.all([document.fonts.load('50px Chiffres'), document.fonts.load('500 20px "Funnel Display"')]);
 		const ton = (n) => { const e = document.createElement('i'); e.style.color = `var(${n})`; etagere.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
-		const chene = new Image();
-		chene.src = etagere.dataset.bois;
-		await chene.decode();
-		const scene = await CabMeuble(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, fond: ton('--fond'), prix: ton('--prix'), prixFond: ton('--prix-fond') });
+		const [chene, tasseaux] = await Promise.all(JSON.parse(etagere.dataset.bois).map(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }));
+		const scene = await CabMeuble(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, tasseaux, fond: ton('--fond'), prix: ton('--prix'), prixFond: ton('--prix-fond') });
 		if (!scene) return;
 		liens.forEach((a, i) => scene.etiqueter(i, a.querySelector('.prix-etiquette').textContent.trim()));
 		boite.prepend(scene.toile);
 		meuble = scene;
+		rayons.hidden = false;
 		mesurer();
 		new ResizeObserver(mesurer).observe(boite);
 		scene.toile.addEventListener('webglcontextlost', () => { fermer(false); meuble = null; etagere.classList.remove('est-vivante'); rayons.hidden = true; });
 		scene.vivre(.001);
 		suivre();
 		etagere.classList.add('est-vivante');
-		rayons.hidden = false;
 		marquer();
 		reveiller();
 	}
 	function mesurer() {
 		if (!meuble || !boite.clientWidth) return;
-		meuble.cadrer(boite.clientWidth, boite.clientHeight);
+		meuble.cadrer(boite.clientWidth, boite.clientHeight, rayons.clientWidth - 2 * parseFloat(getComputedStyle(rayons).paddingLeft));
 		aligner();
 		marquer();
 		reveiller();

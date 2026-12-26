@@ -110,7 +110,6 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			trouves.replaceChildren(...vus.map((m) => touche(m.nom, { suite: liste === tous && image(m.appareil, m.marque), clic: () => choisir(m) })), ...(mots && !vus.length ? [touche(`Continuer avec « ${champ.value.trim()} »`, { suite: icone('chevron'), clic: () => choisir({ nom: champ.value.trim() }) })] : []));
 			trouves.hidden = !mots;
 			autrement.forEach((a) => { a.hidden = Boolean(mots); });
-			page.classList.toggle('est-cherche', Boolean(mots));
 		};
 		champ.addEventListener('input', chercher);
 		form.addEventListener('submit', (ev) => { ev.preventDefault(); trouves.querySelector('button')?.click(); });
@@ -343,7 +342,6 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 
 	function dessiner(avance) {
 		const premiere = etape === parcours.etapes[0];
-		page.classList.remove('est-cherche');
 		page.classList.toggle('est-debut', premiere);
 		const contenu = etape.formulaire ? finir() : question(etape);
 		const titre = etape.question && creer('h2', { className: premiere ? 'titre-2' : 'parcours__affiche parcours__question', textContent: etape.question });

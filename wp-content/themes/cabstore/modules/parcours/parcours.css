@@ -10,19 +10,23 @@
 .parcours__affiche { font-size: 28px; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
 .parcours__affiche + .doux { margin-top: 8px; }
 
-/* L'entrée : un mur peint d'un bord à l'autre, un graffiti différent par parcours. Il reste sombre partout : le titre et le champ se posent dessus. */
+/* L'entrée : un mur peint d'un bord à l'autre, un graffiti différent par parcours. Il reste sombre partout : le titre et le champ se posent dessus.
+   Sa hauteur est celle de ce qu'il porte, avec le même air au-dessus et au-dessous : jamais un mur vide. */
 .parcours__entree { margin-bottom: 24px; }
-.parcours__entree--photo { color-scheme: dark; position: relative; min-height: 320px; padding: 24px 16px; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
+.parcours__entree--photo { color-scheme: dark; position: relative; padding: 24px 16px; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
 .parcours__entree--photo > div { position: relative; z-index: 1; }
-.parcours__entree--photo .parcours__place { margin-top: 24px; }
-.parcours__entree--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.parcours__entree--photo .parcours__chercher { margin-top: 20px; }
+.parcours__entree--photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* La peluche est assise ou couchée sur le bord bas du mur, à droite, dans l'air que laisse le titre ; le champ ouvert passe devant elle. */
+.parcours__peluche { position: absolute; inset: 62px 12px 0 auto; width: 34%; }
+/* Un mur sans champ est plus bas : la peluche tient à côté du titre, pas dessous. */
+@media (max-width: 860px) { div:has(> .parcours__place:empty) ~ .parcours__peluche { inset: 24px 8px 0 auto; } }
+.parcours__peluche img { position: absolute; right: 0; bottom: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; }
 .parcours__etape { position: relative; display: grid; gap: 24px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; } }
 .parcours__etape:focus { background: none; text-decoration: none; }
 .parcours__tete p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
 .parcours__tete .lien { color: var(--texte); }
-/* Sans champ à remplir, l'affiche n'a que son titre : elle est moins haute. */
-.parcours__entree--photo:not(:has(.parcours__place > *)) { min-height: 200px; }
 /* Le champ et ses réponses restent blancs, sur la photo comme sur la page. */
 .parcours__place { color-scheme: light; color: var(--texte); }
 .parcours__chercher { position: relative; }
@@ -39,17 +43,22 @@
 .parcours__rangs { display: grid; gap: var(--ecart); }
 .parcours__choix { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
 .parcours__bouton { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 12px 16px; border-radius: var(--rayon); background: var(--carte); text-align: left; transition: background-color .2s, color .2s; }
-.parcours__bouton[aria-checked=true] { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.parcours__choix:not(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton[aria-checked=true], :is(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton[aria-checked=true] .parcours__nom { color-scheme: dark; background: var(--choix); color: var(--texte); }
 .parcours__nom { display: grid; gap: 4px; min-width: 0; }
 .parcours__nom strong { font: 500 17px/1.2 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
 .parcours__nom > span { line-height: 1.4; }
 .parcours__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
 .parcours__appareil { display: block; }
 .parcours__appareil :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-/* Quel appareil ? L'objet au milieu, son nom dessous, sur le même axe : comme les rayons de l'accueil. */
-.parcours__choix--types .parcours__bouton { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 12px; height: 160px; padding: 20px 12px 16px; text-align: center; }
+/* Une image et son nom : deux zones, bord à bord. L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, le bandeau seul passe à l'encre : l'image reste entière. */
+:is(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+:is(.parcours__choix--types, .parcours__choix--photos) .parcours__nom { background: var(--touche); transition: background-color .2s, color .2s; }
+/* Quel appareil ? L'objet au milieu, son nom sur le même axe : comme les rayons de l'accueil. */
+.parcours__choix--types .parcours__bouton { grid-template-rows: minmax(0, 1fr) auto; height: 168px; text-align: center; }
 .parcours__choix--modeles .icone { width: 16px; height: 16px; color: var(--doux); }
-.parcours__choix--types .parcours__appareil { order: -1; width: 88px; height: 100%; min-height: 0; }
+.parcours__choix--types .parcours__appareil { order: -1; min-height: 0; padding-block: 20px; }
+.parcours__choix--types .parcours__appareil > * { width: 88px; margin-inline: auto; }
+.parcours__choix--types .parcours__nom { padding: 12px; }
 .parcours__choix--types .parcours__nom strong { font-size: 15px; line-height: 20px; }
 .parcours__choix--modeles { gap: var(--filet); }
 .parcours__choix--modeles .parcours__bouton { min-height: 56px; padding-block: 8px; border-radius: 0; }
@@ -57,8 +66,7 @@
 .parcours__choix--modeles .parcours__appareil { width: 40px; height: 40px; }
 .parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: 1fr; }
 .parcours__teinte { width: 24px; height: 24px; border-radius: var(--rayon); }
-/* La légende seule passe à l'encre, la photo reste entière. */
-.parcours__choix--photos .parcours__bouton { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0; padding: 0; overflow: hidden; }
+.parcours__choix--photos .parcours__bouton { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
 .parcours__choix--photos .parcours__nom { align-content: start; padding: 12px 16px 16px; }
 .parcours__photo { order: -1; aspect-ratio: 4 / 3; background: var(--touche); }
 .parcours__photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -101,8 +109,7 @@
 .parcours__erreur:empty { display: none; }
 .parcours__merci { padding: 24px 16px; animation: etage .5s var(--elan); }
 .parcours__code { margin-block: 24px 16px; font: 500 28px/1.2 var(--titre); white-space: nowrap; -webkit-user-select: text; user-select: text; }
-@media (max-width: 360px) { .parcours__affiche { font-size: 20px; } }
-@media (max-width: 860px) { .est-cherche .parcours__entree--photo { min-height: 0; padding-bottom: 16px; } }
+@media (max-width: 360px) { .parcours__affiche { font-size: 20px; } .parcours__peluche { width: 28%; } .parcours__choix--modeles { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 861px) {
 	.parcours__corps { padding-top: 32px; }
 	.parcours:not(.est-debut) .parcours__corps { padding-bottom: 64px; }
@@ -112,17 +119,20 @@
 	.parcours__affiche + .doux { font-size: 17px; }
 	.parcours__etape { gap: 32px; }
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
-	/* Sur une fenêtre basse, l'affiche se tasse : les appareils restent à l'écran. */
-	.parcours__entree--photo { min-height: clamp(280px, calc(100svh - 360px), 440px); padding: 48px; }
+	.parcours__entree--photo { padding: 48px; }
+	.parcours__peluche { inset: 16px 48px 0 auto; width: 288px; }
+	.parcours__entree--photo .parcours__chercher { margin-top: 24px; }
 	.parcours__chercher { width: 440px; }
 	.parcours__choix { grid-template-columns: repeat(var(--nombre, 3), minmax(0, 1fr)); }
 	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
 	.parcours__bouton { min-height: 96px; padding: 24px; }
 	.parcours__nom strong { font-size: 20px; }
 	.parcours__choix--types { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-	.parcours__choix--types .parcours__bouton { height: 200px; }
+	.parcours__choix--types .parcours__bouton { height: 216px; }
 	.parcours__choix--types .parcours__nom strong { font-size: 17px; }
-	.parcours__choix--types .parcours__appareil { width: 112px; }
+	.parcours__choix--types .parcours__appareil { padding-block: 28px; }
+	.parcours__choix--types .parcours__appareil > * { width: 112px; }
+	.parcours__choix--types .parcours__nom { padding: 16px 12px; }
 	.parcours__choix--modeles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.parcours__choix--modeles .parcours__bouton { padding-inline: 24px; }
 	.parcours__choix--photos .parcours__nom { padding: 16px 24px 24px; }

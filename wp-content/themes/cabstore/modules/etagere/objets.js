@@ -4,7 +4,7 @@
  *   const o = await atelier.creer({ forme, variante, teinte, image, modele });
  *   o.tout           à poser dans la scène ; son milieu est à l'origine ; o.l, o.h, o.p : sa boîte
  *   o.teindre(hex)   ses matières et son écran passent à cette couleur ; o.allumer(k) : son écran, de 0 à 1
- *   o.jumeau         le même appareil vu de dos, posé à côté de lui sur la planche ; o.ecart : où ils se tiennent
+ *   o.jumeau         le même appareil, à part : la scène le pose de dos, à côté de lui, et il y reste quand on prend o.tout ; o.ecart : où ils se tiennent
  *   o.cap, o.penche  comment il se tient sur sa planche ; o.pied : la largeur de son support, 0 sans support
  * Une forme inconnue, ou la photo d'une peluche : un présentoir découpé d'après l'image.
  */
@@ -32,7 +32,7 @@ window.CabObjets = (nettete) => {
 		blanc: matiere({ color: '#f3f3f4', roughness: .34 }),
 		eclat: matiere({ color: '#fff3dc', roughness: .3 }),
 		/* La vitre : ses seuls reflets, ajoutés à l'image. */
-		vitre: matiere({ color: '#000', roughness: .2, envMapIntensity: .7, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
+		vitre: matiere({ color: '#000', roughness: .1, envMapIntensity: .7, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
 	};
 
 	/* Les fonds d'écran : de grands voiles qui se recouvrent, dans la famille de la couleur. */
@@ -111,9 +111,8 @@ window.CabObjets = (nettete) => {
 		const coque = matiere({ roughness: .3, metalness: .82 }), dos = matiere({ roughness: .3, metalness: .16 }), verre = new THREE.MeshBasicMaterial({ toneMapped: false });
 		const oeil = une('oeil', () => new THREE.MeshBasicMaterial({ map: lentille(), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
 		const un = () => groupe(mesh(f.coque, coque), mesh(f.dos, dos), mesh(f.noir, M.noir), mesh(f.bagues, coque), mesh(f.oeil, oeil), mesh(f.ecran, verre), mesh(f.vitre, M.vitre), ...(f.eclair ? [mesh(f.eclair, M.eclat)] : []));
-		const jumeau = un(), devant = un();
 		return {
-			tout: groupe(devant, jumeau), devant, jumeau, l, h, p: e, penche: .1,
+			tout: un(), jumeau: un(), l, h, p: e, penche: .1,
 			teindre(hex) { teinter(coque, hex, .1); teinter(dos, hex, .04); verre.map = ecran(nom, points[0], points[1], hex, points[2]); verre.needsUpdate = true; },
 			allumer(k) { verre.color.setScalar(k); },
 		};
@@ -358,9 +357,9 @@ window.CabObjets = (nettete) => {
 		const taille = haut.clone().sub(bas), k = Math.min(place[0] / taille.x, place[1] / taille.y), milieu = haut.clone().add(bas).multiplyScalar(-.5 * k);
 		corps.scale.multiplyScalar(k);
 		corps.position.multiplyScalar(k).add(milieu);
-		const devant = groupe(corps), jumeau = pose.ecart ? devant.clone(true) : null, dit = ECRANS[forme] ?? [540, 540, () => {}], de = (n) => [...matieres].filter((m) => m.name === n);
+		const tout = groupe(corps), jumeau = pose.ecart ? tout.clone(true) : null, dit = ECRANS[forme] ?? [540, 540, () => {}], de = (n) => [...matieres].filter((m) => m.name === n);
 		return {
-			...pose, tout: groupe(devant, ...(jumeau ? [jumeau] : [])), ...(jumeau ? { devant, jumeau } : {}), l: taille.x * k, h: taille.y * k, p: taille.z * k,
+			...pose, tout, jumeau, l: taille.x * k, h: taille.y * k, p: taille.z * k,
 			teindre(hex) {
 				de('teinte').forEach((m) => teinter(m, hex, .05)); de('bracelet').forEach((m) => teinter(m, hex, .02));
 				de('ecran').forEach((m) => { m.map = une(`repris-${forme}${hex}`, () => { const t = image(dit[0], dit[1], (p, l, h) => { voiles(p, l, h, hex); p.fillStyle = '#fff'; p.textAlign = 'center'; p.textBaseline = 'alphabetic'; dit[2](p, l, h); }); t.flipY = false; return t; }); m.needsUpdate = true; });

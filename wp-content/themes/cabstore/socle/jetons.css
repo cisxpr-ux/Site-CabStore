@@ -3,6 +3,8 @@
 @font-face { font-family: "Funnel Display"; src: url(../assets/polices/funnel-display-latin-ext.woff2) format("woff2"); font-weight: 300 800; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
 /* Pacifico, ramenée à la hauteur des capitales de Geist : sa ligne reste celle du texte. Un seul dessin, donc jamais grossi par le navigateur. */
 @font-face { font-family: Chiffres; src: url(../assets/polices/pacifico-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 106%; ascent-override: 80%; descent-override: 20%; line-gap-override: 0%; unicode-range: U+0020, U+0025, U+002B-002E, U+0030-0039, U+00A0, U+20AC, U+2212; }
+/* La même, en entier et à sa taille : l'écriture manuscrite de la maison (--main), pour un mot ou deux, jamais tout en capitales. */
+@font-face { font-family: Pacifico; src: url(../assets/polices/pacifico-latin.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Geist; src: url(../assets/polices/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
 @font-face { font-family: Geist; src: url(../assets/polices/geist-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
 
@@ -47,6 +49,8 @@
 	--whatsapp: #25d366;
 	--instagram: #e1306c;
 	--pouce: #1877f2;
+	/* L'encre d'un stylo, sur la page de cahier. */
+	--encre-bleue: #23408e;
 	/* Le plan du pied : le sol, le bâti, le parc, l'eau, le bord des rues. */
 	--carte-sol: #f1efe9;
 	--carte-bati: #e2dfd6;
@@ -88,6 +92,7 @@
 	--titre: "Funnel Display", system-ui, sans-serif;
 	--courant: Geist, system-ui, sans-serif;
 	--chiffres: Chiffres, var(--courant);
+	--main: Pacifico, cursive;
 	/* Le curseur de CIS : la flèche arrondie du Mac de Clément (S-RET, CIS.cursor), 32 points dessinés en 128. Jamais l'ancienne, pointue. */
 	--curseur: image-set(url(../assets/curseur/curseur-cis.png) 4x) 3 2, auto;
 }

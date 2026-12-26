@@ -1,7 +1,13 @@
-/* Six tuiles, trois par rangée : le dessin au milieu, le mot dessous, sur le même axe. */
-.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.services a { display: grid; justify-items: center; align-content: center; gap: 12px; height: 112px; border-radius: var(--rayon); background: var(--fond); font-size: 13px; line-height: 16px; text-align: center; white-space: nowrap; }
+/* Six tuiles, trois par rangée, deux au téléphone : la photo sur toute la tuile, le nom en bas à gauche, dans sa zone vide. */
+.services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.services a { position: relative; display: grid; justify-items: center; align-content: center; gap: 12px; aspect-ratio: 10 / 9; border-radius: var(--rayon); background: var(--fond); font: 500 14px/20px var(--titre); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
 .services svg { width: 44px; height: 44px; }
-.services-panneau { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 408px; margin: 0; padding: 12px; border: 0; border-radius: var(--rayon); background: var(--carte); color: var(--texte); }
+.services img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.services .est-photo { color: #ffffff; }
+.services .est-photo span { position: absolute; bottom: 12px; left: 12px; }
+.services-panneau { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 588px; margin: 0; padding: 12px; border: 0; border-radius: var(--rayon); background: var(--carte); color: var(--texte); }
+.services-panneau .services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.services-panneau a { aspect-ratio: 1; }
 .services-panneau::backdrop { background: rgb(10 10 11 / .25); }
 .services-panneau:popover-open { animation: voile .15s; }
+@media (max-width: 359px) { .services a { font-size: 13px; } .services .est-photo span { left: 8px; } }

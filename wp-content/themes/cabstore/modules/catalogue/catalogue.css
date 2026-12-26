@@ -17,9 +17,19 @@
 .bande-filtres .capsule-filtre:disabled { color: var(--pale); }
 .bande-filtres .languette:disabled { opacity: .4; }
 .capsule-filtre.est-pris [data-vide] { display: grid; place-items: center; width: 32px; height: 44px; margin-inline: -8px; }
+/* Au téléphone, un seul bouton sur toute la largeur ; la bande et le tri sont dans le tiroir. Sur ordinateur, l'inverse. */
+@media (max-width: 860px) {
+	.capsule-filtre--tout { flex: 1; }
+	.capsule-filtre--tout [data-titre] { margin-right: auto; font-weight: 500; }
+	.barre-filtres > :not(.capsule-filtre--tout), #filtres.est-entier [data-question=dispo] { display: none; }
+	.languettes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+	.languettes .capsule-filtre { height: 56px; font-size: 15px; }
+}
+@media (min-width: 861px) { .capsule-filtre__suite, .languettes, .question--tri { display: none; } }
+#filtres:not(.est-entier) :is(.languettes, .question--tri) { display: none; }
 /* « Stock » et « Promo » : la capsule est une matière photographiée (--matiere), le mot est imprimé dessus. Allumée, elle passe à l'encre comme les autres. */
 .languette { padding-inline: 20px; font-weight: 500; }
-.languette:not([aria-pressed=true]) { background: var(--matiere) center / cover; }
+.languette:not([aria-pressed=true]) { background: var(--matiere) 100% 0 / cover; }
 .languette[data-filtre=dispo]:not([aria-pressed=true]) { color: var(--sur-carton); }
 .languette[data-filtre=promo]:not([aria-pressed=true]) { color: #ffffff; }
 .question__chercher { margin: 4px 12px 8px; background: var(--fond); }
@@ -54,7 +64,7 @@
 /* Une question du tiroir : son nom, sa réponse, puis ses choix quand on la déplie. */
 .question { background: var(--carte); }
 .question summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; font-weight: 500; }
-.question summary [data-dit] { margin-left: auto; font-size: 13px; font-weight: 400; }
+.question summary :is([data-dit], [data-dit-tri]) { margin-left: auto; font-size: 13px; font-weight: 400; }
 .question summary .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
 .question[open] summary .icone { rotate: 180deg; }
 .question__corps { display: grid; gap: var(--filet); padding: 0 4px 4px; }
