@@ -1,3 +1,7 @@
+/* Le repère du clavier ne se montre qu'à qui navigue au clavier : une boîte ouverte à la souris ne teinte rien (base.css, data-clavier). */
+addEventListener('keydown', (e) => { if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) document.documentElement.dataset.clavier = ''; }, true);
+addEventListener('pointerdown', () => { delete document.documentElement.dataset.clavier; }, true);
+
 /* Les gestes communs : ouvrir et fermer tiroirs et fenêtres, faire défiler les bandes, choisir sur un rail. */
 document.addEventListener('click', (e) => {
 	const ouvre = e.target.closest('[data-ouvre]');

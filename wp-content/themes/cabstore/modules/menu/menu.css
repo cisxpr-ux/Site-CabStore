@@ -11,7 +11,9 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 .menu__entrees { padding-block: 8px 16px; }
 .menu__rayons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .menu__rayons > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-.menu__nom, .menu__contenu { display: none; }
+.menu__nom, .menu__colonne { display: none; }
+.menu__titre { font: 500 17px/24px var(--titre); letter-spacing: -.01em; white-space: nowrap; }
+.menu__titre--rayons { padding-bottom: 12px; }
 .menu__photo { color-scheme: dark; position: relative; display: block; aspect-ratio: 1; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
 .menu__photo:has(> i) { color-scheme: light; background: var(--touche); }
 .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: 1.6; }
@@ -28,25 +30,32 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 @media (min-width: 901px) {
 	.menu { height: auto; max-height: calc(100dvh - var(--haut, 0px) - var(--ligne)); }
 	.menu__entrees, .menu__compte, .menu__services .icone { display: none; }
-	/* Huit lignes de 56 px, toujours : changer de rayon ne fait rien bouger. */
-	.menu__rayons { position: relative; display: block; height: 496px; padding-block: 16px 32px; }
-	.menu__nom { display: flex; align-items: center; justify-content: space-between; width: 264px; height: 56px; padding-inline: 16px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
+	/* Un titre, puis huit lignes de 52 px, toujours : changer de rayon ne fait rien bouger. --haut-titre : la place des titres, la même dans chaque colonne. */
+	.menu { --haut-titre: 48px; --pas: 52px; }
+	.menu__titre--rayons { position: absolute; z-index: 1; top: 16px; left: 50%; translate: -50%; padding-block: 0; line-height: 40px; pointer-events: none; }
+	.menu__rayons { position: relative; display: block; height: calc(16px + var(--haut-titre) + 8 * var(--pas) + 24px); padding-top: calc(16px + var(--haut-titre)); }
+	.menu__nom { display: flex; align-items: center; justify-content: space-between; width: 232px; height: var(--pas); padding-inline: 16px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
 	.menu__nom .icone { width: 16px; height: 16px; color: var(--pale); }
 	/* Le rayon montré : une plaque d'encre qui glisse de l'un à l'autre, comme dans la barre. */
-	.menu__rayons::before { content: ""; position: absolute; top: 16px; left: var(--marge); width: 264px; height: 56px; border-radius: var(--rayon); background: var(--choix); transform: translateY(calc(100% * var(--rang, 0))); transition: transform .32s var(--elan); }
+	.menu__rayons::before { content: ""; position: absolute; top: calc(16px + var(--haut-titre)); left: var(--marge); width: 232px; height: var(--pas); border-radius: var(--rayon); background: var(--choix); transform: translateY(calc(100% * var(--rang, 0))); transition: transform .32s var(--elan); }
 	.menu__nom { position: relative; transition: color .2s; }
 	.menu__nom[aria-expanded=true] { color-scheme: dark; color: var(--texte); }
-	.menu__rayon { position: absolute; inset: 16px var(--marge) 32px calc(var(--marge) + 296px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+	.menu__rayon { position: absolute; inset: 16px var(--marge) 24px calc(var(--marge) + 264px); display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 340px); gap: 32px; }
 	.menu__nom[aria-expanded=false] + .menu__rayon { display: none; }
-	.menu__contenu { display: block; overflow: hidden; }
-	/* Le titre des modèles prend une ligne entière, posé sur elle : tout reste sur la même trame. */
-	.menu__contenu .volet__titre { height: 56px; padding: 28px 0 8px; }
-	.menu__contenu .volet__titre:first-child { padding-top: 18px; }
+	.menu__colonne { display: block; min-width: 0; overflow: hidden; }
+	.menu__colonne > .menu__titre, .menu__colonne > .volet__titre { height: var(--haut-titre); padding: 0; color: var(--texte); font: 500 17px/40px var(--titre); letter-spacing: -.01em; }
+	.menu__sous { height: 32px; font: 400 13px/32px var(--courant); letter-spacing: 0; }
+	.menu__ligne { display: flex; align-items: center; justify-content: space-between; height: 44px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+	.menu__ligne .icone { width: 16px; height: 16px; margin-right: -5.500px; color: var(--doux); }
+	.menu__ligne:has(+ :not(.menu__ligne)), .menu__ligne:last-child { border-bottom: 0; }
+	.menu__ligne + .menu__sous { margin-top: 12px; }
+	.menu__colonne .rang { height: 60px; }
 	.menu__photo, .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: auto; }
 	.menu__photo i { padding: 24% 16% 8%; }
 	.menu__photo strong { top: 24px; left: 24px; font-size: 28px; line-height: 32px; letter-spacing: -.03em; }
 	.menu__photo > span { position: absolute; top: 24px; right: 24px; color-scheme: light; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 12px; border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 13px; font-weight: 500; line-height: 1; }
 	.menu__photo > span .icone { width: 16px; height: 16px; }
+	@media (max-width: 1100px) { .menu__rayon { grid-template-columns: 180px minmax(0, 1fr); } .menu__photo { display: none; } }
 	/* Sur un petit portable, les services restent en vue. */
 	.menu__services { position: sticky; bottom: 0; padding-block: 8px; background: var(--fond); }
 	.menu__services > .cadre { display: flex; gap: 32px; }

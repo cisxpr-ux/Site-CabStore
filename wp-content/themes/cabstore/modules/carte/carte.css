@@ -17,7 +17,7 @@
 .produit__couleurs [aria-pressed=true]::before { scale: 1.4; }
 .produit__lien { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: var(--bord); }
 /* Le nom tient toujours sur une ligne : trop long pour la carte, il se fait plus petit. */
-.produit .titre-3 { --plein: 17px; font-size: clamp(12px, 100cqi / (var(--signes) * .53), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.produit .titre-3 { --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .59), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* La version, puis ce qui rassure ; ce second mot s'efface de lui-même quand la carte est trop étroite. La note des acheteurs a sa place au bout. */
 .produit__ligne { display: flex; justify-content: space-between; gap: 8px; height: 20px; line-height: 20px; white-space: nowrap; }
 .produit__dit { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }
@@ -46,6 +46,45 @@
 	.produit__geste { bottom: 6px; }
 }
 @media (max-width: 359px) { .produit .titre-3 { --plein: 12px; } }
+/* L'étiquette : seulement sur la carte couchée. */
+.produit__etiquette { display: none; }
+/* Dans un rayon, la carte se couche, deux par ligne, une seule sur un écran étroit : les couleurs l'une sous l'autre, l'objet, puis ce qui se lit. En haut le nom,
+   en bas le prix, de l'air entre les deux. --pastilles : la colonne des couleurs ; sans couleurs, l'objet la prend et reste au même endroit d'une carte à l'autre. */
+.catalogue .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.catalogue .produit { --bord: 24px; --objet: 200px; --pastilles: 24px; --vide: 24px; --texte-a: calc(var(--bord) + var(--pastilles) + var(--objet) + var(--vide)); display: grid; grid-template: minmax(0, 1fr) / var(--pastilles) var(--objet) minmax(0, 1fr); min-height: 256px; padding: 24px; }
+.catalogue .produit__visuel { grid-area: 1 / 2; align-self: center; }
+.catalogue .produit__visuel, .catalogue .produit__photos > span { padding: 0 4%; }
+.catalogue .produit__visuel:has(.produit__photos) { padding: 0; }
+.catalogue .produit__couleurs { grid-area: 1 / 1; flex-direction: column; gap: 8px; height: auto; margin: 0 0 0 -5px; }
+.catalogue .produit__visuel:has(+ :empty) { grid-column: 1 / 3; width: var(--objet); justify-self: center; }
+.catalogue .produit__lien { grid-area: 1 / 3; grid-template-rows: auto auto 1fr; margin: 0 0 0 var(--vide); }
+.catalogue .produit .titre-3 { --plein: 20px; --coeur: 40px; padding-right: var(--coeur); line-height: 28px; }
+.catalogue .produit__ligne { height: 28px; margin-top: 8px; line-height: 28px; }
+.catalogue .produit:has(.sceau) .produit__ligne { padding-left: 36px; }
+.catalogue .produit__sceau { top: 60px; left: var(--texte-a); }
+.catalogue .produit .coeur { top: 16px; }
+.catalogue .produit__geste { bottom: 18px; }
+.catalogue .produit__prix { align-self: end; margin-top: 0; }
+.produit__technique { grid-area: 1 / 3; place-self: start; z-index: 1; display: flex; align-items: center; gap: 4px; height: 44px; margin: 68px 0 0 var(--vide); color: var(--doux); white-space: nowrap; }
+.produit__technique .icone { width: 16px; height: 16px; }
+/* « [hidden] » : la version montrée n'est pas en promotion. */
+.catalogue .produit__etiquette:not([hidden]) { --teinte: var(--choix); position: absolute; z-index: 1; top: 0; left: 0; display: flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--rayon) 0; background: var(--teinte); color: #ffffff; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.catalogue .produit__etiquette--peu:not([hidden]) { --teinte: var(--carton); }
+.catalogue .produit__etiquette--promo:not([hidden]) { --teinte: var(--promo); }
+@media (max-width: 1080px) { .catalogue .produit { --objet: 144px; --vide: 16px; } }
+@media (max-width: 860px) { .catalogue .grille { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+@media (max-width: 640px) {
+	.catalogue .produit { --bord: 16px; --objet: 120px; --pastilles: 20px; min-height: 204px; padding: 24px 16px 16px; }
+	.catalogue .produit .titre-3 { --plein: 17px; --coeur: 32px; line-height: 24px; }
+	.catalogue .produit__ligne { margin-top: 4px; }
+	.catalogue .produit__sceau { top: 54px; }
+	.catalogue .produit:has(.sceau) .produit__ligne { padding-left: 32px; }
+	.catalogue .produit .coeur { top: 12px; }
+	.catalogue .produit__geste { bottom: 10px; }
+	.produit__technique { margin-top: 56px; }
+	.produit__technique span { display: none; }
+}
+@media (max-width: 359px) { .catalogue .produit { --objet: 80px; --vide: 12px; --pastilles: 16px; } .catalogue .produit .titre-3 { --plein: 15px; --coeur: 24px; } }
 /* Le sélecteur de prix : le diagramme, la piste dessous avec ses deux petits carrés arrondis, les deux montants. */
 .prix { min-width: 0; --hors: color-mix(in srgb, var(--texte) 18%, transparent); --poignee: 16px; }
 .prix__barres { display: flex; align-items: flex-end; gap: 3px; height: 76px; padding-inline: 2px; }

@@ -17,7 +17,7 @@
 /* --objet, --plat : la taille de l'objet et de son socle, devant. --sol : la ligne où il est posé ; --pied : celle où le grand nom est posé, plus haut, pour qu'il se lise toujours. */
 .est-pret.defile { container-type: inline-size; }
 .est-pret .defile__scene { --objet: 150px; --plat: 236px; --pied: 92px; --sol: 216px; position: relative; height: 284px; touch-action: pan-y; }
-.est-pret .defile__scene:focus-visible { background-image: none; }
+[data-clavier] .est-pret .defile__scene:focus-visible { background-image: none; }
 .defile__geants { position: absolute; inset: 0; pointer-events: none; }
 /* Le nom tient sur la largeur : son corps se déduit de son nombre de lettres. */
 .defile__geants span { position: absolute; inset: 0 0 auto; display: flex; align-items: baseline; justify-content: center; height: calc(var(--pied) + 40px); color: color-mix(in srgb, var(--fond), var(--texte) 9%); font: 500 min(calc(94cqw / (var(--lettres) * .57)), 120px)/1 var(--titre); letter-spacing: -.03em; white-space: nowrap; }

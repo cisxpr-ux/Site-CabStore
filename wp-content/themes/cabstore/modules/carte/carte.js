@@ -6,10 +6,9 @@ window.CabFiltre = {
 		const [bas, haut] = (budget || '-').split('-').map((n) => (n ? Number(n) : null));
 		/* Une version sans valeur accepte tout : c'est « n'importe laquelle » dans WooCommerce. */
 		const dans = (liste, valeur) => !liste.length || valeur === '' || [valeur].flat().some((v) => liste.includes(v));
-		if (promo && carte.dataset.promo !== '1') return undefined;
 		if (usage && !carte.dataset.usages.split(' ').includes(usage)) return undefined;
-		return JSON.parse(carte.dataset.versions).filter(([prix, stock, valeurs]) =>
-			(bas === null || prix >= bas) && (haut === null || prix <= haut) && (!dispo || stock)
+		return JSON.parse(carte.dataset.versions).filter(([prix, stock, valeurs, , , , , avant]) =>
+			(!promo || avant) && (bas === null || prix >= bas) && (haut === null || prix <= haut) && (!dispo || stock)
 			&& Object.entries(attributs).every(([cle, liste]) => dans(liste, valeurs[cle])))
 			.sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
 	},
@@ -17,13 +16,18 @@ window.CabFiltre = {
 	prix: (carte) => Number(carte.dataset.prix ?? Math.min(...JSON.parse(carte.dataset.versions).map(([prix]) => prix))),
 	/* La carte montre cette version-là : son prix exact, ses mots, sa photo, et la fiche s'ouvrira dessus. */
 	montrer(carte, version) {
-		const [prix, stock, valeurs, mots, court, garantie, ajout] = version;
+		const [prix, stock, valeurs, mots, court, garantie, ajout, avant] = version;
 		const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 		carte.dataset.prix = prix;
 		carte.querySelector('.prix-etiquette').textContent = euros(prix);
-		/* Un prix barré plus bas que celui de la version ne se montre pas. */
+		/* Barré : le prix d'avant la promotion, sinon celui du neuf ; plus bas que le prix de la version, il ne se montre pas. */
+		const barre = avant || Number(carte.dataset.neuf);
 		const economie = carte.querySelector('[data-economie]');
-		if (economie) economie.hidden = carte.dataset.avant <= prix;
+		economie.hidden = barre <= prix;
+		economie.firstElementChild.textContent = `${avant ? 'Prix avant promotion' : 'Prix neuf'} : `;
+		economie.lastElementChild.textContent = euros(barre);
+		const promotion = carte.querySelector('.produit__etiquette--promo');
+		if (promotion) promotion.hidden = !avant;
 		if (mots) {
 			const dit = carte.querySelector('[data-mots]');
 			dit.dataset.mots = mots;
@@ -125,6 +129,15 @@ window.CabPrix = (boite, cartes, dire) => {
 		},
 	};
 };
+
+/* « Caractéristiques techniques » : la fenêtre commune prend le nom et les lignes de la carte touchée, puis s'ouvre (data-ouvre, socle.js). */
+document.addEventListener('click', (e) => {
+	const lien = e.target.closest('.produit__technique');
+	if (!lien) return;
+	const fenetre = document.getElementById(lien.dataset.ouvre);
+	fenetre.querySelector('h2').textContent = lien.closest('.produit').querySelector('h3').textContent;
+	fenetre.querySelector('[data-technique]').replaceChildren(lien.nextElementSibling.content.cloneNode(true));
+}, true);
 
 /* Les photos d'une carte : la pastille amène la sienne, le doigt fait glisser, et le lien ouvre la fiche dans la couleur vue. */
 (() => {

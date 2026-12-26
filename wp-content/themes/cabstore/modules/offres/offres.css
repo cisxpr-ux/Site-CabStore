@@ -1,7 +1,0 @@
-/* Une offre : la carte des produits (modules/carte), avec son bouton en pleine largeur sous le prix. */
-.offres__phrase { margin: 4px 0 24px; }
-.offre .produit__prix { margin-right: 0; }
-.offre__gain { color: var(--prix); }
-.offre form { margin: 16px var(--bord) 8px; }
-.offre .bouton { width: 100%; }
-@media (min-width: 861px) { .offres__phrase { margin-bottom: 32px; } }

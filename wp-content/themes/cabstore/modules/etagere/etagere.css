@@ -21,7 +21,7 @@
 .est-prise .etagere__meuble { pointer-events: none; }
 
 .etagere__prise { position: absolute; inset: auto 0 12px; display: grid; justify-items: center; gap: 8px; padding-inline: var(--marge); outline: 0; animation: etagere-dit .3s .3s backwards; }
-.etagere__prise:focus-visible { background-image: none; text-decoration: none; }
+[data-clavier] .etagere__prise:focus-visible { background-image: none; text-decoration: none; }
 .etagere__nom { font-size: 20px; line-height: 24px; white-space: nowrap; }
 .etagere__etat { display: flex; align-items: center; gap: 8px; line-height: 20px; white-space: nowrap; }
 .etagere__prix { display: flex; align-items: center; gap: 8px; height: 32px; }

@@ -43,12 +43,17 @@
 		const couleur = [carte.querySelector('[data-photo]')?.dataset.photo].filter(Boolean);
 		return choix.couleur?.length ? version : CabFiltre.version(carte, { ...choix, couleur }) ?? version;
 	};
+	/* La photo d'une carte ; devant une couleur, celle du produit dans cette couleur. */
+	const image = (carte, couleur) => {
+		const rang = couleur ? [...carte.querySelectorAll('[data-photo]')].findIndex((b) => b.dataset.photo === couleur) : 0;
+		return carte.querySelectorAll('.produit__visuel img')[Math.max(rang, 0)];
+	};
 	/* Les modèles qui répondent à un choix : leurs photos plutôt qu'un chiffre nu. Le compte se lit quand même. */
-	function presenter(zone, qui) {
+	function presenter(zone, qui, couleur) {
 		const cle = qui.map((carte) => cartes.indexOf(carte)).join();
 		if (zone.dataset.compte === cle && zone.firstChild) return;
 		zone.dataset.compte = cle;
-		const photos = qui.map((carte) => carte.querySelector('.produit__visuel img')).filter(Boolean).slice(0, 3);
+		const photos = qui.map((carte) => image(carte, couleur)).filter(Boolean).slice(0, 3);
 		const reste = qui.length - photos.length;
 		zone.replaceChildren(
 			Object.assign(document.createElement('span'), { className: 'cache', textContent: `${qui.length} modèle${qui.length > 1 ? 's' : ''}` }),
@@ -72,7 +77,7 @@
 			/* Combien de modèles si on ne prenait que ce choix, les autres réponses gardées. */
 			const qui = cartes.filter((carte) => CabFiltre.convient(carte, { ...choix, [filtre]: liste ? [valeur] : valeur }));
 			const nombre = qui.length;
-			if (b.matches('.option')) presenter(b.querySelector('[data-compte]'), qui);
+			if (b.matches('.option')) presenter(b.querySelector('[data-compte]'), qui, filtre === 'couleur' && valeur);
 			b.disabled = !nombre && !actif;
 		});
 		page.querySelectorAll('[data-dit]').forEach((dit) => {
@@ -151,7 +156,8 @@
 			return;
 		}
 		const tri = e.target.closest('[data-tri]');
-		if (tri) { choix.tri = tri.dataset.tri; listeTri.close(); changer(); return; }
+		/* L'interrupteur glisse, puis la boîte se ferme. */
+		if (tri) { choix.tri = tri.dataset.tri; changer(); setTimeout(() => listeTri.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); return; }
 		const efface = e.target.closest('[data-effacer]');
 		if (efface) {
 			/* La corbeille d'une question n'efface qu'elle ; les autres remettent tout à zéro. */

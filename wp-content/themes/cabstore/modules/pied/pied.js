@@ -18,3 +18,9 @@ document.querySelector('[data-lettre]')?.addEventListener('submit', async (e) =>
 	}
 	bouton.disabled = false;
 });
+
+/* La langue : le site est écrit en français ; « English » ouvre la même page traduite par Google. */
+document.querySelector('[data-langue]')?.addEventListener('change', (e) => {
+	if (e.target.value !== 'fr') location.href = `https://translate.google.com/translate?sl=fr&tl=${e.target.value}&u=${encodeURIComponent(location.href)}`;
+});
+addEventListener('pageshow', () => { const langue = document.querySelector('[data-langue]'); if (langue) langue.value = 'fr'; });

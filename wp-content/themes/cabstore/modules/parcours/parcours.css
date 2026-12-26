@@ -7,7 +7,7 @@
 .parcours:not(.est-debut) .parcours__entree, main:has(> .parcours:not(.est-debut)) > :not(.parcours) { display: none; }
 .parcours--contact .parcours__corps { max-width: 760px; padding-top: 48px; }
 .parcours--contact .parcours__scene { margin-top: 24px; }
-.parcours__affiche { font-size: 36px; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
+.parcours__affiche { font-size: 28px; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
 .parcours__affiche + .doux { margin-top: 8px; }
 
 /* L'entrée : un mur peint d'un bord à l'autre, un graffiti différent par parcours. Il reste sombre partout : le titre et le champ se posent dessus. */
@@ -26,11 +26,14 @@
 /* Le champ et ses réponses restent blancs, sur la photo comme sur la page. */
 .parcours__place { color-scheme: light; color: var(--texte); }
 .parcours__chercher { position: relative; }
+/* Dans l'affiche, il a deux largeurs : au repos celle de ses mots (--repos, parcours.js), touché ou rempli la plus grande. */
+.parcours__entree .parcours__chercher { width: min(var(--repos, 248px), 100%); max-width: 440px; transition: width .4s var(--elan); }
+.parcours__entree .parcours__chercher:is(:focus-within, :has(input:not(:placeholder-shown))) { width: 100%; }
 .parcours__chercher .parcours__icone { position: absolute; top: 12px; left: 16px; color: var(--doux); }
 .parcours__chercher .saisie { padding-left: 48px; background: var(--carte); }
 /* Blanc, touché ou non : gris, il se confondrait avec la photo. */
 .parcours__chercher .saisie:focus { background: var(--carte); }
-.parcours__chercher .saisie::-webkit-search-cancel-button { appearance: none; }
+.parcours__chercher .saisie::-webkit-search-cancel-button { display: none; }
 
 /* Une réponse : son nom à gauche, son image, sa couleur ou son dessin au bout. Choisie, elle passe à l'encre. */
 .parcours__rangs { display: grid; gap: var(--ecart); }
@@ -78,7 +81,6 @@
 .parcours__dit button > :last-child { min-height: 21px; }
 .parcours__dit [aria-current] { border-color: var(--texte); }
 .parcours__dit :disabled .doux { color: var(--pale); }
-body:has(.parcours__caisse) .ecrire { display: none; }
 
 /* La fin : le montant en affiche, puis ce qui a été dit, puis comment répondre. */
 .parcours__revenir { justify-self: start; margin: -8px 0 -16px -4px; }
@@ -99,22 +101,20 @@ body:has(.parcours__caisse) .ecrire { display: none; }
 .parcours__erreur:empty { display: none; }
 .parcours__merci { padding: 24px 16px; animation: etage .5s var(--elan); }
 .parcours__code { margin-block: 24px 16px; font: 500 28px/1.2 var(--titre); white-space: nowrap; -webkit-user-select: text; user-select: text; }
-@media (max-width: 360px) { .parcours__affiche { font-size: 28px; } }
+@media (max-width: 360px) { .parcours__affiche { font-size: 20px; } }
 @media (max-width: 860px) { .est-cherche .parcours__entree--photo { min-height: 0; padding-bottom: 16px; } }
 @media (min-width: 861px) {
 	.parcours__corps { padding-top: 32px; }
 	.parcours:not(.est-debut) .parcours__corps { padding-bottom: 64px; }
 	.parcours:not(.est-debut) .parcours__corps { padding-top: 48px; }
 	.parcours--contact .parcours__corps { padding-top: 64px; }
-	.parcours__affiche { font-size: 64px; }
+	.parcours__affiche { font-size: 44px; }
 	.parcours__affiche + .doux { font-size: 17px; }
 	.parcours__etape { gap: 32px; }
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
 	/* Sur une fenêtre basse, l'affiche se tasse : les appareils restent à l'écran. */
 	.parcours__entree--photo { min-height: clamp(280px, calc(100svh - 360px), 440px); padding: 48px; }
 	.parcours__chercher { width: 440px; }
-	.parcours__entree .parcours__chercher { width: 216px; transition: width .4s var(--elan); }
-	.parcours__entree .parcours__chercher:is(:focus-within, :has(input:not(:placeholder-shown))) { width: 440px; }
 	.parcours__choix { grid-template-columns: repeat(var(--nombre, 3), minmax(0, 1fr)); }
 	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
 	.parcours__bouton { min-height: 96px; padding: 24px; }

@@ -56,7 +56,9 @@
 		/* Pendant que le serveur répond, le produit se range dans sa boîte (modules/emballage). */
 		const lieu = e.target.produit ?? e.target.closest('.fiche, .accord, .offre, .produit');
 		const offre = JSON.parse(e.target.dataset.offre ?? '{}');
-		const image = [...(lieu?.querySelectorAll('img') ?? [])].find((i) => i.offsetWidth > 40 && i.getBoundingClientRect().bottom > 0) ?? lieu?.querySelector('img');
+		/* Une fiche a d'autres images que le produit (l'état de près, un plan) : on part de sa galerie, ou de la photo de sa barre. */
+		const photos = lieu?.matches('.fiche') ? '.galerie__image, .recap__photo img' : 'img';
+		const image = [...(lieu?.querySelectorAll(photos) ?? [])].find((i) => i.offsetWidth > 40 && i.getBoundingClientRect().bottom > 0) ?? lieu?.querySelector(photos);
 		await Promise.all([demander(saisie), CabEmballer({ image, nom: offre.nom ?? lieu?.querySelector('h1')?.textContent.trim() })]);
 		if (bouton) bouton.disabled = false;
 		tiroir.showModal();

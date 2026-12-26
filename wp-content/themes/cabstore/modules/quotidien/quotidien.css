@@ -1,4 +1,4 @@
-/* La grande photo et les capsules se touchent, sans jour entre elles ; chaque pièce garde ses angles. La même hauteur des deux côtés : les capsules et leurs écarts.
+/* La grande photo et les capsules se touchent, sans jour entre elles : sur ordinateur, aucun arrondi du côté où elles se touchent, elles s'emboîtent. La même hauteur des deux côtés : les capsules et leurs écarts.
    --capsule : la hauteur moyenne d'une capsule. */
 .quotidien { --capsule: 72px; }
 .quotidien__photos { position: relative; aspect-ratio: 3 / 2; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
@@ -25,10 +25,10 @@
 @media (min-width: 861px) {
 	.quotidien { --capsule: 112px; }
 	.quotidien__ensemble { display: grid; grid-template-columns: minmax(0, 61fr) minmax(0, 39fr); }
-	.quotidien__photos { aspect-ratio: auto; height: calc(4 * var(--capsule) + 3 * 8px); }
+	.quotidien__photos { border-radius: var(--rayon) 0 0 var(--rayon); aspect-ratio: auto; height: calc(4 * var(--capsule) + 3 * 8px); }
 	/* La prise est plus haute, les autres se resserrent : le total ne change pas. */
 	.quotidien__usages { display: flex; flex-direction: column; }
-	.quotidien__usages button { flex: 1 1 0; padding: 0 24px; transition: flex-grow .28s var(--elan); }
+	.quotidien__usages button { flex: 1 1 0; border-radius: 0 var(--rayon) var(--rayon) 0; padding: 0 24px; transition: flex-grow .28s var(--elan); }
 	.quotidien__usages [aria-pressed=true] { flex-grow: 1.6; }
 	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
 	.quotidien__bande > * { width: calc((100% - 48px) / 4); }

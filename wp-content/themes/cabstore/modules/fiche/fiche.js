@@ -1,7 +1,6 @@
 /*
- * Une fiche : relie les boutons de choix aux menus natifs de WooCommerce, tient la caisse et la barre d'achat à jour, et fait répondre la scène
- * à la question en cours : celle qu'on vient de toucher, ou celle qu'on lit. La galerie est dans modules/galerie, les vues dans scene.php.
- * Appelée pour la page produit (en bas), et pour chaque fiche ouverte dans la fenêtre (modules/apercu).
+ * Une fiche : relie les boutons de choix aux menus natifs de WooCommerce, tient la barre d'achat à jour, et montre en face de chaque question l'image de la réponse prise.
+ * La galerie est dans modules/galerie, les images dans vues.php. Appelée pour la page produit (en bas), et pour chaque fiche ouverte dans la fenêtre (modules/apercu).
  */
 window.CabFiche = (page) => {
 	const $ = jQuery;
@@ -10,21 +9,10 @@ window.CabFiche = (page) => {
 	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 
 	const galerie = CabGalerie(page);
-	/* Ce qui défile : la page, ou la fenêtre. */
-	const cadre = page.closest('.apercu__scene');
 
-	/* Le prix est-il passé, le vrai bouton est-il à l'écran ? La mise en page décide laquelle des deux barres d'achat se montre. */
 	const vrai = page.querySelector('.single_add_to_cart_button');
 	/* Hors des pages de WooCommerce, son bouton n'a pas notre dessin : il en prend la classe. */
 	vrai?.classList.add('bouton');
-	const acheter = page.querySelector('[data-acheter]');
-	if (vrai && acheter) {
-		const fiche = page.querySelector('.fiche');
-		new IntersectionObserver(([vu]) => fiche.classList.toggle('bouton-vu', vu.isIntersecting)).observe(vrai);
-		/* Passé en haut, sous la bande ; pas encore atteint, en bas, ne compte pas. */
-		new IntersectionObserver(([vu]) => fiche.classList.toggle('prix-passe', !vu.isIntersecting && vu.boundingClientRect.height > 0 && vu.boundingClientRect.top < vu.rootBounds.top), { root: cadre, rootMargin: '-64px 0px 0px' }).observe(page.querySelector('.fiche__prix'));
-		acheter.addEventListener('click', () => vrai.click());
-	}
 
 	/* Les chevrons des bandes de la fiche. */
 	tous('.glisse').forEach((zone) => {
@@ -41,42 +29,18 @@ window.CabFiche = (page) => {
 		new ResizeObserver(regler).observe(bande);
 	});
 
-	/* La scène. Chaque bloc de question sait la réponse prise ; sa vue passe devant la galerie. Sans vue, c'est le produit qu'on voit. */
-	const produit = page.querySelector('.scene > .galerie');
-	const vues = [...tous('.scene__vue')];
-	const blocs = [...tous('.variations tr, .supplement')].filter((b) => b.querySelector('.reponses')).map((bloc) => ({ bloc, question: bloc.querySelector('.choix')?.dataset.pour ?? bloc.querySelector('input').name }));
-	/* On ouvre sur le produit : la couleur est la première question, là où il y en a une. */
-	let encours = page.querySelector('tr:has(.choix--photos)') ?? undefined;
-	function regarder(bloc) {
-		encours = bloc;
-		const { question } = blocs.find((b) => b.bloc === bloc) ?? {};
-		const reponse = bloc?.querySelector('[aria-checked=true]')?.dataset.valeur ?? bloc?.querySelector('input:checked')?.value;
-		const vue = vues.find((v) => v.dataset.question === question && v.dataset.reponse === reponse);
-		vues.forEach((v) => { v.hidden = v !== vue; });
-		if (produit) produit.inert = Boolean(vue);
+	/* En face de chaque question, l'image de sa réponse. Une réponse prise ne change que celle-là. */
+	const rangees = [...tous('.rangee')].filter((r) => r.querySelector('.face__vue'));
+	function montrer() {
+		rangees.forEach((r) => {
+			const reponse = r.querySelector('[aria-checked=true]')?.dataset.valeur ?? r.querySelector('input:checked')?.value;
+			const vues = [...r.querySelectorAll('.face__vue')];
+			const vue = vues.find((v) => v.dataset.reponse === reponse);
+			if (vue) vues.forEach((v) => v.classList.toggle('est-vue', v === vue));
+		});
 	}
-	/* En lisant : un repère descend de la première à la dernière question pendant que le formulaire passe. Une question touchée garde la scène jusqu'au prochain vrai défilement. */
 	const formulaire = page.querySelector('form.cart');
-	let touche = 0;
-	function lire() {
-		if (!formulaire || Math.abs((cadre?.scrollTop ?? scrollY) - touche) < 48) return;
-		touche = -1e4;
-		const fenetre = cadre?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
-		const scene = page.querySelector('.scene').getBoundingClientRect();
-		const haut = matchMedia('(max-width: 860px)').matches ? scene.bottom : Math.max(fenetre.top, scene.top);
-		const boite = formulaire.getBoundingClientRect();
-		const course = boite.height - (fenetre.bottom - haut);
-		const part = Math.min(1, Math.max(0, course > 0 ? (haut - boite.top) / course : Number(boite.top < haut)));
-		const repere = haut + 24 + part * (fenetre.bottom - haut - 200);
-		/* La dernière question passée au-dessus du repère, dans l'ordre de l'écran. En haut de la fiche, le produit. */
-		const [lue] = blocs.map(({ bloc }) => [bloc, bloc.getBoundingClientRect().top]).filter(([, y]) => y <= repere).sort((a, b) => b[1] - a[1])[0] ?? [page.querySelector('tr:has(.choix--photos)') ?? undefined];
-		if (lue !== encours) regarder(lue);
-	}
-	if (blocs.length) {
-		(cadre ?? document).addEventListener('scroll', () => requestAnimationFrame(lire), { passive: true });
-		formulaire.addEventListener('click', (e) => { const b = blocs.find(({ bloc }) => bloc.contains(e.target)); if (b && e.target.closest('.choix__bouton')) { touche = cadre?.scrollTop ?? scrollY; regarder(b.bloc); } });
-		formulaire.addEventListener('change', () => regarder(encours));
-	}
+	formulaire?.addEventListener('change', montrer);
 
 	/* Le prix, options comprises, partout où il se lit : la même règle pour une version et pour un produit simple. */
 	const recap = page.querySelector('.recap');
@@ -146,10 +110,9 @@ window.CabFiche = (page) => {
 			dessins.forEach((v) => { v.hidden = v !== vue; });
 			tous('[data-recap-photo]').forEach((e) => { e.innerHTML = vue.innerHTML; });
 		}
-		if (acheter) acheter.disabled = !version?.is_in_stock;
 		tous('[data-choisi]').forEach((e) => { e.textContent = groupes.map((g) => g.querySelector('[aria-checked=true]')?.dataset.nom).filter(Boolean).join(' · '); });
 		if (version) recapituler();
-		regarder(encours);
+		montrer();
 	}
 
 	function recapituler() {

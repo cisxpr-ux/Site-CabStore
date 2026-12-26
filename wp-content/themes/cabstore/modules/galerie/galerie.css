@@ -2,9 +2,9 @@
 .galerie, .galerie__vue { height: 100%; }
 .galerie { position: relative; }
 .galerie__vue { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
-/* L'air autour de l'objet fait la qualité ; une photo à fond blanc se fond dans la scène. */
+/* L'air autour de l'objet fait la qualité ; une photo à fond blanc se fond dans son cadre. */
 .galerie__vue > span { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; width: 100%; height: 100%; }
-.galerie__vue :is(img, svg, video) { width: 64%; height: 64%; object-fit: contain; mix-blend-mode: multiply; }
+.galerie__vue :is(img, svg, video) { width: 72%; height: 72%; object-fit: contain; mix-blend-mode: multiply; }
 .galerie__ouvrir { position: absolute; inset: 0; }
 /* Partager et garder : au bout de la ligne du fil. */
 .galerie__gestes { flex: none; display: flex; }

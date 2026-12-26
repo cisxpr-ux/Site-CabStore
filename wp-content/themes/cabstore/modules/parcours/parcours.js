@@ -84,7 +84,9 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 
 	/* Touché, le champ souffle un exemple, lettre par lettre, l'efface, puis reste vide : à vous d'écrire. La première frappe l'arrête. */
 	function souffler(champ, exemple) {
-		const repos = champ.placeholder;
+		const repos = champ.placeholder, regle = document.createElement('canvas').getContext('2d');
+		/* Au repos, le champ s'arrête juste après ses mots : le même air à droite du texte qu'à gauche de la loupe. */
+		document.fonts.ready.then(() => { const s = getComputedStyle(champ); regle.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; champ.form.style.setProperty('--repos', `${Math.ceil(regle.measureText(repos).width) + parseFloat(s.paddingLeft) + 16}px`); });
 		let suite;
 		const ecrire = (n, pas) => {
 			champ.placeholder = exemple.slice(0, n) || ' ';
@@ -98,7 +100,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 
 	/* Taper son modèle : la page répond sous le champ. Ce qui n'est pas dans la liste se garde tel quel. */
 	function chercheur(liste, choisir, autrement) {
-		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 80, autocomplete: 'off', placeholder: 'Votre modèle', ariaLabel: 'Votre modèle' });
+		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 60, autocomplete: 'off', minLength: 2, placeholder: matchMedia('(max-width: 860px)').matches ? 'Votre modèle' : 'Renseignez votre modèle', ariaLabel: 'Votre modèle' });
 		souffler(champ, liste === tous ? 'iPhone 13' : liste[0]?.nom ?? 'iPhone 13');
 		const trouves = creer('div', { className: 'parcours__choix parcours__choix--modeles colle', hidden: true });
 		const form = creer('form', { className: 'parcours__chercher' }, icone('recherche'), champ);
@@ -282,7 +284,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const precision = champ('', { balise: 'textarea', name: 'message', maxLength: 3000 }, 'large');
 		const form = creer('form', { className: 'parcours__form' },
 			nom !== 'contact' && creer('h2', { className: 'titre-3 large', textContent: 'Où vous répondre ?' }),
-			champ('Votre nom', { name: 'nom', value: client.nom ?? '', required: true, autocomplete: 'name', maxLength: 80 }, 'parcours__qui'),
+			champ('Votre nom', { name: 'nom', value: client.nom ?? '', required: true, autocomplete: 'name', maxLength: 60 }, 'parcours__qui'),
 			champ('Téléphone', { name: 'telephone', value: client.telephone ?? '', type: 'tel', autocomplete: 'tel', maxLength: 30 }),
 			champ('E-mail', { name: 'courriel', value: client.courriel ?? '', type: 'email', autocomplete: 'email', maxLength: 120 }),
 			magasins.length > 1 && nom !== 'contact' && creer('label', { className: 'champ large' }, creer('span', { textContent: 'Votre magasin' }), creer('select', { className: 'saisie', name: 'magasin' }, ...magasins.map((m) => creer('option', { textContent: m })))),

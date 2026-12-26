@@ -19,8 +19,9 @@ input, textarea, address, a[href^="tel:"], a[href^="mailto:"], .texte { -webkit-
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 /* Au clavier, la pièce visée se teinte et son texte se souligne. Jamais de bordure. */
-:focus-visible { outline: 0; background-image: linear-gradient(var(--focus), var(--focus)); text-decoration: underline; text-underline-offset: 4px; }
-:is(input, textarea, select):focus-visible { background-image: none; text-decoration: none; }
+:focus-visible { outline: 0; }
+[data-clavier] :focus-visible { background-image: linear-gradient(var(--focus), var(--focus)); text-decoration: underline; text-underline-offset: 4px; }
+[data-clavier] :is(input, textarea, select):focus-visible { background-image: none; text-decoration: none; }
 /* L'attribut hidden l'emporte sur l'affichage donné par une classe. */
 [hidden][hidden] { display: none; }
 
@@ -140,12 +141,12 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 /* L'interrupteur : une vraie case (input type=checkbox role=switch), ou le repère d'un bouton aria-pressed. Le carré glisse, le rail passe à l'encre. */
 .interrupteur { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border: 0; border-radius: var(--rayon); background: var(--rail); outline: 0; transition: background-color .25s; }
 .interrupteur::before { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: var(--rayon); background: var(--carte); transition: transform .35s var(--elan), width .35s var(--elan); }
-.interrupteur:checked, [aria-pressed=true] > .interrupteur { background: var(--choix); }
-.interrupteur:checked::before, [aria-pressed=true] > .interrupteur::before { transform: translateX(16px); }
+.interrupteur:checked, :is([aria-pressed=true], [aria-selected=true]) > .interrupteur { background: var(--choix); }
+.interrupteur:checked::before, :is([aria-pressed=true], [aria-selected=true]) > .interrupteur::before { transform: translateX(16px); }
 /* Sous le doigt, le carré s'étire vers l'autre côté. */
 .interrupteur:active::before, :active > .interrupteur::before { width: 20px; }
 .interrupteur:checked:active::before, [aria-pressed=true]:active > .interrupteur::before { transform: translateX(12px); }
-.interrupteur:focus-visible { background-image: linear-gradient(var(--focus), var(--focus)); }
+[data-clavier] .interrupteur:focus-visible { background-image: linear-gradient(var(--focus), var(--focus)); }
 .interrupteur:disabled { opacity: .4; }
 /* Un champ qui ouvre un tiroir où tout se trouve : il n'a que son exemple, rien d'écrit autour. */
 .faux-champ { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0 14px; border-radius: var(--rayon); background: var(--touche); color: var(--doux); font-size: 15px; text-align: left; white-space: nowrap; }

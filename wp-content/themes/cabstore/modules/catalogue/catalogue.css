@@ -7,15 +7,21 @@
 /* La barre va d'un bord à l'autre de la fenêtre pour cacher les cartes qui passent dessous ; ses capsules restent dans le cadre. */
 .barre-filtres { position: sticky; z-index: 10; top: var(--barre); display: flex; gap: 8px; margin: 16px calc(50% - 50vw) 8px; padding: 8px calc(50vw - 50%); background: var(--fond); }
 .admin-bar .barre-filtres { top: calc(var(--barre) + var(--wp-admin--admin-bar--height, 0px)); }
-/* Une capsule : le nom de la question, et rien d'autre. Répondue, elle passe à l'encre (modules/repere) et sa croix prend la place exacte du chevron : elle garde sa taille, la barre ne bouge jamais. La réponse se lit dans la boîte, et à l'oreille (aria-label). Ouverte, elle se teinte. */
+/* Une capsule : le nom de la question, et rien d'autre. Répondue, elle passe à l'encre (modules/repere) et sa croix prend la place exacte du chevron : elle garde sa taille, la barre ne bouge jamais. La réponse se lit dans la boîte, et à l'oreille (aria-label). Ouverte, seul son chevron se retourne : aucune teinte. */
 .capsule-filtre { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--carte); font-size: 14px; line-height: 1; white-space: nowrap; transition: background-color .2s; }
-.capsule-filtre[aria-expanded=true] { background: var(--choisi); }
+.capsule-filtre > .icone { transition: rotate .24s var(--elan); }
+.capsule-filtre[aria-expanded=true] > .icone { rotate: 180deg; }
 /* La croix : 16 px de dessin, 32 sous le doigt. */
 .capsule-filtre [data-vide], .capsule-filtre.est-pris:has([data-vide]) > .icone { display: none; }
 /* Plus rien à trouver avec elle : elle pâlit, sans quitter sa place. */
 .bande-filtres .capsule-filtre:disabled { color: var(--pale); }
+.bande-filtres .languette:disabled { opacity: .4; }
 .capsule-filtre.est-pris [data-vide] { display: grid; place-items: center; width: 32px; height: 44px; margin-inline: -8px; }
-.capsule-filtre[aria-pressed] { padding-right: 16px; }
+/* « Stock » et « Promo » : la capsule est une matière photographiée (--matiere), le mot est imprimé dessus. Allumée, elle passe à l'encre comme les autres. */
+.languette { padding-inline: 20px; font-weight: 500; }
+.languette:not([aria-pressed=true]) { background: var(--matiere) center / cover; }
+.languette[data-filtre=dispo]:not([aria-pressed=true]) { color: var(--sur-carton); }
+.languette[data-filtre=promo]:not([aria-pressed=true]) { color: #ffffff; }
 .question__chercher { margin: 4px 12px 8px; background: var(--fond); }
 .question__chercher input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
 .question__chercher input::-webkit-search-cancel-button { display: none; }
@@ -58,9 +64,15 @@
 .panneau .question summary { display: none; }
 /* Une ligne de choix. */
 .option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--rayon); text-align: left; white-space: nowrap; }
-/* Le tri : des mots l'un sous l'autre, le repère sous celui qui est pris. */
-[data-tri] { width: max-content; }
-.option:disabled { opacity: .4; }
+/* Pas disponible : le nom pâlit, et l'interrupteur laisse sa place à une croix au crayon, tracée d'un trait puis de l'autre. */
+.option:disabled { color: var(--pale); }
+.option:disabled > :not(.interrupteur, .option__nom) { opacity: .4; }
+.option .interrupteur::after { content: ""; position: absolute; }
+.option .interrupteur::before, .option .interrupteur::after { transition: transform .35s var(--elan), width .35s var(--elan), clip-path .22s ease-out; }
+.option:disabled .interrupteur { background: none; opacity: 1; }
+.option:disabled .interrupteur::before, .option:disabled .interrupteur::after { inset: 0 0 0 auto; width: 24px; height: 24px; border-radius: 0; background: var(--doux); transform: none; mask: url(croix-crayon-1.svg) center / contain no-repeat; animation: crayon .2s ease-out both; }
+.option:disabled .interrupteur::after { mask-image: url(croix-crayon-2.svg); animation-delay: .18s; }
+@keyframes crayon { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .option__nom { flex: 1; min-width: 0; }
 /* Une pointe de noir dans la teinte : même le blanc se voit sur la carte, sans contour. */
 .option__teinte { flex: none; width: 20px; height: 20px; border-radius: var(--rayon); background: color-mix(in srgb, var(--teinte-point) 93%, black); }

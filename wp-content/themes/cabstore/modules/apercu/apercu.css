@@ -2,8 +2,8 @@
 .apercu { width: calc(100vw - 48px); max-width: 1600px; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .apercu[open] { animation: etage .3s var(--elan); }
 .apercu__scene { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-/* La ligne du haut reste : le fil, partager, garder, et la croix au bout. La scène se colle dessous. */
-.apercu .fiche-page { --colle: 56px; --bout: 24px; min-height: 100%; }
+/* La ligne du haut reste : le fil, partager, garder, et la croix au bout. Les rangées défilent dessous. */
+.apercu .fiche-page { --bout: max(24px, (100% - var(--large)) / 2); min-height: 100%; padding-bottom: 73px; }
 .apercu .fiche__haut { position: sticky; z-index: 5; top: 0; height: 56px; padding-inline: 24px 56px; }
 .apercu > .croix { position: absolute; z-index: 6; top: 6px; }
 .apercu__croix { right: 12px; }
@@ -15,15 +15,9 @@
 .apercu .achat { position: absolute; }
 @media (max-width: 860px) {
 	.apercu { width: 100vw; max-width: none; height: 100dvh; border-radius: 0; }
-	.apercu .fiche-page { --bout: 20px; }
+	.apercu .fiche-page { --bout: 20px; padding-bottom: 101px; }
 	.apercu .fiche__haut { padding-inline: 20px 48px; }
 	.apercu > .croix { right: 8px; }
 	.apercu__retour { right: auto; left: 8px; }
 	.apercu .cadre { --marge: 20px; }
-}
-@media (min-width: 861px) {
-	.apercu .fiche-page { --scene: calc(100dvh - 104px); }
-	.apercu .fiche__droite { padding-right: 48px; }
-	.apercu .fiche { grid-template-columns: minmax(0, 1fr) calc(var(--bord) + var(--colonne) + 48px); }
-	.apercu .achat { padding-inline: max(24px, (100% - var(--large)) / 2); }
 }
