@@ -1,0 +1,5 @@
+/* Des cartes entières sur ordinateur, trois puis quatre ; au téléphone, la suivante dépasse et invite à glisser. */
+.vus .bande { gap: 8px; }
+.vus .produit { width: min(64vw, 220px); }
+@media (min-width: 861px) { .vus .bande { gap: 16px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } .vus .produit { width: calc((100% - 32px) / 3); } }
+@media (min-width: 1081px) { .vus .produit { width: calc((100% - 48px) / 4); } }

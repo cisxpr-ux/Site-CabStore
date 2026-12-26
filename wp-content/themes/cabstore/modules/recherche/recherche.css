@@ -1,0 +1,37 @@
+/* Le champ : la taille d'un titre de page, sur le blanc, rien autour. */
+.recherche__champ { flex: none; display: flex; align-items: center; gap: 8px; padding-block: 8px 16px; }
+.recherche__champ input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--texte); font: 500 20px/44px var(--titre); letter-spacing: -.02em; outline: 0; appearance: none; }
+.recherche__champ input::placeholder { color: var(--pale); }
+.recherche__champ input::-webkit-search-cancel-button { display: none; }
+/* La corbeille finit au bord du cadre, comme la croix. */
+.recherche__champ .croix { margin-right: -16px; }
+.recherche__corps { flex: 0 1 auto; display: grid; gap: var(--ecart); align-content: start; min-height: 0; padding-bottom: 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+/* Deux zones, chacune sur sa surface, son titre dedans ; elles commencent et finissent ensemble, leurs lignes au même niveau (module.php : autant de produits que de rayons). */
+.recherche__corps > * { min-width: 0; padding: 16px 16px 4px; border-radius: var(--rayon); background: var(--fond); }
+/* Pendant la frappe, seuls les produits restent : le volet se resserre sur eux. */
+.est-cherche .recherche__rayons { display: none; }
+
+/* Un produit sur une ligne : quatre colonnes fixes, les noms au même bord gauche, les prix et les photos au même bord droit. */
+.rang { display: grid; grid-template-columns: minmax(0, 1fr) auto 40px; align-items: center; gap: 16px; height: 56px; border-bottom: 1px solid var(--trait); }
+.rangs > :last-child .rang { border-bottom: 0; }
+.rang__texte { display: grid; line-height: 20px; white-space: nowrap; }
+.rang__texte > * { overflow: hidden; text-overflow: ellipsis; }
+.rang__texte strong { font: 500 15px/20px var(--titre); }
+.rang__texte span { color: var(--doux); font-size: 13px; }
+.rang i { width: 40px; height: 40px; }
+.rang :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+
+/* À l'étroit, un nom de produit garde sa ligne entière. */
+@media (max-width: 360px) { .recherche__corps > * { padding-inline: 12px; } }
+@media (min-width: 901px) {
+	.recherche__champ { padding-block: 16px 24px; }
+	.recherche__champ input { font-size: 28px; }
+	.recherche__corps { grid-template-columns: minmax(0, 1fr) 320px; padding-bottom: 32px; }
+	.recherche__corps > * { padding: 20px 24px 8px; }
+	/* Les produits trouvés, deux par ligne ; le trait est au-dessus de chacun, celui de la première ligne est caché. */
+	.est-cherche .recherche__corps { grid-template-columns: minmax(0, 1fr); }
+	.resultats:not([hidden]) { display: grid; overflow: hidden; }
+	.resultats:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+	.resultats > li { margin-top: -1px; border-top: 1px solid var(--trait); }
+	.resultats .rang { border-bottom: 0; }
+}

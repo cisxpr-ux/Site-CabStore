@@ -1,0 +1,29 @@
+/* Le plan, ou la photo, prend toute la carte ; l'adresse est posée dessus. */
+.magasin { position: relative; display: flex; align-items: end; min-width: 0; min-height: 400px; padding: 10px; border-radius: var(--rayon); background: var(--touche); overflow: hidden; }
+.magasin__photo { position: absolute; inset: 0; }
+.magasin__photo > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.magasin__repere { position: absolute; top: 31%; left: 50%; width: 40px; translate: -50% -100%; }
+.magasin__repere svg { display: block; width: 100%; height: auto; }
+.magasin__bas { position: relative; display: grid; gap: 14px; width: 100%; padding: 18px; border-radius: var(--rayon); background: var(--carte); }
+.magasin h3 { font-size: 20px; }
+.magasin address { margin-top: 6px; font-style: normal; }
+.magasin address span { display: block; }
+.magasin__liens { display: flex; gap: var(--ecart); }
+.magasin__horaires { margin-top: 10px; }
+.magasin__horaires summary { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.magasin__horaires .icone { width: 16px; height: 16px; color: var(--doux); }
+.magasin__ouvert::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 8px 1px 0; border-radius: var(--rayon); background: var(--pale); }
+.magasin__ouvert.est-ouvert::before { background: var(--texte); }
+.page-magasins { display: grid; gap: 16px; margin-top: 24px; }
+.chercher-magasin { display: grid; gap: var(--ecart); }
+.magasins { display: grid; gap: 16px; }
+.sur-place { margin-top: var(--entre); }
+@media (min-width: 861px) {
+	.magasin { min-height: 440px; padding: 14px; }
+	.magasin__repere { top: 48%; left: 64%; width: 46px; }
+	.magasin__bas { width: 330px; padding: 22px; }
+	.magasin h3 { font-size: 20px; }
+	.page-magasins { margin-top: 32px; }
+	.magasins--plusieurs { grid-template-columns: 1fr 1fr; }
+	.chercher-magasin { grid-template-columns: 320px 1fr; }
+}

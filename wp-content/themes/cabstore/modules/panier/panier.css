@@ -1,0 +1,162 @@
+/* Panier, Commande, Commande reçue, et une commande dans le compte. Une colonne d'étapes, et à droite un résumé qui suit. */
+.commande { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.commande__carte { padding: 16px; border-radius: var(--rayon); background: var(--carte); }
+form.checkout.commande__gauche { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+wc-order-attribution-inputs { display: none; }
+:is(.woocommerce-cart, .woocommerce-checkout) .woocommerce-notices-wrapper:empty { display: none; }
+/* Un message prend le focus pour être lu : il ne se souligne pas. */
+.woocommerce-notices-wrapper > :focus, .woocommerce-error:focus { background-image: none; text-decoration: none; }
+
+/* Les montants : le nom à gauche, le prix à droite, le total en grand. */
+.totaux { width: 100%; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.totaux :is(th, td) { padding: 6px 0; font-weight: 400; line-height: 24px; text-align: left; vertical-align: baseline; }
+.totaux th { color: var(--doux); }
+.totaux td { text-align: right; }
+.totaux small { font-size: 13px; }
+.totaux .order-total > * { padding: 12px 0 0; color: var(--texte); font-size: 17px; line-height: 32px; }
+.totaux .order-total td { color: var(--prix); font-size: 28px; font-weight: 500; }
+.totaux .order-total strong { font-weight: 500; }
+.totaux tr:not(.order-total):last-child > * { padding-bottom: 0; }
+.lignes + .totaux { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--trait); }
+.wc-proceed-to-checkout { margin-top: 16px; }
+.totaux .woocommerce-remove-coupon { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 0 -4px 0 4px; color: var(--doux); vertical-align: bottom; }
+.totaux .woocommerce-remove-coupon .icone { width: 16px; height: 16px; }
+.rassure { margin-top: 12px; }
+.rassure div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.rassure div + div { border-top: 1px solid var(--trait); }
+.rassure dt { color: var(--doux); }
+.woocommerce-NoticeGroup .woocommerce-error { display: grid; justify-content: start; gap: 4px; margin: 0; background: var(--alerte-fond); }
+.promo .woocommerce-message { margin-bottom: 16px; }
+
+/* Ce qui est rare se déplie : le code promo, l'entreprise, un mot. */
+.promo { border-top: 1px solid var(--trait); }
+.promo > :is(summary, .showcoupon) { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.promo > :is(summary, .showcoupon) .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
+:is(.promo[open] > summary, .showcoupon[aria-expanded=true]) .icone { rotate: 45deg; }
+.promo > :not(summary, .showcoupon) { padding-bottom: 16px; }
+.promo__saisie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ecart); align-items: start; }
+.coupon-error-notice { display: block; margin-top: 8px; color: var(--alerte); font-size: 13px; }
+.woocommerce-cart-form .promo { margin-top: 16px; }
+.woocommerce-cart-form .promo:not([open]) { margin-bottom: -16px; }
+.promo__recalcul { position: absolute; visibility: hidden; }
+.pas .quantity .qty { appearance: textfield; width: 100%; height: 44px; padding: 0; border: 0; outline: 0; background: none; color: var(--texte); font: 400 16px/1 var(--courant); text-align: center; }
+.pas .quantity .qty::-webkit-inner-spin-button { display: none; }
+
+/* La commande. Une étape : son titre, son rang au bout, puis ses champs. */
+.etape__tete { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.etape .titre-2 { font-size: 20px; line-height: 28px; }
+.resume summary { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.resume__total { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+.resume summary .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
+.resume[open] summary .icone { rotate: 180deg; }
+.resume summary + * { margin-top: 16px; }
+.resume .promo { margin-top: 12px; }
+.resume .rassure { margin: 0; border-top: 1px solid var(--trait); }
+:is(.resume, .commande--faite) .ligne { grid-template: "photo nom prix" 24px "photo details details" 1fr / 56px minmax(0, 1fr) auto; padding-block: 12px; }
+:is(.resume, .commande--faite) .ligne:first-child { padding-top: 0; }
+:is(.resume, .commande--faite) .ligne:last-child { padding-bottom: 0; }
+:is(.resume, .commande--faite) .ligne__photo { height: 56px; padding: 4px; }
+:is(.resume, .commande--faite) .ligne__nom { font-size: 15px; }
+
+/* Les champs d'une adresse, ici et dans le compte. */
+.champs-adresse { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 8px; }
+.champs-adresse > * { grid-column: 1 / -1; }
+.champs-adresse > .form-row-first { grid-column: span 3; }
+.champs-adresse > .form-row-last { grid-column: span 3; }
+.champs-adresse > [id$=_postcode_field] { grid-column: span 2; }
+.champs-adresse > [id$=_city_field] { grid-column: span 4; }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; margin: 0; min-width: 0; }
+.form-row label { line-height: 20px; }
+/* Tout est demandé, sauf ce qui se dit facultatif : l'étoile n'apprend rien. */
+.required { display: none; }
+.form-row .optional { color: var(--pale); }
+.woocommerce-invalid .input-text { background: var(--alerte-fond); }
+.checkout-inline-error-message { color: var(--alerte); font-size: 13px; }
+.commande__option { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; border-top: 1px solid var(--trait); color: var(--texte); font-size: 15px; line-height: 20px; }
+.etape > :is(.promo, .woocommerce-account-fields, .woocommerce-shipping-fields) { margin-top: 16px; }
+.etape > .woocommerce-shipping-fields + .promo { margin-top: 0; }
+.etape:has(> .promo:last-child:not([open])) { padding-bottom: 0; }
+.etape:has(#ship-to-different-address-checkbox:not(:checked)) .shipping_address { display: none; }
+.shipping_address { padding-bottom: 16px; }
+/* Au retrait, il n'y a pas d'autre adresse à donner. */
+.etape--envoi:has([value^=local_pickup]:checked) .woocommerce-shipping-fields { display: none; }
+
+/* Une réponse à prendre : son nom, un mot, son prix au bout. Prise, elle passe à l'encre. */
+.prise { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; background: var(--fond); color: var(--texte); font-size: 15px; line-height: 20px; }
+.prise input { position: absolute; opacity: 0; pointer-events: none; }
+.prise:has(:checked, [type=hidden]) { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.prise:has(:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.prise__dit { display: grid; }
+.prise__bout { font-weight: 500; font-variant-numeric: tabular-nums; }
+.prise__bout img { display: inline-block; max-height: 24px; }
+.payment_box { padding: 16px; background: var(--fond); color: var(--doux); font-size: 13px; }
+.place-order { display: block; margin-top: 4px; }
+.place-order .commande__option { border: 0; }
+.woocommerce-terms-and-conditions-wrapper a { text-decoration: underline; text-underline-offset: 4px; }
+.woocommerce-privacy-policy-text { color: var(--doux); font-size: 13px; line-height: 20px; }
+.payer { display: grid; gap: 12px; margin-top: 16px; }
+.payer__total { display: none; }
+
+.select2-container .select2-selection--single { height: 44px; border: 0; border-radius: var(--rayon); background: var(--touche); }
+.select2-container .select2-selection--single .select2-selection__rendered { padding-left: 16px; color: var(--texte); font-size: 16px; line-height: 44px; }
+.select2-container .select2-selection--single .select2-selection__arrow { display: none; }
+.select2-dropdown { border: 0; border-radius: var(--rayon); background: var(--touche); overflow: hidden; }
+.select2-container--default .select2-results__option { padding: 9px 16px; }
+.select2-container--default .select2-results__option:is([aria-selected=true], [data-selected=true], .select2-results__option--highlighted) { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.select2-search__field { border: 0; border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 16px; }
+
+/* Vide : les rayons, pour repartir. */
+.panier-vide { display: grid; gap: 24px; }
+.woocommerce-cart .ecran__titre:has(+ div .panier-vide), .woocommerce-order-received .ecran__titre { margin-bottom: 4px; }
+.panier-vide__rayons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* Commande reçue, et une commande dans le compte. */
+.woocommerce-order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.woocommerce-bacs-bank-details { padding: 16px; border-radius: var(--rayon); background: var(--carte); }
+.woocommerce-bacs-bank-details :is(h2, h3) { margin-bottom: 8px; font-size: 17px; }
+.woocommerce-bacs-bank-details li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; color: var(--doux); }
+.woocommerce-bacs-bank-details li + li { border-top: 1px solid var(--trait); }
+.woocommerce-bacs-bank-details strong { color: var(--texte); text-align: right; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.woocommerce-customer-details { display: grid; gap: 24px; }
+.woocommerce-customer-details .titre-3 { margin-bottom: 4px; }
+.woocommerce-customer-details address { color: var(--doux); font-style: normal; line-height: 24px; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+	/* Le total et le bouton, sous le pouce. */
+	.payer { position: fixed; z-index: 14; inset: auto 0 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin: 0; padding: 12px var(--marge) calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--trait); background: var(--carte); }
+	.payer__total { display: grid; line-height: 20px; }
+	.payer__total strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+	body:has(.payer) { padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
+	body:has(.cookies:not([hidden])) .payer { visibility: hidden; }
+}
+@media (min-width: 861px) {
+	.commande { grid-template-columns: minmax(0, 1fr) 384px; gap: 24px; }
+	.commande__gauche { grid-area: 1 / 1; }
+	.commande__droite { grid-area: 1 / 2; position: sticky; top: calc(var(--barre, 0px) + 24px); }
+	.commande--faite .commande__droite { position: static; }
+	.commande__carte { padding: 24px; }
+	.woocommerce-cart-form .promo { margin-top: 24px; }
+	.woocommerce-cart-form .promo:not([open]) { margin-bottom: -24px; }
+	.champs-adresse { gap: 16px 12px; }
+	.etape__tete { margin-bottom: 20px; }
+	.resume summary { pointer-events: none; }
+	.resume summary :is(.icone, .resume__total) { display: none; }
+	/* Au panier, une ligne tient sur une rangée : cinq colonnes, les mêmes pour chaque article. */
+	.woocommerce-cart-form .ligne { grid-template: "photo . nombre prix retirer" 1fr "photo nom nombre prix retirer" 24px "photo details nombre prix retirer" auto "photo . nombre prix retirer" 1fr / 88px minmax(0, 1fr) 120px 72px 32px; column-gap: 16px; align-items: center; padding-block: 24px; }
+	.woocommerce-cart-form .ligne:first-child { padding-top: 0; }
+	.woocommerce-cart-form .ligne:last-child { padding-bottom: 0; }
+	.woocommerce-cart-form .ligne__nombre { align-self: center; margin: 0; }
+	.woocommerce-cart-form .ligne__prix { font-size: 17px; }
+	.woocommerce-cart-form .ligne__retirer { align-self: center; }
+	.panier-vide__rayons { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* Assez large : une seule feuille, les titres à gauche, les réponses à droite. */
+@media (min-width: 1080px) {
+	form.checkout.commande__gauche { gap: 0; border-radius: var(--rayon); background: var(--carte); }
+	.etape { display: grid; grid-template-columns: 184px minmax(0, 1fr); column-gap: 24px; padding-block: 32px; }
+	.woocommerce-NoticeGroup { margin: 24px 24px 0; }
+	.etape + .etape { border-top: 1px solid var(--trait); border-radius: 0; }
+	.etape > * { grid-column: 2; }
+	.etape > .etape__tete { grid-area: 1 / 1 / span 9 / 2; flex-direction: column; justify-content: start; gap: 4px; margin: 0; }
+	.etape:has(> .promo:last-child:not([open])) { padding-bottom: 8px; }
+}

@@ -1,0 +1,68 @@
+/* La hauteur de l'en-tête collé, pour les autres barres collantes : une seule ligne, partout. */
+/* --colle : où se posent les autres barres collantes ; sous la barre, ou tout en haut quand elle est rangée. */
+:root { --ligne: 60px; --barre: var(--ligne); --colle: var(--barre); }
+:root[data-barre=rangee] { --colle: 0px; }
+/* La barre est devant toute la page. On descend : elle se range au-dessus de l'écran ; on remonte : elle revient (entete.js). */
+.barre { position: sticky; top: 0; z-index: 20; background: var(--carte); transition: translate .28s var(--elan); }
+:root[data-barre=rangee] .barre { translate: 0 calc(-100% - 9px); }
+/* Son bord bas est une vague blanche, notre signature (Clément, 20 h 18). Le menu ouvert la prolonge : elle s'efface. */
+.barre::before { content: ""; position: absolute; top: calc(100% - .5px); left: 0; width: 100%; height: 8px; background: inherit; mask: url(../../socle/vague-bas.svg) 0 0 / 60px 8px repeat-x; pointer-events: none; }
+.barre:has(.menu[data-ouvert])::before { display: none; }
+.admin-bar .barre { top: var(--wp-admin--admin-bar--height, 0); }
+.barre__debut { display: flex; align-items: center; gap: 24px; }
+.barre__rang { display: flex; align-items: center; justify-content: space-between; height: var(--ligne); }
+/* Le trait de la dernière icône finit pile au bord du cadre : on retire l'air de sa case et celui de son dessin. */
+.barre__actions { display: flex; margin-right: -14.670px; }
+.barre__bouton { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.barre__compte, .barre__services, .barre__boutique { display: none; }
+.barre__compteur { position: absolute; top: 6px; left: 24px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; text-align: center; }
+.barre__initiale { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--rayon); background: var(--choix); color: var(--sur-action); font: 500 13px/1 var(--courant); }
+/* Ouvert, le menu devient une croix, à la même place. */
+.barre__menu[aria-expanded=false] .icone:last-child, .barre__menu[aria-expanded=true] .icone:first-child { display: none; }
+.logo { display: inline-flex; align-items: center; justify-self: start; gap: 8px; font: 400 20px/1.4 var(--main); white-space: nowrap; }
+.logo img { width: auto; height: 28px; }
+/* Le nom est écrit comme HD Mobile dans CAB, le logiciel du magasin : en Pacifico (18 h 41). Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
+.logo__signe { width: 20px; height: 20px; border-radius: var(--rayon); background: radial-gradient(circle at 100% 0, transparent 0 6px, var(--action) 6.500px); }
+
+/* « Catalogue » : à l'encre dans le catalogue et quand son menu est ouvert. */
+.barre__boutique { align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border-radius: var(--rayon); background: var(--touche); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .2s, color .2s; }
+.barre__boutique:is([data-ici], [aria-expanded=true]) { background: var(--choix); color: var(--sur-action); }
+.barre__boutique .icone { width: 16px; height: 16px; transition: rotate .24s var(--elan); }
+.barre__boutique[aria-expanded=true] .icone { rotate: 180deg; }
+
+/* D'une page à l'autre, un court fondu. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+}
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+
+/* Le volet de la recherche. Un panneau blanc sur toute la largeur, posé à la hauteur de la barre (--haut, entete.js) : le logo reste où il est. Il a la hauteur de son contenu, jamais un vide dessous ; plus haut que l'écran, son corps défile. */
+.volet { width: 100%; max-width: none; height: fit-content; max-height: calc(100dvh - var(--haut, 0px)); margin: var(--haut, 0px) 0 0; padding: 0; background: var(--carte); overflow: hidden; }
+.volet[open] { display: flex; flex-direction: column; animation: voile .15s; }
+.volet__tete { flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--ligne); }
+.volet__tete .croix { margin-right: -16.330px; }
+.volet__titre { padding-bottom: 8px; color: var(--doux); font: 400 13px/20px var(--courant); letter-spacing: 0; }
+/* Un lien sur sa ligne : le mot à gauche, le chevron au bout. */
+.volet__suite { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 56px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+.volet__suite:last-child { border-bottom: 0; }
+/* Le trait du chevron, lui aussi, finit au bord. */
+.volet__suite .icone { width: 16px; height: 16px; margin-right: -5.500px; color: var(--doux); }
+
+/* Le menu de Mon compte. */
+.menu-compte { inset: auto 8px calc(8px + env(safe-area-inset-bottom)); width: auto; margin: 0; padding: 0 16px; border: 0; border-radius: var(--rayon); background: var(--carte); color: var(--texte); }
+.menu-compte::backdrop { background: rgb(10 10 11 / .6); }
+.menu-compte a { display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--trait); }
+.menu-compte a:last-child { border-bottom: 0; }
+.menu-compte .icone { color: var(--doux); }
+
+@media (min-width: 901px) {
+	:root { --ligne: 72px; }
+	.barre__boutique { display: flex; }
+	.barre__services { display: grid; }
+	.barre__compte { display: block; }
+	.barre__menu { display: none; }
+	.barre__actions { margin-right: -15.500px; }
+	/* Le haut et le bord droit viennent du bouton (entete.js). */
+	.menu-compte { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 264px; }
+	.menu-compte::backdrop { background: rgb(10 10 11 / .25); }
+}

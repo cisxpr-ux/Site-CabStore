@@ -1,0 +1,19 @@
+/* La forme : tout se dessine dans la toile (boule.js) ; ici, ce qui se lit et se touche par-dessus. Elle va d'un bord à l'autre de l'écran, où qu'elle soit posée. --boule : sa hauteur, donnée par la page. */
+.boule { position: relative; height: var(--boule, clamp(400px, calc(100svh - 300px), 480px)); margin-inline: calc(50% - 50vw); }
+.boule__scene { position: absolute; inset: 0; overflow: hidden; }
+/* Au doigt, le haut et le bas restent à la page. */
+.boule canvas { width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* L'objet pris : le lien le couvre, puis porte son nom, son prix et l'action. boule.js donne sa taille et son bas. */
+.boule__prise { position: absolute; top: var(--haut); left: 50%; display: grid; justify-items: center; align-content: end; gap: 14px; transform: translateX(-50%); }
+.boule__prise img { width: var(--pris); height: var(--pris-haut); opacity: 0; }
+.boule__nom { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.boule__nom h3 { font-size: 20px; }
+.boule .croix { position: absolute; top: calc(var(--haut) - 12px); left: calc(50% + var(--pris) / 2); }
+.boule :is(.boule__nom, .bouton, .croix) { opacity: 0; transition: opacity .2s; }
+.boule.est-prise :is(.boule__nom, .bouton, .croix) { opacity: 1; transition: opacity .3s .25s; }
+.boule:not(.est-prise) :is(.boule__prise, .croix) { visibility: hidden; }
+@media (min-width: 861px) {
+	.boule { height: var(--boule, clamp(460px, calc(100svh - 250px), 720px)); }
+	.boule__nom h3 { font-size: 28px; }
+}
+@media (scripting: none) { .boule { display: none; } }
