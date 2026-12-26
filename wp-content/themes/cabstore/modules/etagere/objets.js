@@ -374,7 +374,7 @@ window.CabObjets = (nettete) => {
 			/* Un modèle illisible ne casse rien : notre objet dessiné reste. */
 			const fait = (o.modele && await repris(o).catch(() => null)) || (FORMES[o.forme] ? FORMES[o.forme](o) : await presentoir(o));
 			fait.teindre(o.teinte);
-			return fait;
+			return { ...fait, nom: o.nom, marque: o.marque };
 		},
 	};
 };

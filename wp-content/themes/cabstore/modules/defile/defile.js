@@ -4,9 +4,9 @@
  */
 document.querySelectorAll('[data-defile]').forEach((zone) => {
 	const scene = zone.querySelector('.defile__scene'), geants = zone.querySelector('.defile__geants'), fil = zone.querySelector('.defile__fil');
-	const infos = zone.querySelector('.defile__pied .defile__infos'), tout = zone.querySelector('.defile__tout'), rayons = zone.querySelector('.defile__rayons');
+	const tout = zone.querySelector('.defile__tout'), rayons = zone.querySelector('.defile__rayons');
 	const cartes = [...rayons.querySelectorAll('[data-file]')];
-	const form = zone.querySelector('form'), voir = form.querySelector('a'), graduations = zone.querySelector('.defile__graduations');
+	const voir = zone.querySelector('.defile__voir'), graduations = zone.querySelector('.defile__graduations');
 	const calme = matchMedia('(prefers-reduced-motion: reduce)');
 	const VUS = 3.2, CRAN = 56;
 	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -63,7 +63,7 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 		}).catch(() => {});
 	}
 
-	/* Un autre objet passe devant : son grand nom, son prix, ses gestes. */
+	/* Un autre objet passe devant : son grand nom, l'adresse du bouton. */
 	function dire(f) {
 		f.devant = rang(f);
 		const { el } = f.objets[f.devant], nom = el.querySelector('h3').textContent, fondu = { duration: calme.matches ? 1 : 260, easing: 'ease-out' };
@@ -74,16 +74,8 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 			geants.append(neuf);
 			neuf.animate({ opacity: [0, 1] }, fondu);
 		}
-		infos.replaceChildren(...[...el.querySelector('.defile__infos').children].map((e) => e.cloneNode(true)));
 		voir.href = el.href;
-		const ajout = el.dataset.ajout ? JSON.parse(el.dataset.ajout) : null;
-		form.classList.toggle('est-seul', !ajout);
-		form.querySelectorAll('input').forEach((c) => c.remove());
-		if (!ajout) return;
-		form.dataset.offre = JSON.stringify(ajout.offre);
-		/* Le tiroir du panier emballe cet objet-là (modules/tiroir-panier). */
-		form.produit = el;
-		form.prepend(...Object.entries(ajout.champs).map(([name, value]) => Object.assign(document.createElement('input'), { type: 'hidden', name, value })));
+		voir.setAttribute('aria-label', `Voir ${nom}`);
 	}
 
 	function battre(maintenant) {
@@ -146,9 +138,6 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 		e.preventDefault();
 		ici.objets[ici.devant].el.click();
 	});
-	/* Ajouter : l'emballage (modules/emballage) prend la première photo visible ; celle de devant passe en tête. */
-	zone.addEventListener('submit', () => { ici.boite.prepend(ici.objets[ici.devant].el); });
-
 	/* Glisser : le rail suit le doigt, l'élan choisit où il s'arrête. Le défilement de la page reste au doigt (touch-action). */
 	let glissait = false;
 	scene.addEventListener('pointerdown', (e) => {

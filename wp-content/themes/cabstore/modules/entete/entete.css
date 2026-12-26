@@ -12,9 +12,9 @@
 .barre__initiale { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--rayon); background: var(--choix); color: var(--sur-action); font: 500 13px/1 var(--courant); }
 /* Ouvert, le menu devient une croix, à la même place. */
 .barre__menu[aria-expanded=false] .icone:last-child, .barre__menu[aria-expanded=true] .icone:first-child { display: none; }
-.logo { display: inline-flex; align-items: center; justify-self: start; gap: 8px; font: 500 20px/1 var(--titre); letter-spacing: -.02em; white-space: nowrap; }
+.logo { display: inline-flex; align-items: center; justify-self: start; gap: 8px; font: 400 20px/1.4 var(--main); white-space: nowrap; }
 .logo img { width: auto; height: 28px; }
-/* Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
+/* Le nom est écrit comme HD Mobile dans CAB, le logiciel du magasin : en Pacifico (18 h 41). Le signe : un appareil et sa flèche de reprise, réduits à deux arcs. */
 .logo__signe { width: 20px; height: 20px; border-radius: var(--rayon); background: radial-gradient(circle at 100% 0, transparent 0 6px, var(--action) 6.500px); }
 
 /* « Boutique » : à l'encre dans la boutique et quand son menu est ouvert. */

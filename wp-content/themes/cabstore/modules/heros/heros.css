@@ -2,8 +2,10 @@
 .heros { --haut: calc(36px + var(--barre)); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
 /* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
 .heros::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
+/* Le décor : toutes les matières des rayons débordent des coins, le milieu et le bas restent blancs (assets/images/decor). */
+.heros::before { content: ""; position: absolute; inset: 0; background: url(../../assets/images/decor/haut.webp) 50% 0 / 100% auto no-repeat; }
 /* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. */
-.heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 84px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
+.heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 130px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
 .heros__ordinateur > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
@@ -20,21 +22,18 @@
 .heros__objets :nth-child(6) { --x: 50.79; --y: 46.19; --e: 0.449; }
 .heros__objets :nth-child(7) { --x: 64.12; --y: 47.64; --e: 0.470; }
 .heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
-/* Le titre en bas à gauche, l'action au bout de la même ligne. Au téléphone, l'action se dit en un mot. */
-.heros__dit { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 8px; height: 100%; padding-bottom: 24px; pointer-events: none; }
-.heros__dit h1 { font-size: clamp(36px, 17vw - 14px, 64px); line-height: .94; letter-spacing: -.05em; white-space: nowrap; }
-.heros__dit a { flex: none; margin-bottom: 4px; pointer-events: auto; }
-.heros__long { position: absolute; clip-path: inset(50%); }
+/* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 11,5 fois son corps). */
+.heros__dit { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
+.heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 11.500); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
+.heros__dit a { flex: none; pointer-events: auto; }
 /* Tant qu'un objet n'est pas arrivé, sa carte l'attend. */
 .est-attendu { visibility: hidden; }
 
-@media (max-width: 359px) { .heros__dit h1 { font-size: 36px; } }
 @media (min-width: 861px) {
-	.heros__ordinateur { --l: min(60vw, (var(--h) - 60px) * 1.250, 960px); top: calc((var(--h) - 24px) / 2); left: 60%; }
-	.heros__dit { padding-bottom: 40px; }
-	.heros__dit h1 { font-size: clamp(58px, min(6.900vw, var(--h) * .13), 112px); }
-	.heros__dit a { margin-bottom: 14px; }
-	.heros__court { display: none; }
+	.heros::before { background: url(../../assets/images/decor/gauche.webp) 0 0 / auto 84% no-repeat, url(../../assets/images/decor/droite.webp) 100% 0 / auto 84% no-repeat; }
+	.heros__ordinateur { --l: min(56vw, (var(--h) - 130px) * 1.250, 960px); top: calc((var(--h) - 96px) / 2); left: 50%; }
+	.heros__dit { flex-direction: row; align-items: end; justify-content: space-between; padding-bottom: 40px; }
+	.heros__dit h1 { font-size: clamp(48px, min(5vw, var(--h) * .1), 88px); }
 	/* Sur ordinateur les cartes sont en ligne : on remplit les cases colonne par colonne, et personne ne se croise en descendant. */
 	.heros__objets :nth-child(1) { --x: 39.14; --y: 23.58; --e: 0.432; }
 	.heros__objets :nth-child(2) { --x: 38.05; --y: 44.8; --e: 0.430; }
@@ -44,5 +43,4 @@
 	.heros__objets :nth-child(6) { --x: 64.12; --y: 47.64; --e: 0.470; }
 	.heros__objets :nth-child(7) { --x: 79.46; --y: 26.47; --e: 0.496; }
 	.heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
-	.heros__long { position: static; clip-path: none; }
 }

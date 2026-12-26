@@ -1,4 +1,6 @@
 /* L'étagère. Les enseignes des planches, la scène, et ce qu'on lit de l'objet pris. Avant la 3D, et sans elle : les mêmes casiers en chêne, les photos debout, leur prix sur le bord. */
+/* Le feutre des cartes en carton. */
+@font-face { font-family: "Permanent Marker"; src: url(../../assets/polices/permanent-marker-latin.woff2) format("woff2"); font-display: swap; }
 .etagere { position: relative; --chene: url(../../assets/images/armoire/chene.webp); }
 /* Une enseigne par planche : une plaque du chêne de l'armoire, son nom écrit à la main. Celle qu'on a choisie passe à l'encre. */
 .etagere__rayons { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; padding-inline: var(--marge); }
@@ -27,7 +29,6 @@
 .etagere__nom { font-size: 20px; line-height: 24px; white-space: nowrap; }
 .etagere__etat { display: flex; align-items: center; gap: 8px; line-height: 20px; white-space: nowrap; }
 .etagere__prix { display: flex; align-items: center; gap: 8px; height: 32px; }
-.etagere__prix .prix-etiquette { --h: 32px; font-size: 17px; }
 /* La même hauteur, une couleur ou quatre : rien ne bouge d'un objet à l'autre. */
 .etagere__couleurs { display: flex; gap: 4px; height: 40px; }
 .etagere__couleurs button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rayon); }
@@ -50,7 +51,7 @@
 @media (min-width: 700px) {
 	.etagere__rayons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); padding-inline: max(var(--marge), 50% - var(--large) / 2); }
 	.etagere__rayons button { height: 48px; line-height: 48px; }
-	.etagere__scene { height: clamp(400px, min(100svh - 140px, 26vw + 140px), 530px); }
+	.etagere__scene { height: clamp(480px, min(100svh - 96px, 60vw), 860px); }
 	.etagere__meuble { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.etagere__prise { inset: 0 auto 0 56%; align-content: center; justify-items: start; gap: 12px; width: min(38%, 440px); padding: 0; }
 	.etagere__nom { font-size: 36px; line-height: 40px; }

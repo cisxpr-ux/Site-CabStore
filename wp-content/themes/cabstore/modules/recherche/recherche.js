@@ -9,7 +9,6 @@
 	const tous = panneau.querySelector('[data-tous]');
 	const accueil = phrase.textContent;
 	phrase.setAttribute('aria-live', 'polite');
-	const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 	const poser = (balise, classe, texte = '') => Object.assign(document.createElement(balise), { className: classe, textContent: texte });
 	let attente;
 	let demande;
@@ -21,7 +20,9 @@
 		texte.append(poser('strong', '', p.nom), Object.assign(poser('span', ''), { innerHTML: p.version }));
 		const image = document.createElement('i');
 		image.innerHTML = p.visuel;
-		lien.append(texte, poser('strong', 'prix-etiquette', euros(p.prix)), image);
+		const prix = document.createElement('template');
+		prix.innerHTML = p.etiquette;
+		lien.append(texte, prix.content, image);
 		const li = document.createElement('li');
 		li.append(lien);
 		return li;

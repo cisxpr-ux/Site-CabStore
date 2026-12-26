@@ -15,12 +15,12 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	async function apporter() { for (const src of JSON.parse(etagere.dataset.pieces)) await CabApporter(src); }
 	async function monter() {
 		await apporter();
-		await Promise.all([document.fonts.load('50px Chiffres'), document.fonts.load('500 20px "Funnel Display"')]);
+		await Promise.all([document.fonts.load('50px "Permanent Marker"')]);
 		const ton = (n) => { const e = document.createElement('i'); e.style.color = `var(${n})`; etagere.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
 		const [chene, tasseaux] = await Promise.all(JSON.parse(etagere.dataset.bois).map(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }));
-		const scene = await CabMeuble(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, tasseaux, fond: ton('--fond'), prix: ton('--prix'), prixFond: ton('--prix-fond') });
+		const scene = await CabMeuble(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, tasseaux, fond: ton('--fond'), encre: ton('--texte') });
 		if (!scene) return;
-		liens.forEach((a, i) => scene.etiqueter(i, a.querySelector('.prix-etiquette').textContent.trim()));
+		liens.forEach((a, i) => etiqueter(scene, i));
 		boite.prepend(scene.toile);
 		meuble = scene;
 		rayons.hidden = false;
@@ -32,6 +32,12 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		etagere.classList.add('est-vivante');
 		marquer();
 		reveiller();
+	}
+	/* La carte posée à côté de l'objet : sa marque, son nom, son prix, l'image de son grade. */
+	async function etiqueter(scene, i) {
+		const prix = liens[i].querySelector('.prix-grade'), grade = prix.querySelector('img'), image = grade && Object.assign(new Image(), { src: grade.src });
+		await image?.decode();
+		scene.etiqueter(i, prix.querySelector('.prix-etiquette').textContent.trim(), image);
 	}
 	function mesurer() {
 		if (!meuble || !boite.clientWidth) return;
@@ -112,9 +118,9 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	function colorer(i) {
 		const c = offre(objets[i]);
 		meuble.colorer(i, c.teinte);
-		liens[i].querySelector('.prix-etiquette').outerHTML = c.etiquette;
+		liens[i].querySelector('.prix-grade').outerHTML = c.etiquette;
 		liens[i].href = c.lien;
-		meuble.etiqueter(i, liens[i].querySelector('.prix-etiquette').textContent.trim());
+		etiqueter(meuble, i);
 		chiffrer(i);
 		reveiller();
 	}
