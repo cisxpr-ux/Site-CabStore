@@ -29,6 +29,16 @@ window.CabFiche = (page) => {
 		new ResizeObserver(regler).observe(bande);
 	});
 
+	/* Au pied de chaque carte, le nom de l'étape suivante ; un appui y descend. */
+	const etapes = [...tous('.rangee:not(.rangee--seule), .fiche__achat')];
+	etapes.forEach((etape, i) => {
+		const suite = etape.querySelector('.rangee__suite'), apres = etapes[i + 1], nom = apres?.querySelector('.fiche__question')?.textContent;
+		if (!suite || !nom) return;
+		suite.firstElementChild.textContent = nom;
+		suite.hidden = false;
+		suite.addEventListener('click', () => apres.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
+	});
+
 	/* En face de chaque question, l'image de sa réponse. Une réponse prise ne change que celle-là. */
 	const rangees = [...tous('.rangee')].filter((r) => r.querySelector('.face__vue'));
 	function montrer() {
@@ -37,8 +47,14 @@ window.CabFiche = (page) => {
 			const vues = [...r.querySelectorAll('.face__vue')];
 			const vue = vues.find((v) => v.dataset.reponse === reponse);
 			if (vue) vues.forEach((v) => v.classList.toggle('est-vue', v === vue));
+			r.querySelectorAll('.vignettes button').forEach((v) => v.classList.toggle('est-active', v.dataset.reponse === reponse));
 		});
 	}
+	/* Toucher une vignette, c'est toucher la réponse qu'elle montre. */
+	rangees.forEach((r) => r.querySelector('.vignettes')?.addEventListener('click', (e) => {
+		const reponse = e.target.closest('button')?.dataset.reponse;
+		if (reponse) r.querySelector(`[data-valeur="${CSS.escape(reponse)}"], input[value="${CSS.escape(reponse)}"]`)?.click();
+	}));
 	const formulaire = page.querySelector('form.cart');
 	formulaire?.addEventListener('change', montrer);
 

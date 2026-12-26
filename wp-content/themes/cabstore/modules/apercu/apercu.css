@@ -1,9 +1,9 @@
 /* La fiche dans sa fenêtre : presque tout l'écran, tout l'écran au téléphone. La même pièce que la page (modules/fiche) ; ici, seulement son cadre, la croix et le retour. */
-.apercu { width: calc(100vw - 48px); max-width: 1600px; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+.apercu { width: calc(100vw - 48px); max-width: 1600px; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--fond); overflow: hidden; }
 .apercu[open] { animation: etage .3s var(--elan); }
-.apercu__scene { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-/* La ligne du haut reste : le fil, partager, garder, et la croix au bout. Les rangées défilent dessous. */
-.apercu .fiche-page { --bout: max(24px, (100% - var(--large)) / 2); min-height: 100%; padding-bottom: 73px; }
+.apercu__scene { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-snap-type: y mandatory; scroll-padding-top: 56px; }
+/* Le contenu commence au bord, sous le fil. Le défilement va d'une rangée à la suivante, puis d'une section à l'autre. La ligne du haut reste : le fil, partager, garder, et la croix au bout. Les rangées défilent dessous. */
+.apercu .fiche-page { --bout: 24px; --large: 100vw; --vue: min(calc(100dvh - 48px - 56px - 73px), 960px); min-height: 100%; padding-bottom: 73px; }
 .apercu .fiche__haut { position: sticky; z-index: 5; top: 0; height: 56px; padding-inline: 24px 56px; }
 .apercu > .croix { position: absolute; z-index: 6; top: 6px; }
 .apercu__croix { right: 12px; }
@@ -11,11 +11,11 @@
 .apercu:has(.apercu__retour:not([hidden])) .fiche__haut { padding-left: 56px; }
 .apercu .cadre { --marge: 24px; }
 /* Un endroit visé s'arrête sous la ligne du haut. */
-.apercu .fiche__suite section { scroll-margin-top: 88px; }
+.apercu .fiche__suite section { scroll-margin-top: 24px; }
 .apercu .achat { position: absolute; }
 @media (max-width: 860px) {
 	.apercu { width: 100vw; max-width: none; height: 100dvh; border-radius: 0; }
-	.apercu .fiche-page { --bout: 20px; padding-bottom: 101px; }
+	.apercu .fiche-page { --bout: 20px; --vue: calc(100dvh - 56px - 101px); padding-bottom: 101px; }
 	.apercu .fiche__haut { padding-inline: 20px 48px; }
 	.apercu > .croix { right: 8px; }
 	.apercu__retour { right: auto; left: 8px; }

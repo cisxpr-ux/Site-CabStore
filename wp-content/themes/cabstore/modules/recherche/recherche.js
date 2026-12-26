@@ -1,4 +1,4 @@
-/* La recherche : les produits pendant la frappe, à la place des plus vendus. Les flèches descendent dans la liste. */
+/* La recherche : les produits pendant la frappe, à la place des plus vendus et des rayons. Les flèches descendent dans la liste. */
 (() => {
 	const panneau = document.getElementById('recherche');
 	const formulaire = panneau.querySelector('form');
@@ -30,7 +30,8 @@
 	function montrer(mot, produits = []) {
 		phrase.textContent = mot;
 		liste.replaceChildren(...produits.map(rang));
-		liste.hidden = tous.hidden = !produits.length;
+		liste.hidden = !produits.length;
+		tous.hidden = produits.length < 2;
 		vendus.hidden = produits.length > 0;
 		panneau.classList.toggle('est-cherche', produits.length > 0);
 	}

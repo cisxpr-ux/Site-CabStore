@@ -24,9 +24,16 @@
 		}
 		if (adresse.includes('/cab/v1/suivi')) return json({ html: (await exemple()).vues[JSON.parse(options.body).reponse ?? ''] });
 		if (adresse.includes('/cab/v1/chercher')) {
-			const mots = new URL(adresse).searchParams.get('mots').toLowerCase();
+			/* Comme cab_trouver (modules/recherche/trouver.php). */
+			const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+			const mots = simple(new URL(adresse).searchParams.get('mots')).filter((m) => !['de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'pour', 'avec', 'et'].includes(m)).map((m) => (m.length > 4 ? m.replace(/(es|e|s)$/, '') : m));
+			if (!mots.length) return json([]);
+			const nom = (p) => simple(p.nom).join('');
+			const repond = (p) => mots.every((mot) => p.mots.some((m) => m.startsWith(mot)));
+			const teinte = (p) => p.couleurs[Object.keys(p.couleurs).findLast((c) => mots.some((mot) => mot.length > 2 && c.startsWith(mot)))];
+			const devant = (p) => (nom(p).startsWith(mots[0]) ? 0 : 1);
 			const produits = await (await vraiFetch(`${window.VITRINE}/produits.json`)).json();
-			return json(produits.filter((p) => `${p.nom} ${p.mots}`.toLowerCase().includes(mots)).slice(0, 8));
+			return json(produits.filter(repond).sort((a, b) => devant(a) - devant(b)).slice(0, 8).map((p) => ({ ...p, ...teinte(p) })));
 		}
 		return vraiFetch(demande, options);
 	};
@@ -201,7 +208,8 @@
 		/* Aucun formulaire ne part : ceux du thème ont déjà leur réponse, les autres reçoivent la note. */
 		document.addEventListener('submit', (e) => {
 			if (e.defaultPrevented) return;
-			if (e.target.matches('.recherche__champ')) { e.preventDefault(); return; }
+			/* « Trier et filtrer » : la vraie boutique ouvre la page des résultats, la vitrine n'a que la boutique entière. */
+			if (e.target.matches('.recherche__champ')) { e.preventDefault(); location.href = `${window.VITRINE}/boutique/`; return; }
 			e.preventDefault();
 			/* La connexion mène au compte d'exemple. */
 			if (e.target.closest('.connexion')) { location.href = `${window.VITRINE}/mon-compte/`; return; }

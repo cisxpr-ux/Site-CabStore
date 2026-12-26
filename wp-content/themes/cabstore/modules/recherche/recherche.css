@@ -5,10 +5,10 @@
 .recherche__champ input::-webkit-search-cancel-button { display: none; }
 /* La corbeille finit au bord du cadre, comme la croix. */
 .recherche__champ .croix { margin-right: -16px; }
-.recherche__corps { flex: 1; display: grid; gap: var(--ecart); align-content: start; min-height: 0; padding-bottom: 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.recherche__corps { flex: 0 1 auto; display: grid; gap: var(--ecart); align-content: start; min-height: 0; padding-bottom: 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 /* Deux zones, chacune sur sa surface, son titre dedans ; elles commencent et finissent ensemble, leurs lignes au même niveau (module.php : autant de produits que de rayons). */
 .recherche__corps > * { min-width: 0; padding: 16px 16px 4px; border-radius: var(--rayon); background: var(--fond); }
-/* Pendant la frappe, au téléphone, seuls les produits restent. */
+/* Pendant la frappe, seuls les produits restent : le volet se resserre sur eux. */
 .est-cherche .recherche__rayons { display: none; }
 
 /* Un produit sur une ligne : quatre colonnes fixes, les noms au même bord gauche, les prix et les photos au même bord droit. */
@@ -28,5 +28,10 @@
 	.recherche__champ input { font-size: 28px; }
 	.recherche__corps { grid-template-columns: minmax(0, 1fr) 320px; padding-bottom: 32px; }
 	.recherche__corps > * { padding: 20px 24px 8px; }
-	.est-cherche .recherche__rayons { display: block; }
+	/* Les produits trouvés, deux par ligne ; le trait est au-dessus de chacun, celui de la première ligne est caché. */
+	.est-cherche .recherche__corps { grid-template-columns: minmax(0, 1fr); }
+	.resultats:not([hidden]) { display: grid; overflow: hidden; }
+	.resultats:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+	.resultats > li { margin-top: -1px; border-top: 1px solid var(--trait); }
+	.resultats .rang { border-bottom: 0; }
 }

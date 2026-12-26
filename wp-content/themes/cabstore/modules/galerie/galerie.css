@@ -1,7 +1,7 @@
-/* La galerie : la photo, ses vignettes, la grande vue. Sur ordinateur, les vignettes montent en colonne, seulement si elles montrent plus que les couleurs ; au doigt, on glisse et des points disent où l'on est. */
+/* La galerie : la photo, ses vignettes, la grande vue. Sur ordinateur, les vignettes sont en colonne à droite de l'image ; au doigt, on glisse et des points disent où l'on est. */
 .galerie, .galerie__vue { height: 100%; }
 .galerie { position: relative; }
-.galerie__vue { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+.galerie__vue { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border-radius: var(--rayon); overflow: hidden; }
 /* L'air autour de l'objet fait la qualité ; une photo à fond blanc se fond dans son cadre. */
 .galerie__vue > span { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; width: 100%; height: 100%; }
 .galerie__vue :is(img, svg, video) { width: 72%; height: 72%; object-fit: contain; mix-blend-mode: multiply; }
@@ -25,8 +25,8 @@
 	.galerie__liste .galerie__mini > * { display: none; }
 }
 @media (min-width: 861px) {
-	.galerie__liste { --haut: 72px; top: 50%; left: 24px; translate: 0 -50%; display: grid; align-content: start; gap: var(--ecart); width: 72px; max-height: calc(4.5 * var(--haut) + 4 * var(--ecart)); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; }
-	.galerie__liste:not(:has([data-pour=""])) { display: none; }
+	/* Dans la colonne à droite de l'image, réservée par la rangée (modules/fiche). */
+	.galerie__liste { --haut: 72px; top: 0; left: calc(100% + 12px); display: grid; align-content: start; gap: var(--ecart); width: 72px; max-height: calc(4.5 * var(--haut) + 4 * var(--ecart)); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; }
 	.galerie__liste .galerie__mini { width: 72px; height: var(--haut); padding: 8px; background: var(--carte); scroll-snap-align: start; }
 	.galerie__liste .galerie__mini:has(video) { padding: 0; }
 	.galerie__liste .galerie__mini video { object-fit: cover; opacity: .5; }

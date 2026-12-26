@@ -1,19 +1,25 @@
 /*
- * La fiche, la même sur sa page et dans la fenêtre (modules/apercu) : le fil et les gestes ; puis des rangées, l'image d'une question à gauche et ses réponses en face,
- * qui défilent ensemble ; dessous, de larges sections. Panneau blanc, images et réponses sur le gris du fond ; ce qui est pris passe à l'encre, une couleur prend sa teinte.
+ * La fiche, la même sur sa page et dans la fenêtre (modules/apercu) : le fil et les gestes ; puis des rangées, une par écran (--vue) : l'image au bord gauche, sous le fil,
+ * ses vignettes à sa droite, la question en face ; dessous, de larges sections. Le défilement s'arrête à chacune. La page est grise, chaque bloc est une carte blanche, et les réponses reprennent le gris ; ce qui est pris passe à l'encre, une couleur prend sa teinte.
  */
-.fiche-page { --bout: max(var(--marge), (100vw - var(--large)) / 2); --piece: var(--fond); --air: 80px; background: var(--carte); overflow-x: clip; }
+.fiche-page { --bout: max(var(--marge), (100vw - var(--large)) / 2); --piece: var(--fond); --air: 80px; --vue: calc(100svh - var(--barre) - 60px - 101px); background: var(--fond); overflow-x: clip; }
+/* Sur sa page, le défilement s'arrête aux mêmes endroits, sans jamais retenir : le pied vient après. */
+:root:has(main .fiche-page) { scroll-snap-type: y proximity; scroll-padding-top: calc(var(--barre) + 16px); }
 .fiche-page [data-prix] { color: var(--prix); font-variant-numeric: tabular-nums; }
-.fiche__haut { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: var(--bout) calc(var(--bout) - 12px); background: var(--carte); }
+.fiche__haut { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: var(--bout) calc(var(--bout) - 12px); background: var(--fond); }
 .fiche__haut .fil { margin: 0; }
 .fiche__haut .fil .icone { width: 16px; height: 16px; }
 
-/* Une rangée. Toutes les images ont la même taille ; la question est centrée en face, ou commence en haut si elle est plus haute. Au téléphone, l'image passe au-dessus. */
-.fiche__corps { padding-bottom: calc(var(--air) / 2); }
-.rangee { display: grid; gap: 20px; }
-.rangee + .rangee, .variations ~ .rangee, .cart > .rangee { margin-top: 48px; }
-.face { position: relative; aspect-ratio: 3 / 2; border-radius: var(--rayon); background: var(--fond); overflow: hidden; }
-.rangee__dit { display: grid; align-content: center; gap: 32px; min-width: 0; }
+/* Une rangée tient un écran. La question commence en haut, à la hauteur de l'image. Au téléphone, l'image est au-dessus et prend la place qui reste. */
+.rangee { display: grid; grid-template-rows: minmax(180px, 1fr) auto; gap: 8px; min-height: var(--vue); padding-bottom: 16px; scroll-snap-align: start; scroll-snap-stop: always; }
+.rangee--seule { grid-template-rows: auto; min-height: 0; }
+.vignettes, .rangee__suite { display: none; }
+.face { position: relative; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+/* Les vignettes du produit sortent de son cadre. */
+.rangee--tete > .face { overflow: visible; }
+/* La première garde le fil au-dessus d'elle : la page ne descend pas toute seule en s'ouvrant. */
+.rangee--tete { scroll-margin-top: 100px; }
+.rangee__dit { display: grid; align-content: start; gap: 32px; min-width: 0; padding: 20px 16px; border-radius: var(--rayon); background: var(--carte); }
 /* L'image d'une réponse. Une autre réponse : un passage court, sur place. */
 .face__vue { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; margin: 0; padding: 20px; opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; }
 .face__vue.est-vue { opacity: 1; visibility: visible; }
@@ -111,26 +117,31 @@ body:has(main .achat) { padding-bottom: 101px; }
 .stock { display: none; }
 
 /* Entre deux grandes sections, un filet d'un bord à l'autre de l'écran, ou de la fenêtre (.fiche-page le coupe), au milieu de leur écart (--air). Dans une liste, les filets gardent sa largeur. */
-:is(.details, .accords), .fiche__suite > .cadre > * + section { position: relative; margin-top: var(--air); }
-:is(.details, .accords)::before, .fiche__suite > .cadre > * + section::before { content: ""; position: absolute; inset: calc(var(--air) / -2) -100vw auto; height: 1px; background: var(--trait); }
+.fiche__suite > .cadre > * + section { position: relative; margin-top: var(--air); }
+.fiche__suite > .cadre > * + section::before { content: ""; position: absolute; inset: calc(var(--air) / -2) -100vw auto; height: 1px; background: var(--trait); }
+.fiche__suite > .cadre > section { scroll-snap-align: start; }
 
-/* Après les questions : une liste nue, un filet entre deux lignes. Le texte à gauche, la valeur, l'icône au bout. */
+/* Avec votre achat, et ce qui s'accorde : des cartes blanches. */
+.fiche__achat { display: grid; align-content: start; gap: 32px; margin-inline: calc(-1 * var(--bout)); padding: calc(var(--air) / 2) var(--bout); scroll-snap-align: start; }
+/* Une liste, un filet entre deux lignes. Le texte à gauche, la valeur, l'icône au bout. */
 .details, .accords { min-width: 0; }
-.details__liste { margin-top: 8px; }
+.details__liste { margin-top: 16px; padding: 4px 16px; border-radius: var(--rayon); background: var(--carte); }
 .details__liste > * + * { border-top: 1px solid var(--trait); }
 .details__liste > button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 20px; align-items: center; column-gap: 12px; width: 100%; height: 56px; text-align: left; white-space: nowrap; }
 .details button .icone { grid-column: 4; }
 .details button b { grid-column: 3; font-variant-numeric: tabular-nums; }
 .details small { grid-column: 2; color: var(--doux); font-size: 13px; }
 .details small:has(+ .icone) { grid-column: 2 / 4; }
-/* Ce qui va avec : le nom, le prix, la photo, son +. */
-.accord { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 12px; height: 72px; }
-.accord a { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 12px; }
-.accord__photo { height: 44px; }
-.accord__photo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-.accord__nom { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.accord__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
-.accord__plus { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); background: var(--piece); }
+/* Ce qui va avec : une carte par pièce, sa photo, son nom, son prix, son + dans l'angle. */
+.accords__cartes { display: grid; grid-auto-flow: column; grid-auto-columns: max(44%, 168px); gap: var(--ecart); margin-top: 16px; margin-inline: calc(-1 * var(--bout)); padding-inline: var(--bout); overflow-x: auto; scrollbar-width: none; }
+.accord { position: relative; border-radius: var(--rayon); background: var(--carte); }
+.accord a { display: grid; grid-template-rows: minmax(0, 1fr) 20px 40px; height: 232px; padding: 16px 16px 8px; }
+.accord__photo { order: -1; min-height: 0; padding: 8px 8px 16px; }
+.accord__photo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.accord__nom { overflow: hidden; line-height: 20px; white-space: nowrap; text-overflow: ellipsis; }
+.accord__prix { color: var(--prix); font-weight: 500; line-height: 40px; font-variant-numeric: tabular-nums; }
+.accord form { position: absolute; right: 8px; bottom: 8px; }
+.accord__plus { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rayon); background: var(--fond); }
 .accord__plus:disabled { opacity: .4; }
 
 /* Dans les fenêtres : des faits, une phrase, un lien. */
@@ -160,14 +171,22 @@ body:has(main .achat) { padding-bottom: 101px; }
 .comparer__note { margin-top: 16px; }
 
 /* Les larges sections, cartes blanches sur le fond. */
-.fiche__suite { --piece: var(--carte); padding-bottom: var(--entre); border-top: 1px solid var(--trait); background: var(--fond); }
+.fiche__suite { --piece: var(--carte); padding-bottom: var(--entre);}
 .fiche__suite .section__tete { gap: 16px; }
-.fiche__suite > .cadre > .section:first-child { padding-top: calc(var(--air) / 2); margin-top: 0; }
+.fiche__suite > .cadre > .section:first-child { margin-top: 0; padding-top: 24px; }
 .fiche__suite .detail { max-width: 720px; margin-bottom: 24px; }
-/* Ce qu'on a vérifié : le point, son icône au bout, sa phrase dessous. */
-.verifie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
-.verifie li { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-content: start; gap: 4px 8px; padding: 16px; border-radius: var(--rayon); background: var(--piece); }
-.verifie .petit { grid-column: 1 / -1; line-height: 20px; }
+/* Ce qu'on a vérifié : une bande de cartes. La photo du point, son nom, sa phrase ; sans photo, son icône au bout du nom. */
+.verifie { gap: var(--ecart); }
+.verifie li { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-content: start; gap: 4px 8px; width: 240px; padding: 16px; border-radius: var(--rayon); background: var(--piece); overflow: hidden; }
+.verifie li > img { grid-column: 1 / -1; width: calc(100% + 32px); max-width: none; height: auto; aspect-ratio: 1; margin: -16px -16px 12px; object-fit: cover; }
+.verifie :is(.petit, img + strong) { grid-column: 1 / -1; line-height: 20px; }
+/* Les caractéristiques : une carte blanche, un bloc par thème, le nom à gauche, la valeur à droite. */
+.technique { display: grid; gap: 32px 48px; padding: 24px 16px; border-radius: var(--rayon); background: var(--piece); }
+.technique h3 { padding-bottom: 12px; border-bottom: 1px solid var(--trait); }
+.technique dl { padding-top: 8px; }
+.technique dl div { display: flex; justify-content: space-between; gap: 24px; padding-block: 6px; line-height: 20px; }
+.technique dt { flex: none; color: var(--doux); }
+.technique dd { font-weight: 500; text-align: right; }
 /* La planche : les objets livrés sur une même ligne, leur nom dessous. */
 .planche { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; padding: 32px 16px 24px; border-radius: var(--rayon); background: var(--piece); }
 .planche li { display: grid; grid-template-rows: 144px auto; justify-items: center; gap: 24px; line-height: 20px; text-align: center; }
@@ -188,20 +207,31 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.fiche__haut .fil { min-width: 0; overflow: hidden; }
 	.fiche__haut .fil > :is(:first-child, :first-child + .icone) { display: none; }
 	.fiche__corps { padding-top: 4px; }
+	.verifie li { width: 72%; }
+	.face__vue > img[style] { object-fit: contain; object-position: 50% 100%; }
 	/* Un délai ou un moyen de paiement ne se dit que s'il y a la place. */
 	.details small { display: none; }
 	.glisse__pas { display: none; }
 }
-@media (max-width: 359px) { .verifie { grid-template-columns: minmax(0, 1fr); } .fiche__prix .etiquette { margin-left: 0; } .face__vue { padding: 16px; } .reponses:not(.choix--photos) .choix__bouton { padding-inline: 12px; } }
+@media (max-width: 359px) { .fiche__prix .etiquette { margin-left: 0; } .face__vue { padding: 16px; } .reponses:not(.choix--photos) .choix__bouton { padding-inline: 12px; } }
 
 @media (min-width: 861px) {
-	.fiche-page { --air: 128px; }
-	.fiche__corps { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 64px; padding-block: 8px calc(var(--air) / 2); }
-	.fiche__corps > * { grid-column: 1 / -1; }
-	.rangee:not(.rangee--seule) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
-	.rangee + .rangee, .variations ~ .rangee, .cart > .rangee { margin-top: 64px; }
-	/* L'image garde sa taille et se cale en haut quand la question la dépasse. */
-	.face { aspect-ratio: 4 / 3; align-self: start; }
+	.fiche-page { --air: 128px; --vue: min(calc(100svh - var(--barre) - 60px - 73px), 960px); }
+	.fiche__corps { padding-block: 0; }
+	/* L'image au bord gauche, une colonne de vignettes toujours réservée, la question. */
+	.rangee:not(.rangee--seule) { grid-template: minmax(0, 1fr) / minmax(0, 7fr) 72px minmax(0, 5fr); column-gap: 12px; }
+	.face { grid-area: 1 / 1; height: calc(var(--vue) - 16px); }
+	/* Sans vignettes, l'image prend aussi leur place. */
+	.rangee:not(:has(.vignettes, .galerie__liste)) > .face { grid-column: 1 / 3; }
+	.vignettes { grid-area: 1 / 2; display: grid; align-content: start; gap: var(--ecart); }
+	.vignettes button { width: 72px; height: 72px; border-radius: var(--rayon); overflow: hidden; transition: opacity .2s; }
+	.vignettes button:not(.est-active) { opacity: .45; }
+	.vignettes :is(img, svg) { width: 100%; height: 100%; object-fit: cover; }
+	.rangee__dit { grid-column: 3; display: flex; flex-direction: column; padding: 32px; }
+	/* Au pied de la carte, la question suivante : un appui y descend. */
+	.rangee__suite:not([hidden]) { flex: none; display: flex; align-items: center; justify-content: space-between; height: 48px; margin-block: auto -16px; border-top: 1px solid var(--trait); font-weight: 500; }
+	.rangee__suite .icone { width: 16px; height: 16px; rotate: 90deg; }
+	.rangee--seule > .rangee__dit { grid-column: auto; }
 	.rangee__dit { container: choix / inline-size; gap: 48px; }
 	.face__vue { gap: 32px; padding: 48px; }
 	.face__titre { font-size: 56px; line-height: 1.1; }
@@ -216,10 +246,16 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.face__vue > .magasin__repere { top: 48%; }
 	.face__lieu { inset: auto 24px 24px; padding: 16px 24px; gap: 4px; }
 	.fiche__question { white-space: nowrap; }
-	/* Après les questions, deux colonnes sur la même grille. */
-	.fiche__corps > .details { grid-column: 1; }
-	.fiche__corps > .details:not(:has(~ .accords)) { grid-column: 1 / -1; }
-	.fiche__corps > .accords { grid-column: 2; }
+	.fiche__achat { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-content: stretch; gap: 48px; min-height: var(--vue); padding-block: 16px 24px; }
+	.fiche__achat > .details:last-of-type { grid-column: 1 / -1; }
+	.fiche__achat > .details:has(~ .accords) { grid-column: 1; }
+	.details__liste { display: grid; padding: 8px 24px; }
+	.details__liste > button { height: auto; min-height: 56px; }
+	.details, .accords { display: grid; grid-template-rows: auto 1fr; }
+	.accords__cartes { grid-auto-columns: minmax(168px, 1fr); margin-inline: 0; padding-inline: 0; }
+	.accord a { height: 100%; min-height: 280px; padding: 24px clamp(16px, 1.6vw, 24px) 16px; }
+	.accord__photo { padding: 16px 16px 32px; }
+	.accord form { right: 16px; bottom: 16px; }
 
 	body:has(main .achat) { padding-bottom: 73px; }
 	.achat { flex-wrap: nowrap; gap: 24px; }
@@ -234,17 +270,17 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.modele__photo { height: 168px; }
 	.modele__photo :is(img, svg) { height: 112px; }
 
-	.verifie { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-	.verifie li { padding: 24px; }
+	.verifie { gap: 12px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+	.verifie li { width: 300px; padding: 24px; }
+	.verifie li > img { width: calc(100% + 48px); margin: -24px -24px 16px; }
+	.technique { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 48px; }
 	.planche { padding: 64px 48px 48px; }
 	.planche li { grid-template-rows: 280px auto; gap: 32px; font-size: 17px; }
 	.planche .dessin { width: 160px; height: 160px; }
-	.fiche__suite .carac { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-	.fiche__suite .carac div:nth-child(2) { border-top: 0; }
 	.proches .bande { gap: 16px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
 	.proches .produit { width: 278px; }
 }
-@media (861px <= width < 1100px) { .recap__faits > :last-child { display: none; } :is(.woocommerce-variation-add-to-cart, .caisse__geste) { flex-basis: 200px; } }
+@media (861px <= width < 1100px) { .details small { display: none; } .recap__faits > :last-child { display: none; } :is(.woocommerce-variation-add-to-cart, .caisse__geste) { flex-basis: 200px; } }
 @container choix (min-width: 440px) {
 	.reponses.choix--etat .choix__bouton { grid-template-columns: 72px minmax(0, 1fr) auto 32px; }
 	.choix--etat .choix__phrase { display: block; grid-area: 1 / 2; }
