@@ -3,9 +3,12 @@
  * qui s'arrête dès que tout est posé. Elle n'écrit que transform et ne mesure rien : les places se lisent une fois, quand la page change de taille.
  * La sphère (Clément, 19 h 43) : les objets quittent leurs cases et se rassemblent en une sphère qui tourne ; elle descend, passe au-dessus de chaque carte
  * et y lâche le sien, l'un après l'autre. Tout se déduit d'un seul nombre, s, l'avancée du défilement : en remontant, la sphère les reprend.
+ * Le dernier reste au milieu de la bulle : elle l'accompagne, devient la bordure de sa carte, puis son film irisé file dans les vagues de toutes les cartes (20 h 18).
  * Arrivé, un objet s'efface et la carte montre la même image, à la même taille.
  */
 document.querySelectorAll('[data-heros]').forEach((heros) => {
+	const lettres = CabLettres(heros.querySelector('.heros__lettres'), heros.querySelector('.heros__ordinateur'));
+	heros.classList.toggle('est-en-lettres', Boolean(lettres));
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	const boite = heros.querySelector('.heros__ordinateur');
 	const cartes = [...document.querySelectorAll('.defile__rayons .vue__case')];
@@ -13,7 +16,7 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 	const doux = (k) => k * k * (3 - 2 * k);
 	const meler = (a, b, k) => a + (b - a) * k;
-	let visible = false, image = 0, avant = 0, course = 1, s = 0, route = [], rayon = 0;
+	let visible = false, image = 0, avant = 0, course = 1, s = 0, route = [], rayon = 0, carte = null, ecran = null;
 
 	function mesurer() {
 		course = innerHeight * .72;
@@ -28,7 +31,10 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		/* La route de la sphère : l'écran, le bas de l'ordinateur, puis le dessus de chaque carte. */
 		rayon = boite.offsetWidth * .15;
 		const milieu = x + boite.offsetWidth * .56;
-		route = [{ t: 0, x: milieu, y: y + boite.offsetHeight * .36 }, { t: .2, x: milieu, y: y + boite.offsetHeight * .92 }, ...objets.map((o) => ({ t: lacher(o.i), x: o.fin.x, y: o.fin.y - rayon * 1.100 - o.cote * o.fin.e / 2 }))];
+		ecran = { x: milieu, y: y + boite.offsetHeight * .36 };
+		const derniere = cartes[objets.length - 1].closest('.vue').getBoundingClientRect();
+		carte = { x: derniere.left - haut.left + derniere.width / 2, y: derniere.top - haut.top + derniere.height / 2, l: derniere.width, h: derniere.height };
+		route = [{ t: 0, ...ecran }, { t: .2, x: milieu, y: y + boite.offsetHeight * .92 }, ...objets.map((o) => ({ t: lacher(o.i), x: o.fin.x, y: o.fin.y - rayon * 1.100 - o.cote * o.fin.e / 2 })), { t: 1, x: objets.at(-1).fin.x, y: objets.at(-1).fin.y }];
 		if (visible) reveiller(); else arriver();
 	}
 
@@ -48,18 +54,28 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		const haut = i % 2 ? -1 : 1, tour = i * Math.PI * 2 / objets.length + s * 7, z = Math.cos(tour) * .86;
 		return { x: Math.sin(tour) * .92 * r, y: (haut * .56 + z * .3) * r, z };
 	}
-	const bulle = heros.querySelector('.heros__bulle');
+	const toileBulle = heros.querySelector('.heros__bulle'), bulle = CabBulle(toileBulle), rangCartes = cartes[0]?.closest('.defile__rayons'), MARGE = 10;
 	function poser() {
-		const c = centre(), reste = objets.reduce((n, o) => n + 1 - doux(borner((s - lacher(o.i)) / CHUTE)), 0) / objets.length;
-		const r = rayon * doux(borner(s / .22)) * Math.cbrt(reste);
-		bulle.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) scale(${(r * 3 / bulle.offsetWidth || 0).toFixed(4)}) rotate(${(s * 60).toFixed(1)}deg)`;
-		bulle.style.opacity = borner((s - .08) / .1);
-		bulle.hidden = s < .08 || reste < .01;
+		lettres?.peindre(s, ecran);
+		const c = centre(), n = objets.length, reste = objets.reduce((t, o) => t + 1 - doux(borner((s - lacher(o.i)) / CHUTE)), 0) / n;
+		/* Seul, le dernier garde sa bulle, à sa taille ; à la fin, elle prend la forme de la carte. */
+		const dernier = objets.at(-1), juste = dernier.cote * dernier.fin.e * .82;
+		const r = doux(borner(s / .22)) * Math.max(juste * borner(s / .4), rayon * Math.cbrt(reste)), seul = borner((reste * n - 1) / 1.500), cadre = doux(borner((s - .93) / .07));
+		if (bulle) {
+			toileBulle.hidden = s < .06;
+			toileBulle.style.setProperty('--o', borner((s - .06) / .1).toFixed(3));
+			const l = meler(r * 3, carte.l + 2, cadre) + 2 * MARGE, h = meler(r * 3, carte.h + 2, cadre) + 2 * MARGE;
+			toileBulle.style.transform = `translate3d(${meler(c.x, carte.x, cadre).toFixed(1)}px, ${meler(c.y, carte.y, cadre).toFixed(1)}px, 0) scale(${(l / 240).toFixed(4)}, ${(h / 240).toFixed(4)})`;
+			if (!toileBulle.hidden) bulle.peindre(l, h, cadre, s * 5);
+		}
+		const fini = s > .998;
+		toileBulle.classList.toggle('est-partie', fini);
+		rangCartes?.classList.toggle('est-irise', fini);
 		objets.forEach((o) => {
 			const arrive = s >= lacher(o.i) + CHUTE - .001;
 			if (arrive !== o.arrive) { o.arrive = arrive; o.el.style.visibility = arrive ? 'hidden' : ''; o.but.classList.toggle('est-attendu', !arrive); }
 			if (arrive) return;
-			const p = place(o.i, r), entre = doux(borner((s - o.i * .008) / .16)), sort = doux(borner((s - lacher(o.i)) / CHUTE));
+			const p = place(o.i, o === dernier ? r * seul : r), entre = doux(borner((s - o.i * .008) / .16)), sort = o === dernier ? doux(borner((s - .93) / .07)) : doux(borner((s - lacher(o.i)) / CHUTE));
 			const petit = o.e * (.74 + .2 * p.z);
 			const px = meler(meler(o.x, c.x + p.x, entre), o.fin.x, sort), py = meler(meler(o.y, c.y + p.y, entre), o.fin.y, sort), e = meler(meler(o.e, petit, entre), o.fin.e, sort);
 			o.el.style.transform = `translate3d(${((px - o.x) / o.e).toFixed(2)}px, ${((py - o.y) / o.e).toFixed(2)}px, 0) scale(${(e / o.e).toFixed(4)})`;

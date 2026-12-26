@@ -18,8 +18,8 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 .menu__photo:has(> i) { color-scheme: light; background: var(--touche); }
 .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: 1.6; }
 .menu__photo > picture { display: contents; }
-	.menu__photo source { display: none; }
-	.menu__photo > picture img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.menu__photo source { display: none; }
+.menu__photo > picture img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
 .menu__photo i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 28% 16% 8%; }
 .menu__photo i > * { width: 100%; height: 100%; object-fit: contain; }
 .menu__photo strong { position: absolute; top: 12px; left: 12px; font: 500 17px/20px var(--titre); letter-spacing: -.02em; white-space: nowrap; }
@@ -37,26 +37,25 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 	.menu__rayons { position: relative; display: block; height: calc(16px + var(--haut-titre) + 8 * var(--pas) + 24px); padding-top: calc(16px + var(--haut-titre)); }
 	.menu__nom { display: flex; align-items: center; width: 232px; height: var(--pas); padding-right: 16px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
 	.menu__nom .icone { width: 16px; height: 16px; color: var(--pale); }
-	/* Ce qu'on montre : un petit tiret arrondi vient devant le mot, qui se pousse (Clément, 19 h 23). Jamais une plaque. */
-	:is(.menu__nom, .menu__ligne)::before { content: ""; flex: none; width: 0; height: 3px; margin-right: 0; border-radius: var(--rayon); background: var(--choix); transition: width .24s var(--elan), margin .24s var(--elan); }
-	:is(.menu__nom[aria-expanded=true], .menu__ligne[aria-pressed=true])::before { width: 16px; margin-right: 10px; }
+	/* Ce qu'on montre : un petit tiret arrondi dans la marge, devant le mot. Le mot ne bouge pas : tous restent à l'aplomb de leur titre (Clément, 20 h 18). */
+	:is(.menu__nom, .menu__ligne) { position: relative; }
+	:is(.menu__nom, .menu__ligne)::before { content: ""; position: absolute; top: calc(50% - 1.500px); left: -20px; width: 12px; height: 3px; border-radius: var(--rayon); background: var(--choix); scale: 0 1; transform-origin: 100% 50%; transition: scale .24s var(--elan); }
+	:is(.menu__nom[aria-expanded=true], .menu__ligne[aria-pressed=true])::before { scale: 1; }
 	:is(.menu__nom, .menu__ligne) .icone { margin-left: auto; }
 	.menu__rayon { position: absolute; inset: 16px var(--marge) 24px calc(var(--marge) + 264px); display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 340px); gap: 32px; }
 	.menu__nom[aria-expanded=false] + .menu__rayon { display: none; }
-	.menu__colonne { display: block; min-width: 0; overflow: hidden; }
+	.menu__colonne { display: block; min-width: 0; }
 	.menu__colonne > .menu__titre, .menu__colonne > .volet__titre { height: var(--haut-titre); padding: 0; color: var(--texte); font: 500 17px/40px var(--titre); letter-spacing: -.01em; }
-	.menu__sous { height: 32px; font: 400 13px/32px var(--courant); letter-spacing: 0; }
-	/* Une ligne de choix : le mot est au bord de son titre. */
-	.menu__ligne { display: flex; align-items: center; width: 100%; height: 40px; text-align: left; white-space: nowrap; }
+	/* Une seule grille : la première ligne de chaque colonne est à la hauteur du premier rayon, et ainsi de suite. */
+	.menu__ligne { display: flex; align-items: center; width: 100%; height: var(--pas); text-align: left; white-space: nowrap; }
 	.menu__ligne .icone { width: 16px; height: 16px; color: var(--doux); }
-	.menu__ligne + .menu__sous { margin-top: 8px; }
-	.menu__suite { height: 52px; border-bottom: 0; font-weight: 500; }
-	.menu__colonne .rang { gap: 8px; height: 60px; }
+	.menu__suite { height: var(--pas); border-bottom: 0; font-weight: 500; }
+	/* Un modèle tient sur une ligne : son nom, à l'aplomb des rayons ; la marque est déjà choisie à côté. */
+	.menu__colonne .rang { gap: 8px; height: var(--pas); border-bottom: 0; }
+	.menu__colonne .rang__texte span { display: none; }
 	.menu__photo, .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: auto; }
 	.menu__photo i { padding: 24% 16% 8%; }
-	.menu__photo > picture { display: contents; }
-.menu__photo source { display: none; }
-.menu__photo > picture img { object-position: 50% 100%; }
+	.menu__photo > picture img { object-position: 50% 100%; }
 	.menu__photo strong { top: 24px; left: 24px; font-size: 28px; line-height: 32px; letter-spacing: -.03em; }
 	.menu__photo > span { position: absolute; top: 24px; right: 24px; color-scheme: light; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 12px; border-radius: var(--rayon); background: var(--carte); color: var(--texte); font-size: 13px; font-weight: 500; line-height: 1; }
 	.menu__photo > span .icone { width: 16px; height: 16px; }

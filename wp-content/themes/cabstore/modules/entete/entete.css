@@ -4,7 +4,10 @@
 :root[data-barre=rangee] { --colle: 0px; }
 /* La barre est devant toute la page. On descend : elle se range au-dessus de l'écran ; on remonte : elle revient (entete.js). */
 .barre { position: sticky; top: 0; z-index: 20; background: var(--carte); transition: translate .28s var(--elan); }
-:root[data-barre=rangee] .barre { translate: 0 -101%; }
+:root[data-barre=rangee] .barre { translate: 0 calc(-100% - 9px); }
+/* Son bord bas est une vague blanche, notre signature (Clément, 20 h 18). Le menu ouvert la prolonge : elle s'efface. */
+.barre::before { content: ""; position: absolute; top: calc(100% - .5px); left: 0; width: 100%; height: 8px; background: inherit; mask: url(../../socle/vague-bas.svg) 0 0 / 60px 8px repeat-x; pointer-events: none; }
+.barre:has(.menu[data-ouvert])::before { display: none; }
 .admin-bar .barre { top: var(--wp-admin--admin-bar--height, 0); }
 .barre__debut { display: flex; align-items: center; gap: 24px; }
 .barre__rang { display: flex; align-items: center; justify-content: space-between; height: var(--ligne); }

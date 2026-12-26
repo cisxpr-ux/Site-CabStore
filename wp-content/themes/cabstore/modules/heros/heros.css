@@ -1,17 +1,20 @@
 /* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Les objets passent par-dessus la suite de la page quand ils rejoignent leur carte. */
-.heros { --haut: calc(44px + var(--barre)); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
+.heros { --haut: var(--barre); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
 /* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
 .heros::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
-/* Le décor : toutes les matières des rayons débordent des coins, le milieu et le bas restent blancs (assets/images/decor). */
-.heros::before { content: ""; position: absolute; inset: 0; background: url(../../assets/images/decor/haut.webp) 50% 0 / 100% auto no-repeat; }
+/* Le décor : toutes les matières des rayons débordent des coins, le milieu et le bas restent blancs (assets/images/decor). lettres.js l'écrit en lettres ; sans lui, il reste peint. */
+/* Devant l'ordinateur : en descendant, les lettres entrent dans son écran sous nos yeux. */
+.heros__lettres { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.heros:not(.est-en-lettres)::before { content: ""; position: absolute; inset: 0; background: url(../../assets/images/decor/haut.webp) 50% 0 / 100% auto no-repeat; }
 /* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. */
 .heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc((var(--h) - 130px) / 2); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
 /* La toile montre les poses du geste, exactement à la place de l'image. */
 .heros__ordinateur > :is(img:first-child, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Purple, la seule qui sort du cadre : elle jaillit de l'écran en veille et vole par-dessus son bord (Clément, 19 h 34). Sa place d'arrivée ; heros.js mène le vol. */
-.heros__purple { position: absolute; z-index: 1; top: -5%; left: 15%; width: 23%; height: auto; will-change: transform; }
-/* La bulle qui porte les objets : son centre est au coin du héros, heros.js la déplace et la gonfle. */
-.heros__bulle { position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; pointer-events: none; will-change: transform; }
+.heros__purple { position: absolute; z-index: 1; top: -3%; left: 17%; width: 14%; height: auto; will-change: transform; }
+/* La bulle qui porte les objets (bulle.js) : son centre est au coin du héros, heros.js la déplace et la gonfle. Sa course finie, elle s'éteint et son film passe dans les vagues des cartes. */
+.heros__bulle { --o: 1; position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; opacity: var(--o); pointer-events: none; will-change: transform; transition: opacity .5s; }
+.heros__bulle.est-partie { opacity: 0; }
 /* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
 .heros__objets { position: absolute; inset: 0; }
@@ -27,15 +30,15 @@
 .heros__objets :nth-child(6) { --x: 50.79; --y: 46.19; --e: 0.449; }
 .heros__objets :nth-child(7) { --x: 64.12; --y: 47.64; --e: 0.470; }
 .heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
-/* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 11,5 fois son corps). */
+/* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 12,4 fois son corps). */
 .heros__dit { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
-.heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 11.500); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
+.heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 12.600); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
 .heros__dit a { flex: none; pointer-events: auto; }
 /* Tant qu'un objet n'est pas arrivé, sa carte l'attend. */
 .est-attendu { visibility: hidden; }
 
 @media (min-width: 861px) {
-	.heros::before { background: url(../../assets/images/decor/gauche.webp) 0 0 / auto 84% no-repeat, url(../../assets/images/decor/droite.webp) 100% 0 / auto 84% no-repeat; }
+	.heros:not(.est-en-lettres)::before { background: url(../../assets/images/decor/gauche.webp) 0 0 / auto 84% no-repeat, url(../../assets/images/decor/droite.webp) 100% 0 / auto 84% no-repeat; }
 	.heros__ordinateur { --l: min(56vw, (var(--h) - 130px) * 1.250, 960px); top: calc((var(--h) - 96px) / 2); left: 50%; }
 	.heros__dit { flex-direction: row; align-items: end; justify-content: space-between; padding-bottom: 40px; }
 	.heros__dit h1 { font-size: clamp(48px, min(5vw, var(--h) * .1), 88px); }

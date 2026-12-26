@@ -2,25 +2,43 @@
    change pas. --bande : ce qu'un panneau resserré garde. */
 .quotidien { --bande: 60px; }
 .quotidien__usages { display: flex; flex-direction: column; height: calc(3 * var(--bande) + 66vw); max-height: 560px; border-radius: var(--rayon); overflow: hidden; }
-.quotidien__usages button { position: relative; flex: 0 1 var(--bande); min-width: 0; min-height: 0; background: var(--choix); color: #ffffff; text-align: left; overflow: hidden; transition: flex-grow .5s var(--elan); }
-.quotidien__usages [aria-pressed=true] { flex-grow: 1; }
-.quotidien__usages img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* La grande photo garde la taille du panneau ouvert et reste centrée : il s'ouvre sur elle, elle ne se déforme pas. */
-.quotidien__photo { position: absolute; top: 50%; left: 50%; width: 100%; height: 66vw; translate: -50% -50%; opacity: 0; transition: opacity .35s; }
+.quotidien__panneau { position: relative; flex: 0 1 var(--bande); min-width: 0; min-height: 0; background: var(--choix); overflow: hidden; transition: flex-grow .5s var(--elan); }
+.quotidien__panneau:has([aria-pressed=true]) { flex-grow: 1; }
+.quotidien__panneau > button { position: absolute; inset: 0; color: #ffffff; text-align: left; }
+.quotidien__panneau img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Resserré, un voile uni sur le fond ; ouvert, la photo vient par-dessus, en pleine couleur. */
+.quotidien__panneau > button::after { content: ""; position: absolute; inset: 0; background: rgb(28 29 32 / .36); }
+/* La grande photo garde la taille du panneau ouvert et reste centrée : il s'ouvre sur elle, elle ne se déforme pas. Sous elle, le bouton reçoit l'appui ; seule une scène le prend. */
+.quotidien__photo { position: absolute; top: 50%; left: 50%; width: 100%; height: 66vw; translate: -50% -50%; opacity: 0; visibility: hidden; pointer-events: none; container-type: size; transition: opacity .35s, visibility .35s; }
 .quotidien__photo i { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 8%; background: var(--carte); }
-.quotidien__photo i > * { width: 100%; height: 100%; object-fit: contain; }
-[aria-pressed=true] > .quotidien__photo { opacity: 1; }
-/* Resserré, un voile uni ; ouvert, la photo est en pleine couleur. */
-.quotidien__usages button::after { content: ""; position: absolute; inset: 0; background: rgb(28 29 32 / .36); transition: opacity .35s; }
-.quotidien__usages [aria-pressed=true]::after { opacity: 0; }
+.quotidien__photo i > * { position: static; object-fit: contain; }
+[aria-pressed=true] + .quotidien__photo { opacity: 1; visibility: visible; }
+.quotidien__scene { position: absolute; inset: 0; pointer-events: none; animation: scene .5s ease-out; }
+@keyframes scene { from { opacity: 0; } }
+/* La planète : toute la place de la photo. Un doigt de côté la tourne, vers le haut ou le bas il fait défiler la page. */
+.planete { position: absolute; inset: 0; pointer-events: auto; touch-action: pan-y; }
+.planete canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Le cahier : la même place que la photo, calée à gauche ; la feuille se pose, au degré près, sur celle de l'image (ses mesures : les cotes de l'image). --cases : ses carreaux, en largeur puis en hauteur ; --coin : son coin corné, en carreaux. Placé sans transformation : l'encre se mêle ainsi à la photo. */
+.quotidien__photo--cahier img { object-position: 0 50%; }
+.cahier { --cadre: calc(1100 / 808); --l: max(100cqw, 100cqh * var(--cadre)); position: absolute; top: calc(50cqh - var(--l) / var(--cadre) / 2); left: 0; width: var(--l); aspect-ratio: var(--cadre); }
+.cahier__feuille { --cases: 14 8; --coin: 1.7; position: absolute; top: 6.71%; left: 5.54%; width: 89.09%; height: 69.31%; rotate: -1.2deg; mix-blend-mode: multiply; touch-action: none; pointer-events: auto; }
+/* Le coin corné, découpé dans la même photo, et la table nue, qui ne se voit que sans la feuille. */
+.cahier__coin { position: absolute; top: 53.59%; left: 79.36%; width: 20.55%; height: 27.97%; visibility: hidden; touch-action: none; pointer-events: auto; }
+.cahier__table { position: absolute; top: .5%; left: 1%; width: 98.18%; height: 81.68%; visibility: hidden; }
+.est-pliable .cahier__coin, .est-envolee .cahier__table { visibility: inherit; }
+.est-envolee .cahier__feuille, .est-envolee .cahier__coin { visibility: hidden; }
+.cahier__coin:focus-visible { background: var(--focus); }
+.cahier__vol { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cahier__avion { position: absolute; top: 0; left: 0; aspect-ratio: 1; touch-action: none; pointer-events: auto; }
+.cahier__gomme { position: absolute; top: 78%; left: 52%; width: 66px; aspect-ratio: 190 / 118; rotate: -8deg; touch-action: none; pointer-events: auto; }
 /* Une capsule par usage (Clément, 16 h 48 : « faut une identité ») : une pellicule, une façade de console aux coins en pixels, une page arrachée d'un cahier, une étiquette
    de tissu crantée. La découpe fait la forme, la photo (--matiere) fait la matière. */
-.usage { position: absolute; z-index: 1; bottom: 8px; left: 8px; display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; background: var(--matiere, linear-gradient(var(--choix) 0 0)) 0 50% / cover; font: 500 17px/1 var(--titre); letter-spacing: -.02em; white-space: nowrap; }
+.usage { position: absolute; z-index: 2; bottom: 8px; left: 8px; display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; background: var(--matiere, linear-gradient(var(--choix) 0 0)) 0 50% / cover; font: 500 17px/1 var(--titre); letter-spacing: -.02em; white-space: nowrap; }
 .usage--photo { border-radius: 2px; }
 .usage--jeux { --p: 3px; padding-right: 50px; background-position: 100% 50%; color: var(--choix); clip-path: polygon(calc(2 * var(--p)) 0, calc(100% - 2 * var(--p)) 0, calc(100% - 2 * var(--p)) var(--p), calc(100% - var(--p)) var(--p), calc(100% - var(--p)) calc(2 * var(--p)), 100% calc(2 * var(--p)), 100% calc(100% - 2 * var(--p)), calc(100% - var(--p)) calc(100% - 2 * var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - 2 * var(--p)) calc(100% - var(--p)), calc(100% - 2 * var(--p)) 100%, calc(2 * var(--p)) 100%, calc(2 * var(--p)) calc(100% - var(--p)), var(--p) calc(100% - var(--p)), var(--p) calc(100% - 2 * var(--p)), 0 calc(100% - 2 * var(--p)), 0 calc(2 * var(--p)), var(--p) calc(2 * var(--p)), var(--p) var(--p), calc(2 * var(--p)) var(--p)); }
 .usage--etudes { padding: 0 24px; color: var(--encre-bleue); font: 16px/44px var(--main); letter-spacing: 0; clip-path: polygon(0 0, 97% 0, 99% 9%, 96% 19%, 100% 30%, 97% 41%, 99% 52%, 96% 63%, 100% 74%, 97% 84%, 99% 93%, 98% 100%, 0 100%); }
 .usage--simple { padding-inline: 20px; color: var(--sur-carton); clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 10%, calc(100% - 5px) 20%, 100% 30%, calc(100% - 5px) 40%, 100% 50%, calc(100% - 5px) 60%, 100% 70%, calc(100% - 5px) 80%, 100% 90%, calc(100% - 5px) 100%, 5px 100%, 0 90%, 5px 80%, 0 70%, 5px 60%, 0 50%, 5px 40%, 0 30%, 5px 20%, 0 10%); }
-.quotidien__usages button:focus-visible .usage { text-decoration: underline; text-underline-offset: 4px; }
+.quotidien__panneau > button:focus-visible .usage { text-decoration: underline; text-underline-offset: 4px; }
 .quotidien__bande { gap: 8px; margin-top: 16px; }
 .quotidien__bande > * { display: grid; grid-template-columns: minmax(0, 1fr); width: min(62%, 220px); }
 .quotidien .lien { min-height: 44px; margin-top: 8px; }
@@ -30,6 +48,11 @@
 	.quotidien { --bande: 120px; }
 	.quotidien__usages { flex-direction: row; height: 472px; max-height: none; }
 	.quotidien__photo { width: calc(min(var(--large), 100vw - 2 * var(--marge)) - 3 * var(--bande)); height: 100%; }
+	.cahier { --cadre: 1.5; }
+	.cahier__feuille { --cases: 12 14; --coin: 1.35; top: 9.29%; left: 3%; width: 41.41%; height: 72.46%; rotate: -1.6deg; }
+	.cahier__coin { top: 70.8%; left: 38.28%; width: 8.85%; height: 13.28%; }
+	.cahier__table { top: 2.54%; left: 0; width: 48.89%; height: 85.94%; }
+	.cahier__gomme { top: 84.5%; left: 33%; }
 	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
 	.quotidien__bande > * { width: calc((100% - 48px) / 4); }
 }

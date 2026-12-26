@@ -22,16 +22,16 @@
 	.capsule-filtre--tout { flex: 1; }
 	.capsule-filtre--tout [data-titre] { margin-right: auto; font-weight: 500; }
 	.barre-filtres > :not(.capsule-filtre--tout), #filtres.est-entier [data-question=dispo] { display: none; }
-	.languettes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
-	.languettes .capsule-filtre { height: 56px; font-size: 15px; }
+	.languettes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; }
 }
 @media (min-width: 861px) { .capsule-filtre__suite, .languettes, .question--tri { display: none; } }
 #filtres:not(.est-entier) :is(.languettes, .question--tri) { display: none; }
-/* « Stock » est du carton, le mot imprimé dessus. « Promotion » est un paquet : un ruban passe dans son coin, le nœud dépasse en haut à droite, même allumée (Clément, 19 h 23). Allumées, elles passent à l'encre comme les autres. */
+/* « Stock » est du carton, le mot imprimé dessus. « Promotion » est un paquet cadeau : un ruban de satin l'entoure, même allumée (Clément, 19 h 23 et 20 h 21). Allumées, elles passent à l'encre comme les autres. */
 .languette { padding-inline: 20px; font-weight: 500; }
 .languette[data-filtre=dispo]:not([aria-pressed=true]) { background: url(../../assets/images/languettes/stock.webp) 100% 0 / cover; color: var(--sur-carton); }
-.languette[data-filtre=promo] { position: relative; padding-inline: 28px 44px; background-image: url(../../assets/images/languettes/ruban.svg); background-repeat: no-repeat; background-size: auto 100%; }
-.languette[data-filtre=promo]::after { content: ""; position: absolute; top: -8px; right: 2px; width: 40px; height: 40px; background: url(../../assets/images/languettes/noeud.svg) center / contain no-repeat; }
+/* Le ruban fait le tour de la capsule : la bande devant, ses deux plis aux bouts, le nœud à droite. Le mot est imprimé dessus. Sa taille suit la photo du ruban (4,13 fois plus large que haute). */
+.languette[data-filtre=promo] { position: relative; justify-content: flex-start; width: 182px; padding-inline: 20px 72px; color: #ffffff; isolation: isolate; }
+.languette[data-filtre=promo]::before { content: ""; position: absolute; z-index: -1; top: -12px; left: -2px; width: 186px; height: 61px; background: url(../../assets/images/languettes/ruban.webp) 0 0 / 100% 100% no-repeat; }
 .question__chercher { margin: 4px 12px 8px; background: var(--fond); }
 .question__chercher input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
 .question__chercher input::-webkit-search-cancel-button { display: none; }
@@ -53,7 +53,7 @@
 .bande-filtres { --avant: 0px; --apres: 0px; position: relative; flex: 1; min-width: 0; }
 .bande-filtres:has(.fleches > :first-child:enabled) { --avant: 32px; }
 .bande-filtres:has(.fleches > :last-child:enabled) { --apres: 32px; }
-.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; margin-top: -8px; padding-top: 8px; mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
+.bande-filtres__rang { display: flex; gap: var(--ecart); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 32px; margin-block: -12px -6px; padding-block: 12px 6px; mask-image: linear-gradient(90deg, transparent calc(var(--avant) - 32px), black var(--avant), black calc(100% - var(--apres)), transparent calc(100% - var(--apres) + 32px)); }
 /* La boîte d'une seule question, et celle du tri. Au téléphone : une feuille en bas de l'écran. */
 .panneau { width: calc(100% - 16px); max-width: none; max-height: 80dvh; margin: auto 8px 8px; padding: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
 .panneau[open] { display: flex; flex-direction: column; animation: feuille .35s var(--elan); }

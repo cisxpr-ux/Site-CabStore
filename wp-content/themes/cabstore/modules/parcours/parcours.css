@@ -2,8 +2,8 @@
 .parcours { display: flex; flex-direction: column; }
 .parcours__corps { flex: 1; width: min(100% - 2 * var(--marge), var(--large)); margin-inline: auto; padding-block: 24px 48px; }
 .est-debut .parcours__corps { padding-bottom: 0; }
-/* Tant qu'on répond, la page ne montre que la question, et la caisse touche le bas de l'écran (36px : le bandeau). */
-.parcours:not(.est-debut) { min-height: calc(100svh - 36px - var(--barre)); }
+/* Tant qu'on répond, la page ne montre que la question, et la caisse touche le bas de l'écran. */
+.parcours:not(.est-debut) { min-height: calc(100svh - var(--barre)); }
 .parcours:not(.est-debut) .parcours__entree, main:has(> .parcours:not(.est-debut)) > :not(.parcours) { display: none; }
 .parcours--contact .parcours__corps { max-width: 760px; padding-top: 48px; }
 .parcours--contact .parcours__scene { margin-top: 24px; }
