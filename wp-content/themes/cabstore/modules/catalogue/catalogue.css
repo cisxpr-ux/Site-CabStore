@@ -90,6 +90,11 @@
 .option__qui { flex: none; display: grid; grid-template-columns: repeat(3, 24px) 20px; align-items: center; column-gap: 8px; height: 28px; color: var(--doux); font-size: 12px; font-variant-numeric: tabular-nums; }
 .option__qui img { width: 24px; height: 28px; object-fit: contain; }
 .option__qui b { grid-column: 4; }
+/* La suite de la grille, et où l'on en est. */
+.suite-grille { display: grid; justify-items: center; gap: 12px; margin-top: 32px; }
+.suite-grille .bouton { min-width: 240px; background: var(--carte); }
+/* Une carte loin de l'écran ne se dessine pas ; sa place reste. */
+.catalogue .grille > .produit { content-visibility: auto; contain-intrinsic-size: auto 240px; }
 .woocommerce-pagination ul { display: flex; justify-content: center; gap: var(--ecart); margin-top: 48px; }
 .woocommerce-pagination .page-numbers:not(ul) { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: var(--rayon); background: var(--touche); }
 .woocommerce-pagination .page-numbers.current:not(ul) { background: var(--action); color: var(--sur-action); }

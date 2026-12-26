@@ -12,6 +12,7 @@
 	const calme = matchMedia('(prefers-reduced-motion: reduce)');
 	const DOUX = 'cubic-bezier(.45, 0, .2, 1)', POSE = 'cubic-bezier(.22, 1, .36, 1)';
 	const BANDES = 9, MILIEU = 4;
+	const envoi = emballage.querySelector('.emballage__envoi');
 	let jeu = null, vu = false;
 
 	/* Une feuille de soie : blanche, quelques longs plis à peine gris. */
@@ -50,6 +51,37 @@
 		texte.style.fontSize = '';
 		const taille = parseFloat(getComputedStyle(texte).fontSize), large = texte.scrollWidth;
 		if (large > place) texte.style.fontSize = `${taille * place / large}px`;
+	}
+
+	/* Fermé, le carton attend : on le tourne au doigt, à la souris ou aux flèches, il garde son élan ; la promesse est tenue quand on l'envoie. */
+	function regarder() {
+		let x = -34, y = -24, vx = 0, vy = 0, main = null, image = 0, avant = 0;
+		const poser = () => { boite.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`; };
+		const tourner = (dx, dy) => { y += dx * .4; x = Math.max(-90, Math.min(90, x - dy * .4)); poser(); };
+		function filer(t) {
+			const pas = Math.min(40, t - avant), f = Math.exp(-pas / 320);
+			avant = t; tourner(vx * pas, vy * pas); vx *= f; vy *= f;
+			image = Math.hypot(vx, vy) > .01 ? requestAnimationFrame(filer) : 0;
+		}
+		const fin = new AbortController(), ecouter = (quoi, faire) => emballage.addEventListener(quoi, faire, { signal: fin.signal });
+		poser();
+		emballage.classList.add('est-regarde'); emballage.removeAttribute('aria-hidden');
+		envoi.hidden = false; envoi.focus({ preventScroll: true });
+		ecouter('pointerdown', (e) => { if (e.button || e.target.closest('button')) return; cancelAnimationFrame(image); emballage.setPointerCapture(e.pointerId); main = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; vx = vy = 0; });
+		ecouter('pointermove', (e) => {
+			if (main?.id !== e.pointerId) return;
+			const dx = e.clientX - main.x, dy = e.clientY - main.y, dt = Math.max(8, e.timeStamp - main.t);
+			vx = vx * .5 + dx / dt * .5; vy = vy * .5 + dy / dt * .5;
+			Object.assign(main, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+			tourner(dx, dy);
+		});
+		const lacher = (e) => { if (main?.id !== e.pointerId) return; const repos = e.timeStamp - main.t > 90; main = null; if (repos) return; avant = performance.now(); image = requestAnimationFrame(filer); };
+		ecouter('pointerup', lacher); ecouter('pointercancel', lacher);
+		return new Promise((envoyer) => {
+			const partir = () => { cancelAnimationFrame(image); fin.abort(); envoi.hidden = true; emballage.classList.remove('est-regarde'); emballage.setAttribute('aria-hidden', 'true'); envoyer(); };
+			envoi.addEventListener('click', partir, { signal: fin.signal });
+			window.addEventListener('keydown', (e) => { const pas = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[e.key]; if (pas) { e.preventDefault(); tourner(...pas); } else if (e.key === 'Escape') partir(); }, { signal: fin.signal });
+		});
 	}
 
 	window.CabEmballer = async ({ image, nom = '' }) => {
@@ -112,10 +144,11 @@
 		const panier = [...document.querySelectorAll('.barre__bouton:has(.barre__compteur)')].find((b) => !b.closest('dialog')), but = panier?.getBoundingClientRect();
 		const [bx, by] = but ? [but.left + but.width / 2 - innerWidth / 2, but.top + but.height / 2 - innerHeight * .54] : [innerWidth / 2, -innerHeight / 2];
 		vol.style.transformOrigin = haut.style.transformOrigin = '50% 54%';
-		lignes.push(
-			vol.animate([{ transform: 'translateX(0px)' }, { transform: `translateX(${bx}px)` }], { delay: 1540, duration: 360, easing: 'cubic-bezier(.5, 0, .6, 1)', fill: 'forwards' }),
-			haut.animate([{ transform: 'translateY(0px) scale(1)' }, { transform: `translateY(${by}px) scale(.06)` }], { delay: 1540, duration: 360, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }),
-		);
+		const depart = envoi ? 0 : 1540, voler = () => [
+			vol.animate([{ transform: 'translateX(0px)' }, { transform: `translateX(${bx}px)` }], { delay: depart, duration: 360, easing: 'cubic-bezier(.5, 0, .6, 1)', fill: 'forwards' }),
+			haut.animate([{ transform: 'translateY(0px) scale(1)' }, { transform: `translateY(${by}px) scale(.06)` }], { delay: depart, duration: 360, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }),
+		];
+		if (!envoi) lignes.push(...voler());
 		jeu = lignes;
 		if (vu) lignes.forEach((a) => a.updatePlaybackRate(1.3));
 		vu = true;
@@ -124,6 +157,15 @@
 		gestes.forEach((g) => window.addEventListener(g, finir, { once: true, passive: true }));
 		await Promise.all(lignes.map((a) => a.finished)).catch(() => {});
 		gestes.forEach((g) => window.removeEventListener(g, finir));
+		if (envoi) {
+			/* L'angle de la boîte passe de son animation à la main. */
+			boite.getAnimations().forEach((a) => a.cancel());
+			await regarder();
+			const vols = voler();
+			lignes.push(...vols);
+			await Promise.all(vols.map((a) => a.finished)).catch(() => {});
+			boite.style.transform = '';
+		}
 		emballage.classList.remove('est-la');
 		emballage.hidePopover();
 		lignes.forEach((a) => a.cancel());

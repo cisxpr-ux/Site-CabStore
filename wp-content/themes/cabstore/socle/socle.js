@@ -9,6 +9,20 @@ document.addEventListener('click', (e) => {
 	if (e.target.closest('[data-ferme]') || e.target.matches('dialog')) e.target.closest('dialog').close();
 });
 
+/* « Retour » ramène d'où l'on vient, à la même hauteur ; arrivé d'un autre site, il suit son adresse. */
+document.addEventListener('click', (e) => {
+	const retour = e.target.closest('[data-retour]');
+	if (!retour || e.metaKey || e.ctrlKey || e.shiftKey || history.length < 2 || !document.referrer.startsWith(`${location.origin}/`) || document.referrer.split(/[?#]/)[0] === location.href.split(/[?#]/)[0]) return;
+	e.preventDefault();
+	history.back();
+});
+
+/* La veille : hors de l'écran, une section s'endort (base.css, data-loin). Les scènes 3D et les boucles s'arrêtent déjà d'elles-mêmes, chacune dans son module. */
+{
+	const veille = new IntersectionObserver((vues) => vues.forEach((v) => v.target.toggleAttribute('data-loin', !v.isIntersecting)), { rootMargin: '100px' });
+	document.querySelectorAll('main section, .bandeau, footer').forEach((s) => veille.observe(s));
+}
+
 /* Une image ou un lien ne se détache jamais de la page. */
 document.addEventListener('dragstart', (e) => e.preventDefault());
 

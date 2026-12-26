@@ -9,6 +9,10 @@
 .apercu__croix { right: 12px; }
 .apercu__retour { left: 12px; }
 .apercu:has(.apercu__retour:not([hidden])) .fiche__haut { padding-left: 56px; }
+/* Dans la fenêtre, la croix et sa flèche ramènent déjà : le fil garde sa place, au téléphone aussi, à partir du rayon. */
+.apercu .retour { display: none; }
+.apercu .retour ~ .fil { display: flex; min-width: 0; overflow: hidden; }
+@media (max-width: 860px) { .apercu .fil > :is(:first-child, :first-child + .icone) { display: none; } }
 .apercu .cadre { --marge: 24px; }
 /* Un endroit visé s'arrête sous la ligne du haut. */
 .apercu .fiche__suite section { scroll-margin-top: 24px; }

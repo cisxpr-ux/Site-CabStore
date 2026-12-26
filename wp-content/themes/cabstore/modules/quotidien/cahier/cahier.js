@@ -2,11 +2,11 @@
  * La feuille des Études : on y dessine, au doigt, à la souris ou au stylet ; la gomme frotte vraiment, et un simple appui la passe sur toute la feuille.
  * Son coin corné la plie : tirée ou touchée, elle devient un avion en papier, avec le dessin sur ses ailes (avion.js, chargé à l'ouverture du panneau). On le lance d'un geste ; il revient, se déplie, et la feuille est là, dessin compris.
  * L'encre est posée en « multiply » sur la feuille de la photo : l'ombre de la fenêtre passe dessus. En mouvement réduit ou sans WebGL, pas de coin : la feuille et la gomme.
- * À côté, le portable (portable.js) : on le touche, il s'ouvre.
+ * À côté, un Mac fermé : il est dans la photo (Clément, 23 h 47).
  */
 window.CabScenes = window.CabScenes || {};
 CabScenes.cahier = async (zone) => {
-	const vue = zone.querySelector('.cahier__feuille'), gomme = zone.querySelector('.cahier__gomme'), cahier = zone.querySelector('.cahier'), coin = zone.querySelector('.cahier__coin'), prise3d = zone.querySelector('.cahier__avion'), prisePc = zone.querySelector('.cahier__portable'), calme = matchMedia('(prefers-reduced-motion: reduce)'), p = vue.getContext('2d');
+	const vue = zone.querySelector('.cahier__feuille'), gomme = zone.querySelector('.cahier__gomme'), cahier = zone.querySelector('.cahier'), coin = zone.querySelector('.cahier__coin'), prise3d = zone.querySelector('.cahier__avion'), calme = matchMedia('(prefers-reduced-motion: reduce)'), p = vue.getContext('2d');
 	/* encre : ce qui est sec, et que la gomme enlève ; par-dessus, à chaque image, ce qui est en train de s'écrire. */
 	const encre = document.createElement('canvas'), e = encre.getContext('2d');
 	let L = 0, H = 0, U = 1, fin = 1, cases = [1, 1], angle = 0, vit = false, image = 0, trait = null, montre = 0, avion = null;
@@ -205,16 +205,11 @@ CabScenes.cahier = async (zone) => {
 	const lancer = (force) => { const v = zone.offsetWidth * (.3 + 1.5 * force); avion.lancer(v * .92, -v * .38); };
 	prise3d.addEventListener('click', (ev) => { if (!ev.detail) { clavier = true; lancer(.85); } });
 
-	/* Le portable, à côté : il se signale d'un capot qui s'entrouvre, puis la main montre comment on dessine. */
-	const portable = await CabPortable(prisePc, { ...JSON.parse(prisePc.dataset.portable), lignes: JSON.parse(prisePc.dataset.lignes) }).catch(() => null);
-	if (portable) {
-		portable.toile.className = 'cahier__pc'; prisePc.before(portable.toile); prisePc.hidden = false;
-		new ResizeObserver(() => { if (cahier.clientWidth) portable.cadrer(cahier.clientWidth, cahier.clientHeight); }).observe(cahier);
-	}
 	mesurer();
 	new ResizeObserver(mesurer).observe(vue);
 	return {
-		agir() { portable?.basculer(); },
-		vivre(oui) { vit = oui; portable?.vivre(oui); if (oui) { mesurer(); appeler(); reveiller(); setTimeout(() => { if (vit) { portable?.saluer(); montrer(); } }, 700); } },
+		/* Étudier : la leçon s'envole. */
+		agir() { if (decoller()) avion.lacher(true); },
+		vivre(oui) { vit = oui; if (oui) { mesurer(); appeler(); reveiller(); setTimeout(() => { if (vit) montrer(); }, 700); } },
 	};
 };

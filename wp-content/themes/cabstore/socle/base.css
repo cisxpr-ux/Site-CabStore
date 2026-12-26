@@ -118,6 +118,14 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }
 .fil .icone { width: 12px; height: 12px; }
+/* Le retour, puis le fil. Au téléphone, le retour suffit. */
+.chemin { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.chemin .fil { margin: 0; }
+.retour { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border-radius: var(--rayon); background: var(--carte); font-size: 14px; font-weight: 500; line-height: 1; }
+.retour .icone { width: 16px; height: 16px; }
+@media (max-width: 860px) { .retour ~ .fil { display: none; } }
+/* Une section loin de l'écran ne joue plus ses animations (socle.js, la veille). */
+[data-loin], [data-loin] *, [data-loin] *::before, [data-loin] *::after { animation-play-state: paused; }
 .fil [aria-current] { color: var(--texte); }
 .etiquette { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: var(--rayon); background: var(--touche); color: var(--texte); font-size: 12px; line-height: 1; white-space: nowrap; }
 

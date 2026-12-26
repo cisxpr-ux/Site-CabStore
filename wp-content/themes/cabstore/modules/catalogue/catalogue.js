@@ -3,6 +3,9 @@
 	const page = document.querySelector('[data-catalogue]');
 	const grille = page.querySelector('.grille');
 	const cartes = [...grille.children];
+	/* Un paquet de cartes à la fois ; « Voir plus » montre le suivant. Un filtre ou un tri repart du premier. Trois de plus que le paquet se montrent d'un coup : un bouton pour si peu n'aide personne. */
+	const suite = page.querySelector('[data-suite]'), PAQUET = Number(grille.dataset.paquet);
+	let limite = PAQUET;
 	const boutons = [...page.querySelectorAll('[data-filtre]')];
 	const barre = page.querySelector('.barre-filtres');
 	const boite = document.getElementById('filtres');
@@ -69,6 +72,10 @@
 		/* Après le rangement : déplacer une carte ramènerait ses photos au début. */
 		const visibles = cartes.filter((carte) => !carte.hidden);
 		visibles.forEach((carte) => CabFiltre.montrer(carte, vue(carte, versions.get(carte))));
+		const reste = visibles.length - limite > 3 ? visibles.length - limite : 0;
+		if (reste) visibles.slice(limite).forEach((carte) => { carte.hidden = true; });
+		suite.hidden = !reste;
+		suite.lastElementChild.textContent = `${visibles.length - reste} sur ${visibles.length}`;
 		page.querySelector('[data-rien]').hidden = visibles.length > 0;
 		boutons.forEach((b) => {
 			const { filtre, valeur } = b.dataset;
@@ -106,6 +113,7 @@
 		const adresse = new URL(location.href);
 		Object.entries(choix).forEach(([cle, valeur]) => (valeur.length ? adresse.searchParams.set(cle, [valeur].flat().join(',')) : adresse.searchParams.delete(cle)));
 		history.replaceState(null, '', adresse);
+		limite = PAQUET;
 		montrer();
 		/* Barre collée en haut : la sélection reprend à sa première carte, sinon on resterait au milieu d'une liste qui a changé. */
 		const cache = parseFloat(getComputedStyle(barre).top) + barre.offsetHeight - grille.getBoundingClientRect().top;
@@ -195,6 +203,13 @@
 		if (vers === undefined) return;
 		e.preventDefault();
 		tris[vers].focus();
+	});
+	suite.firstElementChild.addEventListener('click', () => {
+		const vues = limite;
+		limite += PAQUET;
+		montrer();
+		/* Au clavier, on continue sur la première carte arrivée. */
+		[...grille.children].filter((carte) => !carte.hidden)[vues]?.querySelector('a').focus({ preventScroll: true });
 	});
 	prix.poser(choix.budget);
 	montrer();

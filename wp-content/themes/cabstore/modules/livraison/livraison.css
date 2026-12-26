@@ -9,10 +9,21 @@
 .trajet__mot { display: grid; gap: 4px; padding: 16px; border-radius: var(--rayon); background: var(--pose); }
 .livraison__tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .livraison__tete .rail { flex: 0 1 224px; min-width: 0; }
-.transporteurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
-.transporteurs li { display: grid; gap: 4px; padding: 16px; border-radius: var(--rayon); background: var(--pose); }
-.transporteurs img { width: auto; max-width: 100%; height: 24px; object-fit: contain; object-position: 0 50%; }
-.transporteurs b { margin-top: 12px; }
-.livraison:has([data-trajet=commande][aria-pressed=true]) .trajet--stock, .livraison:not(:has([data-trajet=commande][aria-pressed=true])) .trajet--commande,
+/* Un transporteur : son logo et son prix sur une ligne, la date dessous, puis la frise des jours. */
+.transporteurs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ecart); }
+.transporteurs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 16px; border-radius: var(--rayon); background: var(--pose); }
+.transporteurs img { width: auto; max-width: 160px; height: 32px; object-fit: contain; object-position: 0 50%; }
+.transporteurs img[src*=mondial-relay] { height: 44px; }
+.transporteurs img[src*=relais-colis] { height: 21px; }
+.transporteurs b { font-size: 17px; }
+.transporteurs :is(.transporteurs__delai, .transporteurs__date, .frise) { grid-column: 1 / -1; }
+/* La frise : un carré par jour, d'aujourd'hui au dernier jour possible, la même pour tous : on les compare d'un coup d'œil. Un jour sans livraison est plus pâle ; ceux où le colis arrive sont en violet. */
+.frise { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; font-size: 13px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.frise li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0; border-radius: 0; background: none; }
+.frise small { color: var(--doux); font-size: 12px; line-height: 16px; }
+.frise span { height: 32px; border-radius: 3px; background: var(--touche); line-height: 32px; }
+.frise .est-ferme { opacity: .4; }
+.frise .est-arrive span { background: var(--violet); color: #ffffff; font-weight: 500; }
+.livraison:has([data-trajet=commande][aria-pressed=true]) :is(.trajet--stock, .transporteurs__date, .frise), .livraison:not(:has([data-trajet=commande][aria-pressed=true])) :is(.trajet--commande, .livraison__note, .transporteurs__date ~ .transporteurs__delai),
 .livraison:has([data-lieu=relais][aria-pressed=true]) .transporteurs--domicile, .livraison:has([data-lieu=domicile][aria-pressed=true]) .transporteurs--relais { display: none; }
-@media (min-width: 700px) { .trajet ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trajet li, .trajet__mot, .transporteurs li { padding: 20px 24px; } .transporteurs { grid-template-columns: repeat(4, minmax(0, 1fr)); } .transporteurs li { grid-column: span 2; } }
+@media (min-width: 700px) { .trajet ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trajet li, .trajet__mot, .transporteurs > li { padding: 20px 24px; } }

@@ -6,8 +6,11 @@
 /* Le défilement est libre, ici comme dans la fenêtre (Clément, 23 h 11) ; seul un endroit visé s'arrête sous la barre. */
 :root:has(main .fiche-page) { scroll-padding-top: calc(var(--barre) + 16px); }
 .fiche-page [data-prix] { color: var(--prix); font-variant-numeric: tabular-nums; }
-.fiche__haut { display: flex; align-items: center; justify-content: space-between; height: 44px; padding-inline: var(--bout) calc(var(--bout) - 12px); background: var(--fond); }
+.fiche__haut { display: flex; align-items: center; gap: 16px; height: 44px; padding-inline: var(--bout) calc(var(--bout) - 12px); background: var(--fond); }
 .fiche__haut .fil { margin: 0; }
+.fiche__haut > :last-child { margin-left: auto; }
+/* Ici, la barre est aussi basse que lui : sans fond, il ne touche ni la vague ni la photo. */
+.fiche__haut .retour { padding: 0; background: none; }
 .fiche__haut .fil .icone { width: 16px; height: 16px; }
 
 /* Une rangée tient un écran. La question commence en haut, à la hauteur de l'image. Au téléphone, l'image est au-dessus et prend la place qui reste. */
@@ -205,9 +208,6 @@ body:has(main .achat) { padding-bottom: 101px; }
 .proches .produit { width: 240px; }
 
 @media (max-width: 860px) {
-	/* À l'étroit, le fil commence au rayon. */
-	.fiche__haut .fil { min-width: 0; overflow: hidden; }
-	.fiche__haut .fil > :is(:first-child, :first-child + .icone) { display: none; }
 	.fiche__corps { padding-top: 4px; }
 	.verifie li { width: 72%; }
 	.face__dit .face__faits div { gap: 8px; line-height: 18px; }

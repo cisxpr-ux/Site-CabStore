@@ -3,6 +3,9 @@
 .emballage { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
 .emballage::before { content: ""; position: absolute; inset: 0; background: var(--fond); opacity: var(--voile, 0); transition: opacity .35s; }
 .emballage.est-la { --voile: .95; }
+/* Fermé, il attend : on le tourne ; dessous, le bouton qui l'envoie. */
+.emballage.est-regarde { pointer-events: auto; touch-action: none; }
+.emballage__envoi { position: absolute; top: min(54% + 230px, 100% - 88px); left: 50%; translate: -50%; animation: voile .25s; }
 .vol, .vol__haut { position: absolute; inset: 0; }
 .vol__scene { --l: 300px; --h: 104px; --p: 208px; --bord: 30px; position: absolute; top: 54%; left: 50%; perspective: 1500px; }
 .boite, .pan, .couche { transform-style: preserve-3d; }
@@ -42,4 +45,4 @@
 .bande-soie > .bande-soie { top: 0; }
 .bande-soie > :is(canvas, i) { position: absolute; inset: 0; width: calc(100% + .5px); height: 100%; }
 .bande-soie > i { background: var(--texte); opacity: 0; }
-@media (max-width: 640px) { .vol__scene { --l: 212px; --h: 76px; --p: 150px; --bord: 22px; } .pan > :is(.pan__dedans, .pan__dehors) { font-size: 20px; } }
+@media (max-width: 640px) { .vol__scene { --l: 212px; --h: 76px; --p: 150px; --bord: 22px; } .emballage__envoi { top: min(54% + 180px, 100% - 88px); } .pan > :is(.pan__dedans, .pan__dehors) { font-size: 20px; } }

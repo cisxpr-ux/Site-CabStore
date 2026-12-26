@@ -13,26 +13,29 @@
 /* La bulle qui porte les objets (bulle.js) : son centre est au coin du héros, heros.js la déplace. Sa course finie, elle s'éteint et ses couleurs passent dans les vagues des cartes. */
 .heros__bulle { position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; pointer-events: none; will-change: transform; transition: opacity .5s; }
 .heros__bulle.est-partie { opacity: 0; }
-/* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet (outils/ordinateur/places.py).
+/* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet ; --coins : ceux de sa carte (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
 .heros__objets { position: absolute; inset: 0; }
 .heros__objets i { --cote: calc(var(--l) * .2); position: absolute; top: calc(var(--y) * 1%); left: calc(var(--x) * 1%); width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2); scale: var(--e); will-change: transform; }
 .heros__objets :is(img, svg) { width: 100%; height: 100%; object-fit: contain; animation: entree .5s calc(var(--rang) * 60ms) var(--elan) backwards; }
 @keyframes entree { from { opacity: 0; scale: .8; } }
 /* Au téléphone, les cartes des rayons sont sur deux rangs, comme les cases. */
-.heros__objets :nth-child(1) { --x: 39.14; --y: 23.58; --e: 0.432; }
-.heros__objets :nth-child(2) { --x: 51.97; --y: 24.5; --e: 0.452; }
-.heros__objets :nth-child(3) { --x: 65.4; --y: 25.46; --e: 0.473; }
-.heros__objets :nth-child(4) { --x: 79.46; --y: 26.47; --e: 0.496; }
-.heros__objets :nth-child(5) { --x: 38.05; --y: 44.8; --e: 0.430; }
-.heros__objets :nth-child(6) { --x: 50.79; --y: 46.19; --e: 0.449; }
-.heros__objets :nth-child(7) { --x: 64.12; --y: 47.64; --e: 0.470; }
-.heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
+.heros__objets i:nth-of-type(1) { --x: 39.14; --y: 23.58; --e: 0.432; --coins: 34.00 13.43 45.40 14.05 44.35 33.89 33.03 32.89; }
+.heros__objets i:nth-of-type(2) { --x: 51.97; --y: 24.5; --e: 0.452; --coins: 46.62 14.12 58.54 14.76 57.40 35.05 45.57 34.00; }
+.heros__objets i:nth-of-type(3) { --x: 65.4; --y: 25.46; --e: 0.473; --coins: 59.82 14.83 72.29 15.51 71.07 36.27 58.68 35.17; }
+.heros__objets i:nth-of-type(4) { --x: 79.46; --y: 26.47; --e: 0.496; --coins: 73.63 15.58 86.71 16.29 85.38 37.54 72.40 36.39; }
+.heros__objets i:nth-of-type(5) { --x: 38.05; --y: 44.8; --e: 0.430; --coins: 32.95 34.54 44.26 35.58 43.23 55.22 31.99 53.80; }
+.heros__objets i:nth-of-type(6) { --x: 50.79; --y: 46.19; --e: 0.449; --coins: 45.48 35.69 57.31 36.77 56.19 56.86 44.44 55.37; }
+.heros__objets i:nth-of-type(7) { --x: 64.12; --y: 47.64; --e: 0.470; --coins: 58.58 36.89 70.96 38.03 69.75 58.57 57.45 57.02; }
+.heros__objets i:nth-of-type(8) { --x: 78.08; --y: 49.17; --e: 0.493; --coins: 72.29 38.15 85.27 39.34 83.96 60.37 71.07 58.74; }
 /* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 12,4 fois son corps). */
 .heros__dit { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
 .heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 12.600); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
 .heros__dit a { flex: none; pointer-events: auto; }
-/* Tant qu'un objet n'est pas arrivé, sa carte l'attend. */
+/* Le papier d'une carte (pli.js) : son milieu suit celui de l'objet. */
+.heros__objets canvas { position: absolute; will-change: transform; }
+/* Tant que sa boule n'est pas dépliée, une carte n'existe pas encore ; au clavier, on peut déjà la choisir. */
+.est-a-venir { opacity: 0; }
 .est-attendu { visibility: hidden; }
 
 @media (min-width: 861px) {
@@ -41,12 +44,12 @@
 	.heros__dit { flex-direction: row; align-items: end; justify-content: space-between; padding-bottom: 40px; }
 	.heros__dit h1 { font-size: clamp(48px, min(5vw, var(--h) * .1), 88px); }
 	/* Sur ordinateur les cartes sont en ligne : on remplit les cases colonne par colonne, et personne ne se croise en descendant. */
-	.heros__objets :nth-child(1) { --x: 39.14; --y: 23.58; --e: 0.432; }
-	.heros__objets :nth-child(2) { --x: 38.05; --y: 44.8; --e: 0.430; }
-	.heros__objets :nth-child(3) { --x: 51.97; --y: 24.5; --e: 0.452; }
-	.heros__objets :nth-child(4) { --x: 50.79; --y: 46.19; --e: 0.449; }
-	.heros__objets :nth-child(5) { --x: 65.4; --y: 25.46; --e: 0.473; }
-	.heros__objets :nth-child(6) { --x: 64.12; --y: 47.64; --e: 0.470; }
-	.heros__objets :nth-child(7) { --x: 79.46; --y: 26.47; --e: 0.496; }
-	.heros__objets :nth-child(8) { --x: 78.08; --y: 49.17; --e: 0.493; }
+	.heros__objets i:nth-of-type(1) { --x: 39.14; --y: 23.58; --e: 0.432; --coins: 34.00 13.43 45.40 14.05 44.35 33.89 33.03 32.89; }
+	.heros__objets i:nth-of-type(2) { --x: 38.05; --y: 44.8; --e: 0.430; --coins: 32.95 34.54 44.26 35.58 43.23 55.22 31.99 53.80; }
+	.heros__objets i:nth-of-type(3) { --x: 51.97; --y: 24.5; --e: 0.452; --coins: 46.62 14.12 58.54 14.76 57.40 35.05 45.57 34.00; }
+	.heros__objets i:nth-of-type(4) { --x: 50.79; --y: 46.19; --e: 0.449; --coins: 45.48 35.69 57.31 36.77 56.19 56.86 44.44 55.37; }
+	.heros__objets i:nth-of-type(5) { --x: 65.4; --y: 25.46; --e: 0.473; --coins: 59.82 14.83 72.29 15.51 71.07 36.27 58.68 35.17; }
+	.heros__objets i:nth-of-type(6) { --x: 64.12; --y: 47.64; --e: 0.470; --coins: 58.58 36.89 70.96 38.03 69.75 58.57 57.45 57.02; }
+	.heros__objets i:nth-of-type(7) { --x: 79.46; --y: 26.47; --e: 0.496; --coins: 73.63 15.58 86.71 16.29 85.38 37.54 72.40 36.39; }
+	.heros__objets i:nth-of-type(8) { --x: 78.08; --y: 49.17; --e: 0.493; --coins: 72.29 38.15 85.27 39.34 83.96 60.37 71.07 58.74; }
 }
