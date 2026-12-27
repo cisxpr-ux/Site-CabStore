@@ -3,7 +3,7 @@
  *   const o = await KoVrai(adresse, { teinte })
  * Compris : une matière « teinte » (la coque), une matière dont le nom commence par « ecran ». Debout, l'écran vers +z ; il est ramené à une hauteur de 1.
  */
-window.KoVrai = async (adresse, { teinte = '#3d4f8f' } = {}) => {
+window.KoVrai = async (adresse, { teinte = '#3d4f8f', signe = null } = {}) => {
 	const { rond, face } = CabVolumes, objet = await CabModele(adresse), tout = new THREE.Group(), v = new THREE.Vector3(), bas = [9, 9, 9], haut = [-9, -9, -9], pieces = [];
 	objet.updateMatrixWorld(true); objet.traverse((m) => { if (m.isMesh) pieces.push(m); });
 	const lire = (m, f) => { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 1) f(v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld), i); };
@@ -21,6 +21,11 @@ window.KoVrai = async (adresse, { teinte = '#3d4f8f' } = {}) => {
 	const devant = new THREE.Mesh(forme, vitre), derriere = new THREE.Mesh(forme.clone().rotateY(Math.PI), dos); devant.position.z = avant + .0012; derriere.position.z = arriere - .0008; tout.add(devant, derriere);
 	/* Vue de derrière, la feuille est retournée : son image aussi, pour que le doigt et la casse soient au même endroit. */
 	const u = derriere.geometry.attributes.uv; for (let i = 0; i < u.count; i += 1) u.setXY(i, derriere.geometry.attributes.position.getX(i) / LE + .5, u.getY(i));
+	if (signe) {
+		const [part, y] = signe.place, large = part * l, t = new THREE.Texture(signe.image), encre = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .2, metalness: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+		t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; CabSigne.encre(encre, teinte);
+		const m = new THREE.Mesh(new THREE.PlaneGeometry(large, large * signe.image.height / signe.image.width).rotateY(Math.PI), encre); m.position.set(0, y, arriere - .0012); tout.add(m);
+	}
 	if (coque) { coque.metalness = .35; coque.roughness = .3; coque.color.set(teinte); }
 	return {
 		tout, l, h, LE, HE, avant, arriere, ecran, cadre: [cadre[0], cadre[1], cadre[2] - cadre[0], cadre[3] - cadre[1]],

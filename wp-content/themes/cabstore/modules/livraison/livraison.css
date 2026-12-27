@@ -7,9 +7,7 @@
 /* Un transporteur : son logo et son prix sur une ligne, la date dessous, puis la frise des jours. */
 .transporteurs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ecart); }
 .transporteurs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 16px; border-radius: var(--rayon); background: var(--pose); }
-.transporteurs img { width: auto; max-width: 160px; height: 32px; object-fit: contain; object-position: 0 50%; }
-.transporteurs img[src*=mondial-relay] { height: 44px; }
-.transporteurs img[src*=relais-colis] { height: 21px; }
+.transporteurs img { width: auto; max-width: 200px; height: 32px; object-fit: contain; object-position: 0 50%; }
 .transporteurs b { font-size: 17px; }
 .transporteurs :is(.transporteurs__delai, .transporteurs__date, .frise) { grid-column: 1 / -1; }
 /* La frise : un carré par jour, d'aujourd'hui au dernier jour possible, la même pour tous : on les compare d'un coup d'œil. Un jour sans livraison est plus pâle ; ceux où le colis arrive sont en violet. */

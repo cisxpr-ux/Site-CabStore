@@ -1,15 +1,16 @@
 /*
- * ORYOS en 3D : le téléphone s'ouvre, pièce par pièce. Une pièce touchée sort du rang ; son nom, relié par un trait, la touche aussi. Testée, elle dit si elle va bien. Le total suit (ko.js).
+ * La réparation en 3D : le téléphone s'ouvre, pièce par pièce. Une pièce touchée sort du rang ; son nom, relié par un trait, la touche aussi. Testée, elle dit si elle va bien. Le total suit (ko.js).
  */
-window.KoSceneOryos = (o) => {
+window.KoSceneReparation = (o) => {
 	const boite = o.racine.querySelector('.ko__plateau'), p = KoPlateau(boite, { teinte: getComputedStyle(o.racine).getPropertyValue('--ko-vif') });
 	if (!p) return;
 	const { ressort } = KoPlateau, groupe = new THREE.Group(), k = ressort(0, 7, 1.05), pose = ressort(0, 13, 1), tourne = ressort(0, 60, .9), penche = [ressort(0, 40), ressort(0, 40)], sorties = {}, aide = o.racine.querySelector('[data-aide]');
 	const fils = o.racine.querySelector('.ko__fils'), noms = new Map([...o.racine.querySelectorAll('[data-piece]')].map((b) => [b.dataset.piece, b])), traits = new Map([...noms.keys()].map((n) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<path/><circle r="3"/>'; fils.append(g); return [n, g]; }));
 	let sort = 1, tel = null, S = 1, X = 0, Y = 0, geste = null, montre = false; p.scene.add(groupe);
-	function construire(m) {
+	async function construire(m) {
+		const signe = await KoSigne(m.allure.signe, m.marque); if (m !== o.modele) return;
 		if (tel) { groupe.remove(tel.tout); tel.tout.traverse((x) => x.geometry?.dispose()); tel.ecran.map.dispose(); }
-		tel = KoTelephone({ ...m.allure, finesse: o.doigt ? .8 : 1 }); const t = new THREE.CanvasTexture(KoFond(720, 1500, { teinte: m.allure.teinte, cadre: tel.cadre })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tel.ecran.map = t; groupe.add(tel.tout);
+		tel = KoTelephone({ ...m.allure, finesse: o.doigt ? .8 : 1, signe }); const t = new THREE.CanvasTexture(KoFond(720, 1500, { teinte: m.allure.teinte, cadre: tel.cadre })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tel.ecran.map = t; groupe.add(tel.tout); p.reveiller();
 		/* Le milieu de ce qui s'ouvre, au milieu du tour. */
 		tel.tout.position.z = -.22;
 	}
@@ -20,7 +21,7 @@ window.KoSceneOryos = (o) => {
 
 	/* La pièce sous le doigt : la plus proche dont la plaque est traversée. */
 	function sous(e) {
-		let pres = null;
+		let pres = null; if (!tel) return null;
 		for (const n of Object.keys(SORTIE)) { const q = tel.pieces[n], { o: a, d } = p.rayon(e, q.groupe), t = -a.z / d.z; if (t < 0 || (pres && t > pres.t)) continue; const x = a.x + d.x * t, y = a.y + d.y * t; if (q.zones.some(([cx, cy, l, h]) => Math.abs(x - cx) < l / 2 && Math.abs(y - cy) < h / 2)) pres = { t, n }; }
 		return pres?.n;
 	}

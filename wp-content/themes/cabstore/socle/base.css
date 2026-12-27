@@ -119,7 +119,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .prix-grade__grade .sceau { width: 100%; height: 100%; border-radius: 0; object-fit: cover; scale: 1.18; translate: 8% 0; }
 /* Par où part un colis : le logo du transporteur, à sa taille, ou le mot du retrait. */
 .voie { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.2; }
-.voie img { width: auto; max-width: 84px; height: auto; max-height: 20px; }
+.voie img { width: auto; max-width: 124px; height: auto; max-height: 20px; }
 .voie .icone { width: 18px; height: 18px; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }

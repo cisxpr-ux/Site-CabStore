@@ -18,7 +18,7 @@ window.CabLivraison = (zone) => {
 	const fin = Math.max(...cartes.map((c) => +c.a)), jours = [];
 	for (let j = jour; +j <= fin; j = plus(j, 1)) jours.push(j);
 	cartes.forEach(({ el, de, a }) => {
-		const date = Object.assign(document.createElement('p'), { className: 'transporteurs__date', textContent: `Chez vous du ${dire(de)} au ${dire(a)}` });
+		const date = Object.assign(document.createElement('p'), { className: 'transporteurs__date', textContent: `Chez vous du ${de.getMonth() === a.getMonth() ? de.getDate() : dire(de)} au ${dire(a)}` });
 		if (el.closest('.transporteurs--relais')) date.textContent = `À retirer du ${dire(de)} au ${dire(a)}`;
 		const frise = Object.assign(document.createElement('ol'), { className: 'frise', ariaHidden: 'true' });
 		frise.append(...jours.map((j) => {

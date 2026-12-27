@@ -23,6 +23,8 @@
 		ligne.classList.toggle('est-ouvert', ouvert);
 	});
 
+	document.querySelectorAll(`.semaine [data-jour=${JOURS[ici.getDay()].toLowerCase()}]`).forEach((j) => { j.classList.add('est-ce-jour'); j.ariaCurrent = 'date'; });
+
 	const page = document.querySelector('[data-magasins]');
 	const mots = page?.querySelector('[type=search]');
 	if (!mots) return;

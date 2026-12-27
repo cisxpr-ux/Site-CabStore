@@ -1,14 +1,18 @@
-/* Le bureau : la pleine couleur de l'application ouverte, et sa vague plus sombre en bas. Dedans, une fenêtre à la fois et le dock. Au bureau, toutes les fenêtres ont la taille de la plus grande : passer de l'une à l'autre ne bouge rien.
-   Étroit : le dock passe en haut, la fenêtre a sa hauteur. Le bureau, la fenêtre, puis ce qu'elle contient : chacun est un peu moins rond que ce qui le porte. */
+/* Nos outils : la pleine couleur de celui qui est ouvert, et sa vague plus sombre en bas. Dedans, une seule fenêtre : ses onglets en haut, l'outil dessous. Tous ont la taille du plus grand : passer de l'un à l'autre ne bouge rien.
+   Le fond, la fenêtre, puis ce qu'elle contient : chacun est un peu moins rond que ce qui le porte. */
 .outils { container-type: inline-size; }
 .bureau { position: relative; display: grid; gap: 16px; padding: 12px; border-radius: 20px; background: var(--appli); isolation: isolate; overflow: clip; transition: background-color .5s; }
 .bureau::before { content: ""; position: absolute; z-index: -1; inset: 46% 0 0; background: color-mix(in oklab, var(--appli) 62%, var(--appli-fonce)); mask: url(../../socle/vague-haut.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; transition: background-color .5s; }
-.bureau:fullscreen { align-content: center; padding: 32px; border-radius: 0; }
-.outil { --part: 0; display: grid; align-content: start; min-width: 0; border-radius: 12px; overflow: hidden; }
-.outil__barre, .outil__choix { background: var(--carte); }
-.outil:not(.est-ouvert), .bureau.est-vide .outil { display: none; }
-.outil.est-ouvert { animation: fenetre .42s var(--elan); }
-@keyframes fenetre { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+.outil { --part: 0; display: grid; align-content: start; min-width: 0; }
+
+.outil__choix { background: var(--carte); }
+.outil:not(.est-ouvert) { display: none; }
+/* Les onglets : l'icône, le mot dessous. L'ouvert prend la couleur de son outil. */
+.bureau__fenetre { display: grid; min-width: 0; border-radius: 12px; background: var(--carte); overflow: hidden; }
+.onglets { display: grid; grid-auto-flow: column; gap: 2px; padding: 6px; }
+.onglets button { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 8px 2px; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
+.onglets .icone { width: 20px; height: 20px; }
+.onglets [aria-selected=true] { background: var(--appli); color: white; }
 .outil > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 16px; }
 .outil h3 { flex: none; font-size: 20px; line-height: 24px; white-space: nowrap; }
 /* Le résultat : la couleur profonde de l'application, tout y passe en clair. */
@@ -18,34 +22,9 @@
 /* Sans prix au-dessus, ce sont les gestes qui tiennent le bas de la fenêtre. */
 .outil__resultat > :not(.outil__prix) + .outil__gestes { margin-top: auto; }
 
-/* KOTA et ORYOS remplissent leur fenêtre ; ses angles sont ceux de la fenêtre. */
+/* Reprise et Réparation remplissent leur fenêtre ; ses angles sont ceux de la fenêtre. */
 .outil > .ko-place { display: block; grid-column: 1 / -1; padding: 0; }
 .outil .ko { border-radius: 0; }
-
-/* La barre d'une fenêtre : ses trois feux, son nom au milieu. */
-.outil__barre { grid-column: 1 / -1; position: relative; display: none; align-items: center; justify-content: center; height: 44px; border-bottom: 1px solid var(--trait); }
-.outil__barre strong { font: 500 14px/20px var(--titre); letter-spacing: .04em; }
-.outil__feux { position: absolute; left: 10px; display: flex; }
-.outil__feux button { display: grid; place-items: center; width: 22px; height: 32px; }
-.outil__feux button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--feu); }
-.outil__feux button:nth-child(1) { --feu: var(--feu-rouge); }
-.outil__feux button:nth-child(2) { --feu: var(--feu-jaune); }
-.outil__feux button:nth-child(3) { --feu: var(--feu-vert); }
-
-/* Le dock : chaque application, son nom dans l'icône. Un point dessous : elle est ouverte. Touchée, son icône saute. */
-.dock { order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; padding: 8px 8px 4px; border-radius: 16px; background: var(--carte); }
-.dock button { position: relative; min-width: 0; padding-bottom: 12px; }
-.icone-appli text { font: 500 12px var(--titre); letter-spacing: .02em; }
-.dock .icone-appli { display: block; width: 100%; }
-.dock button::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--texte); scale: 0; transition: scale .3s var(--elan); }
-.bureau:not(.est-vide) .dock [aria-selected=true]::after { scale: 1; }
-.dock .saute { animation: saut .5s; }
-@keyframes saut { 0%, 100% { transform: none; } 35% { transform: translateY(-14px); animation-timing-function: ease-in; } 70% { transform: none; } 85% { transform: translateY(-4px); } }
-/* Toutes les fenêtres fermées : l'heure, comme sur un écran au repos. */
-.bureau__heure { display: none; color: white; justify-items: center; align-content: center; min-height: 280px; white-space: nowrap; }
-.bureau.est-vide .bureau__heure { display: grid; animation: fenetre .42s var(--elan); }
-.bureau__heure strong { font: 500 88px/1 var(--titre); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.bureau__heure span { margin-top: 12px; font-size: 17px; }
 
 /* L'appareil dont on parle, dans son cadran, puis chaque ligne de son prix. */
 .outil__appareil { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 16px; }
@@ -61,7 +40,7 @@
 .outil__lignes dd { margin: 0; font-variant-numeric: tabular-nums; }
 
 
-/* VIGI : les étapes d'un dépôt, sur leur fil. */
+/* Le suivi : les étapes d'un dépôt, sur leur fil. */
 .outil__suivi { display: grid; gap: 16px; }
 .outil__suivi .saisie { width: 100%; }
 .outil__etapes { flex: 1; display: grid; grid-auto-rows: minmax(48px, 1fr); margin: 0; padding: 0; list-style: none; }
@@ -97,7 +76,7 @@
 
 /* Le magasin : le plan, puis l'adresse et l'heure. */
 .outil__plan { position: relative; flex: 1; min-height: 180px; border-radius: var(--rayon); overflow: hidden; }
-.outil__plan > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.outil__plan > :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .outil__plan .magasin__repere { top: 62%; width: 34px; }
 .outil__lieu { position: relative; flex: none; display: grid; padding-right: 48px; line-height: 20px; }
 .outil__lieu strong { font: 500 15px/1.3 var(--titre); }
@@ -107,18 +86,17 @@
 
 @container (min-width: 620px) {
 	.outil { grid-template-columns: minmax(0, 1fr) minmax(280px, 40%); }
-	.outil__barre { display: flex; }
-	.dock { order: 1; justify-self: center; grid-template-columns: repeat(5, 84px); }
+	.onglets button { font-size: 14px; line-height: 20px; }
 }
 @container (min-width: 860px) {
-	.bureau { padding: 32px 32px 20px; gap: 20px; justify-items: center; }
-	.outil, .bureau__heure { grid-area: 1 / 1; }
-	.dock { grid-area: 2 / 1; }
-	.outil { grid-template-columns: minmax(0, 1fr) 336px; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; width: min(100%, 1080px); }
-	.outil:not(.est-ouvert), .bureau.est-vide .outil { display: grid; visibility: hidden; }
+	.bureau { padding: 32px; justify-items: center; }
+	.bureau__fenetre { grid-template-rows: auto minmax(0, 1fr); width: min(100%, 1080px); }
+	.onglets { grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
+	.onglets button { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; height: 44px; padding: 0; font-size: 15px; }
+	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) 336px; align-content: stretch; }
+	.outil:not(.est-ouvert) { display: grid; visibility: hidden; }
 	.outil > div { gap: 24px; padding: 28px 32px 32px; }
 }
-@media (prefers-reduced-motion: reduce) { .outil.est-ouvert, .dock .saute, .bureau__heure { animation: none; } }
 
 /* Le tiroir des modèles : la marque, puis ses appareils et leur prix. */
 .modeles-tete { padding-left: 12px; }

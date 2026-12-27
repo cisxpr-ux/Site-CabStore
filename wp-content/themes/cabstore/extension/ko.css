@@ -1,4 +1,4 @@
-/* KOTA et ORYOS : à gauche le téléphone, sur la couleur profonde de l'outil ; à droite la fiche, claire, et son prix. Étroit : l'un sous l'autre. Les valeurs : jetons.css. */
+/* Reprise et Réparation : à gauche le téléphone, sur la couleur profonde de l'outil ; à droite la fiche, claire, et son prix. Étroit : l'un sous l'autre. Les valeurs : jetons.css. */
 .ko, .ko *, .ko-liste, .ko-liste *, .essais, .essais * { box-sizing: border-box; }
 :where(.ko) :where(h3, p) { margin: 0; }
 .ko :is(button, input), .ko-liste :is(button, input), .essais button { margin: 0; border: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; outline-offset: -2px; -webkit-tap-highlight-color: transparent; }
@@ -63,7 +63,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .ko__contact input:not(.ko__piege) { width: 100%; height: 48px; padding: 0 14px; border-radius: var(--ko-rayon); background: var(--ko-pose); font-size: 16px; outline: 0; }
 .ko__piege { position: absolute; left: -9999px; }
 
-/* ORYOS : le nom de chaque pièce, en colonne au bord droit, tous au même bord ; un trait les relie à leur pièce (scene/oryos.js). Une pièce prise a son nom plein. */
+/* La réparation : le nom de chaque pièce, en colonne au bord droit, tous au même bord ; un trait les relie à leur pièce (scene/reparation.js). Une pièce prise a son nom plein. */
 .ko__pieces { grid-row: 2; justify-self: end; align-self: center; display: grid; gap: 6px; }
 .ko__pieces button { position: relative; height: 32px; padding: 0 12px; border-radius: var(--ko-rayon); background: color-mix(in oklab, white 12%, var(--ko-fond)); color: white; font-family: var(--ko-courant); font-weight: 500; font-size: 13px; line-height: 1; text-align: left; white-space: nowrap; transition: background-color .2s, color .2s; }
 .ko__pieces [aria-pressed=true] { background: white; color: var(--ko-fond); }
@@ -101,7 +101,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 }
 .ko-place { container: ko-place / inline-size; }
 
-/* ORYOS au travail : tout l'écran, un essai à la fois, un seul geste à faire. */
+/* La réparation au travail : tout l'écran, un essai à la fois, un seul geste à faire. */
 .essais { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #0e0e12; color: white; color-scheme: dark; overflow: hidden; touch-action: manipulation; font-family: var(--ko-courant); font-weight: 400; font-size: 15px; line-height: 20px; }
 .essais[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .essais__haut { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px 0 20px; }

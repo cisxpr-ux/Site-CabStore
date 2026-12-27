@@ -97,8 +97,7 @@
 	--visage-0: #3a6a9f; --visage-1: #985c34; --visage-2: #2f7562; --visage-3: #94487a; --visage-4: #746b22; --visage-5: #a04c43; --visage-6: #5860a6; --visage-7: #656b76;
 	/* Le fond des photos d'état, celui de leur prise de vue. */
 	--jaune: #fedd02;
-	/* Nos applications : les trois feux d'une fenêtre, puis les essais plein écran d'ORYOS (réussi, raté, la force du son et la case peinte). */
-	--feu-rouge: #ff5f57; --feu-jaune: #febc2e; --feu-vert: #28c840;
+	/* Les essais plein écran de la réparation (réussi, raté, la force du son et la case peinte). */
 	--essai-bon: #3ddc84; --essai-mauvais: #ff8b7a; --essai-force: #dd4430; --essai-ombre: #2a1512;
 	--trait: light-dark(#e0e0e2, #2d2e32);
 	--texte: light-dark(#1c1d20, #f5f5f3);

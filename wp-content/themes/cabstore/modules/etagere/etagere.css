@@ -80,7 +80,7 @@
 /* Téléphone couché : la dalle est basse, chaque ligne ne garde que son nom, et l'objet en main a le haut pour lui. */
 @container (max-height: 299px) {
 	.cabine__mot { font-size: 15px; }
-	:is(.cabine__colonne .cabine__mot small, .cabine__fiche dl, [data-etat=objet] [data-horaires]) { display: none; }
+	:is(.cabine__colonne .cabine__mot small, .cabine__fiche dl) { display: none; }
 }
 
 /* Sans la 3D : une planche par rayon. */

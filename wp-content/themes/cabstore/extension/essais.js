@@ -1,5 +1,5 @@
 /*
- * ORYOS au travail : l'appareil se teste pour de vrai, dans la page, sans rien installer. KoEssais({ piece, doigt, fini }) ouvre l'écran, sur tous les essais ou ceux d'une seule pièce ; fini( pièce => vrai ou faux ) rend ce qu'on sait. doigt : c'est un téléphone ou une tablette.
+ * La réparation au travail : l'appareil se teste pour de vrai, dans la page, sans rien installer. KoEssais({ piece, doigt, fini }) ouvre l'écran, sur tous les essais ou ceux d'une seule pièce ; fini( pièce => vrai ou faux ) rend ce qu'on sait. doigt : c'est un téléphone ou une tablette.
  * Un essai à la fois, un seul geste. Ce que l'appareil sait vérifier seul passe seul (la dalle, le micro, le mouvement, la charge) ; le reste se demande. On peut toujours passer.
  * Rien n'est enregistré, rien ne part : le son et l'image du test s'effacent aussitôt.
  */
@@ -85,7 +85,7 @@ window.KoEssais = ({ piece, doigt, fini }) => {
 
 	const fil = faire('div', { className: 'essais__fil' }, ...ESSAIS.map(() => document.createElement('i'))), scene = faire('div', { className: 'essais__scene' }), gestes = faire('div', { className: 'essais__gestes' }), croix = faire('button', { type: 'button', className: 'essais__croix', ariaLabel: 'Fermer' });
 	croix.innerHTML = '<svg class="ko-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
-	const haut = faire('div', { className: 'essais__haut' }, faire('strong', { textContent: 'ORYOS' }), fil, croix), ecran = faire('dialog', { className: 'essais', ariaLabel: 'Tester l\'appareil' }, haut, scene, gestes), bilan = [];
+	const haut = faire('div', { className: 'essais__haut' }, faire('strong', { textContent: 'Tester l\'appareil' }), fil, croix), ecran = faire('dialog', { className: 'essais', ariaLabel: 'Tester l\'appareil' }, haut, scene, gestes), bilan = [];
 	let arreter = null, tour = 0;
 	const bouton = (mot, clic, doux) => { const b = faire('button', { type: 'button', className: `ko__bouton${doux ? ' ko__bouton--doux' : ''}`, textContent: mot }); b.addEventListener('click', clic); return b; };
 	const finir = () => { tour += 1; arreter?.(); arreter = null; };

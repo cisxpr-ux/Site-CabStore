@@ -1,8 +1,8 @@
 /*
- * KOTA et ORYOS : le prix, les choix, la liste des modèles. Tout marche sans la 3D ; quand elle arrive (scene/kota.js, scene/oryos.js), elle dit la même chose et suit les mêmes choix.
+ * Reprise et Réparation : le prix, les choix, la liste des modèles. Tout marche sans la 3D ; quand elle arrive (scene/reprise.js, scene/reparation.js), elle dit la même chose et suit les mêmes choix.
  * Un outil (« ko ») : { racine, donnees, choix, modele, changer( { … } ), sur( f ) }. changer pose des choix, recompte, et prévient tout le monde ; f( choix, avant, qui ).
- *   KOTA   choix : modele, capacite, ecran et dos (0 à 3), marche
- *   ORYOS  choix : modele, pieces (clés), essais ( pièce => vrai ou faux )
+ *   La reprise   choix : modele, capacite, ecran et dos (0 à 3), marche
+ *   La réparation  choix : modele, pieces (clés), essais ( pièce => vrai ou faux )
  * Pour la page qui l'emploie : « ko:poser » (sur la racine, detail : des choix) règle l'outil ; « ko:liste » (annulable) : la page montre sa liste de modèles à la place de la nôtre ; « ko:conseil » : l'autre outil est demandé ; « ko:montrer » (sur la page) : une fenêtre qui le cachait vient de s'ouvrir ; « ko:prix » : le prix a changé ; touche : par la personne, pas par la démonstration.
  */
 (() => {
@@ -28,7 +28,7 @@
 	const vaut = (m, c) => { const base = m.reprise[c.capacite] ?? 0, E = D.etats, ecran = cinq(base * E.ecran[c.ecran][1]), dos = cinq(base * E.ecran[c.ecran][1] * E.dos[c.dos][1]); return { base, ecran, dos }; };
 
 	const OUTILS = {
-		kota: {
+		reprise: {
 			modeles: D.modeles.filter((m) => Object.keys(m.reprise).length), depart: (m) => ({ capacite: Object.keys(m.reprise)[0] ?? '', ecran: 0, dos: 0, marche: true }),
 			brancher(o) {
 				const capacites = o.racine.querySelector('.ko__capacites');
@@ -43,13 +43,13 @@
 					ecrire(lignes.ecran, D.etats.ecran[c.ecran][0], moins(v.base - v.ecran), c.ecran > 0); ecrire(lignes.dos, D.etats.dos[c.dos][0], moins(v.ecran - v.dos), c.dos > 0); ecrire(lignes.marche, c.marche ? 'Oui' : 'Non', '', !c.marche);
 					/* Réparer d'abord ? Seulement si les deux prix sont connus et qu'on y gagne. */
 					const casses = ['ecran', 'dos'].filter((p) => c[p] > 0 && m.reparation[p]), gain = vaut(m, { ...c, ...Object.fromEntries(casses.map((p) => [p, 0])) }).dos - v.dos - casses.reduce((t, p) => t + m.reparation[p], 0);
-					o.conseiller(c.marche && casses.length && gain > 0 ? `Réparé d'abord : ${prixDe(gain)} de plus` : '', { outil: 'oryos', modele: m.nom, pieces: casses });
+					o.conseiller(c.marche && casses.length && gain > 0 ? `Réparé d'abord : ${prixDe(gain)} de plus` : '', { outil: 'reparation', modele: m.nom, pieces: casses });
 					return { prix: c.marche ? v.dos : 0, mot: c.marche ? 'À estimer' : 'À étudier', suite: { capacite: c.capacite, ...Object.fromEntries(['ecran', 'dos'].filter((f) => c[f] || o.dits.has(f)).map((f) => [f, D.etats[f][c[f]][0]])) } };
 				};
 			},
 			demande: (c) => ({ capacite: c.capacite, ecran: c.ecran, dos: c.dos, marche: c.marche ? 1 : 0 }),
 		},
-		oryos: {
+		reparation: {
 			modeles: D.modeles, depart: () => ({ pieces: ['ecran'], essais: {} }),
 			brancher(o) {
 				const devis = o.racine.querySelector('[data-devis]'), boutons = [...o.racine.querySelectorAll('[data-piece]')], tester = o.racine.querySelector('[data-tester]'), basculer = (p) => o.changer({ pieces: o.choix.pieces.includes(p) ? o.choix.pieces.filter((x) => x !== p) : [...o.choix.pieces, p] }, 'piece');
@@ -64,7 +64,7 @@
 					boutons.forEach((b) => { const p = b.dataset.piece; b.setAttribute('aria-pressed', c.pieces.includes(p)); b.dataset.essai = p in c.essais ? (c.essais[p] ? 'bon' : 'mal') : ''; });
 					devis.replaceChildren(...(c.pieces.length ? c.pieces.map((p) => faire('div', { className: 'ko__ligne' }, faire('span', { textContent: D.pieces[p] }), doigt && ['ecran', 'son', 'photo', 'charge'].includes(p) ? faire('button', { type: 'button', value: p, textContent: c.essais[p] === true ? 'Testé : bon' : c.essais[p] === false ? 'Testé : à réparer' : 'Tester' }) : '', faire('i', { textContent: m.reparation[p] ? prixDe(m.reparation[p]) : 'Sur devis' }))) : [faire('p', { textContent: Object.values(c.essais).includes(true) ? 'Tout ce qui a été testé va bien.' : 'Rien à réparer pour l\'instant.' })]));
 					const connus = c.pieces.every((p) => m.reparation[p]), repris = Math.max(0, ...Object.values(m.reprise));
-					o.conseiller(repris ? `Réparé, repris jusqu'à ${prixDe(repris)}` : '', { outil: 'kota', modele: m.nom });
+					o.conseiller(repris ? `Réparé, repris jusqu'à ${prixDe(repris)}` : '', { outil: 'reprise', modele: m.nom });
 					return { prix: connus ? c.pieces.reduce((t, p) => t + m.reparation[p], 0) : 0, mot: c.pieces.length ? 'Sur devis' : '—', suite: { reparations: c.pieces.map((p) => D.champs?.[p] ?? D.pieces[p]).join(',') } };
 				};
 			},
@@ -84,7 +84,7 @@
 				if (qui && qui !== 'demo') for (const k in quoi) o.dits[qui === 'remettre' ? 'delete' : 'add'](k);
 				const avant = o.choix, autre = quoi.modele && quoi.modele !== avant.modele && outil.modeles.find((m) => m.nom === quoi.modele);
 				if (quoi.modele && !autre && quoi.modele !== avant.modele) return false;
-				const garde = autre && avant.modele ? { ...avant, ...(nom === 'kota' && !(avant.capacite in autre.reprise) ? { capacite: Object.keys(autre.reprise)[0] } : {}) } : autre ? outil.depart(autre) : avant;
+				const garde = autre && avant.modele ? { ...avant, ...(nom === 'reprise' && !(avant.capacite in autre.reprise) ? { capacite: Object.keys(autre.reprise)[0] } : {}) } : autre ? outil.depart(autre) : avant;
 				o.choix = { ...garde, ...quoi };
 				champ.firstElementChild.textContent = o.choix.modele;
 				const r = compter(o.choix, avant); afficher(total, r.prix, r.mot);
@@ -97,7 +97,7 @@
 		};
 		const compter = outil.brancher(o);
 		/* Il s'ouvre sur un téléphone dont on connaît le prix. */
-		o.changer({ modele: (outil.modeles.find((m) => Object.values(nom === 'kota' ? m.reprise : m.reparation).some(Boolean)) ?? outil.modeles[0]).nom });
+		o.changer({ modele: (outil.modeles.find((m) => Object.values(nom === 'reprise' ? m.reprise : m.reparation).some(Boolean)) ?? outil.modeles[0]).nom });
 		champ.addEventListener('click', () => choisir(o, outil.modeles));
 		conseil.addEventListener('click', () => {
 			const { outil: autre, ...choix } = conseil.vers;
@@ -106,8 +106,8 @@
 			if (la) { la.dispatchEvent(new CustomEvent('ko:poser', { detail: choix })); la.scrollIntoView({ block: 'nearest', behavior: calme.matches ? 'auto' : 'smooth' }); }
 		});
 		racine.addEventListener('ko:poser', ({ detail }) => { detail.pris = o.changer(detail, 'page'); });
-		/* KOTA reconnaît le téléphone qu'on a en main : sûr, il le propose d'un geste ; plusieurs possibles, il montre ceux-là. */
-		if (nom === 'kota' && doigt && /iPhone|Android/.test(navigator.userAgent)) apporter(D.reconnaitre).then(() => KoReconnaitre()).then((noms) => {
+		/* La reprise reconnaît le téléphone qu'on a en main : sûr, il le propose d'un geste ; plusieurs possibles, il montre ceux-là. */
+		if (nom === 'reprise' && doigt && /iPhone|Android/.test(navigator.userAgent)) apporter(D.reconnaitre).then(() => KoReconnaitre()).then((noms) => {
 			const connus = noms.filter((n) => outil.modeles.some((m) => m.nom === n)), b = racine.querySelector('.ko__reconnu'); if (!connus.length || connus[0] === o.choix.modele) return;
 			b.hidden = false; b.textContent = connus.length > 1 ? 'Reconnaître ce téléphone' : `C'est un ${connus[0]} ?`;
 			b.addEventListener('click', () => { if (connus.length > 1) choisir(o, outil.modeles, connus); else o.changer({ modele: connus[0] }, 'reconnu'); b.hidden = true; });
@@ -124,7 +124,7 @@
 		/* La 3D vient quand l'outil approche de l'écran. */
 		KoVue(racine, async (vu) => {
 			if (!vu || o.demande3d) return; o.demande3d = true;
-			try { await apporterTout(D.moteur); await document.fonts?.ready; ({ kota: KoSceneKota, oryos: KoSceneOryos })[nom](o); } catch (rate) { console.warn('KOTA ORYOS : sans 3D.', rate); }
+			try { await apporterTout(D.moteur); await document.fonts?.ready; ({ reprise: KoSceneReprise, reparation: KoSceneReparation })[nom](o); } catch (rate) { console.warn('Outils téléphone : sans 3D.', rate); }
 		}, { rootMargin: '240px' });
 	}
 

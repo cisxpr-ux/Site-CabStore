@@ -93,14 +93,13 @@ window.CabObjets = (nettete, marques = {}) => {
 	const GABARITS = { colonne: [.485, .052, .058], barre: [.47, .059, .088], carre: [.468, .052, .07] };
 	/* Les boutons : côté, hauteur du milieu, longueur. L'iPhone en a des deux côtés ; les autres, à droite. */
 	const DROITE = [[1, .2, .13], [1, .05, .075]], BOUTONS = { diagonale: [[-1, .24, .035], [-1, .15, .07], [-1, .06, .07], [1, .13, .11]], colonne: DROITE, carre: DROITE, duo: DROITE, lisse: DROITE, barre: [[1, .19, .075], [1, .04, .13]], seul: [[1, .37, .045], [1, .31, .045]] };
-	/* Le logo au dos d'un appareil : sa largeur et la hauteur de son milieu, en parts de l'appareil, comme sur le vrai. Il prend la couleur de la coque, plus claire ou plus sombre qu'elle. */
-	const LOGOS = { apple: { telephone: [.2, 0], tablette: [.15, 0] }, samsung: { telephone: [.36, -.33], tablette: [.2, -.4] }, google: { telephone: [.15, .02] }, xiaomi: { telephone: [.26, -.4] } };
+	/* Le logo au dos d'un appareil (signes.js). */
 	function logo(marque, genre, l, h, z) {
-		const cle = (marque ?? '').toLowerCase(), im = marques[cle], [part, y] = LOGOS[cle]?.[genre] ?? [];
+		const cle = (marque ?? '').toLowerCase(), im = marques[cle], [part, y] = CabSigne.place(marque, genre) ?? [];
 		if (!im || !part) return null;
 		const map = une(`logo-${cle}`, () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = nettete; t.needsUpdate = true; return t; });
 		const encre = matiere({ map, transparent: true, roughness: .22, metalness: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), large = part * l;
-		return { mesh: () => mesh(new THREE.PlaneGeometry(large, large * im.height / im.width).rotateY(Math.PI), encre, 0, y * h, z), teindre(hex) { const clair = new THREE.Color(hex).getHSL({}, THREE.SRGBColorSpace).l; encre.color.set(hex).lerp(new THREE.Color(clair < .45 ? '#ffffff' : '#101114'), clair < .45 ? .5 : .55); } };
+		return { mesh: () => mesh(new THREE.PlaneGeometry(large, large * im.height / im.width).rotateY(Math.PI), encre, 0, y * h, z), teindre(hex) { CabSigne.encre(encre, hex); } };
 	}
 	/* Une plaque à écran : téléphone et tablette. */
 	function plaque(nom, { l, h, e, r, bord, bloc, points, marque, vues = {} }) {

@@ -1,4 +1,4 @@
-/* Nos applications : un bureau, une fenêtre ouverte à la fois. Une réponse touchée, et tout suit : le détail, le prix, l'image, et l'adresse du bouton, qui emporte ce qu'on a déjà dit. */
+/* Nos outils : une fenêtre, un onglet ouvert à la fois. Une réponse touchée, et tout suit : le détail, le prix, l'image, et l'adresse du bouton, qui emporte ce qu'on a déjà dit. */
 const DONNEES = JSON.parse(document.getElementById('modeles').dataset.donnees);
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const versParcours = (outil, reponses) => {
@@ -59,12 +59,11 @@ const conseiller = (carte, mots, aller) => {
 };
 /* La part du cadran, de 0 à 100. */
 const remplir = (carte, part) => carte.style.setProperty('--part', Math.max(0, Math.min(100, Math.round(part))));
-/* La reprise qu'on vient d'estimer dans KOTA : ZENI la déduit. Seulement si la personne a touché l'outil : c'est bien son appareil. */
+/* La reprise qu'on vient d'estimer : le conseil la déduit. Seulement si la personne a touché l'outil : c'est bien son appareil. */
 let estimee = null;
-const KO = { kota: 'reprise', oryos: 'reparation' };
-addEventListener('ko:prix', ({ detail: { outil, modele, prix, touche } }) => { if (outil !== 'kota' || !touche) return; estimee = prix ? { nom: modele, total: prix } : null; dispatchEvent(new Event('cab:estimee')); });
-/* KOTA conseille ORYOS, ou l'inverse : sa fenêtre s'ouvre. */
-addEventListener('ko:conseil', ({ target, detail }) => target.closest('.bureau')?.querySelector(`[role=tab][aria-controls="outil-${KO[detail.outil]}"]`).click());
+addEventListener('ko:prix', ({ detail: { outil, modele, prix, touche } }) => { if (outil !== 'reprise' || !touche) return; estimee = prix ? { nom: modele, total: prix } : null; dispatchEvent(new Event('cab:estimee')); });
+/* La reprise conseille la réparation, ou l'inverse : sa fenêtre s'ouvre. */
+addEventListener('ko:conseil', ({ target, detail }) => target.closest('.bureau')?.querySelector(`[role=tab][aria-controls="outil-${detail.outil}"]`).click());
 
 /* Le conseil : les téléphones qui tiennent dans le budget pour cet usage, le meilleur d'abord. */
 function guider(carte) {
@@ -81,7 +80,7 @@ function guider(carte) {
 		const mots = document.createElement('div');
 		mots.innerHTML = `<dt>Version</dt><dd>${t.mots}</dd>`;
 		carte.querySelector('[data-lignes]').replaceChildren(mots);
-		/* La reprise estimée dans KOTA se déduit ; sinon, on propose de l'estimer. */
+		/* La reprise estimée se déduit ; sinon, on propose de l'estimer. */
 		if (estimee) for (const [quoi, combien] of [['Son prix', `${t.prix} €`], [`Votre ${estimee.nom}, repris`, `− ${estimee.total} €`]]) {
 			const ligne = document.createElement('div');
 			ligne.append(Object.assign(document.createElement('dt'), { textContent: quoi }), Object.assign(document.createElement('dd'), { textContent: combien }));
@@ -91,7 +90,7 @@ function guider(carte) {
 		const reste = estimee ? Math.max(0, t.prix - estimee.total) : t.prix;
 		carte.querySelector('.outil__prix > span').textContent = estimee ? 'Reste à payer' : 'Notre conseil';
 		afficher(carte.querySelector('[data-prix]'), reste, '0 €');
-		conseiller(carte, estimee || !document.querySelector('[data-ko=kota]') ? null : 'Déduire mon ancien appareil', () => carte.closest('.bureau').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
+		conseiller(carte, estimee || !document.querySelector('[data-ko=reprise]') ? null : 'Déduire mon ancien appareil', () => carte.closest('.bureau').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
 		carte.querySelector('[data-suite]').href = t.lien;
 	}
 	function chercher() {
@@ -122,9 +121,8 @@ function guider(carte) {
 }
 
 document.querySelectorAll('.bureau').forEach((bureau) => {
-	const onglets = [...bureau.querySelectorAll('[role=tab]')], heure = bureau.querySelector('.bureau__heure');
+	const onglets = [...bureau.querySelectorAll('[role=tab]')];
 	const ouvrir = (choisi) => {
-		bureau.classList.remove('est-vide');
 		onglets.forEach((o) => {
 			const ici = o === choisi, fenetre = document.getElementById(o.getAttribute('aria-controls'));
 			o.setAttribute('aria-selected', ici);
@@ -134,22 +132,8 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 			if (ici) ['--appli', '--appli-fonce'].forEach((c) => bureau.style.setProperty(c, fenetre.style.getPropertyValue(c)));
 		});
 	};
-	const sauter = (o) => { const icone = o.querySelector('.icone-appli'); icone.classList.remove('saute'); void icone.getBoundingClientRect(); icone.classList.add('saute'); };
-	/* Tout fermer : il reste le bureau et l'heure. */
-	const fermer = () => {
-		if (document.fullscreenElement) document.exitFullscreen();
-		const d = new Date();
-		heure.children[0].textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-		heure.children[1].textContent = CabDate(d, { weekday: 'long', day: 'numeric', month: 'long' });
-		bureau.classList.add('est-vide');
-		onglets.find((o) => o.tabIndex === 0).focus({ preventScroll: true });
-	};
-	bureau.addEventListener('click', (e) => {
-		if (e.target.closest('[data-fermer], [data-reduire]')) fermer();
-		if (e.target.closest('[data-agrandir]')) (document.fullscreenElement ? document.exitFullscreen() : bureau.requestFullscreen?.())?.catch(() => {});
-	});
 	onglets.forEach((o, n) => {
-		o.addEventListener('click', () => { sauter(o); ouvrir(o); });
+		o.addEventListener('click', () => ouvrir(o));
 		o.addEventListener('keydown', (e) => {
 			const pas = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
 			if (!pas) return;
@@ -160,7 +144,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		});
 	});
 	ouvrir(onglets[0]);
-	/* VIGI passe le code à la page du suivi par la mémoire de l'onglet, jamais par l'adresse. */
+	/* Le suivi passe le code à la page du suivi par la mémoire de l'onglet, jamais par l'adresse. */
 	bureau.querySelector('[data-suivre]')?.addEventListener('submit', (e) => {
 		e.preventDefault();
 		const { code, contact } = e.target.elements;
@@ -213,9 +197,9 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		corps.scrollTop = 0;
 	}
 	document.addEventListener('click', (e) => { const bouton = e.target.closest('[data-modeles]'); if (bouton) montrerListe(bouton.dataset.modeles); });
-	/* KOTA et ORYOS montrent cette liste-ci à la place de la leur. Reconnu, mais plusieurs possibles : ceux-là seuls ; écrire dans le champ rend toute la liste. */
+	/* Reprise et Réparation montrent cette liste-ci à la place de la leur. Reconnu, mais plusieurs possibles : ceux-là seuls ; écrire dans le champ rend toute la liste. */
 	addEventListener('ko:liste', (e) => {
-		e.preventDefault(); montrerListe(KO[e.detail.outil]);
+		e.preventDefault(); montrerListe(e.detail.outil);
 		if (e.detail.seuls) corps.querySelectorAll('section').forEach((groupe) => { const lignes = [...groupe.querySelectorAll('a')]; lignes.forEach((l) => { l.hidden = !e.detail.seuls.includes(l.firstChild.textContent); }); groupe.hidden = lignes.every((l) => l.hidden); });
 	});
 	corps.addEventListener('click', (e) => {
@@ -223,7 +207,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		if (!nom) return;
 		/* L'outil prend le modèle s'il le connaît ; sinon, le lien mène au parcours. */
 		const choix = { modele: nom };
-		document.querySelector(`[data-ko=${Object.keys(KO).find((k) => KO[k] === ouvert)}]`)?.dispatchEvent(new CustomEvent('ko:poser', { detail: choix }));
+		document.querySelector(`[data-ko=${ouvert}]`)?.dispatchEvent(new CustomEvent('ko:poser', { detail: choix }));
 		if (!choix.pris) return;
 		e.preventDefault();
 		tiroir.close();

@@ -1,9 +1,9 @@
 /*
- * KOTA en 3D : on abîme le téléphone comme le sien. Un doigt posé le fissure là ; un doigt qui glisse le raye ; à côté de lui, il tourne ; sa touche de droite l'éteint. Le prix suit (ko.js).
+ * La reprise en 3D : on abîme le téléphone comme le sien. Un doigt posé le fissure là ; un doigt qui glisse le raye ; à côté de lui, il tourne ; sa touche de droite l'éteint. Le prix suit (ko.js).
  * Et dans l'autre sens : un état choisi dans la liste se dessine sur le téléphone, du bon côté.
  * La première fois, il montre seul ce qu'il sait faire : un choc, puis le verre se répare. Le premier geste l'arrête.
  */
-window.KoSceneKota = (o) => {
+window.KoSceneReprise = (o) => {
 	const boite = o.racine.querySelector('.ko__plateau'), style = getComputedStyle(o.racine), p = KoPlateau(boite, { teinte: style.getPropertyValue('--ko-vif') });
 	if (!p) return;
 	const { ressort } = KoPlateau, POSE = { tour: -.36, pique: .07 }, aide = o.racine.querySelector('[data-aide]'), retourner = o.racine.querySelector('[data-retourner]'), remettre = o.racine.querySelector('[data-remettre]'), finesse = o.doigt ? .8 : 1, LT = 720, HT = 1500;
@@ -23,7 +23,7 @@ window.KoSceneKota = (o) => {
 	/* Le vrai modèle si la boutique en a un pour ce téléphone (allure.modele), sinon le nôtre. */
 	let demande = 0;
 	async function construire(modele) {
-		const la = demande += 1, { allure } = modele, neuf = await (allure.modele ? KoVrai(allure.modele, allure).catch(() => KoTelephone({ ...allure, finesse })) : KoTelephone({ ...allure, finesse })); if (la !== demande) return;
+		const la = demande += 1, signe = await KoSigne(modele.allure.signe, modele.marque), allure = { ...modele.allure, signe }, neuf = await (allure.modele ? KoVrai(allure.modele, allure).catch(() => KoTelephone({ ...allure, finesse })) : KoTelephone({ ...allure, finesse })); if (la !== demande) return;
 		if (tel) { groupe.remove(tel.tout); tel.tout.traverse((m) => { m.geometry?.dispose(); }); for (const f of Object.values(faces)) for (const t of Object.values(f.tex)) t.dispose(); }
 		tel = neuf; faces = { ecran: KoVerre({ fond: KoFond(LT, HT, { teinte: allure.teinte, cadre: tel.cadre }), l: LT, h: HT, finesse }), dos: KoVerre({ l: LT, h: HT, finesse }) }; traits = []; tel.habiller({ face: faces.ecran.tex, dos: faces.dos.tex });
 		/* Fermé, le dedans ne se voit pas : on ne le dessine pas. */
