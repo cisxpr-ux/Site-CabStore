@@ -30,7 +30,7 @@ document.querySelectorAll('[data-quotidien]').forEach((zone) => {
 		cartes.forEach((c) => { c.el.hidden = !(usage in c.rangs); });
 		bande.append(...cartes.filter((c) => usage in c.rangs).sort((a, b) => a.rangs[usage] - b.rangs[usage]).map((c) => c.el));
 		debut();
-		lien.href = vers; lien.firstChild.data = tout; phrase.textContent = dit;
+		lien.href = vers; lien.setAttribute('aria-label', tout); phrase.textContent = dit;
 		scenes.forEach((s) => s.regler());
 		/* Les flèches se règlent au défilement de la bande (socle.js). */
 		bande.dispatchEvent(new Event('scroll'));

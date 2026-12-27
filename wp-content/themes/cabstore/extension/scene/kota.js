@@ -6,7 +6,7 @@
 window.KoSceneKota = (o) => {
 	const boite = o.racine.querySelector('.ko__plateau'), style = getComputedStyle(o.racine), p = KoPlateau(boite, { teinte: style.getPropertyValue('--ko-vif') });
 	if (!p) return;
-	const { ressort } = KoPlateau, POSE = { tour: -.36, pique: .07 }, aide = o.racine.querySelector('[data-aide]'), retourner = o.racine.querySelector('[data-retourner]'), remettre = o.racine.querySelector('[data-remettre]'), finesse = o.doigt ? .8 : 1;
+	const { ressort } = KoPlateau, POSE = { tour: -.36, pique: .07 }, aide = o.racine.querySelector('[data-aide]'), retourner = o.racine.querySelector('[data-retourner]'), remettre = o.racine.querySelector('[data-remettre]'), finesse = o.doigt ? .8 : 1, LT = 720, HT = 1500;
 	const groupe = new THREE.Group(), tour = ressort(POSE.tour - 1.9, 42, .82), pique = ressort(.3, 60, .7), roule = ressort(0, 90, .5), z = ressort(-1.4, 60, .9), allume = ressort(1, 60), penche = [ressort(0, 40), ressort(0, 40)];
 	let tel = null, faces = {}, dos = false, geste = null, montre = false, casse = false, demo = [], traits = [], X = 0, S = 1; p.scene.add(groupe);
 
@@ -20,17 +20,19 @@ window.KoSceneKota = (o) => {
 		miettes.instanceMatrix.needsUpdate = true; miettes.visible = reste; return reste;
 	}
 
-	function construire(modele) {
+	/* Le vrai modèle si la boutique en a un pour ce téléphone (allure.modele), sinon le nôtre. */
+	let demande = 0;
+	async function construire(modele) {
+		const la = demande += 1, { allure } = modele, neuf = await (allure.modele ? KoVrai(allure.modele, allure).catch(() => KoTelephone({ ...allure, finesse })) : KoTelephone({ ...allure, finesse })); if (la !== demande) return;
 		if (tel) { groupe.remove(tel.tout); tel.tout.traverse((m) => { m.geometry?.dispose(); }); for (const f of Object.values(faces)) for (const t of Object.values(f.tex)) t.dispose(); }
-		tel = KoTelephone({ ...modele.allure, finesse }); faces = { ecran: KoVerre({ fond: KoFond(560, 1172, modele.allure.teinte), finesse }), dos: KoVerre({ finesse }) };
-		tel.ecran.map = faces.ecran.tex.image; tel.vitre.normalMap = faces.ecran.tex.pentes; tel.matieres.dos.normalMap = faces.dos.tex.pentes; tel.matieres.dos.emissiveMap = faces.dos.tex.traits; tel.matieres.dos.emissive.set('#a9b6c9');
+		tel = neuf; faces = { ecran: KoVerre({ fond: KoFond(LT, HT, { teinte: allure.teinte, cadre: tel.cadre }), l: LT, h: HT, finesse }), dos: KoVerre({ l: LT, h: HT, finesse }) }; traits = []; tel.habiller({ face: faces.ecran.tex, dos: faces.dos.tex });
 		/* Fermé, le dedans ne se voit pas : on ne le dessine pas. */
-		for (const n of ['batterie', 'carte', 'son', 'charge', 'photo']) tel.pieces[n].groupe.visible = false;
-		groupe.add(tel.tout);
+		for (const n of ['batterie', 'carte', 'son', 'charge', 'photo']) if (tel.pieces) tel.pieces[n].groupe.visible = false;
+		groupe.add(tel.tout); for (const f of ['ecran', 'dos']) if (o.choix[f]) dessiner(f, o.choix[f]); p.reveiller();
 	}
 	/* Ce que l'outil sait, dessiné sur le verre. */
 	function dessiner(face, etat) {
-		const v = faces[face]; v.reparer(); traits = traits.filter((t) => t.v !== v);
+		const v = faces[face]; if (!v) return; v.reparer(); traits = traits.filter((t) => t.v !== v);
 		const file = (points) => traits.push({ v, points, n: 0 });
 		if (etat === 1) file([[.3, .62], [.42, .55]]);
 		if (etat === 2) { file([[.22, .74], [.66, .46]]); file([[.36, .82], [.8, .56]]); file([[.16, .5], [.44, .36]]); }
@@ -43,7 +45,7 @@ window.KoSceneKota = (o) => {
 	const dire = () => { remettre.hidden = !(o.choix.ecran || o.choix.dos || !o.choix.marche); };
 
 	o.sur((c, avant, qui) => {
-		if (avant.modele !== c.modele) { construire(o.modele); for (const f of ['ecran', 'dos']) if (c[f]) dessiner(f, c[f]); tour.v += 9; }
+		if (avant.modele !== c.modele) { construire(o.modele); tour.v += 9; }
 		else if (qui !== 'verre') for (const f of ['ecran', 'dos']) if (avant[f] !== c[f]) { dessiner(f, c[f]); if (c[f] && qui !== 'demo') tourner(f === 'dos'); }
 		if (avant.marche !== c.marche && dos) tourner(false);
 		allume.vers = c.marche ? 1 : 0; dire(); p.reveiller();
@@ -54,12 +56,12 @@ window.KoSceneKota = (o) => {
 	/* --- Le doigt. --- */
 	/* Où il touche le téléphone : la face, la place (0 à 1), ou la touche de droite. */
 	function sous(e) {
-		const { o: a, d } = p.rayon(e, tel.tout), devant = d.z < 0, k = ((devant ? tel.e / 2 : -tel.e / 2) - a.z) / d.z, x = a.x + d.x * k, y = a.y + d.y * k;
+		const { o: a, d } = p.rayon(e, tel.tout), devant = d.z < 0, k = ((devant ? tel.avant : tel.arriere) - a.z) / d.z, x = a.x + d.x * k, y = a.y + d.y * k;
 		if (devant && x > tel.l / 2 - .006 && x < tel.l / 2 + .06 && Math.abs(y - .17) < .09) return { touche: true };
 		if (Math.abs(x) > tel.l / 2 + .01 || Math.abs(y) > tel.h / 2 + .01) return null;
 		return { face: devant ? 'ecran' : 'dos', u: x / tel.LE + .5, w: .5 - y / tel.HE, x, y, cote: devant ? 1 : -1 };
 	}
-	boite.addEventListener('pointerdown', (e) => { if (e.button) return; geste = { x: e.clientX, y: e.clientY, la: sous(e), loin: 0, tour: tour.vers }; if (e.pointerType === 'mouse') boite.setPointerCapture(e.pointerId); });
+	boite.addEventListener('pointerdown', (e) => { if (e.button || !tel) return; geste = { x: e.clientX, y: e.clientY, la: tel && sous(e), loin: 0, tour: tour.vers }; if (e.pointerType === 'mouse') boite.setPointerCapture(e.pointerId); });
 	boite.addEventListener('pointermove', (e) => {
 		if (e.pointerType === 'mouse') { const b = boite.getBoundingClientRect(); penche[0].vers = ((e.clientX - b.left) / b.width - .5) * .22; penche[1].vers = ((e.clientY - b.top) / b.height - .5) * .12; p.reveiller(); }
 		if (!geste) return; geste.loin = Math.max(geste.loin, Math.hypot(e.clientX - geste.x, e.clientY - geste.y)); if (geste.loin < 7) return; arreter();
@@ -97,7 +99,7 @@ window.KoSceneKota = (o) => {
 		groupe.position.set(X, 0, z.x); groupe.scale.setScalar(S); groupe.rotation.set(pique.x + penche[1].x, tour.x + penche[0].x, roule.x);
 		return b;
 	};
-	construire(o.modele); for (const f of ['ecran', 'dos']) if (o.choix[f]) dessiner(f, o.choix[f]);
+	construire(o.modele);
 	p.cadrer(p.l, p.h); allume.vers = o.choix.marche ? 1 : 0; dire(); o.racine.classList.add('est-3d'); p.reveiller();
 	o.scene = { p, tour, z, tourner, faces: () => faces };
 };

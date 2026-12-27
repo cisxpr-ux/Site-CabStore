@@ -61,6 +61,8 @@
 .appel__qui { position: absolute; top: 15.4cqh; inset-inline: 0; display: grid; justify-items: center; gap: 1.5cqh; transition: opacity .2s; }
 .appel__qui strong { font-size: 9.6cqw; letter-spacing: -.01em; }
 .appel__qui span { font-variant-numeric: tabular-nums; }
+.appel__whatsapp:not([hidden]) { display: flex; align-items: center; gap: 2cqw; min-height: 11cqw; margin-top: 2cqh; padding: 0 5cqw; border-radius: 5.500cqw; background: var(--whatsapp); color: var(--whatsapp-encre); font-size: 4.400cqw; font-weight: 500; }
+.appel__whatsapp svg { width: 5.200cqw; height: 5.200cqw; }
 .appel__tapes { position: absolute; top: 15cqh; inset-inline: 7.5cqw; height: 1em; font-size: 8.6cqw; translate: 0 -50%; }
 .appel__panneau { position: absolute; top: 49cqh; bottom: 9.3cqh; inset-inline: 7.5cqw; display: grid; grid-template-rows: minmax(0, 1fr) 13cqh 14cqh; justify-items: center; align-items: center; border-radius: 7cqw; background: rgb(255 255 255 / .4); transition: top .4s var(--elan); }
 .appel__panneau > div { width: 100%; height: 100%; padding: 2px; }

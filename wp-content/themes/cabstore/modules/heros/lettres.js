@@ -12,7 +12,7 @@ window.CabLettres = (toile, devant, scene) => {
 	const etroit = matchMedia('(max-width: 860px)'), BOULES = 8;
 	const l = CabGlyphes(toile, `
 		attribute vec2 place, ecran, sort; attribute vec3 encre; attribute vec4 boule; attribute float qui;
-		uniform vec2 taille; uniform float t, entre, naissance, ppp, corps, grain, portee; uniform vec4 boules[${BOULES}], cadres[${BOULES}];
+		uniform vec2 taille; uniform vec3 doigt; uniform float t, entre, naissance, ppp, corps, grain, portee; uniform vec4 boules[${BOULES}], cadres[${BOULES}];
 		float doux(float k) { return k * k * (3. - 2. * k); }
 		vec2 vire(vec2 v, float a) { float c = cos(a), n = sin(a); return vec2(c * v.x - n * v.y, n * v.x + c * v.y); }
 		void main() {
@@ -40,6 +40,10 @@ window.CabLettres = (toile, devant, scene) => {
 			vec2 bord = s.xy / max(.02, max(abs(s.x), abs(s.y)));
 			p = mix(p, b.xy + vec2(bord.x, -bord.y) * cadre.xy, cadre.z);
 
+			/* 5. Le curseur passe : elles s'en écartent, comme de l'eau, et reviennent. doigt : où il est, et sa force. */
+			vec2 fuit = p - doigt.xy; float pres = clamp(1. - length(fuit) / 96., 0., 1.);
+			p += fuit / max(length(fuit), 1.) * pres * pres * (3. - 2. * pres) * 52. * doigt.z * (1. - cadre.z);
+
 			gl_Position = vec4(p.x / taille.x * 2. - 1., 1. - p.y / taille.y * 2., 0., 1.);
 			float cote = length(s.xy), rond = smoothstep(.55, 1., prise);
 			gl_PointSize = ppp * mix(mix(corps * (1. + vol * .7 * sin(hasard * 6.28)), grain * (.92 + .22 * maree), smoothstep(.4, 1., chute)), grain * mix(.74 + .3 * s.z, .7, cadre.z), rond);
@@ -50,11 +54,12 @@ window.CabLettres = (toile, devant, scene) => {
 			voile = ne * mix(1., step(.25, boule.w), smoothstep(.75, 1., chute));
 			voile *= mix(1., step(.75, boule.w) * mix(mix(.2, 1., smoothstep(.4, .85, cote)) * (s.z < 0. ? .45 : 1.), 1., cadre.z), rond) * cadre.w;
 			penche = vol * chute * .9 + tire * 1.2;
-		}`, ['taille', 't', 'entre', 'naissance', 'ppp', 'corps', 'grain', 'portee', 'boules', 'cadres'], [['place', 2], ['ecran', 2], ['sort', 2], ['encre', 3], ['boule', 4], ['qui', 1]]);
+		}`, ['taille', 'doigt', 't', 'entre', 'naissance', 'ppp', 'corps', 'grain', 'portee', 'boules', 'cadres'], [['place', 2], ['ecran', 2], ['sort', 2], ['encre', 3], ['boule', 4], ['qui', 1]]);
 	if (!l) return null;
 	const { g, u } = l, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, images = {};
 	let pret = false, large = 0, haut = 0, entre = 0, boules = new Float32Array(4 * BOULES), cadres = new Float32Array(4 * BOULES).fill(1), fini = false, vue = false, boucle = 0, avant = 0, debut = 0;
 	for (let i = 0; i < BOULES; i += 1) cadres[4 * i + 2] = 0;
+	const doigt = CabDoigt(() => toile.getBoundingClientRect());
 
 	const ouvrir = (nom) => images[nom] ??= (async () => { const i = new Image(); i.src = toile.dataset[nom]; await i.decode(); return i; })();
 	/* Des lettres vers des places, sans que leurs couleurs se mêlent : le haut va en haut, la gauche à gauche, et les coulées restent des coulées. */
@@ -134,6 +139,7 @@ window.CabLettres = (toile, devant, scene) => {
 		const age = (maintenant - debut) / 1000;
 		g.uniform1f(u.t, calme ? 2.4 : age);
 		g.uniform1f(u.naissance, calme ? 1 : Math.min(1, age / 1.4));
+		doigt.suivre(); g.uniform3f(u.doigt, doigt.x, doigt.y, doigt.k);
 		g.uniform1f(u.entre, entre);
 		g.uniform4fv(u.boules, boules);
 		g.uniform4fv(u.cadres, cadres);

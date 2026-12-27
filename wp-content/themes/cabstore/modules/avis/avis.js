@@ -20,7 +20,7 @@
 			if (tour !== etat.tour) return;
 			if (!suite) liste.replaceChildren();
 			liste.insertAdjacentHTML('beforeend', html || '<p class="doux">Aucun avis avec ce choix.</p>');
-			plus.textContent = 'Voir la suite';
+			plus.textContent = 'Voir plus';
 			plus.hidden = !reste;
 		} catch (erreur) {
 			if (tour !== etat.tour) return;

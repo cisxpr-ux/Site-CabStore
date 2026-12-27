@@ -108,7 +108,7 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 		f.boite.hidden = false;
 		if (!calme.matches) f.boite.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-out' });
 		tout.href = cartes[f.n].href;
-		tout.setAttribute('aria-label', `${tout.textContent.trim()} ${cartes[f.n].textContent.trim()}`);
+		tout.setAttribute('aria-label', `${tout.textContent.trim()} : ${cartes[f.n].textContent.trim()}`);
 		dire(f);
 		poser(f);
 	}
@@ -120,7 +120,7 @@ document.querySelectorAll('[data-defile]').forEach((zone) => {
 	}
 	const avancer = (pas) => { ici.cible = limiter(ici, Math.round(ici.cible) + pas); reveiller(); };
 
-	/* Une carte choisit son rayon ; déjà choisie, elle y mène, comme « Tout le rayon ». */
+	/* Une carte choisit son rayon ; déjà choisie, elle y mène, comme « Tout voir ». */
 	rayons.addEventListener('click', (e) => {
 		const n = cartes.indexOf(e.target.closest('a'));
 		if (n < 0 || n === choisi || e.metaKey || e.ctrlKey || e.shiftKey) return;

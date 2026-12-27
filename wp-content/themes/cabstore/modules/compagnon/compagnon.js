@@ -8,11 +8,11 @@ document.querySelectorAll('[data-compagnon]').forEach((zone) => {
 	const bulle = CabBulle(toile);
 	if (!bulle) return;
 	bulle.sea();
-	const COTE = 56, LETTRE = 6.5;
+	const COTE = 56, LETTRE = 6.5, doigt = CabDoigt(() => bouton.getBoundingClientRect());
 	let tour = 0, elan = .5, image = 0, avant = 0, la = false, tours = 0;
 	function battre(t) {
 		image = 0;
-		if (t - avant > 31) { const dt = Math.min(.05, (t - avant) / 1000); avant = t; tour += dt * elan; elan += (.5 - elan) * dt * 2; bulle.peindre(COTE + 20, tour, LETTRE); }
+		if (t - avant > 31) { const dt = Math.min(.05, (t - avant) / 1000); avant = t; tour += dt * elan; elan += (.5 - elan) * dt * 2; doigt.suivre(); bulle.peindre(COTE + 20, tour, LETTRE, { x: doigt.x / COTE * 2 - 1, y: 1 - doigt.y / COTE * 2, k: doigt.k }); }
 		if (la && !document.hidden && !calme) image = requestAnimationFrame(battre);
 	}
 	const reveiller = () => { if (la && !image) image = requestAnimationFrame(battre); };

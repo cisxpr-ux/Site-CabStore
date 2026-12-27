@@ -30,7 +30,7 @@ window.CabMarche = (cube, cote) => {
 	const tasser = (v) => { vs -= v; };
 	const m = { p: new V(), cap: new V(), sol: 1, air: 0, socle, get etat() { return etat; }, get elan() { return elan; } };
 
-	function poser(p, f) { ici = cadre(p, tangent(f, p)); pose.identity(); m.garde = null; m.joie = false; etat = 'repos'; t = elan = lasse = 0; pas = null; s = vs = 0; m.p.copy(p); m.cap.copy(ici.f); m.sol = 1 + ici.h; m.air = 0; ecrire(ici.o, ici.q, 0); }
+	function poser(p, f) { ici = cadre(p, tangent(f, p)); pose.identity(); m.garde = null; m.joie = false; route = null; etat = 'repos'; t = elan = lasse = 0; pas = null; s = vs = 0; m.p.copy(p); m.cap.copy(ici.f); m.sol = 1 + ici.h; m.air = 0; ecrire(ici.o, ici.q, 0); }
 	/* Écrire la pose : le socle au point du sol, puis le corps au-dessus, dans le repère du socle. */
 	const q1 = neuf(), q2 = neuf();
 	function ecrire(o, q, roule, { lacet = 0, penche = 0, lever = 0, cote: arete = null, vrille = null } = {}) {
@@ -67,10 +67,39 @@ window.CabMarche = (cube, cote) => {
 		return q;
 	}
 	const passe = (a, b) => libre(b) && libre(a.clone().add(b).normalize());
-	/* La case d'à côté dans ce cap, ou en biais si quelque chose gêne : il contourne, on n'a pas à viser juste. */
+	/*
+	 * Des pierres devant : il cherche le passage, pas à pas, le plus court d'abord, jusqu'à être passé de l'autre côté. Tant qu'on garde le cap, il le suit jusqu'au bout : on conduit, le jeu le place (Clément, 27/12/2026, 13 h 48 : « des fois, on est bloqué où il y a les pierres »).
+	 * Rend les cases à prendre, dans l'ordre, ou null.
+	 */
+	const PASSAGE = cote * 2.6, ANGLES = Array.from({ length: 12 }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6);
+	function passage(f) {
+		const depart = { p: ici.p, avant: null, n: 0 }, file = [depart], vus = new Set(), marque = (q) => `${Math.round(q.x / cote * 1.8)},${Math.round(q.y / cote * 1.8)},${Math.round(q.z / cote * 1.8)}`;
+		const deplier = (x) => { const suite = []; for (; x.avant; x = x.avant) suite.unshift(x.p); return suite; }; let mieux = cote * .8, loin = null;
+		vus.add(marque(ici.p));
+		for (let i = 0; i < file.length && file.length < 1100; i += 1) {
+			const la = file[i]; if (la.n > 18) break;
+			for (const a of ANGLES) {
+				const q = aller(la.p, tangent(tourne(f, la.p, a), la.p), cote), cle = marque(q); if (vus.has(cle) || !passe(la.p, q)) continue; vus.add(cle);
+				const d = q.clone().sub(ici.p), avance = d.dot(f), nouvelle = { p: q, avant: la, n: la.n + 1 };
+				/* Il ne part pas en promenade : jamais plus loin sur le côté que ce que le détour demande. */
+				if (avance < -cote * 4 || d.lengthSq() - avance * avance > (cote * 7) ** 2) continue;
+				if (avance > PASSAGE && passe(q, aller(q, tangent(f, q), cote))) return deplier(nouvelle);
+				if (avance - nouvelle.n * cote * .12 > mieux) { mieux = avance - nouvelle.n * cote * .12; loin = nouvelle; }
+				file.push(nouvelle);
+			}
+		}
+		/* Un mur trop large : au moins le bout du chemin qui en rapproche le plus. */
+		return loin && deplier(loin);
+	}
+	let route = null;
+	/* La case d'à côté dans ce cap ; sinon la suivante du passage ; sinon en biais : il contourne, on n'a pas à viser juste. */
 	function suivre(f) {
 		/* Droit sur l'eau, il ne la longe pas : il s'arrête au bord. */
-		const large = eau(aller(ici.p, f, cote * 1.1)) < .03 ? .62 : 1.35;
+		const rive = eau(aller(ici.p, f, cote * 1.1)) < .03, large = rive ? .62 : 1.35;
+		/* En route dans un passage, et le même cap : la suite. */
+		if (route && (f.dot(tangent(route.f, ici.p)) < .8 || !route.cases.length || !passe(ici.p, route.cases[0]))) route = null;
+		if (!route && !rive && !passe(ici.p, aller(ici.p, f, cote)) && !passe(ici.p, guider(aller(ici.p, f, cote), f))) { const cases = passage(f); if (cases) route = { f: f.clone(), cases }; }
+		if (route) { const q = route.cases.shift(); return { q, g: tangent(q.clone().sub(ici.p), ici.p) }; }
 		for (const a of [0, .3, -.3, .6, -.6, .95, -.95, 1.3, -1.3]) {
 			if (Math.abs(a) > large) break;
 			const g = a ? tourne(f, ici.p, a) : f, brut = aller(ici.p, g, cote);
@@ -84,6 +113,8 @@ window.CabMarche = (cube, cote) => {
 		const v = suivre(f);
 		if (!v) {
 			if (bute > 0) return '';
+			/* Aucun passage à pied, mais une place derrière : il saute par-dessus, sans qu'on le demande. */
+			if (eau(aller(ici.p, f, cote * 1.1)) >= .03) { const q = retomber(f, cote * 2.7, .15); if (q !== ici.p && (q.p ?? q).clone().sub(ici.p).dot(f) > cote * .9) { elancer(f, cote * 2.7, .15, .56); return 'part'; } }
 			const bord = eau(aller(ici.p, f, cote * 1.1)) < .03 && !CabRelief.heurte(aller(ici.p, f, cote * .8));
 			pas = { reste: viser(f), bord }; etat = 'bute'; t = 0; elan = 0; bute = bord ? .5 : .35;
 			return bord ? 'bord' : 'bute';
@@ -108,6 +139,7 @@ window.CabMarche = (cube, cote) => {
 	}
 	function elancer(f, loin, haut, temps, seul = false, sur = null) {
 		const la = sur ?? (loin ? retomber(f, loin, haut) : ici.p), q = la.plus ? la.p : la, plus = la.plus ?? (q === ici.p ? ici.plus : 0), d = q.distanceTo(ici.p), reste = f ? viser(d > .01 ? tangent(q.clone().sub(ici.p), ici.p) : f) : 0;
+		route = null;
 		pas = { a: ici, b: d > .01 ? cadre(q, tangent(ici.f, q), plus) : ici, reste, d, haut, temps, tours: d > .01 ? Math.max(1, Math.round(temps / .75)) : 0, vrille: d > .01 ? 0 : Math.max(1, Math.round(temps / .7)), seul };
 		etat = 'saute'; t = 0;
 	}

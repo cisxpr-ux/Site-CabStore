@@ -60,6 +60,8 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 			o.pli.tailler(Math.max(v.width, ...o.case.map((c) => 2 * Math.abs(c.x))), Math.max(v.height, ...o.case.map((c) => 2 * Math.abs(c.y))));
 			o.fait = '';
 		});
+		const premiere = objets[0].sol, tout = Math.max(1, ...objets.map((o) => o.sol.x - premiere.x + (o.sol.y - premiere.y) * .6));
+		objets.forEach((o) => o.vue.style.setProperty('--ou', ((o.sol.x - premiere.x + (o.sol.y - premiere.y) * .6) / tout).toFixed(3)));
 		attendre();
 		/* SEA voyage du héros aux cartes : sa toile couvre les deux. */
 		toile.style.height = `${Math.ceil(Math.max(...objets.map((o) => o.sol.y + o.page[2].y)) + 24)}px`;
@@ -116,7 +118,7 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 			boules.set([c.x, c.y, rayon, o.aimant], 4 * o.i);
 			cadres.set([o.page[1].x, o.page[2].y, ouvre, 1 - doux(borner((o.q - .6) / .4))], 4 * o.i);
 			const arrive = o.q === 1;
-			if (arrive !== o.arrive) { o.arrive = arrive; o.vue.classList.toggle('est-a-venir', !arrive); o.but.classList.toggle('est-attendu', !arrive); o.vue.classList.toggle('est-irise', arrive); }
+			if (arrive !== o.arrive) { o.arrive = arrive; o.vue.classList.toggle('est-a-venir', !arrive); o.but.classList.toggle('est-attendu', !arrive); }
 			/* À plat dans l'écran, la carte est celle de l'image ; dès que l'écran se vide, elle est en papier. */
 			const range = etat.entre < 1 || arrive;
 			if (range !== o.range) { o.range = range; o.toile.style.visibility = range ? 'hidden' : ''; o.fait = ''; }
@@ -132,6 +134,8 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		});
 		const fini = objets.every((o) => o.q === 1);
 		lettres?.peindre(etat.entre, boules, cadres, fini);
+		/* Toutes posées : un seul film chromé passe, de la première à la dernière (Clément, 27/12/2026, 13 h 48 ; defile.css). */
+		if (fini !== partie) cartes[0].closest('.defile__rayons').classList.toggle('est-irise', fini);
 		/* La nuit tombe sur l'écran pendant qu'elle le remplit. */
 		geste.montrer(etat.entre === 1, borner(Math.min(...objets.map((o) => o.p)) * 1.2));
 		/* Sa course finie, elle devient le compagnon du site (modules/compagnon), depuis la dernière carte posée. */

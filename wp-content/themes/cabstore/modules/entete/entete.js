@@ -25,5 +25,7 @@
 		const bout = 'sousBarre' in panneau.dataset ? barre.querySelector('.barre__actions').getBoundingClientRect() : bouton;
 		panneau.style.setProperty('--haut', `${bouton.bottom + 14}px`);
 		panneau.style.setProperty('--droite', `${document.documentElement.clientWidth - bout.right + 12}px`);
+		/* Sa pointe est sous le milieu du bouton : on voit d'où il sort. */
+		panneau.style.setProperty('--pointe', `${bout.right - 12 - bouton.left - bouton.width / 2}px`);
 	}));
 })();

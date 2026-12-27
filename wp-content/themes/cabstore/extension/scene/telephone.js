@@ -55,13 +55,17 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 
 	/* === L'écran : la vitre bombée au bord, la dalle, sa tôle, sa nappe. === */
 	const LE = L - .016, HE = H - .016, RE = R - .008, ecranG = [];
-	const dalleE = mesh(face(rond(LE - .012, HE - .012, RE - .006, 16)), ecran, 0, 0, .0052);
+	const BORD = .0145, plate = face(rond(LE - 2 * BORD, HE - 2 * BORD, RE - BORD, 18)), dalleE = mesh(plate, ecran, 0, 0, .0052), HAUT = HE / 2 - BORD;
+	/* L'image se pose à plat sur toute la façade : l'écran en montre sa part, une fissure passe de l'un à l'autre. */
+	{ const q = plate.attributes.position, u = plate.attributes.uv; for (let i = 0; i < q.count; i += 1) u.setXY(i, q.getX(i) / LE + .5, q.getY(i) / HE + .5); }
 	ecranG.push(mesh(plaque(LE, HE, RE, .009, .003, 5), M.noir), dalleE, mesh(plaque(LE - .03, HE - .03, RE - .015, .003, .001), M.tole, 0, 0, -.0062), mesh(plaque(LE, HE, RE, .0025, .0012, 4), vitre, 0, 0, .0068));
 	/* Son dos, qu'on voit quand il se lève : une feuille de cuivre, l'écouteur, la nappe qui part vers la carte. */
 	ecranG.push(mesh(plaque(LE - .09, .52, .012, .0012, .0004), M.cuivre, 0, .02, -.0084), mesh(plaque(.15, .03, .012, .01, .003), M.tole, 0, HE / 2 - .045, -.011), mesh(en(nappe([[.02, -.2], [.05, -.26], [.12, -.29], [.17, -.36]], .05), 0, 0, -.0092), M.orange), ...connecteur(.17, -.37, .06, .02, -.011));
-	if (haut === 'ilot') ecranG.push(mesh(face(rond(.128, .036, .018, 12)), new THREE.MeshBasicMaterial({ color: '#000000', toneMapped: false }), 0, HE / 2 - .036, .0056), mesh(rondelle(.009, .001, .04, HE / 2 - .036, .0058), M.lentille));
-	if (haut === 'trou') ecranG.push(mesh(rondelle(.013, .001, 0, HE / 2 - .034, .0054), M.creux), mesh(rondelle(.008, .001, 0, HE / 2 - .034, .006), M.lentille));
-	if (haut === 'encoche') ecranG.push(mesh(face(rond(.2, .06, [.004, .004, .024, .024], 10)), new THREE.MeshBasicMaterial({ color: '#000000', toneMapped: false }), 0, HE / 2 - .034, .0056), mesh(plaque(.05, .006, .003, .001, .0003), M.mat, 0, HE / 2 - .022, .0058), mesh(rondelle(.008, .001, -.045, HE / 2 - .024, .0058), M.lentille));
+	const encre = () => new THREE.MeshBasicMaterial({ color: '#050608', toneMapped: false }), oeilAvant = (x, y, r) => mesh(rondelle(r, .001, x, y, .0062), M.lentille);
+	if (haut === 'ilot') ecranG.push(mesh(face(rond(.138, .0405, .0202, 14)), encre(), 0, HAUT - .034, .0056), oeilAvant(.044, HAUT - .034, .0088));
+	if (haut === 'trou') ecranG.push(mesh(rondelle(.0125, .001, 0, HAUT - .026, .0054), M.creux), oeilAvant(0, HAUT - .026, .0072));
+	/* L'encoche : 26,8 mm de large et 5,6 de haut sur un téléphone de 146,7 ; l'écouteur est au-dessus, dans le bord. */
+	if (haut === 'encoche') ecranG.push(mesh(face(rond(.183, .042, [.003, .003, .0165, .0165], 12)), encre(), 0, HAUT - .0185, .0056), mesh(plaque(.052, .0052, .0026, .001, .0003), M.mat, 0, HE / 2 - BORD * .55, .0052), oeilAvant(-.056, HAUT - .017, .0072));
 
 	/* === Le châssis : l'anneau de métal, ses lignes d'antenne, ses touches, ses trous, la tôle du milieu. === */
 	const chassis = [], PROFIL = [[0, -E / 2 + .008], [.0016, -E / 2 + .0032], [.0052, -E / 2], [.013, -E / 2], [.013, E / 2], [.0052, E / 2], [.0016, E / 2 - .0032], [0, E / 2 - .008]];
@@ -133,7 +137,8 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	for (const n in pieces) pieces[n].zones = ZONES[n];
 	const doux = (t) => t * t * t * (t * (6 * t - 15) + 10), borner = (t) => Math.min(1, Math.max(0, t));
 	return {
-		tout, pieces, ecran, vitre, vitreDos, dalle: dalleE, l: L, h: H, e: E, LE, HE,
+		tout, pieces, ecran, vitre, vitreDos, l: L, h: H, avant: E / 2, arriere: -E / 2, LE, HE, cadre: [BORD / LE, BORD / HE, 1 - 2 * BORD / LE, 1 - 2 * BORD / HE],
+		habiller({ face: f, dos: d }) { ecran.map = f.image; vitre.normalMap = f.pentes; M.dos.normalMap = d.pentes; M.dos.emissiveMap = d.traits; M.dos.emissive.set('#a9b6c9'); },
 		/* Le milieu d'une pièce, dehors. */
 		appui(nom, v) { const p = pieces[nom]; return tout.localToWorld(v.set(p.groupe.position.x + p.appui[0], p.groupe.position.y + p.appui[1], p.groupe.position.z)); },
 		ouvrir(k) { for (const p of Object.values(pieces)) { const loin = Math.abs(p.ouvre), t = doux(borner(k * 1.4 - (.86 - loin) * .4)); p.groupe.position.set(p.x + p.dx, p.y + p.dy, p.z + p.ouvre * t + p.avance); } },

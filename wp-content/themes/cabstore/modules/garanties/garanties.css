@@ -6,10 +6,6 @@
 .garanties__durees div + div, .garanties__liste li + li { border-top: 1px solid var(--trait); }
 .garanties__durees dd { flex: none; font-weight: 500; }
 .garanties__liste .icone { width: 16px; height: 16px; color: var(--doux); }
-/* Les étapes : leur numéro au bout, comme celles de la livraison. */
-ol.garanties__liste { counter-reset: etape; }
-ol.garanties__liste li { align-items: start; counter-increment: etape; }
-ol.garanties__liste li::after { content: counter(etape); flex: none; color: var(--doux); font-variant-numeric: tabular-nums; }
 .garanties__loi { display: grid; gap: 8px; padding: 16px; color: var(--doux); }
 /* Dans la barre d'achat, le fait qu'on peut toucher est souligné. */
 .recap__faits button { margin-block: -12px; padding-block: 12px; line-height: 20px; text-decoration: underline; text-decoration-color: var(--pale); text-underline-offset: 4px; }

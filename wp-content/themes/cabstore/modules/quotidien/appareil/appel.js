@@ -1,12 +1,12 @@
 /*
  * Le téléphone Android (Clément, 27/12/2026, d'après ses trois captures) : le numéro de la boutique se tape tout seul, le bouton vert appelle, le rouge raccroche.
- * Sur un téléphone, le bouton vert ouvre le vrai appel (tel:) quand le numéro est celui de la boutique. Ailleurs, l'appel se joue à l'écran et le numéro reste écrit.
+ * Le numéro de la boutique, appelé pour de vrai (Clément, 27/12/2026, 13 h 48). Sur un ordinateur : l'appel se joue à l'écran et propose WhatsApp. Sur un Android : WhatsApp s'ouvre ; s'il n'y est pas, rien ne se passe, et le téléphone appelle. Sur un iPhone, qui afficherait une erreur sans WhatsApp : l'appel, et WhatsApp à côté.
  * data-etat : repos (le clavier), sonne, ligne (le temps passe), fini ; data-clavier-ouvert : le clavier pendant l'appel. « Ajouter » met l'appel en attente et rend le clavier ; la bande verte y ramène.
  */
 window.CabScenes = window.CabScenes || {};
 CabScenes.appel = async (zone) => {
 	const tel = zone.querySelector('.appel'), { nom: NOM, numero: NUMERO } = tel.dataset, CHIFFRES = 10, SONNE = 2400;
-	const composer = tel.querySelector('.appel__composer'), ligne = tel.querySelector('.appel__ligne'), heure = tel.querySelector('time'), tapes = tel.querySelector('.appel__tapes'), fiche = tel.querySelector('.appel__fiche'), qui = tel.querySelector('[data-qui]'), ou = tel.querySelector('[data-ou]');
+	const composer = tel.querySelector('.appel__composer'), ligne = tel.querySelector('.appel__ligne'), heure = tel.querySelector('time'), tapes = tel.querySelector('.appel__tapes'), fiche = tel.querySelector('.appel__fiche'), qui = tel.querySelector('[data-qui]'), ou = tel.querySelector('[data-ou]'), whatsapp = tel.querySelector('[data-whatsapp]');
 	const geste = (cle) => tel.querySelector(`[data-geste=${cle}]`), touche = (signe) => composer.querySelector(`[data-touche="${signe}"]`), calme = matchMedia('(prefers-reduced-motion: reduce)'), mobile = matchMedia('(pointer: coarse) and (max-device-width: 600px)');
 	const clavier = geste('clavier'), reprendre = geste('reprendre'), attente = geste('attente'), prises = [...tel.querySelectorAll('[aria-pressed]')];
 	const espacer = (n) => n.replace(/..(?=.)/g, '$& '), poser = (b, oui) => b.setAttribute('aria-pressed', oui);
@@ -72,7 +72,11 @@ CabScenes.appel = async (zone) => {
 		dire('Appel en cours');
 		passer('sonne');
 		montrer(true);
-		if (boutique && mobile.matches) location.href = `tel:+33${NUMERO.slice(1)}`;
+		if (whatsapp) whatsapp.hidden = !boutique;
+		if (boutique && mobile.matches) {
+			const telephoner = () => { location.href = `tel:+33${NUMERO.slice(1)}`; };
+			if (whatsapp && /Android/.test(navigator.userAgent)) { location.href = `whatsapp://send?phone=${whatsapp.dataset.whatsapp}`; setTimeout(() => { if (!document.hidden && document.hasFocus()) telephoner(); }, 1400); } else telephoner();
+		}
 		chrono = setTimeout(compter, SONNE);
 	}
 	/* Un second appel : le premier attend, le clavier revient sous la bande verte. */

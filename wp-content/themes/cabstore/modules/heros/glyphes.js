@@ -3,6 +3,19 @@
  *   const l = CabGlyphes(toile, sommet, uniformes, attributs)      null sans WebGL ; l.g : le contexte ; l.u : les uniformes par nom ; l.charger(données) : un point par lettre ; l.dessiner()
  *   sommet : le GLSL qui place une lettre. Il écrit teinte (sa couleur), rang (sa place dans RAMPE), voile (son opacité), penche (son angle), et peut appeler tourne(point, angle).
  */
+/*
+ * Le curseur, pour une matière qui s'en écarte : x, y, dans la boîte rendue par « ou », et k, sa force, de 0 à 1. Il se suit avec un peu de retard, comme dans l'eau. À appeler à chaque image : suivre().
+ */
+window.CabDoigt = (ou) => {
+	const d = { x: -999, y: -999, k: 0, suivre() { if (!vise) return; const r = ou(), x = vise.x - r.left, y = vise.y - r.top; if (d.k < .02) { d.x = x; d.y = y; } d.x += (x - d.x) * .35; d.y += (y - d.y) * .35; d.k += ((vise.la ? 1 : 0) - d.k) * .16; } };
+	let vise = null;
+	if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		addEventListener('pointermove', (e) => { vise = { x: e.clientX, y: e.clientY, la: true }; }, { passive: true });
+		document.documentElement.addEventListener('pointerleave', () => { if (vise) vise.la = false; });
+	}
+	return d;
+};
+
 window.CabGlyphes = (toile, sommet, uniformes, attributs) => {
 	const g = toile.getContext('webgl', { premultipliedAlpha: true, antialias: false });
 	if (!g) return null;

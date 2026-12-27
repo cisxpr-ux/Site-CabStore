@@ -1,11 +1,6 @@
-/* La fenêtre « Livraison » : les étapes en cartes numérotées, puis les transporteurs. Ce que les rails prennent se montre, le reste se cache. */
+/* La fenêtre « Livraison » : les étapes (modules/demarche), puis les transporteurs. Ce que les rails prennent se montre, le reste se cache. */
 .livraison { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; line-height: 20px; }
 .trajet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.trajet ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ecart); counter-reset: etape; }
-.trajet li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 16px; gap: 4px 16px; padding: 16px; border-radius: var(--rayon); background: var(--pose); counter-increment: etape; }
-.trajet li > :is(strong, span) { grid-column: 2; }
-.trajet li .icone { grid-area: 1 / 1; width: 20px; height: 20px; }
-.trajet li::after { content: counter(etape); grid-area: 1 / 3; color: var(--doux); text-align: right; font-variant-numeric: tabular-nums; }
 .trajet__mot { display: grid; gap: 4px; padding: 16px; border-radius: var(--rayon); background: var(--pose); }
 .livraison__tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .livraison__tete .rail { flex: 0 1 224px; min-width: 0; }
@@ -26,4 +21,4 @@
 .frise .est-arrive span { background: var(--violet); color: #ffffff; font-weight: 500; }
 .livraison:has([data-trajet=commande][aria-pressed=true]) :is(.trajet--stock, .transporteurs__date, .frise), .livraison:not(:has([data-trajet=commande][aria-pressed=true])) :is(.trajet--commande, .livraison__note, .transporteurs__date ~ .transporteurs__delai),
 .livraison:has([data-lieu=relais][aria-pressed=true]) .transporteurs--domicile, .livraison:has([data-lieu=domicile][aria-pressed=true]) .transporteurs--relais { display: none; }
-@media (min-width: 700px) { .trajet ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trajet li, .trajet__mot, .transporteurs > li { padding: 20px 24px; } }
+@media (min-width: 700px) { .demarche, .trajet__mot, .transporteurs > li { padding: 20px 24px; } }

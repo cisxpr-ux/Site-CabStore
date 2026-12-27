@@ -6,8 +6,12 @@
 .services .est-photo { color: #ffffff; }
 .services .est-photo span { position: absolute; bottom: 12px; left: 12px; }
 .services-panneau { inset: var(--haut, 72px) var(--droite, 20px) auto auto; width: 588px; margin: 0; padding: 12px; border: 0; border-radius: var(--rayon); background: var(--carte); color: var(--texte); }
+/* Une pointe aux flancs doux désigne le bouton, comme chez Apple (Clément, 27/12/2026, 13 h 48) ; elle naît de lui. --pointe : du bord droit du panneau au milieu du bouton (entete.js). */
+:is(.services-panneau, #menu-compte) { overflow: visible; transform-origin: calc(100% - var(--pointe, 32px)) -14px; }
+:is(.services-panneau, #menu-compte)::before { content: ""; position: absolute; top: -13px; right: calc(var(--pointe, 32px) - 22px); width: 44px; height: 14px; background: inherit; mask: url(pointe.svg) 0 0 / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: no-preference) { :is(.services-panneau, #menu-compte):popover-open { animation: panneau-nait .26s var(--elan); } }
+@keyframes panneau-nait { from { opacity: 0; scale: .94; } }
 .services-panneau .services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .services-panneau a { aspect-ratio: 1; }
 .services-panneau::backdrop { background: rgb(10 10 11 / .25); }
-.services-panneau:popover-open { animation: voile .15s; }
 @media (max-width: 359px) { .services a { font-size: 13px; } .services .est-photo span { left: 8px; } }

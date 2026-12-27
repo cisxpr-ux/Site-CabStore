@@ -21,11 +21,11 @@
 
 /* --objet, --plat : la taille de l'objet et de son socle, devant. --sol : la ligne où il est posé ; --pied : celle où le grand nom est posé, plus haut, pour qu'il se lise toujours. */
 .est-pret.defile { container-type: inline-size; }
-/* SEA vient de poser une carte : son film irisé passe dans la vague (modules/heros). */
+/* SEA a posé toutes les cartes : un seul film chromé traverse leurs vagues, de la première à la dernière. --ou : la place de la carte sur sa route, de 0 à 1 (modules/heros/heros.js). */
 .defile__rayons .vue__nom::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 20%, var(--savon), transparent 80%) 130% 0 / 240% 100% no-repeat; opacity: 0; pointer-events: none; }
-.vue.est-irise .vue__nom::after { animation: irise 1.1s ease-in-out; }
-@keyframes irise { 0% { background-position: 130% 0; opacity: .9; } 85% { opacity: .9; } 100% { background-position: -60% 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .vue.est-irise .vue__nom::after { animation: none; } }
+.defile__rayons.est-irise .vue__nom::after { animation: irise .7s linear calc(var(--ou, 0) * 1.1s) both; }
+@keyframes irise { 0% { background-position: 130% 0; opacity: 0; } 1%, 99% { opacity: .9; } 100% { background-position: -60% 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .defile__rayons.est-irise .vue__nom::after { animation: none; } }
 /* Isolée : les plans des appareils (defile.js) ne sortent pas de la scène, rien ne passe devant la barre du haut. */
 .est-pret .defile__scene { --objet: 150px; --plat: 236px; --pied: 92px; --sol: 216px; position: relative; isolation: isolate; height: 284px; touch-action: pan-y; }
 [data-clavier] .est-pret .defile__scene:focus-visible { background-image: none; }

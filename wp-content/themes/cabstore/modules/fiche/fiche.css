@@ -231,7 +231,7 @@ body:has(main .achat) { padding-bottom: 101px; }
 .fiche__suite .detail { max-width: 720px; margin-bottom: 24px; }
 /* Ce qu'on contrôle : de petites cartes qu'on fait glisser. La photo, le nom, le chevron qui dit qu'elle s'ouvre ; ouverte, la photo en grand et ce qu'on regarde. */
 .controles { gap: var(--ecart); }
-.controles button { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; row-gap: 12px; width: 156px; padding: 8px 12px 12px 8px; border-radius: var(--rayon); background: var(--piece); line-height: 20px; text-align: left; }
+.controles button { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 12px 8px; width: 168px; padding: 8px 12px 12px 8px; border-radius: var(--rayon); background: var(--piece); line-height: 20px; text-align: left; }
 .controles strong { padding-left: 8px; font-weight: 500; white-space: nowrap; }
 .controles button > .icone { width: 16px; height: 16px; }
 .controle__image { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 1.15; margin-right: -4px; border-radius: 4px; background: var(--fond); overflow: hidden; }

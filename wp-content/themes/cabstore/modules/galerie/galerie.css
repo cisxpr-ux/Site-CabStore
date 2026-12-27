@@ -43,11 +43,17 @@
 .grande__scene.est-tenue > * { transition: none; }
 .grande__liste { position: relative; display: flex; gap: var(--ecart); width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 24px; overflow-x: auto; scrollbar-width: none; }
 .grande__liste .galerie__mini { width: 64px; height: 64px; padding: 8px; background: var(--fond); }
+/* Un trait par image, au bord gauche ; celui de l'image montrée est plus long, à l'encre. Le toucher y mène (Clément, 27/12/2026, 13 h 48). La place qu'on touche est plus large que le trait. */
+.grande__traits { position: absolute; z-index: 1; top: 50%; left: 20px; display: grid; translate: 0 -50%; }
+.grande__traits button { display: grid; align-items: center; width: 44px; height: 22px; }
+.grande__traits button::before { content: ""; width: 14px; height: 4px; border-radius: 2px; background: var(--pale); transition: width .35s var(--elan), background-color .2s; }
+.grande__traits [aria-current]::before { width: 30px; background: var(--action); }
+.grande__traits button:focus-visible { background: var(--focus); border-radius: var(--rayon); }
 .grande > .croix { position: absolute; z-index: 1; }
 .grande__croix { top: 6px; right: 12px; }
 .grande__chevron { top: calc(50% - 22px); }
-.grande__chevron[data-pas="-1"] { left: 12px; }
-.grande__chevron[data-pas="1"] { right: 12px; }
+.grande__chevron[data-pas="-1"] { left: 72px; }
+.grande__chevron[data-pas="1"] { right: 72px; }
 .grande__chevron:disabled { opacity: .3; }
 @media (max-width: 860px) {
 	.grande { width: 100vw; height: 100dvh; border-radius: 0; }

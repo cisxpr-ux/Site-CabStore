@@ -130,26 +130,28 @@ window.CabObjets = (nettete, marques = {}) => {
 			allumer(k) { verre.color.setScalar(k); },
 		};
 	}
+	/* L'écran verrouillé d'un téléphone : le même partout (extension/scene/fond.js). */
+	const veille = (p, l, h) => KoVeille(p, l, h);
 	const heure = (taille, y) => (p, l, h) => { p.font = titre(taille); p.fillText('10:24', l / 2, h * y); };
 	const camera = (p, l, r, y) => { p.fillStyle = '#050608'; p.beginPath(); p.arc(l / 2, y, r, 0, 7); p.fill(); };
 
 	const chiffres = (p, l, h) => { p.font = titre(150); p.fillText('10', l / 2, h / 2 - 14); p.fillText('24', l / 2, h / 2 + 128); };
 	/* Ce que montre l'écran d'un modèle repris, et sa taille en pixels. L'encoche : 26,8 mm sur les 64,6 de l'écran. */
 	const ECRANS = {
-		telephone: [540, 1168, (p, l, h) => { heure(132, .2)(p, l, h); p.fillStyle = '#050608'; p.beginPath(); p.roundRect(l * .293, -40, l * .414, 88, 24); p.fill(); }],
+		telephone: [540, 1168, (p, l, h) => { veille(p, l, h); p.fillStyle = '#050608'; p.beginPath(); p.roundRect(l * .293, -40, l * .414, 88, 24); p.fill(); }],
 		tablette: [800, 1150, heure(120, .17)], montre: [480, 588, chiffres], ordinateur: [1200, 780, () => {}],
 	};
 
 	/* L'écran d'un modèle repris, selon le nom de sa matière (outils/modeles.mjs) : « ecran » porte notre encoche ; « ecran-nu », rien : le modèle a la sienne ; « ecran-ile », l'îlot de l'iPhone 15. */
 	const DESSUS = {
-		ecran: {}, 'ecran-nu': { telephone: heure(132, .2), console() {} },
-		'ecran-ile': { telephone(p, l, h) { heure(132, .22)(p, l, h); p.fillStyle = '#000'; p.beginPath(); p.roundRect(l * .345, h * .0135, l * .31, h * .0425, 40); p.fill(); } },
+		ecran: {}, 'ecran-nu': { telephone: veille, console() {} },
+		'ecran-ile': { telephone(p, l, h) { veille(p, l, h); p.fillStyle = '#000'; p.beginPath(); p.roundRect(l * .345, h * .0135, l * .31, h * .0425, 40); p.fill(); } },
 	};
 
 	const FORMES = {
 		telephone({ variante, marque, vues }) {
 			const bloc = BLOCS[variante] ? variante : 'duo';
-			const o = plaque(`telephone-${bloc}`, { l: GABARITS[bloc]?.[0] ?? .485, h: 1, e: GABARITS[bloc]?.[1] ?? .052, r: GABARITS[bloc]?.[2] ?? .078, bord: .017, bloc, marque, vues, points: [540, 1156, (p, l, h) => { heure(132, .2)(p, l, h); camera(p, l, 15, 42); }] });
+			const o = plaque(`telephone-${bloc}`, { l: GABARITS[bloc]?.[0] ?? .485, h: 1, e: GABARITS[bloc]?.[1] ?? .052, r: GABARITS[bloc]?.[2] ?? .078, bord: .017, bloc, marque, vues, points: [540, 1156, (p, l, h) => { veille(p, l, h); camera(p, l, 15, 42); }] });
 			return { ...o, ecart: { x: .19, z: .06 }, cap: 0, pied: .3 };
 		},
 		tablette({ variante, marque, vues }) {

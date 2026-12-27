@@ -24,9 +24,6 @@
 .lignes > div, .lignes > li:not(:has(a)), .lignes a { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 4px 16px; min-height: 56px; padding-block: 12px; }
 .lignes > div { align-items: baseline; }
 .lignes > * + * { border-top: 1px solid var(--trait); }
-.lignes--rangs { counter-reset: rang; }
-.lignes--rangs dt { padding-left: 24px; text-indent: -24px; }
-.lignes--rangs dt::before { counter-increment: rang; content: counter(rang); display: inline-block; width: 24px; color: var(--pale); text-indent: 0; }
 .lignes--prix > li:not(:has(a)) { grid-template-columns: 1fr auto; }
 .lignes--prix .doux { grid-row: 2; }
 .lignes--prix .prix-etiquette { grid-column: -2; justify-self: end; }
@@ -102,6 +99,7 @@
 	.bloc__dessin .dessin { width: 56px; height: 56px; }
 	.bloc__long { font-size: 20px; }
 	.lignes { padding-inline: 24px; }
+	.bloc .demarche { padding: 24px; }
 	.lignes > div, .lignes > li:not(:has(a)) { grid-template-columns: 184px 1fr; }
 	.lignes--prix > li:not(:has(a)) { grid-template-columns: 184px 1fr auto; }
 	.lignes--prix .doux { grid-row: auto; }

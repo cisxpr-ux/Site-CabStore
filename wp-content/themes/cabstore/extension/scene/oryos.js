@@ -9,7 +9,7 @@ window.KoSceneOryos = (o) => {
 	let sort = 1, tel = null, S = 1, X = 0, Y = 0, geste = null, montre = false; p.scene.add(groupe);
 	function construire(m) {
 		if (tel) { groupe.remove(tel.tout); tel.tout.traverse((x) => x.geometry?.dispose()); tel.ecran.map.dispose(); }
-		tel = KoTelephone({ ...m.allure, finesse: o.doigt ? .8 : 1 }); const t = new THREE.CanvasTexture(KoFond(560, 1172, m.allure.teinte)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tel.ecran.map = t; groupe.add(tel.tout);
+		tel = KoTelephone({ ...m.allure, finesse: o.doigt ? .8 : 1 }); const t = new THREE.CanvasTexture(KoFond(720, 1500, { teinte: m.allure.teinte, cadre: tel.cadre })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tel.ecran.map = t; groupe.add(tel.tout);
 		/* Le milieu de ce qui s'ouvre, au milieu du tour. */
 		tel.tout.position.z = -.22;
 	}

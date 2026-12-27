@@ -61,7 +61,7 @@ window.CabGalerie = (page) => {
 
 	if (grande) {
 		const scene = grande.querySelector('.grande__scene');
-		const petites = grande.querySelector('.grande__liste');
+		const petites = grande.querySelector('.grande__liste'), traits = grande.querySelector('.grande__traits');
 		const chevrons = [...grande.querySelectorAll('.grande__chevron')];
 		const doigts = new Map();
 		let place = { z: 1, x: 0, y: 0 };
@@ -82,6 +82,7 @@ window.CabGalerie = (page) => {
 			if (sens !== null) entrer(objet, sens);
 			if (!petites) return;
 			[...petites.children].forEach((p, i) => p.classList.toggle('est-active', i === active()));
+			[...traits.children].forEach((t, i) => t.toggleAttribute('aria-current', i === active()));
 			suivre(petites, petites.children[active()]);
 			chevrons[0].disabled = active() === 0;
 			chevrons[1].disabled = active() === minis.length - 1;
@@ -92,13 +93,14 @@ window.CabGalerie = (page) => {
 			dessiner(sens);
 		}
 		page.querySelector('.galerie__ouvrir').addEventListener('click', () => {
-			if (petites && !petites.children.length) petites.append(...minis.map((m) => m.cloneNode(true)));
+			if (petites && !petites.children.length) { petites.append(...minis.map((m) => m.cloneNode(true))); traits.append(...minis.map((m) => { const t = Object.assign(document.createElement('button'), { type: 'button' }); t.setAttribute('aria-label', m.getAttribute('aria-label')); return t; })); }
 			grande.showModal();
 			dessiner(null);
 		});
 		/* Fermée, elle ne garde rien qui tourne. */
 		grande.addEventListener('close', () => scene.replaceChildren());
 		petites?.addEventListener('click', (e) => { const p = e.target.closest('.galerie__mini'); if (p) aller([...petites.children].indexOf(p), 0); });
+		traits?.addEventListener('click', (e) => { const n = [...traits.children].indexOf(e.target.closest('button')); if (n >= 0) aller(n, Math.sign(n - active())); });
 		chevrons.forEach((c) => c.addEventListener('click', () => aller(active() + Number(c.dataset.pas), Number(c.dataset.pas))));
 		grande.addEventListener('keydown', (e) => {
 			const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
