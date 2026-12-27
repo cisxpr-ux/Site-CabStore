@@ -412,17 +412,14 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	/* Retoucher « Revendre » dans le menu, c'est vouloir recommencer. */
 	document.addEventListener('click', (ev) => { const lien = ev.target.closest('a[href]'); if (lien?.pathname === location.pathname && !lien.hash) history.replaceState(null, ''); });
 	addEventListener('popstate', (ev) => { if (reprendre(ev.state)) dessiner(true); });
-	/* Une adresse déjà remplie (modules/outils) fait sauter les questions connues, si la réponse existe vraiment. */
+	/* Une adresse déjà remplie (KOTA, ORYOS) : chaque réponse qui existe vraiment est prise, et l'on commence à la première question restée sans réponse. */
 	if (!reprendre(history.state)) {
 		const adresse = new URLSearchParams(location.search);
 		for (const e of parcours.etapes) {
-			const valeur = adresse.get(simple(e.id));
-			const valeurs = e.plusieurs ? valeur?.split(',') : [valeur];
-			if (!valeur || !e.source && !e.choix || !valeurs.every((v) => choixDe(e).some((c) => c.nom === v))) break;
-			repondre(e, e.plusieurs ? valeurs : valeur);
-			const ordre = visibles();
-			etape = ordre[ordre.indexOf(e) + 1] ?? e;
+			const valeur = adresse.get(simple(e.id)) ?? adresse.get(simple(e.court ?? '')), valeurs = e.plusieurs ? valeur?.split(',') : [valeur];
+			if (valeur && (e.source || e.choix) && visibles().includes(e) && valeurs.every((v) => choixDe(e).some((c) => c.nom === v))) repondre(e, e.plusieurs ? valeurs : valeur);
 		}
+		etape = visibles().find((e) => e.formulaire || !dites(e).length) ?? etape;
 	}
 	dessiner(false);
 });

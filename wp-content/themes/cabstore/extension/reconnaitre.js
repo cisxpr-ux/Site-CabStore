@@ -1,8 +1,8 @@
 /*
- * Quel téléphone ai-je en main ? CabReconnaitre() rend les noms possibles, du plus sûr au moins sûr ; vide s'il ne se dit pas.
+ * Quel téléphone ai-je en main ? KoReconnaitre() rend les noms possibles, du plus sûr au moins sûr ; vide s'il ne se dit pas.
  * Android donne sa référence (« SM-S911B », « Pixel 8 ») ; un iPhone tait la sienne, mais la taille de son écran ne laisse que quelques modèles : on les propose. Rien n'est envoyé.
  */
-window.CabReconnaitre = async () => {
+window.KoReconnaitre = async () => {
 	/* Les références de Samsung : les quatre signes qui suivent « SM- ». */
 	const SAMSUNG = { S948: 'S26 Ultra', S947: 'S26+', S942: 'S26', S938: 'S25 Ultra', S937: 'S25 Edge', S936: 'S25+', S931: 'S25', S731: 'S25 FE', S928: 'S24 Ultra', S926: 'S24+', S921: 'S24', S721: 'S24 FE', S918: 'S23 Ultra', S916: 'S23+', S911: 'S23', S711: 'S23 FE', S908: 'S22 Ultra', S906: 'S22+', S901: 'S22', G998: 'S21 Ultra', G996: 'S21+', G991: 'S21', G990: 'S21 FE', G780: 'S20 FE', G781: 'S20 FE', G980: 'S20', G981: 'S20',
 		F966: 'Z Fold7', F956: 'Z Fold6', F946: 'Z Fold5', F936: 'Z Fold4', F766: 'Z Flip7', F741: 'Z Flip6', F731: 'Z Flip5', F721: 'Z Flip4', A566: 'A56', A556: 'A55', A546: 'A54', A536: 'A53', A525: 'A52', A526: 'A52', A366: 'A36', A356: 'A35', A346: 'A34', A336: 'A33', A266: 'A26', A256: 'A25', A165: 'A16', A166: 'A16', A155: 'A15', A156: 'A15', A145: 'A14', A146: 'A14', A135: 'A13', A137: 'A13' };
