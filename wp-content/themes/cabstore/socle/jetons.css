@@ -26,7 +26,7 @@
 	--rail: light-dark(#b9bac2, #5b5c63);
 	/* Le fond des photos. */
 	--visuel: light-dark(#ffffff, #35363b);
-	/* Le violet de la maison : l'écran du héros et la boîte du panier. Jamais un choix. */
+	/* Le violet de la maison : l'écran du héros. Jamais un choix. */
 	--violet: light-dark(#6e40c9, #c4a7f9);
 	/* Les dessins de pannes et de la boîte : l'écran clair, l'acier, le point chaud. */
 	--dessin-clair: #cfd4de;
@@ -69,12 +69,6 @@
 	--carte-parc: #c4e8b8;
 	--carte-eau: #a5d8f5;
 	--carte-bord: #d9d5ca;
-	/* La boîte du panier (modules/emballage) : violette dehors, crème dedans, et leurs côtés à l'ombre. */
-	--boite-dessus: #7c51d3;
-	--boite-cote: #5631a3;
-	--boite-dedans: #faf6ee;
-	--boite-fond: #e6e0d4;
-	--boite-ombre: #d3ccbe;
 	/* Le quartier dessiné du magasin : le sol, l'eau, le parc. */
 	--plan-sol: #eaecef;
 	--plan-eau: #dce9f2;

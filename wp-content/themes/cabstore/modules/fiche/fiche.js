@@ -13,6 +13,9 @@ window.CabFiche = (page) => {
 	const vrai = page.querySelector('.single_add_to_cart_button');
 	/* Hors des pages de WooCommerce, son bouton n'a pas notre dessin : il en prend la classe. */
 	vrai?.classList.add('bouton');
+	/* La matière de son carton, chargée quand tout le reste l'est : elle est là avant le toucher (modules/emballage). */
+	const carton = () => CabEmballer.preparer(page.querySelector('.fiche').dataset.carton);
+	if (vrai) document.readyState === 'complete' ? carton() : window.addEventListener('load', carton, { once: true });
 
 	/* Les chevrons des bandes de la fiche. */
 	tous('.glisse').forEach((zone) => {

@@ -1,5 +1,5 @@
-/* La boîte. --l, --h, --p : largeur, hauteur, profondeur ; --bord : la hauteur du couvercle. À plat, toutes les faces sont dans le même plan, autour du fond ;
-   chacune est pendue à son pli et n'a qu'à tourner. Son côté crème regarde vers le haut, son côté couleur vers le bas. */
+/* La boîte. --u : l'unité du carton, une même boîte à deux tailles. --l, --h, --p : largeur, hauteur, profondeur ; --bord : la hauteur du couvercle ; --e : l'épaisseur du carton ; --jeu : ce que le couvercle a de plus large.
+   À plat, toutes les faces sont dans le même plan, autour du fond ; chacune est pendue à son pli et n'a qu'à tourner. Son côté kraft regarde vers le haut, son côté imprimé vers le bas. */
 .emballage { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
 .emballage::before { content: ""; position: absolute; inset: 0; background: var(--fond); opacity: var(--voile, 0); transition: opacity .35s; }
 .emballage.est-la { --voile: .95; }
@@ -7,36 +7,76 @@
 .emballage.est-regarde { pointer-events: auto; touch-action: none; }
 .emballage__envoi { position: absolute; top: min(54% + 230px, 100% - 88px); left: 50%; translate: -50%; animation: voile .25s; }
 .vol, .vol__haut { position: absolute; inset: 0; }
-.vol__scene { --l: 300px; --h: 104px; --p: 208px; --bord: 30px; position: absolute; top: 54%; left: 50%; perspective: 1500px; }
+.vol__scene { --u: 1px; --l: calc(300 * var(--u)); --h: calc(104 * var(--u)); --p: calc(208 * var(--u)); --bord: calc(30 * var(--u)); --e: calc(4 * var(--u)); --jeu: calc(5 * var(--u)); position: absolute; top: 54%; left: 50%; perspective: 1500px; }
 .boite, .pan, .couche { transform-style: preserve-3d; }
 /* On la voit de trois quarts, d'un peu haut. */
 .boite { position: absolute; transform: rotateX(-34deg) rotateY(-24deg); }
 .pan { position: absolute; }
-.pan > :is(.pan__dedans, .pan__dehors) { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; font: 500 28px/1 var(--titre); letter-spacing: -.03em; white-space: nowrap; }
-.pan__dedans { background: var(--boite-dedans); color: var(--violet); }
-.pan__dehors { background: var(--violet); color: var(--sur-action); transform: rotateX(180deg); }
+.pan__dedans, .pan__dehors { position: absolute; backface-visibility: hidden; }
+/* Dedans : le kraft, une épaisseur plus haut. Chaque côté a sa lumière. */
+.pan__dedans { inset: 0; background: url(../../assets/images/cartons/kraft.webp) 50% / calc(300 * var(--u)); transform: translateZ(var(--e)); }
+.pan__dedans::after, .pan__dehors::after { content: ""; position: absolute; inset: 0; background: #000000; opacity: var(--sombre, 0); }
+.pan--fond > .pan__dedans { --sombre: .14; }
+.pan--gauche > .pan__dedans { --sombre: .2; }
+.pan--droite > .pan__dedans { --sombre: .1; }
+.pan--avant > .pan__dedans { --sombre: .16; }
+/* Dehors : l'image du rayon, une seule pour les six faces (outils/cartons.py) : le dessus et le dessous côte à côte, le tour dessous. --x, --y : où la face y commence ; --lx, --ly : l'étirement du couvercle, plus large que la boîte.
+   Chaque face est posée debout, comme on la lit de l'extérieur. --sombre vient d'emballage.js : la lumière reste en haut à gauche quand le carton tourne. Un fil clair suit les plis, là où l'encre se casse ; un demi-pixel de débord, pour qu'aucun jour ne passe aux arêtes. */
+.pan__dehors { --lx: 1; --ly: 1; inset: -.5px; background: url(../../assets/images/cartons/kraft.webp) 50% / calc(300 * var(--u)); transform: rotateX(180deg); }
+.emballage.est-imprime .pan__dehors { background: var(--matiere) calc(var(--x) * var(--lx) * var(--u) * -1) calc(var(--y) * var(--ly) * var(--u) * -1) / calc(1020 * var(--lx) * var(--u)) calc(320 * var(--ly) * var(--u)) no-repeat; }
+.pan__dehors::before { content: ""; position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / .16); }
 .pan--fond { top: calc(var(--p) / -2); left: calc(var(--l) / -2); width: var(--l); height: var(--p); transform: translateY(calc(var(--h) / 2)) rotateX(90deg); }
-.pan--fond > .pan__dedans { background: var(--boite-fond); }
-.pan--avant { top: 100%; left: 0; width: 100%; height: var(--h); transform-origin: 50% 0; }
+.pan--fond > .pan__dehors { --sombre: var(--sombre-dessous); --x: 306; --y: 2; }
+/* L'avant, la gauche et la droite s'arrêtent sous le couvercle ; l'arrière monte jusqu'à son pli. */
+.pan--avant { top: 100%; left: 0; width: 100%; height: calc(var(--h) - var(--jeu)); transform-origin: 50% 0; }
+.pan--avant > .pan__dehors { --sombre: var(--sombre-avant); --x: 210; --y: 219; }
 .pan--arriere { bottom: 100%; left: 0; width: 100%; height: var(--h); transform-origin: 50% 100%; }
-.pan--gauche { top: 0; right: 100%; width: var(--h); height: 100%; transform-origin: 100% 50%; }
-.pan--droite { top: 0; left: 100%; width: var(--h); height: 100%; transform-origin: 0 50%; }
-/* Chaque côté a sa lumière : l'arrière en face, la gauche et la droite plus sombres. */
-.pan--gauche > .pan__dedans { background: var(--boite-ombre); }
-.pan--droite > .pan__dedans { background: var(--boite-fond); }
-.pan--droite > .pan__dehors { background: var(--boite-cote); }
-/* Le couvercle continue l'arrière ; un rien plus large, il coiffe la boîte. */
-.pan--couvercle { bottom: 100%; left: -2px; width: calc(100% + 4px); height: calc(var(--p) + 4px); transform-origin: 50% 100%; }
-.pan--couvercle > .pan__dehors { background: var(--boite-dessus); }
+.pan--arriere > .pan__dehors { --sombre: var(--sombre-arriere); --x: 718; --y: 214; transform: rotateY(180deg); }
+.pan--gauche { top: 0; right: 100%; width: calc(var(--h) - var(--jeu)); height: 100%; transform-origin: 100% 50%; }
+.pan--droite { top: 0; left: 100%; width: calc(var(--h) - var(--jeu)); height: 100%; transform-origin: 0 50%; }
+/* Un côté est couché dans le patron : son image est posée en long, puis redressée. */
+:is(.pan--gauche, .pan--droite) > .pan__dehors { inset: calc(50% - (var(--h) - var(--jeu) + 1px) / 2) auto auto calc(50% - (var(--p) + 1px) / 2); width: calc(var(--p) + 1px); height: calc(var(--h) - var(--jeu) + 1px); }
+.pan--gauche > .pan__dehors { --sombre: var(--sombre-gauche); --x: 2; --y: 219; transform: rotateZ(90deg) rotateX(180deg); }
+.pan--droite > .pan__dehors { --sombre: var(--sombre-droite); --x: 510; --y: 219; transform: rotateZ(-90deg) rotateX(180deg); }
+/* Le couvercle continue l'arrière ; plus large d'une épaisseur, il coiffe la boîte. */
+.pan--couvercle { bottom: 100%; left: calc(var(--jeu) * -1); width: calc(100% + var(--jeu) * 2); height: calc(var(--p) + var(--jeu)); transform-origin: 50% 100%; }
+.pan--couvercle > .pan__dehors { --sombre: var(--sombre-dessus); --x: 2; --y: 2; --lx: calc(310 / 300); --ly: calc(213 / 208); }
 .pan--bord-avant { bottom: 100%; left: 0; width: 100%; height: var(--bord); transform-origin: 50% 100%; }
+.pan--bord-avant > .pan__dehors { --sombre: var(--sombre-avant); --x: 210; --y: 214; --lx: calc(310 / 300); }
 .pan--bord-gauche { top: 0; right: 100%; width: var(--bord); height: 100%; transform-origin: 100% 50%; }
 .pan--bord-droite { top: 0; left: 100%; width: var(--bord); height: 100%; transform-origin: 0 50%; }
-.pan--bord-droite > .pan__dehors { background: var(--boite-cote); }
+:is(.pan--bord-gauche, .pan--bord-droite) > .pan__dehors { inset: calc(50% - (var(--bord) + 1px) / 2) auto auto calc(50% - (var(--p) + var(--jeu) + 1px) / 2); width: calc(var(--p) + var(--jeu) + 1px); height: calc(var(--bord) + 1px); --y: 214; --lx: calc(213 / 208); }
+.pan--bord-gauche > .pan__dehors { --sombre: var(--sombre-gauche); --x: 2; transform: rotateZ(-90deg) rotateX(180deg); }
+.pan--bord-droite > .pan__dehors { --sombre: var(--sombre-droite); --x: 510; transform: rotateZ(90deg) rotateX(180deg); }
+/* La fente : le bas du couvercle montre la coupe du carton. */
+[class*="pan--bord-"] > .pan__dehors::before { border-bottom-color: var(--kraft); }
+/* La tranche : l'onde du carton, sur chaque bord libre, d'une face à l'autre. */
+.tranche { position: absolute; background: url(../../assets/images/cartons/tranche.webp) 0 0 / auto 100% repeat-x; }
+.tranche--bas, .tranche--haut { left: 0; width: 100%; height: var(--e); }
+.tranche--bas { top: 100%; transform-origin: 50% 0; transform: rotateX(90deg); }
+.tranche--haut { bottom: 100%; transform-origin: 50% 100%; transform: rotateX(-90deg); }
+/* Au pli du couvercle, le carton est plein : ouvert, on ne voit pas la page au travers. */
+.tranche--pli { top: var(--u); left: 0; width: 100%; height: var(--e); background: var(--kraft); transform-origin: 50% 0; transform: rotateX(90deg); }
+/* Debout, elle est couchée puis tournée : l'onde court le long du bord. */
+.tranche--gauche, .tranche--droite { top: 0; width: var(--pan-long, var(--p)); height: var(--e); transform-origin: 0 0; }
+.tranche--gauche { left: 0; transform: rotateZ(90deg) rotateX(90deg); }
+.tranche--droite { left: 100%; transform: rotateZ(90deg) rotateX(90deg); }
+:is(.pan--bord-gauche, .pan--bord-droite) { --pan-long: calc(var(--p) + var(--jeu)); }
+/* Le couvercle est plus large que la boîte : sa tranche va jusqu'à elle, sans jour. */
+[class*="pan--bord-"] > .tranche { height: var(--jeu); background-size: auto var(--e); background-color: var(--kraft-fonce); }
+/* Fermé, plus rien de l'intérieur n'est peint : aucun kraft ne perce aux arêtes, et tourner ne coûte que les faces du dehors. */
+.emballage.est-ferme :is(.pan__dedans, .couche, .feuille, .pan:not([class*="pan--bord-"]) > .tranche) { visibility: hidden; }
+/* Le sceau : une bande de kraft du dessus à l'avant, posée une fois le carton fermé. Le logo du site y est imprimé. */
+.sceau-carton { position: absolute; left: calc(50% - 60 * var(--u)); width: calc(120 * var(--u)); display: grid; place-items: center; background: url(../../assets/images/cartons/kraft.webp) 50% / calc(260 * var(--u)); color: var(--sur-carton); --action: var(--sur-carton); font: 400 calc(17 * var(--u))/1 var(--main); white-space: nowrap; }
+.sceau-carton .logo__signe { width: calc(17 * var(--u)); height: calc(17 * var(--u)); border-radius: calc(4 * var(--u)); }
+.pan--couvercle > .pan__dehors > .sceau-carton { bottom: 0; height: calc(44 * var(--u)); border-radius: var(--rayon) var(--rayon) 0 0; grid-auto-flow: column; justify-content: center; gap: calc(7 * var(--u)); }
+.pan--bord-avant > .pan__dehors > .sceau-carton { inset-block: 0; }
+.pan--avant > .pan__dehors > .sceau-carton { top: 0; height: calc((30 + 14 - 5) * var(--u)); border-radius: 0 0 var(--rayon) var(--rayon); }
 /* L'objet, à plat au fond : emballage.js lui donne sa taille d'après la boîte. */
 .couche { position: absolute; top: 50%; left: 50%; width: 0; height: 0; }
 .couche__objet { position: absolute; translate: -50% -50%; }
 .couche__objet img { display: block; width: 100%; height: 100%; object-fit: contain; }
-/* Une feuille de papier de soie : des bandes pendues l'une à l'autre depuis son milieu, qui la laissent se courber. */
+/* Une feuille de papier de soie, à peine teintée de la couleur du rayon (--teinte) : des bandes pendues l'une à l'autre depuis son milieu, qui la laissent se courber. */
 .feuille { position: absolute; top: 50%; left: 50%; width: 0; height: 0; }
 .feuille, .feuille * { transform-style: preserve-3d; }
 .bande-soie { position: absolute; top: calc(var(--p) * -.46); left: 100%; width: calc(var(--l) * .94 / 9); height: calc(var(--p) * .92); transform-origin: 0 50%; }
@@ -44,5 +84,6 @@
 .bande-soie--gauche { left: auto; right: 100%; transform-origin: 100% 50%; }
 .bande-soie > .bande-soie { top: 0; }
 .bande-soie > :is(canvas, i) { position: absolute; inset: 0; width: calc(100% + .5px); height: 100%; }
+.bande-soie > canvas { background: color-mix(in oklab, var(--teinte) 22%, #ffffff); }
 .bande-soie > i { background: var(--texte); opacity: 0; }
-@media (max-width: 640px) { .vol__scene { --l: 212px; --h: 76px; --p: 150px; --bord: 22px; } .emballage__envoi { top: min(54% + 180px, 100% - 88px); } .pan > :is(.pan__dedans, .pan__dehors) { font-size: 20px; } }
+@media (max-width: 640px) { .vol__scene { --u: .75px; --l: 224px; --h: 78px; --p: 156px; --bord: 22px; --jeu: 4px; } .emballage__envoi { top: min(54% + 180px, 100% - 88px); } }

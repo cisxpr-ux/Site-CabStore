@@ -1,5 +1,5 @@
-/* window.CabEmballer({ image, nom }) : joue l'emballage et rend une promesse, tenue quand la boîte est au panier.
-   image : l'<img> d'où part le produit. Une seule horloge : chaque pièce a son heure de départ et sa durée. Rien ne bloque la page : un geste met fin au jeu. */
+/* window.CabEmballer({ image, rayon }) : joue l'emballage et rend une promesse, tenue quand la boîte est au panier.
+   image : l'<img> d'où part le produit. rayon : son grand rayon (data-carton), qui choisit la matière du carton ; inconnu, il est en kraft. CabEmballer.preparer(rayon) charge cette matière d'avance. Une seule horloge : chaque pièce a son heure de départ et sa durée. Rien ne bloque la page : un geste met fin au jeu. */
 (() => {
 	const emballage = document.getElementById('emballage');
 	const vol = emballage.querySelector('.vol');
@@ -13,13 +13,36 @@
 	const DOUX = 'cubic-bezier(.45, 0, .2, 1)', POSE = 'cubic-bezier(.22, 1, .36, 1)';
 	const BANDES = 9, MILIEU = 4;
 	const envoi = emballage.querySelector('.emballage__envoi');
+	const sceau = ['couvercle', 'bord-avant', 'avant'].map((nom) => pan(nom).querySelector(':scope > .pan__dehors > .sceau-carton'));
+	const cartons = JSON.parse(emballage.dataset.cartons), nu = JSON.parse(emballage.dataset.nu);
+	const VUE = [-34, -24];
 	let jeu = null, vu = false;
 
-	/* Une feuille de soie : blanche, quelques longs plis à peine gris. */
+	/* La matière d'un rayon et le kraft, chargés une fois ; la promesse dit s'ils sont prêts à être peints. */
+	const pretes = new Map();
+	const charger = (adresse) => pretes.get(adresse) ?? pretes.set(adresse, Object.assign(new Image(), { src: adresse }).decode().catch(() => pretes.delete(adresse))).get(adresse);
+	const preparer = (rayon) => Promise.all([...nu, cartons[rayon]].filter(Boolean).map(charger));
+	/* « S'accorde bien avec » : la matière part dès que le doigt touche la carte. */
+	document.addEventListener('pointerdown', (e) => { const choisi = e.target.closest?.('.accord[data-carton]'); if (choisi && !calme.matches) preparer(choisi.dataset.carton); });
+	function habiller(rayon) {
+		emballage.classList.toggle('est-imprime', rayon in cartons);
+		emballage.style.setProperty('--matiere', cartons[rayon] ? `url("${cartons[rayon]}")` : 'none');
+		emballage.style.setProperty('--teinte', `var(--rayon-${cartons[rayon] ? rayon : ''}, var(--kraft))`);
+	}
+	/* La lampe est en haut à gauche, devant nous, et n'en bouge pas : chaque face s'assombrit selon ce qu'elle lui montre. */
+	const FACES = { dessus: [0, -1, 0], dessous: [0, 1, 0], avant: [0, 0, 1], arriere: [0, 0, -1], gauche: [-1, 0, 0], droite: [1, 0, 0] };
+	function eclairer(x, y) {
+		const a = x * Math.PI / 180, b = y * Math.PI / 180;
+		for (const [face, [i, j, k]] of Object.entries(FACES)) {
+			const nx = i * Math.cos(b) + k * Math.sin(b), z = k * Math.cos(b) - i * Math.sin(b), ny = j * Math.cos(a) - z * Math.sin(a), nz = j * Math.sin(a) + z * Math.cos(a);
+			boite.style.setProperty(`--sombre-${face}`, Math.max(0, .4 - .46 * Math.max(0, nx * -.34 + ny * -.76 + nz * .55)).toFixed(3));
+		}
+	}
+
+	/* Les plis d'une feuille de soie, longs et à peine gris ; sa couleur est dans emballage.css. */
 	function plisser(l, h, graine) {
 		const toile = Object.assign(document.createElement('canvas'), { width: l, height: h }), g = toile.getContext('2d');
 		const hasard = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
-		g.fillStyle = '#ffffff'; g.fillRect(0, 0, l, h);
 		for (let n = 0; n < 26; n += 1) {
 			g.save();
 			g.translate(hasard() * l, hasard() * h); g.rotate(hasard() * 6.3);
@@ -47,16 +70,10 @@
 	/* Une ligne : la pièce, ses étapes, quand elle part, combien de temps. Avant son heure, elle garde sa première étape ; après, sa dernière. */
 	const jouer = (piece, etapes, depart, duree, courbe = DOUX) => piece.animate(etapes.map((e) => (typeof e === 'string' ? { transform: e } : e)), { delay: depart, duration: duree, easing: courbe, fill: 'both' });
 
-	function ajuster(texte, place) {
-		texte.style.fontSize = '';
-		const taille = parseFloat(getComputedStyle(texte).fontSize), large = texte.scrollWidth;
-		if (large > place) texte.style.fontSize = `${taille * place / large}px`;
-	}
-
 	/* Fermé, le carton attend : on le tourne au doigt, à la souris ou aux flèches, il garde son élan ; la promesse est tenue quand on l'envoie. */
 	function regarder() {
-		let x = -34, y = -24, vx = 0, vy = 0, main = null, image = 0, avant = 0;
-		const poser = () => { boite.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`; };
+		let [x, y] = VUE, vx = 0, vy = 0, main = null, image = 0, avant = 0;
+		const poser = () => { boite.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`; eclairer(x, y); };
 		const tourner = (dx, dy) => { y += dx * .4; x = Math.max(-90, Math.min(90, x - dy * .4)); poser(); };
 		function filer(t) {
 			const pas = Math.min(40, t - avant), f = Math.exp(-pas / 320);
@@ -65,7 +82,7 @@
 		}
 		const fin = new AbortController(), ecouter = (quoi, faire) => emballage.addEventListener(quoi, faire, { signal: fin.signal });
 		poser();
-		emballage.classList.add('est-regarde'); emballage.removeAttribute('aria-hidden');
+		emballage.classList.add('est-regarde', 'est-ferme'); emballage.removeAttribute('aria-hidden');
 		envoi.hidden = false; envoi.focus({ preventScroll: true });
 		ecouter('pointerdown', (e) => { if (e.button || e.target.closest('button')) return; cancelAnimationFrame(image); emballage.setPointerCapture(e.pointerId); main = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; vx = vy = 0; });
 		ecouter('pointermove', (e) => {
@@ -84,17 +101,16 @@
 		});
 	}
 
-	window.CabEmballer = async ({ image, nom = '' }) => {
+	window.CabEmballer = async ({ image, rayon = '' }) => {
 		if (calme.matches || !emballage.showPopover || !image?.src || jeu) return;
 		if (!feuilles[0].firstChild) feuilles.forEach(couper);
 		const r = image.getBoundingClientRect();
 		const copie = Object.assign(new Image(), { src: image.currentSrc || image.src, alt: '' });
 		objet.replaceChildren(copie);
-		await copie.decode().catch(() => {});
+		habiller(rayon); eclairer(...VUE);
+		/* La matière est là depuis l'ouverture de la fiche ; sur un réseau lent, on ne l'attend pas plus d'une demi-seconde. */
+		await Promise.all([copie.decode().catch(() => {}), Promise.race([preparer(rayon), new Promise((suite) => { setTimeout(suite, 500); })])]);
 		emballage.showPopover();
-		const nommer = emballage.querySelector('[data-boite-nom]');
-		nommer.textContent = nom;
-		ajuster(nommer, pan('avant').offsetWidth - 28);
 		emballage.classList.add('est-la');
 
 		/* L'objet tient dans la boîte avec de l'air de chaque côté, quelle que soit sa forme. */
@@ -110,7 +126,7 @@
 		const lignes = [
 			haut.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, fill: 'both' }),
 			/* 1. Le carton se monte. */
-			jouer(boite, ['rotateX(-40deg) rotateY(-34deg) scale(.86)', 'rotateX(-34deg) rotateY(-24deg) scale(1)'], 0, 520, POSE),
+			jouer(boite, ['rotateX(-40deg) rotateY(-34deg) scale(.86)', `rotateX(${VUE[0]}deg) rotateY(${VUE[1]}deg) scale(1)`], 0, 520, POSE),
 			jouer(pan('avant'), ['rotateX(0deg)', 'rotateX(90deg)'], 40, 380),
 			jouer(pan('arriere'), ['rotateX(0deg)', 'rotateX(-90deg)'], 40, 380),
 			jouer(pan('gauche'), ['rotateY(0deg)', 'rotateY(90deg)'], 100, 380),
@@ -140,11 +156,13 @@
 			feuille.querySelectorAll('.bande-soie--gauche').forEach((b, k) => poser(b, k + 1, 1));
 			feuille.querySelectorAll('.bande-soie--droite').forEach((b, k) => poser(b, k + 1, -1));
 		});
-		/* 4. La boîte fermée part au panier, d'une seule courbe. */
+		/* 4. Le sceau se pose : du dessus, par le bord, jusque sur l'avant. */
+		sceau.forEach((bout, n) => lignes.push(bout.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { delay: 1580 + n * 90, duration: 90, easing: n ? 'linear' : 'ease-in', fill: 'both' })));
+		/* 5. La boîte fermée part au panier, d'une seule courbe. */
 		const panier = [...document.querySelectorAll('.barre__bouton:has(.barre__compteur)')].find((b) => !b.closest('dialog')), but = panier?.getBoundingClientRect();
 		const [bx, by] = but ? [but.left + but.width / 2 - innerWidth / 2, but.top + but.height / 2 - innerHeight * .54] : [innerWidth / 2, -innerHeight / 2];
 		vol.style.transformOrigin = haut.style.transformOrigin = '50% 54%';
-		const depart = envoi ? 0 : 1540, voler = () => [
+		const depart = envoi ? 0 : 1900, voler = () => [
 			vol.animate([{ transform: 'translateX(0px)' }, { transform: `translateX(${bx}px)` }], { delay: depart, duration: 360, easing: 'cubic-bezier(.5, 0, .6, 1)', fill: 'forwards' }),
 			haut.animate([{ transform: 'translateY(0px) scale(1)' }, { transform: `translateY(${by}px) scale(.06)` }], { delay: depart, duration: 360, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }),
 		];
@@ -166,11 +184,12 @@
 			await Promise.all(vols.map((a) => a.finished)).catch(() => {});
 			boite.style.transform = '';
 		}
-		emballage.classList.remove('est-la');
+		emballage.classList.remove('est-la', 'est-ferme');
 		emballage.hidePopover();
 		lignes.forEach((a) => a.cancel());
 		jeu = null;
 	};
+	window.CabEmballer.preparer = (rayon) => (calme.matches ? Promise.resolve() : preparer(rayon));
 	/* Pour l'essai (banc) : l'horloge arrêtée à cet instant. */
 	window.CabEmballer.figer = (t) => jeu?.forEach((a) => { a.pause(); a.currentTime = t; });
 })();
