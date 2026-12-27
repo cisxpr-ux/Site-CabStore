@@ -33,11 +33,11 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	/* Les heures du voyage, en part de l'avancée. Elles sortent ensemble, attendent (VOIR : tout ce qui se joue devant l'ordinateur), puis se posent une à une. */
 	const VITE = .25, ENTRER = .2, SORTIR = .15, VOIR = .64;
 	const plier = (o) => ENTRER + .05 * rang(o), aimanter = (o) => ENTRER + .03 + .04 * rang(o), partir = (o) => .42 + .05 * rang(o), quitter = (o) => VOIR + .1 * o.tour / Math.max(1, n - 1), DESCENDRE = .25;
-	/* Ce que dure un pli, un carton qui s'ouvre, le geste de l'ordinateur, en secondes. */
-	const PLIER = .75, OUVRIR = .8, FERMER = 1.9;
+	/* Ce que dure un pli, une carte qui s'ouvre, en secondes. */
+	const PLIER = .75, OUVRIR = .8;
 	/* DEHORS : la part de sa route où une sphère attend, à côté de l'ordinateur. */
 	const DEHORS = .4;
-	const etat = { a: 0, entre: 0, k: 0, ferme: false, monte: false };
+	const etat = { a: 0, entre: 0, ferme: false, monte: false };
 	objets.forEach((o) => Object.assign(o, { aimant: 0, u: 0, p: 0, q: 0 }));
 	const boules = new Float32Array(32), cadres = new Float32Array(32);
 
@@ -92,12 +92,12 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		tenir(etat, 'entre', objets.some((o) => o.aimant > 0 || o.p > 0) ? 1 : borner(a / ENTRER), pas / ENTRER);
 		/* L'ordinateur se ferme quand toutes l'ont quitté ; en remontant, il se rouvre avant leur retour. */
 		if (etat.monte ? a < .85 : objets.every((o) => o.u >= DEHORS)) etat.ferme = !etat.monte;
-		tenir(etat, 'k', etat.ferme ? 1 : 0, dt / FERMER);
+		if (geste.vivre(dt, etat.ferme)) bouge = true;
 		objets.forEach((o) => {
 			const route = borner((a - partir(o)) / SORTIR) * DEHORS + borner((a - quitter(o)) / DESCENDRE) * (1 - DEHORS);
 			tenir(o, 'p', o.u > 0 || o.aimant === 1 || (a >= plier(o) && etat.entre === 1) ? 1 : 0, dt / PLIER);
 			tenir(o, 'aimant', o.u > 0 ? 1 : etat.entre === 1 ? borner((a - aimanter(o)) / .17) : 0, pas / .17);
-			tenir(o, 'u', o.q > 0 ? 1 : o.p === 1 && o.aimant === 1 ? Math.max(route, etat.k > 0 ? DEHORS : 0) : 0, o.u < DEHORS ? pas / SORTIR * DEHORS : pas / DESCENDRE * (1 - DEHORS));
+			tenir(o, 'u', o.q > 0 ? 1 : o.p === 1 && o.aimant === 1 ? Math.max(route, geste.repos ? 0 : DEHORS) : 0, o.u < DEHORS ? pas / SORTIR * DEHORS : pas / DESCENDRE * (1 - DEHORS));
 			tenir(o, 'q', o.u === 1 && route === 1 ? 1 : 0, dt / OUVRIR);
 		});
 		return bouge;
@@ -133,7 +133,7 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		const fini = objets.every((o) => o.q === 1);
 		lettres?.peindre(etat.entre, boules, cadres, fini);
 		/* La nuit tombe sur l'écran pendant qu'elle le remplit. */
-		geste.montrer(etat.entre === 1, borner(Math.min(...objets.map((o) => o.p)) * 1.2), etat.k);
+		geste.montrer(etat.entre === 1, borner(Math.min(...objets.map((o) => o.p)) * 1.2));
 		/* Sa course finie, elle devient le compagnon du site (modules/compagnon), depuis la dernière carte posée. */
 		const derniere = objets.find((o) => o.tour === n - 1);
 		if (fini !== partie) { partie = fini; dispatchEvent(new CustomEvent('cab:bulle', { detail: fini ? { de: cartes[derniere.i].getBoundingClientRect() } : null })); }

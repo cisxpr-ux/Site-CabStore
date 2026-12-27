@@ -1,51 +1,58 @@
 /*
- * Le geste de l'ordinateur, joué comme un film : son écran se vide, passe au noir, puis il se met droit de face et se ferme ; en remontant, à l'envers (Clément, 27/12/2026, 1 h 04 : « comme un vrai clip »).
- *   const geste = CabGeste(toile, fixe)     fixe : l'image du repos, avec ses cartes ; elle reste tant que les premières poses ne sont pas là
- *   geste.montrer(parti, nuit, k)           parti : ses cartes l'ont quitté ; nuit : de 0, l'écran violet, à 1, l'écran noir ; k : de 0, ouvert de biais, à 1, fermé de face
- * Les poses sont prises dans sa scène 3D (outils/ordinateur). Elles restent en fichiers : seules les quelques-unes qui viennent sont ouvertes d'avance, hors du fil de la page, et refermées après.
+ * Le geste de l'ordinateur, en direct : son écran passe au noir, il se met droit de face et se ferme ; en remontant, le capot se relève, puis il reprend sa pose (Clément, 27/12/2026, 1 h 58 : « comme un vrai ordinateur, hyper fluide »).
+ *   const geste = CabGeste(toile, fixe)     fixe : l'image du repos, avec ses cartes ; elle reste tant que la 3D n'est pas prête, et partout où il n'y a pas de WebGL
+ *   geste.vivre(dt, ferme)                  le fait avancer vers fermé ou ouvert ; dit s'il bouge encore ; dt infini : il y est
+ *   geste.repos                             vrai : ouvert, dans sa pose de départ
+ *   geste.montrer(parti, nuit)              parti : ses cartes l'ont quitté ; nuit : de 0, l'écran violet, à 1, l'écran noir
+ * Chaque charnière est un ressort qui suit une main : la main va d'un pas égal, le ressort lui donne le poids. Interrompu, il garde son élan. Rien n'est dessiné tant que rien ne bouge.
  */
 window.CabGeste = (toile, fixe) => {
-	const POSES = 54, AVANCE = 8, plume = toile.getContext('2d'), fichiers = [], ouvertes = new Map();
-	const petit = toile.offsetWidth * Math.min(devicePixelRatio, 2) < 1000 ? '-petit' : '', nom = (n) => (typeof n === 'number' ? String(n).padStart(2, '0') : n);
-	const lire = async (n) => (await fetch(`${toile.dataset.poses}${nom(n)}${petit}.webp?ver=${toile.dataset.version}`)).blob();
-	let vide = null, noir = null, derniere = 0, vu = '', demande = [false, 0, 0];
+	/* La main : combien de temps elle met ; raide et mou : le ressort. Fermer se pose sans rebond ; relevé, le capot dépasse un peu son point d'arrêt et revient. */
+	const FERMER = { temps: .8, raide: 10, mou: 1 }, OUVRIR = { temps: .8, raide: 9, mou: .74 }, TOURNER = { temps: .85, raide: 8, mou: 1 };
+	const capot = { main: 0, x: 0, v: 0 }, pivot = { main: 0, x: 0, v: 0 }, borner = (v, a, b) => Math.min(b, Math.max(a, v));
+	let mac = null, vu = '', parti = false, nuit = 0;
 
-	async function charger() {
-		[vide, noir] = await Promise.all((await Promise.all(['vide', 0].map(lire))).map((b) => createImageBitmap(b)));
-		toile.width = vide.width; toile.height = vide.height;
-		peindre();
-		for (let n = 1; n <= POSES; n += 6) await Promise.all(Array.from({ length: Math.min(6, POSES - n + 1) }, async (_, i) => { fichiers[n + i] = await lire(n + i); }));
-		peindre();
-	}
-	/* Les poses qui viennent s'ouvrent, celles qui sont loin se referment. */
-	function preparer(n, sens) {
-		for (let i = 0; i <= AVANCE; i += 1) {
-			const m = n + i * sens;
-			if (m < 1 || m > POSES || !fichiers[m] || ouvertes.has(m)) continue;
-			ouvertes.set(m, null);
-			createImageBitmap(fichiers[m]).then((image) => { if (ouvertes.has(m)) { ouvertes.set(m, image); if (m === Math.round(demande[2] * POSES)) peindre(); } else image.close(); }, () => ouvertes.delete(m));
+	function avancer(c, but, { temps, raide, mou }, dt) {
+		if (dt === Infinity) { Object.assign(c, { main: but, x: but, v: 0 }); return false; }
+		if (c.main === but && c.x === but) return false;
+		for (let reste = dt; reste > 0; reste -= 1 / 240) {
+			const p = Math.min(reste, 1 / 240);
+			c.main += borner(but - c.main, -p / temps, p / temps);
+			c.v += (raide * raide * (c.main - c.x) - 2 * mou * raide * c.v) * p;
+			c.x += c.v * p;
 		}
-		for (const [m, image] of ouvertes) if (Math.abs(m - n) > AVANCE + 2) { image?.close(); ouvertes.delete(m); }
+		if (c.main === but && Math.abs(c.x - but) < .0004 && Math.abs(c.v) < .004) { c.x = but; c.v = 0; }
+		return true;
 	}
-	const poser = (image, voile = 1) => { plume.globalAlpha = voile; plume.drawImage(image, 0, 0, toile.width, toile.height); };
+	async function charger() {
+		for (const src of JSON.parse(toile.dataset.pieces)) await CabApporter(src);
+		const pomme = new Image();
+		pomme.src = toile.dataset.pomme;
+		await pomme.decode();
+		const rendu = new THREE.WebGLRenderer({ canvas: toile, alpha: true, antialias: true }), neuf = CabMac(rendu, toile, pomme);
+		const tailler = () => { rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.setSize(toile.parentNode.offsetWidth, toile.parentNode.offsetHeight, false); vu = ''; peindre(); };
+		neuf.montrer(0); neuf.poser(0, 0);
+		await neuf.preparer();
+		mac = neuf;
+		new ResizeObserver(tailler).observe(toile.parentNode);
+	}
 	function peindre() {
-		const [parti, nuit, k] = demande;
-		toile.hidden = !parti || !vide;
+		toile.hidden = !parti || !mac;
 		fixe.style.visibility = toile.hidden ? '' : 'hidden';
-		if (!vide) return;
-		const n = Math.round(k * POSES);
-		preparer(n, n < derniere || n === POSES ? -1 : 1);
-		derniere = n;
-		const image = ouvertes.get(n), fait = n ? `${n}` : `n${nuit.toFixed(2)}`;
-		if (toile.hidden || fait === vu || (n && !image)) return;
+		const fait = `${nuit.toFixed(2)} ${pivot.x.toFixed(5)} ${capot.x.toFixed(5)}`;
+		if (toile.hidden || fait === vu) return;
 		vu = fait;
-		plume.globalAlpha = 1;
-		plume.clearRect(0, 0, toile.width, toile.height);
-		if (n) { poser(image); return; }
-		if (nuit < 1) poser(vide);
-		if (nuit > 0) poser(noir, nuit);
+		mac.montrer(nuit); mac.poser(pivot.x, capot.x); mac.dessiner();
 	}
 	const calme = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 300)))(() => charger().catch(() => {}), { timeout: 1500 });
 	if (document.readyState === 'complete') calme(); else addEventListener('load', calme, { once: true });
-	return { montrer(...quoi) { demande = quoi; peindre(); } };
+	return {
+		/* Il se met de face avant de se fermer ; il se relève avant de reprendre sa pose. */
+		vivre(dt, ferme) {
+			const net = dt === Infinity, a = avancer(pivot, ferme || (!net && capot.x > .5) ? 1 : 0, TOURNER, dt), b = avancer(capot, ferme && (net || pivot.x > .55) ? 1 : 0, ferme ? FERMER : OUVRIR, dt);
+			return a || b || (ferme ? capot.x < 1 : pivot.x > 0);
+		},
+		get repos() { return pivot.x === 0 && capot.x === 0; },
+		montrer(...quoi) { [parti, nuit] = quoi; peindre(); },
+	};
 };

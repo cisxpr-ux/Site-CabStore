@@ -50,7 +50,24 @@ const dire = (carte, appareil, lignes) => {
 	}));
 };
 
-/* Reprise et Devis : un modèle, des réponses, un prix. */
+/* Un conseil, et l'outil qu'il ouvre ; sans rien de sûr à dire, il se tait. */
+const conseiller = (carte, mots, aller) => {
+	const bouton = carte.querySelector('[data-conseil]');
+	bouton.hidden = !mots;
+	bouton.firstChild.textContent = mots ?? '';
+	bouton.onclick = aller ?? null;
+};
+/* Ce que les outils savent l'un de l'autre : les tarifs d'un modèle chez le voisin, ouvrir le voisin sur ce modèle, et la reprise qu'on vient d'estimer. */
+const tarifsDe = (outil, nom) => DONNEES[outil].find((m) => m.nom === nom)?.prix ?? {};
+const ouvrirOutil = (carte, outil, nom, pannes) => {
+	const espace = carte.closest('.outils');
+	espace.querySelector(`[role=tab][aria-controls="outil-${outil}"]`).click();
+	espace.querySelector(`[data-outil=${outil}]`).dispatchEvent(new CustomEvent('cab:reprendre', { detail: { nom, pannes } }));
+};
+const cinq = (n) => Math.floor(n / 5) * 5;
+let estimee = null;
+
+/* Cote et Diag : un modèle, des réponses, un prix. */
 const poserModele = {};
 function chiffrer(carte, outil) {
 	const modeles = DONNEES[outil];
@@ -58,8 +75,9 @@ function chiffrer(carte, outil) {
 	const prix = carte.querySelector('[data-prix]');
 	const groupes = Object.fromEntries([...carte.querySelectorAll('.outil__touches')].map((g) => [g.dataset.cle, touches(g, () => calculer())]));
 	const mot = (cle) => groupes[cle].groupe.querySelector('[aria-pressed=true]')?.textContent.trim() ?? '';
-	const cinq = (n) => Math.floor(n / 5) * 5;
-	let rang = 0;
+	let rang = 0, touche = false;
+	/* L'estimation ne sert aux autres outils que si c'est bien l'appareil de la personne : elle a touché quelque chose. */
+	carte.addEventListener('click', () => { touche = true; }, true);
 
 	/* Le meilleur prix, puis ce que chaque défaut retire : la somme des lignes fait le total. */
 	function reprendre(m) {
@@ -72,16 +90,24 @@ function chiffrer(carte, outil) {
 			reste = apres;
 		}
 		if (!marche) lignes.push(['Une panne', 'À étudier']);
+		/* Réparer d'abord ? Le prix qu'il aurait, réparé, moins la réparation : seulement si les deux sont connus et qu'on y gagne. */
+		const reparations = tarifsDe('reparation', m.nom), abimes = [['ecran', 'Écran'], ['dos', 'Vitre arrière']].filter(([cle, panne]) => Number(groupes[cle].lues()[0]) < 1 && reparations[panne.toLowerCase()]);
+		const neuf = abimes.reduce((n, [cle]) => n / groupes[cle].lues()[0], base * groupes.ecran.lues()[0] * groupes.dos.lues()[0]), gain = marche && abimes.length ? cinq(neuf) - reste - abimes.reduce((t, [, panne]) => t + reparations[panne.toLowerCase()], 0) : 0;
+		conseiller(carte, gain > 0 ? `Réparé d'abord : ${gain} € de plus` : null, () => ouvrirOutil(carte, 'reparation', m.nom, abimes.map(([, panne]) => panne)));
 		return { lignes, total: marche ? reste : 0, sans: marche ? 'À estimer' : 'À étudier', deja: { capacite } };
 	}
 	function reparer(m) {
 		const pannes = groupes.pannes.lues(), montants = pannes.map((p) => m.prix[p.toLowerCase()]);
+		/* Ce qu'il vaut une fois réparé : de quoi décider. */
+		const vaut = Math.max(0, ...Object.values(tarifsDe('reprise', m.nom)));
+		conseiller(carte, vaut ? `Réparé, repris jusqu'à ${vaut} €` : null, () => ouvrirOutil(carte, 'reprise', m.nom));
 		return { lignes: pannes.map((p, n) => [p, montants[n] ? `${montants[n]} €` : 'Sur devis']), total: montants.every(Boolean) ? montants.reduce((s, n) => s + n, 0) : 0, sans: pannes.length ? 'Sur devis' : '—', deja: { reparations: pannes.join(',') } };
 	}
 	function calculer() {
 		const m = modeles[rang], r = outil === 'reprise' ? reprendre(m) : reparer(m);
 		dire(carte, m, r.lignes);
 		afficher(prix, r.total, r.sans);
+		if (outil === 'reprise' && touche) { estimee = r.total ? { nom: m.nom, total: r.total } : null; dispatchEvent(new Event('cab:estimee')); }
 		carte.querySelector('[data-suite]').href = versParcours(outil, { appareil: m.appareil, marque: m.marque, modele: m.nom, ...r.deja });
 	}
 	function montrer(n) {
@@ -99,6 +125,12 @@ function chiffrer(carte, outil) {
 	}
 	/* La liste rend le modèle choisi à l'outil ; un modèle sans tarif ici continue dans le parcours. */
 	(poserModele[outil] ??= []).push((nom) => { const n = modeles.findIndex((m) => m.nom === nom); if (n >= 0) montrer(n); return n >= 0; });
+	carte.addEventListener('cab:reprendre', ({ detail: { nom, pannes } }) => {
+		touche = true;
+		if (pannes) groupes.pannes.poser(pannes);
+		const n = modeles.findIndex((m) => m.nom === nom);
+		if (n >= 0) montrer(n);
+	});
 	/* L'outil s'ouvre déjà rempli : un appareil intact, une panne d'écran. */
 	if (outil === 'reprise') ['ecran', 'dos', 'marche'].forEach((cle) => groupes[cle].poser(['1'])); else groupes.pannes.poser(['Écran']);
 	montrer(0);
@@ -110,14 +142,25 @@ function guider(carte) {
 	const liste = carte.querySelector('[data-telephones]');
 	const budget = carte.querySelector('input');
 	const usage = touches(carte.querySelector('.outil__touches'), () => chercher());
-	let vus = [];
+	let vus = [], montre = null;
+	addEventListener('cab:estimee', () => { if (montre) montrer(montre); });
 	function montrer(t) {
+		montre = t;
 		liste.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', vus[n] === t));
 		dire(carte, t, []);
 		const mots = document.createElement('div');
 		mots.innerHTML = `<dt>Version</dt><dd>${t.mots}</dd>`;
 		carte.querySelector('[data-lignes]').replaceChildren(mots);
-		afficher(carte.querySelector('[data-prix]'), t.prix);
+		/* La reprise estimée dans la Cote se déduit ; sinon, on propose de l'estimer. */
+		if (estimee) for (const [quoi, combien] of [['Son prix', `${t.prix} €`], [`Votre ${estimee.nom}, repris`, `− ${estimee.total} €`]]) {
+			const ligne = document.createElement('div');
+			ligne.append(Object.assign(document.createElement('dt'), { textContent: quoi }), Object.assign(document.createElement('dd'), { textContent: combien }));
+			carte.querySelector('[data-lignes]').append(ligne);
+		}
+		const reste = estimee ? Math.max(0, t.prix - estimee.total) : t.prix;
+		carte.querySelector('.outil__prix > span').textContent = estimee ? 'Reste à payer' : 'Notre conseil';
+		afficher(carte.querySelector('[data-prix]'), reste, '0 €');
+		conseiller(carte, estimee || !DONNEES.reprise.length ? null : 'Déduire mon ancien appareil', () => carte.closest('.outils').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
 		carte.querySelector('[data-suite]').href = t.lien;
 	}
 	function chercher() {

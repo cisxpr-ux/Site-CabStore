@@ -5,8 +5,10 @@
 .outils__espace { --bord: 8px; --coque: 20px; display: grid; border: var(--bord) solid color-mix(in srgb, var(--texte) 7%, transparent); border-radius: var(--coque); background: var(--carte) padding-box; overflow: hidden; }
 .outils__menu { display: flex; gap: 4px; padding: 12px; border-bottom: 1px solid var(--trait); overflow-x: auto; scrollbar-width: none; }
 .outils__menu > div { flex: none; display: flex; gap: 4px; }
-.outils__menu :is(button, a) { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 8px; border-radius: var(--rayon); font-size: 14px; font-weight: 500; white-space: nowrap; text-align: left; }
-.outils__menu svg:first-child { width: 28px; height: 28px; }
+/* La bulle du choix a l'angle pour elle : le signe commence après. */
+.outils__menu :is(button, a) { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 20px; border-radius: var(--rayon); font-size: 14px; font-weight: 500; white-space: nowrap; text-align: left; }
+.signe { flex: none; width: 32px; height: 32px; border-radius: 4px; }
+.signe .o-trait { stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .outils__menu .icone { width: 16px; height: 16px; color: var(--doux); }
 .outil { display: grid; min-width: 0; }
 .outil:not(.est-ouvert) { display: none; }
@@ -37,9 +39,13 @@
 .outil__touches button { display: grid; justify-items: center; align-content: center; min-width: 0; height: 44px; border-radius: var(--rayon); background: var(--fond); font-size: 13px; line-height: 1; white-space: nowrap; }
 /* Une panne : son nom à gauche, son dessin au bout. */
 .outil__touches[data-plusieurs] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.outil__touches[data-plusieurs] button { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 0 8px 0 12px; }
+.outil__touches[data-plusieurs] button { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 0 8px 0 16px; }
 .outil__touches i { order: 1; }
 .outil__touches .dessin { width: 28px; height: 28px; }
+
+/* Ce qu'un outil conseille, et l'autre outil qu'il ouvre pour le faire. */
+.outil__conseil:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px 8px 16px; border-radius: var(--rayon); background: var(--prix-fond); color: var(--prix); font-size: 14px; font-weight: 500; line-height: 20px; text-align: left; white-space: nowrap; }
+.outil__conseil .icone { flex: none; width: 16px; height: 16px; }
 
 /* Le résultat, toujours en bas et sur une ligne : ce que c'est à gauche, combien à droite. */
 .outil__prix { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: auto; line-height: 32px; white-space: nowrap; }
@@ -48,7 +54,7 @@
 
 /* Les téléphones qui tiennent dans le budget : on en touche un, il passe à droite. */
 .outil__liste { display: grid; gap: 4px; }
-.outil__liste button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; height: 48px; padding: 0 16px 0 12px; border-radius: var(--rayon); background: var(--fond); text-align: left; white-space: nowrap; }
+.outil__liste button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; height: 48px; padding: 0 16px 0 20px; border-radius: var(--rayon); background: var(--fond); text-align: left; white-space: nowrap; }
 .outil__liste img { width: 32px; height: 36px; object-fit: contain; }
 .outil__liste strong { font: 500 14px/1.2 var(--titre); }
 .outil__liste .prix-grade { --h: 26px; font-size: 14px; }
