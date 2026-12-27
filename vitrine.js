@@ -19,7 +19,6 @@
 			const d = options.body instanceof FormData && (await exemples())[options.body.get('type')];
 			return json(d ? { recu: true, message: `C'est noté. ${NOTE}`, code: d.code, qr: d.qr } : { recu: true, message: NOTE });
 		}
-		if (adresse.includes('/cab/v1/en-magasin/garder')) return json({ recu: true, message: NOTE });
 		if (adresse.includes('/cab/v1/compte/')) return json({ dit: NOTE, html: document.querySelector('[data-profil]')?.innerHTML ?? '' });
 		if (adresse.includes('/cab/v1/favoris')) {
 			const { id, garde } = JSON.parse(options.body), { ids } = window.CAB_FAVORIS;
