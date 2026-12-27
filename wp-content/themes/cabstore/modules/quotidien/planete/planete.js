@@ -114,8 +114,8 @@ window.CabPlanete = async ({ calme = false, question = '' } = {}) => {
 	const pivoter = (x, y) => { oeil.multiply(pas.setFromAxisAngle(Y, -x)).multiply(pas.setFromAxisAngle(X, -y)).normalize(); };
 	const orbiter = (x) => { regard.f.applyAxisAngle(regard.p, -x); };
 	function tourner(dx, dy) { tenue = true; repos = 0; const x = dx / rayon, y = dy / rayon; if (la) { orbiter(x * 1.4); elan.x = elan.x * .6 + x * 24; elan.y = 0; return; } pivoter(x, y); elan.x = elan.x * .6 + x * 24; elan.y = elan.y * .6 + y * 24; }
-	function lancer() { if (la) return; la = true; ne = false; naissance = calme ? 1 : 0; if (calme) { plongee = 1; cube.naitre(1); } elan.x = elan.y = 0; }
-	function ranger() { la = ne = envie = tenue = false; naissance = plongee = 0; manette.x = manette.y = elan.x = elan.y = 0; repos = 9; oeil.identity(); cube.naitre(0); partir(); vivre(0); }
+	function lancer() { if (la) return; la = true; lieux.holo.disperser(); ne = false; naissance = calme ? 1 : 0; if (calme) { plongee = 1; cube.naitre(1); } elan.x = elan.y = 0; }
+	function ranger() { la = ne = envie = tenue = false; naissance = plongee = 0; manette.x = manette.y = elan.x = elan.y = 0; repos = 9; oeil.identity(); cube.naitre(0); partir(); lieux.holo.recues < 3 && lieux.holo.former(); vivre(0); }
 	const piloter = (x, y) => { manette.x = x; manette.y = y; };
 	function sauter() { if (la) envie = true; }
 	function cadrer(l, H) {

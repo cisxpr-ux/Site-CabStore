@@ -5,6 +5,7 @@
  *   m.objet(pliage, reglages)           une feuille à plier, prête à poser dans une scène ; reglages : { recto, verso, feuille, encre, place, tourne } ; .suivre() après chaque p.plier()
  *   m.fantome(pliage)                   la même, en lumière ; .u : trace (les plis), plein (les faces), balai, dessus (en dessous, elle n'est plus là), force
  *   m.faisceau() ; m.rond(rayon)        ce qui la projette
+ *                                       fantome, faisceau et rond prennent aussi { encre, haut, fin } : encre : 1 sur un fond clair, la lumière porte alors sa nuit avec elle ; haut : où est le ciel ; fin : combien l'objet est plus petit qu'un origami (la planète des Jeux s'en sert)
  *   m.table(photo)                      la table entière, plus sombre au-delà de la photo
  * Les couleurs passent telles quelles, comme dans la page : à plat, la feuille est exactement celle de la photo.
  */
@@ -59,19 +60,21 @@ window.CabPapier = (jour) => {
 			'varying vec2 vSol; void main() { gl_FragColor = vec4(.02, .05, .035, mix(.045, .125, clarte(vSol)) * (1. - .35 * soir)); }', {}, { transparent: true, depthFunc: 2 });
 	});
 
-	const HOLO = `varying vec2 vPapier; varying vec4 vBords, vBords2; varying vec3 vMonde, vSens; uniform sampler2D plis; uniform float trace, plein, balai, etendue, dessus, force; uniform vec2 hauteurs; ${BORD}
+	const HOLO = `varying vec2 vPapier; varying vec4 vBords, vBords2; varying vec3 vMonde, vSens; uniform sampler2D plis; uniform float trace, plein, balai, etendue, dessus, force, encre, fin; uniform vec3 haut; uniform vec2 hauteurs; ${BORD}
 		void main() {
 			/* Trois temps : les plis se tracent d'un coin à l'autre, les faces se remplissent, un balayage passe. */
-			if (vMonde.y < dessus) discard;
+			float y = dot(vMonde, haut); if (y < dessus) discard;
 			vec3 vue = normalize(cameraPosition - vMonde), sens = normalize(vSens); float front = (vPapier.x * .8 + vPapier.y) / (etendue * 1.8) * .5 + .5;
 			float ligne = texture2D(plis, vPapier / etendue * .5 + .5).r, d = bord(), px = fwidth(d), arete = 1. - smoothstep(px * .35, px * 1.35, d);
 			float vu = smoothstep(0., .02, trace * 1.04 - front), pointe = vu * (1. - smoothstep(0., .1, trace * 1.04 - front)) * step(trace, .999), rempli = smoothstep(0., .12, plein * 1.15 - front);
-			float h = clamp((vMonde.y - hauteurs.x) / (hauteurs.y - hauteurs.x), 0., 1.), onde = 1. - smoothstep(0., .07, abs(h - balai)), rayure = .82 + .18 * sin(vMonde.y * 150. - temps * 5.);
-			float rase = 1. - abs(dot(vue, sens)), jour2 = .5 + .5 * dot(gl_FrontFacing ? sens : -sens, normalize(vec3(.5, .8, .5)));
+			float h = clamp((y - hauteurs.x) / (hauteurs.y - hauteurs.x), 0., 1.), onde = 1. - smoothstep(0., .07, abs(h - balai)), rayure = .82 + .18 * sin((y - hauteurs.x) * 150. * fin - temps * 5.);
+			float rase = 1. - abs(dot(vue, sens)), jour2 = encre > .5 ? .45 + .55 * pow(abs(dot(sens, normalize(vue + haut * .5))), 2.) : .5 + .5 * dot(gl_FrontFacing ? sens : -sens, normalize(vec3(.5, .8, .5)));
 			vec3 froid = mix(vec3(.22, .62, 1.), vec3(.66, .42, 1.), smoothstep(0., 1., h * .75 + jour2 * .35));
 			vec3 c = froid * rempli * (.10 + .30 * jour2 * jour2 + .28 * rase * rase) * rayure;
 			c += mix(froid, vec3(.8, .95, 1.), .55) * vu * (ligne * mix(.95, .2, plein) + arete * .62 * plein) + vec3(.9, 1., 1.) * pointe * (ligne * 1.2 + .12) + froid * onde * rempli * .55;
 			float a = rempli * (.24 + .1 * rase) + .3 * vu * ligne;
+			/* Sur le papier clair : un corps de nuit derrière la lumière, et le trait, avant lui, à l'encre bleue. */
+			if (encre > .5) { float t = vu * min(1., ligne * mix(1., .3, plein) + arete * .8 * plein); c = c * rempli * 1.9 + vec3(.05, .02, .2) * rempli + (1. - rempli) * (vec3(.2, .16, .86) * t + vec3(.1, .45, .95) * pointe * (ligne + .12)); a = clamp(rempli * .9 + (1. - rempli) * (t + pointe * .3), 0., 1.); }
 			gl_FragColor = vec4(c, a) * force * (.965 + .035 * sin(temps * 43.) * sin(temps * 17.));
 		}`;
 
@@ -100,28 +103,28 @@ window.CabPapier = (jour) => {
 			const o = groupe(forme(p), [...ombres, m], 1);
 			o.matiere = m; return o;
 		},
-		fantome(p) {
-			const { image, etendue } = dessinerPlis(p), u = { plis: { value: image }, etendue: { value: etendue }, trace: { value: 0 }, plein: { value: 0 }, balai: { value: -1 }, dessus: { value: -99 }, force: { value: 1 }, hauteurs: { value: new THREE.Vector2(0, 1) } };
+		fantome(p, { encre = 0, haut = new THREE.Vector3(0, 1, 0), fin = 1 } = {}) {
+			const { image, etendue } = dessinerPlis(p), u = { encre: { value: encre }, haut: { value: haut }, fin: { value: fin }, plis: { value: image }, etendue: { value: etendue }, trace: { value: 0 }, plein: { value: 0 }, balai: { value: -1 }, dessus: { value: -99 }, force: { value: 1 }, hauteurs: { value: new THREE.Vector2(0, 1) } };
 			const o = groupe(forme(p), [faire('holo', SOMMET, HOLO, u, { transparent: true, premultipliedAlpha: true, depthWrite: false })], 40);
 			o.u = u; o.jeter = () => { image.dispose(); o.forme.dispose(); }; return o;
 		},
 		/* Le faisceau : une nappe très fine, de la source au trait qu'elle écrit ; et le rond qu'elle pose sur la table. */
-		faisceau() {
-			const g = new Geometrie(), points = new Float32Array(9), u = { force: { value: 0 } };
+		faisceau({ encre = 0 } = {}) {
+			const g = new Geometrie(), points = new Float32Array(9), u = { force: { value: 0 }, encre: { value: encre } };
 			g.setAttribute('position', new Nombres(points, 3)); g.setAttribute('papier', new Nombres(new Float32Array([0, .5, 1, 0, 1, 1]), 2));
-			const o = new THREE.Mesh(g, faire('faisceau', 'attribute vec2 papier; varying vec2 vPapier; void main() { vPapier = papier; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', `varying vec2 vPapier; uniform float force;
-				void main() { float v = (vPapier.y - .5) / max(vPapier.x, .001) + .5, rai = .45 + .55 * pow(.5 + .5 * sin(v * 60. + temps * 2.), 6.), bord = 1. - smoothstep(.0, .03, min(v, 1. - v)); gl_FragColor = vec4(vec3(.36, .66, 1.) * (rai * .13 + bord * .2) * mix(1., .35, vPapier.x) * force, 0.); }`, u, { transparent: true, premultipliedAlpha: true, depthWrite: false }));
+			const o = new THREE.Mesh(g, faire('faisceau', 'attribute vec2 papier; varying vec2 vPapier; void main() { vPapier = papier; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', `varying vec2 vPapier; uniform float force, encre;
+				void main() { float v = (vPapier.y - .5) / max(vPapier.x, .001) + .5, rai = .45 + .55 * pow(.5 + .5 * sin(v * 60. + temps * 2.), 6.), bord = 1. - smoothstep(.0, .03, min(v, 1. - v)); float l = (rai * .13 + bord * .2) * mix(1., .35, vPapier.x) * force; gl_FragColor = mix(vec4(vec3(.36, .66, 1.) * l, 0.), vec4(vec3(.24, .2, .95), 1.) * min(1., l * 2.2), encre); }`, u, { transparent: true, premultipliedAlpha: true, depthWrite: false }));
 			o.frustumCulled = false; o.renderOrder = 39; o.u = u;
 			o.viser = (s, a, b) => { points.set([...s, ...a, ...b]); g.attributes.position.needsUpdate = true; };
 			return o;
 		},
-		rond(rayon) {
-			const g = new THREE.PlaneGeometry(2.4, 2.4), u = { force: { value: 0 } }; g.rotateX(-Math.PI / 2);
-			const o = new THREE.Mesh(g, faire('rond', 'varying vec2 vPapier; void main() { vPapier = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', `varying vec2 vPapier; uniform float force;
+		rond(rayon, { encre = 0 } = {}) {
+			const g = new THREE.PlaneGeometry(2.4, 2.4), u = { force: { value: 0 }, encre: { value: encre } }; g.rotateX(-Math.PI / 2);
+			const o = new THREE.Mesh(g, faire('rond', 'varying vec2 vPapier; void main() { vPapier = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', `varying vec2 vPapier; uniform float force, encre;
 				void main() {
 					float r = length(vPapier), a = atan(vPapier.y, vPapier.x), px = fwidth(r);
 					float trait = 1. - smoothstep(px * .5, px * 1.6, abs(r - 1.)), cran = step(.86, r) * step(r, .95) * step(.93, cos(a * 48.)), arc = (1. - smoothstep(px, px * 2.2, abs(r - .78))) * step(0., sin(a * 1.5 + temps * .7));
-					float halo = (1. - smoothstep(.2, 1., r)) * .16; gl_FragColor = vec4(vec3(.36, .68, 1.) * (trait * .75 + cran * .5 + arc * .55 + halo) * force * step(r, 1.03), 0.);
+					float halo = (1. - smoothstep(.2, 1., r)) * .16; float l = (trait * .75 + cran * .5 + arc * .55 + halo) * force * step(r, 1.03); gl_FragColor = mix(vec4(vec3(.36, .68, 1.) * l, 0.), vec4(vec3(.2, .24, .95), 1.) * min(1., l * 1.1), encre);
 				}`, u, { transparent: true, premultipliedAlpha: true, depthWrite: false }));
 			o.scale.setScalar(rayon); o.renderOrder = 38; o.u = u; return o;
 		},

@@ -1,6 +1,6 @@
 /*
  * Ce qu'il y a à trouver en se promenant, et ce qui se passe quand on y est. Rien ne se perd, rien ne se compte à l'écran : la planète garde la trace.
- *   - trois lettres, S, E et A, sur la colline, sur l'îlot, au-dessus du tambour : prises, elles volent jusqu'à l'hologramme du jardin (hologramme.js), où leur place attend, et la caméra va les y voir arriver ; les trois réunies deviennent le signe de SEA,
+ *   - trois lettres, S, E et A, sur la colline, sur l'îlot, au-dessus du tambour : prises, elles volent jusqu'à l'hologramme du jardin (hologramme.js), et la caméra va les y voir arriver : la première lève une vague, la deuxième l'autre, la troisième en fait le vrai logo de SEA,
  *     et la planète entière s'écrit en caractères, un moment ; ensuite, une dalle au bord du sable la fait passer de l'encre au code ;
  *   - le tambour, qui lance très haut ; la borne d'arcade et le phare, qu'une dalle rouge allume ; les lanternes, qui prennent feu quand on les frôle ; les tas de feuilles, qu'on traverse ; le sable, qui garde les pas.
  *   const l = CabLieux({ planete, marche, cube, camera, dire })   dire(mot) : ce que SEA écrit ; question : l'image posée sur le tambour
@@ -76,13 +76,13 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 		const o = ajouter(planete, lettre(nom, .0125), vif), socle = haut < .2 ? debout(p, Y) : null;
 		/* Sa pierre, basse et ronde. */
 		if (socle) ajouter(socle, rond(rond(moule(), -.02, .05, .012, .044, '#8f887d'), .012, .044, .0121, .001, '#b8b1a4'), matiere({ grain: .6 }));
-		return { nom, i, p, haut, o, prise: 0, t: 0, de: new V() };
+		return { nom, p, haut, o, prise: 0, t: 0, de: new V() };
 	});
 	const holo = CabHologramme({ planete, camera, matiere, place: LIEUX.jardin, sol: pays(LIEUX.jardin), calme }), loin = new V();
 	/* La caméra va voir le jardin, d'où le cube vient, le temps qu'il s'y passe quelque chose. */
 	let visite = null;
 	const voirJardin = (temps) => { const J = LIEUX.jardin, v = marche.p.clone().addScaledVector(J, -marche.p.dot(J)).normalize(), p = J.clone().multiplyScalar(Math.cos(.36)).addScaledVector(v, Math.sin(.36)); visite = { p, cap: J.clone().sub(p), temps }; };
-	function prendre(l) { l.prise = 1; l.t = 0; l.de.copy(l.o.position); fete(l.p, 14, .8); marche.danser(); voirJardin(lettres.every((x) => x.prise) ? 7.4 : 3.4); dire(lettres.map((x) => (x.prise ? x.nom : '_')).join('')); }
+	function prendre(l) { l.prise = 1; l.t = 0; l.de.copy(l.o.position); fete(l.p, 14, .8); marche.danser(); voirJardin(2.1 + holo.duree + (lettres.every((x) => x.prise) ? 1.2 : .9)); dire(lettres.map((x) => (x.prise ? x.nom : '_')).join('')); }
 
 	/* --- Le tambour : une caisse de laque, une peau crème, ses clous. --- */
 	const PEAU = .05, tambour = debout(LIEUX.tambour, LIEUX.jardin);
@@ -170,7 +170,7 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 	];
 	/* De l'encre au code : une dalle au bord du sable, loin de tout chemin. */
 	let ecrit = false, reste = 0, dit = false;
-	const ecrire = (oui, temps = 0) => { ecrit = oui; reste = temps; holo.sursauter(); };
+	const ecrire = (oui, temps = 0) => { ecrit = oui; reste = temps; };
 	{ const bord = Array.from({ length: 48 }, (_, i) => autour(LIEUX.jardin, JARDIN + .1, i / 24 * PI)).filter((q) => CabRelief.libre(q) && CabRelief.eau(q) > .06).sort((a, b) => CabRelief.chemin(b).d - CabRelief.chemin(a).d)[0]; if (bord) dalles.push(dalle(bord, () => ecrire(!ecrit))); }
 	/* La caméra se met en face de ce qui vient de s'allumer, un instant : le cap qui va de la dalle au lieu. */
 	let vue = null;
@@ -206,11 +206,11 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 			if (l.t >= 1) return;
 			l.t = Math.min(1, l.t + dt / 2.1);
 			const k = fondu(l.t);
-			loin.copy(holo.ou(l.i));
+			loin.copy(holo.ou());
 			/* Par-dessus l'horizon : elle suit la boule, un peu plus haut au milieu, et ralentit en arrivant. */
 			const de = l.de.length(), a = loin.length(); l.o.position.copy(l.de).lerp(loin, k).setLength(de + (a - de) * k + .24 * Math.sin(k * PI));
 			l.o.rotateY(dt * 13 * (1 - k)); l.o.scale.setScalar(1.15 * (1 + .9 * Math.sin(k * PI)) * (1 - .3 * k));
-			if (l.t === 1) { l.o.visible = false; holo.recevoir(l.i); for (let n = 0; n < 3; n += 1) fete(autour(LIEUX.jardin, .1, n * 2.1), lettres.every((x) => x.prise) ? 16 : 5, .9); if (lettres.every((x) => x.prise)) { marche.danser(); cube.couronne(marche.ciel(), 8); } }
+			if (l.t === 1) { l.o.visible = false; holo.recevoir(); for (let n = 0; n < 3; n += 1) fete(autour(LIEUX.jardin, .1, n * 2.1), lettres.every((x) => x.prise) ? 16 : 5, .9); if (lettres.every((x) => x.prise)) { marche.danser(); cube.couronne(marche.ciel(), 8); } }
 		});
 		holo.vivre(dt, temps, marche.socle.position);
 		/* Le signe formé, le code part du jardin et couvre toute la planète, puis se retire. La dalle le rappelle. */
