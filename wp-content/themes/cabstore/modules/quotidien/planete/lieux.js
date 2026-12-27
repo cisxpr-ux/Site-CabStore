@@ -1,15 +1,16 @@
 /*
  * Ce qu'il y a à trouver en se promenant, et ce qui se passe quand on y est. Rien ne se perd, rien ne se compte à l'écran : la planète garde la trace.
- *   - trois lettres, S, E et A, sur la colline, sur l'îlot, au-dessus du tambour : prises, elles volent vers SEA, qui les écrit, et se posent en couleurs dans le jardin de sable, où leur place est creusée ;
+ *   - trois lettres, S, E et A, sur la colline, sur l'îlot, au-dessus du tambour : prises, elles volent jusqu'à l'hologramme du jardin (hologramme.js), où leur place attend, et la caméra va les y voir arriver ; les trois réunies deviennent le signe de SEA,
+ *     et la planète entière s'écrit en caractères, un moment ; ensuite, une dalle au bord du sable la fait passer de l'encre au code ;
  *   - le tambour, qui lance très haut ; la borne d'arcade et le phare, qu'une dalle rouge allume ; les lanternes, qui prennent feu quand on les frôle ; les tas de feuilles, qu'on traverse ; le sable, qui garde les pas.
- *   const l = CabLieux({ planete, marche, cube, camera, dire })   dire(mot) : ce que SEA écrit
- *   l.vivre(dt, temps, actif) · l.arrive(quoi)                    quoi : ce que rend marche.avancer · l.fete(p, n)   n feuilles s'envolent de p · l.cadrer : le cap que la caméra doit prendre, ou null · l.gloire : le nom entier est levé · l.nom : les lettres trouvées
+ *   const l = CabLieux({ planete, marche, cube, camera, dire })   dire(mot) : ce que SEA écrit ; question : l'image posée sur le tambour
+ *   l.vivre(dt, temps, actif) · l.arrive(quoi)                    quoi : ce que rend marche.avancer · l.fete(p, n)   n feuilles s'envolent de p · l.cadrer : le cap que la caméra doit prendre, ou null · l.gloire : le nom entier est levé · l.visite : la place que la caméra va voir, ou null · l.pret : l'image du tambour est là · l.nom : les lettres trouvées
  */
-window.CabLieux = ({ planete, marche, cube, camera, dire, calme = false }) => {
+window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme = false }) => {
 	const { moule, matiere, hasard } = CabEncre, { LIEUX, JARDIN, autour, vers, pays, hauteur, gener, jardin } = CabRelief, { feuille, lanternes, semer } = CabDecor;
 	const V = THREE.Vector3, PI = Math.PI, Y = new V(0, 1, 0), M = new THREE.Object3D().matrix, h = hasard(12), ENCRE = '#26221f', ROUGE = '#cf2a17', CREME = '#efe6d6';
 	const bois = matiere({ grain: .22 }), vif = matiere({ grain: .1, clair: .34, franc: true }), plat = (o) => new THREE.MeshBasicMaterial({ toneMapped: false, ...o });
-	const fondu = (k) => k * k * (3 - 2 * k), elastique = (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+	const fondu = (k) => k * k * (3 - 2 * k);
 	const ajouter = (ou, m, matiere) => { const o = new THREE.Mesh(m.fondre?.() ?? m, matiere); o.castShadow = o.receiveShadow = true; ou.add(o); return o; };
 	/* Debout à cette place, tourné vers une autre : y vers le ciel, z devant. */
 	function debout(p, cible, haut = pays(p)) {
@@ -66,24 +67,22 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, calme = false }) => {
 	/* --- Les trois lettres, en petits cubes, aux couleurs de SEA. --- */
 	const DESSIN = { S: '01111 10000 10000 01110 00001 00001 11110', E: '11111 10000 10000 11110 10000 10000 11111', A: '01110 10001 10001 11111 10001 10001 10001' };
 	const COULEURS = [[.36, .13, .62], [.1, .6, .72], [.96, .72, .06], [.93, .33, .2], [.5, .2, .78]];
-	function lettre(nom, epais, creuse = false) {
+	function lettre(nom, epais) {
 		const m = moule(), c = .0125;
-		DESSIN[nom].split(' ').forEach((rangee, y) => [...rangee].forEach((plein, x) => { if (plein === '1') m.pave(c * (creuse ? 1 : .9), c * (creuse ? 1 : .9), epais, (x - 2) * c, (3 - y) * c, 0, creuse ? '#c9b993' : COULEURS[Math.floor(x * .8 + y * .55 + (x * 7 + y * 3) % 2 * .7) % 5]); }));
+		DESSIN[nom].split(' ').forEach((rangee, y) => [...rangee].forEach((plein, x) => { if (plein === '1') m.pave(c * .9, c * .9, epais, (x - 2) * c, (3 - y) * c, 0, COULEURS[Math.floor(x * .8 + y * .55 + (x * 7 + y * 3) % 2 * .7) % 5]); }));
 		return m;
 	}
 	const lettres = [['S', LIEUX.colline, .1], ['E', LIEUX.etang, .1], ['A', LIEUX.tambour, .57]].map(([nom, p, haut], i) => {
-		const o = ajouter(planete, lettre(nom, .0125), vif), socle = haut < .2 ? debout(p, Y) : null, est = autour(LIEUX.jardin, .13 * Math.abs(i - 1), (i - 1) * PI / 2), nord = autour(est, .1, 0);
-		/* Sa pierre, basse et ronde ; et sa place dans le sable, couchée, lisible du ciel. */
+		const o = ajouter(planete, lettre(nom, .0125), vif), socle = haut < .2 ? debout(p, Y) : null;
+		/* Sa pierre, basse et ronde. */
 		if (socle) ajouter(socle, rond(rond(moule(), -.02, .05, .012, .044, '#8f887d'), .012, .044, .0121, .001, '#b8b1a4'), matiere({ grain: .6 }));
-		const place = debout(est, nord, pays(est)), creux = ajouter(place, lettre(nom, .004, true), plat({ vertexColors: true })), posee = ajouter(place, lettre(nom, .012), vif);
-		for (const x of [creux, posee]) { x.rotation.x = -PI / 2; x.scale.setScalar(1.75); x.castShadow = false; x.rotation.z = PI; }
-		creux.position.y = .0005; posee.position.y = .004; posee.visible = false;
-		return { nom, p, haut, o, posee, prise: 0, t: 0, de: new V() };
+		return { nom, i, p, haut, o, prise: 0, t: 0, de: new V() };
 	});
-	const loin = new V();
-	function prendre(l) { l.prise = 1; l.t = 0; l.de.copy(l.o.position); fete(l.p, 14, .8); marche.danser(); dire(lettres.map((x) => (x.prise ? x.nom : '_')).join('')); }
-	let gloire = 9;
-	const triomphe = lettres.map(({ nom }) => { const o = ajouter(planete, lettre(nom, .0125), vif); o.visible = false; return o; });
+	const holo = CabHologramme({ planete, camera, matiere, place: LIEUX.jardin, sol: pays(LIEUX.jardin), calme }), loin = new V();
+	/* La caméra va voir le jardin, d'où le cube vient, le temps qu'il s'y passe quelque chose. */
+	let visite = null;
+	const voirJardin = (temps) => { const J = LIEUX.jardin, v = marche.p.clone().addScaledVector(J, -marche.p.dot(J)).normalize(), p = J.clone().multiplyScalar(Math.cos(.36)).addScaledVector(v, Math.sin(.36)); visite = { p, cap: J.clone().sub(p), temps }; };
+	function prendre(l) { l.prise = 1; l.t = 0; l.de.copy(l.o.position); fete(l.p, 14, .8); marche.danser(); voirJardin(lettres.every((x) => x.prise) ? 7.4 : 3.4); dire(lettres.map((x) => (x.prise ? x.nom : '_')).join('')); }
 
 	/* --- Le tambour : une caisse de laque, une peau crème, ses clous. --- */
 	const PEAU = .05, tambour = debout(LIEUX.tambour, LIEUX.jardin);
@@ -92,8 +91,10 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, calme = false }) => {
 	const peau = ajouter(tambour, new THREE.CylinderGeometry(.095, .095, .004, 40), matiere({ grain: .08, clair: .2 }));
 	peau.geometry.setAttribute('color', new peau.geometry.attributes.position.constructor(new Float32Array(peau.geometry.attributes.position.count * 3).map((_, i) => [.93, .88, .78][i % 3]), 3));
 	peau.position.y = PEAU;
-	/* Sur la peau, trois virgules d'encre qui se poursuivent. */
-	const sceau = new THREE.Mesh(new THREE.PlaneGeometry(.12, .12), plat({ transparent: true, depthWrite: false, map: peindre(256, 256, (p) => { p.translate(128, 128); p.fillStyle = '#26221f'; for (let i = 0; i < 3; i += 1) { p.rotate(2 * PI / 3); p.beginPath(); p.arc(0, -64, 34, 0, 7); p.fill(); p.beginPath(); const bord = (t, r) => p.lineTo(Math.sin(t * 1.75) * r, -Math.cos(t * 1.75) * r); for (let t = 0; t <= 1; t += .04) bord(t, 98); for (let t = 1; t >= 0; t -= .04) bord(t, 98 - 60 * (1 - t) ** 1.7); p.fill(); } }) }));
+	/* Sur la peau, un point d'interrogation de laque violette : que se passe-t-il si l'on saute dessus ? */
+	const sceau = new THREE.Mesh(new THREE.PlaneGeometry(.15, .15), plat({ transparent: true, depthWrite: false })); sceau.visible = false;
+	let pret = null;
+	if (question) { const image = new Image(); image.src = question; pret = image.decode().then(() => { sceau.material.map = peindre(384, 384, (p) => p.drawImage(image, 0, 0, 384, 384)); sceau.material.needsUpdate = true; sceau.visible = true; }, () => {}); }
 	sceau.rotation.x = -PI / 2; sceau.position.y = .0026; peau.add(sceau);
 	marche.dalle(LIEUX.tambour, .115, PEAU); marche.dalle(LIEUX.etang, .1, 1e-4); gener({ p: LIEUX.tambour, r: .075, haut: .05 });
 	let frappe = 9;
@@ -167,6 +168,10 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, calme = false }) => {
 		dalle(face, () => { jeu = (jeu + 1) % JEUX.length; allume = calme ? 1 : 0; image = -1; enseigne.material.color.set('#ffffff'); montrer(face, LIEUX.arcade, 2.4); }),
 		dalle(devant, () => { feu = feu || 1e-3; lampe.material.color.set('#ffb52e'); rayon.visible = true; montrer(devant, LIEUX.phare, 2.6); }),
 	];
+	/* De l'encre au code : une dalle au bord du sable, loin de tout chemin. */
+	let ecrit = false, reste = 0, dit = false;
+	const ecrire = (oui, temps = 0) => { ecrit = oui; reste = temps; holo.sursauter(); };
+	{ const bord = Array.from({ length: 48 }, (_, i) => autour(LIEUX.jardin, JARDIN + .1, i / 24 * PI)).filter((q) => CabRelief.libre(q) && CabRelief.eau(q) > .06).sort((a, b) => CabRelief.chemin(b).d - CabRelief.chemin(a).d)[0]; if (bord) dalles.push(dalle(bord, () => ecrire(!ecrit))); }
 	/* La caméra se met en face de ce qui vient de s'allumer, un instant : le cap qui va de la dalle au lieu. */
 	let vue = null;
 	const montrer = (de, a, temps) => { vue = { cap: a.clone().sub(de), temps }; };
@@ -199,18 +204,21 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, calme = false }) => {
 				return;
 			}
 			if (l.t >= 1) return;
-			l.t = Math.min(1, l.t + dt / 1.25);
+			l.t = Math.min(1, l.t + dt / 2.1);
 			const k = fondu(l.t);
-			loin.set(.9, -.8, .955).unproject(camera);
-			l.o.position.copy(l.de).lerp(loin, k ** 2).addScaledVector(l.p, .16 * Math.sin(k * PI)); l.o.rotateY(dt * 14); l.o.scale.setScalar(1.15 * (1 + .5 * Math.sin(k * PI)) * (1 - .85 * k ** 3));
-			if (l.t === 1) { l.o.visible = false; l.posee.visible = true; if (lettres.every((x) => x.prise)) { gloire = 0; for (let n = 0; n < 5; n += 1) fete(autour(p, .12, n * 1.26), 20, 1.3); marche.danser(); cube.couronne(marche.ciel(), 8); } }
+			loin.copy(holo.ou(l.i));
+			/* Par-dessus l'horizon : elle suit la boule, un peu plus haut au milieu, et ralentit en arrivant. */
+			const de = l.de.length(), a = loin.length(); l.o.position.copy(l.de).lerp(loin, k).setLength(de + (a - de) * k + .24 * Math.sin(k * PI));
+			l.o.rotateY(dt * 13 * (1 - k)); l.o.scale.setScalar(1.15 * (1 + .9 * Math.sin(k * PI)) * (1 - .3 * k));
+			if (l.t === 1) { l.o.visible = false; holo.recevoir(l.i); for (let n = 0; n < 3; n += 1) fete(autour(LIEUX.jardin, .1, n * 2.1), lettres.every((x) => x.prise) ? 16 : 5, .9); if (lettres.every((x) => x.prise)) { marche.danser(); cube.couronne(marche.ciel(), 8); } }
 		});
-		/* Le nom entier se lève au-dessus du cube, un moment. */
-		if (gloire < 7) {
-			gloire += dt;
-			const vu = new V().setFromMatrixPosition(camera.matrixWorld), haut = p.clone().multiplyScalar(marche.sol + .42), droite = new V().setFromMatrixColumn(camera.matrixWorld, 0);
-			triomphe.forEach((o, i) => { const k = Math.min(1, Math.max(0, (gloire - i * .16) / .7)), fin = fondu(Math.max(0, Math.min(1, (gloire - 5.6) / .8))); o.visible = k > 0 && fin < 1; o.position.copy(haut).addScaledVector(droite, (i - 1) * .145).addScaledVector(p, .012 * Math.sin(temps * 3 + i * .9) + .25 * fin); o.up.copy(p); o.lookAt(vu); o.rotateY((1 - k) * 5); o.scale.setScalar(Math.max(1e-3, 1.9 * elastique(k) * (1 - fin))); });
-		}
+		holo.vivre(dt, temps, marche.socle.position);
+		/* Le signe formé, le code part du jardin et couvre toute la planète, puis se retire. La dalle le rappelle. */
+		if (holo.signe && !dit) { dit = true; ecrire(true, 6.5); voirJardin(2.2); }
+		if (reste > 0 && (reste -= dt) <= 0) ecrit = false;
+		const front = CabEncre.matiere.commun.cabCode, but = ecrit ? 3.3 : 0;
+		if (front.value !== but) front.value = calme ? but : but > front.value ? Math.min(but, front.value + dt * 1.15) : Math.max(but, front.value - dt * 1.7);
+		if (visite && (visite.temps -= dt) < 0) visite = null;
 		/* La peau du tambour vibre. */
 		if (frappe < 1.2) { frappe += dt; const a = Math.exp(-frappe * 5) * Math.cos(frappe * 46); peau.position.y = PEAU - .02 * a; tambour.scale.set(1 + .05 * a, 1 - .08 * a, 1 + .05 * a); }
 		for (const d of dalles) { d.bas += ((d.dessus ? 1 : 0) - d.bas) * (1 - Math.exp(-dt * 14)); d.o.position.y = .002 - .011 * d.bas; }
@@ -235,5 +243,5 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, calme = false }) => {
 		if (refait) amasses.tas.instanceMatrix.needsUpdate = true;
 		if (vue && (vue.temps -= dt) < 0) vue = null;
 	}
-	return { vivre, arrive, fete, get cadrer() { return vue?.cap ?? null; }, get gloire() { return gloire < 6; }, get nom() { return lettres.filter((l) => l.prise).map((l) => l.nom).join(''); } };
+	return { vivre, arrive, fete, get cadrer() { return vue?.cap ?? null; }, get gloire() { return holo.recues === 3 && !holo.signe; }, get visite() { return visite; }, pret, holo, ecrire, get nom() { return lettres.filter((l) => l.prise).map((l) => l.nom).join(''); } };
 };

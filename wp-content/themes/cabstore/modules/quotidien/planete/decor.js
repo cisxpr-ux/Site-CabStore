@@ -110,19 +110,42 @@ window.CabDecor = (() => {
 		const n = c.p.length - 1, x = Math.max(0, Math.min(n - 1e-6, s / c.pas)), i = Math.floor(x), k = x - i, p = c.p[i].clone().lerp(c.p[i + 1], k).normalize(), t = c.t[i].clone().lerp(c.t[i + 1], k), z = t.cross(p).normalize(), q = p.clone().addScaledVector(z, d).normalize();
 		return { q, arche: c.k[i][1] + (c.k[i + 1][1] - c.k[i][1]) * k, pont: c.k[i][0] + (c.k[i + 1][0] - c.k[i][0]) * k, p: q.multiplyScalar(1 + pays(q) + .011 + c.k[i][1] + (c.k[i + 1][1] - c.k[i][1]) * k + y).toArray() };
 	}
-	/* Les chemins, d'un seul tenant : des planches de bois gris posées dans l'herbe, chacune un peu à sa façon ; sur l'eau, un pont rouge, ses mains courantes et ses pieux. */
+	/*
+	 * Les chemins, d'un seul tenant : de vieilles planches grises, chacune en trois lames d'un bois un peu différent, clouées sur deux longerons (Clément, 27/12/2026, 6 h 57 : « un peu cassés, un peu plus réalistes »).
+	 * Une sur neuf est cassée d'un côté, en échardes ; une sur quinze manque et laisse voir dessous ; quelques-unes se soulèvent. Sur l'eau, un pont rouge, entier, ses mains courantes et ses pieux.
+	 */
 	function chemins() {
-		const m = moule(), h = hasard(77), L = LARGE, gris = ['#a9a197', '#bab2a7', '#9b948a', '#c4bcb0'], rouges = [ROUGE, '#bd2413', VIF];
+		const m = moule(), h = hasard(77), L = LARGE, gris = ['#9d9080', '#b3a693', '#8c8070', '#c2b6a3', '#a59a8c'], rouges = [ROUGE, '#bd2413', VIF], FER = '#3b342d', DESSOUS = '#4c4238', TRANCHE = '#6b5f50';
+		const nuance = (t, k) => { const c = new THREE.Color(t); return [c.r * k, c.g * k, c.b * k]; };
 		CHEMINS.forEach((c, i) => {
 			const N = Math.round(c.longueur / .031), pas = c.longueur / N;
+			let manque = 0;
 			for (let n = 0; n < N; n += 1) {
 				const s = n * pas, u = sur(c, s + pas / 2, 0, 0), rouge = u.pont > .03;
 				/* À un carrefour, le premier chemin garde ses planches ; l'autre s'arrête à son bord. */
 				if (!rouge && CHEMINS.slice(0, i).some((o) => o.p.some((q) => q.distanceTo(u.q.clone().normalize()) < L * .96))) continue;
-				const t = (rouge ? rouges : gris)[Math.floor(h() * (rouge ? 3 : 4))], e = .013, b = s + pas * .86, l = rouge ? [L, L] : [L * (.86 + h() * .16), L * (.86 + h() * .16)], w = rouge ? 0 : (h() - .5) * .008, y = rouge ? 0 : (h() - .5) * .002;
-				const P = (a, d, y) => sur(c, a, d, y).p, [A, B, C, D] = [P(s - w, -l[0], y), P(b - w, -l[0], y), P(b + w, l[1], y), P(s + w, l[1], y)], [A2, B2, C2, D2] = [P(s - w, -l[0], -e), P(b - w, -l[0], -e), P(b + w, l[1], -e), P(s + w, l[1], -e)];
-				m.quad(A, D, C, B, t).quad(A, B, B2, A2, t).quad(D, D2, C2, C, t).quad(B, C, C2, B2, rouge ? SOMBRE : '#6e675e').quad(A, A2, D2, D, rouge ? SOMBRE : '#6e675e');
-				if (!rouge) continue;
+				const e = .013, P = (a, d, y) => sur(c, a, d, y).p;
+				if (!rouge) {
+					/* Les deux longerons, qu'on voit là où une planche manque. */
+					for (const d of [-L * .6, L * .6]) m.tube([P(s - .001, d, -e - .003), P(s + pas + .001, d, -e - .003)], .0062, DESSOUS, 4);
+					if (!manque && h() < .066) { manque = 3; continue; }
+					manque = Math.max(0, manque - 1);
+					const casse = h() < .11 ? (h() < .5 ? -1 : 1) : 0, creux = casse ? L * (.12 + h() * .55) : 0, biais = (h() - .5) * .009, leve = (h() < .12 ? .05 : .014) * (h() - .5), y = (h() - .5) * .0022, teinte = gris[Math.floor(h() * 5)], large = pas * (.84 + h() * .09);
+					const bouts = [-1, 1].map((cote) => L * (.9 + h() * .13) - (cote === casse ? creux : 0)), Q = (a, d, z = 0) => P(a + biais * d / L, d, y + leve * d + z);
+					const lames = [0, .3 + h() * .08, .64 + h() * .08, 1];
+					for (let k = 0; k < 3; k += 1) {
+						const a = s + large * lames[k] + (k ? .0004 : 0), b = s + large * lames[k + 1], t = nuance(teinte, .86 + h() * .26), echarde = (cote) => bouts[(cote + 1) / 2] - (cote === casse ? h() * .026 : h() * .003), g = -echarde(-1), d = echarde(1), pg = casse < 0 ? (h() - .5) * .02 : 0, pd = casse > 0 ? (h() - .5) * .02 : 0;
+						const [A, B, C, D] = [Q(a, g + pg), Q(b, g - pg), Q(b, d + pd), Q(a, d - pd)], [A2, B2, C2, D2] = [Q(a, g + pg, -e), Q(b, g - pg, -e), Q(b, d + pd, -e), Q(a, d - pd, -e)];
+						m.quad(A, D, C, B, t).quad(A, B, B2, A2, casse < 0 ? '#c9b898' : TRANCHE).quad(D, D2, C2, C, casse > 0 ? '#c9b898' : TRANCHE).quad(B, C, C2, B2, TRANCHE).quad(A, A2, D2, D, TRANCHE);
+						/* Une veine, ou une fente qui court le long de la lame. */
+						if (h() < .5) { const v = a + (b - a) * (.3 + h() * .4), x = g + (d - g) * h() * .5, z = x + (d - x) * (.4 + h() * .6), r = .0005 + h() * .0009; m.quad(Q(v, x, .0004), Q(v - r, (x + z) / 2, .0004), Q(v, z, .0004), Q(v + r, (x + z) / 2, .0004), nuance(teinte, .42)); }
+					}
+					/* Ses clous, au-dessus des longerons, s'il reste du bois dessous. */
+					for (const d of [-L * .6, L * .6]) if (Math.abs(d) < bouts[d < 0 ? 0 : 1] - .012) for (const k of [.28, .72]) { const a = s + large * k, r = .0021; m.quad(Q(a - r, d - r, .0007), Q(a - r, d + r, .0007), Q(a + r, d + r, .0007), Q(a + r, d - r, .0007), FER); }
+					continue;
+				}
+				const t = rouges[Math.floor(h() * 3)], b = s + pas * .86, [A, B, C, D] = [P(s, -L, 0), P(b, -L, 0), P(b, L, 0), P(s, L, 0)], [A2, B2, C2, D2] = [P(s, -L, -e), P(b, -L, -e), P(b, L, -e), P(s, L, -e)];
+				m.quad(A, D, C, B, t).quad(A, B, B2, A2, t).quad(D, D2, C2, C, t).quad(B, C, C2, B2, SOMBRE).quad(A, A2, D2, D, SOMBRE);
 				const f = s + pas;
 				for (const d of [-L, L]) for (const [y, r] of [[.058, .0052], [.031, .003]]) m.tube([P(s, d, y), P(f, d, y)], r, y > .05 ? VIF : ROUGE, 5);
 				for (const d of [-L * .85, L * .85]) m.tube([P(s, d, -.018), P(f, d, -.018)], .007, SOMBRE, 4);
@@ -169,6 +192,10 @@ window.CabDecor = (() => {
 		const h = hasard(41), pierre = matiere({ grain: .7, trait: .3 }), bois = matiere({ grain: .3 }), flore = matiere({ grain: .22, double: true });
 		const poser = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; planete.add(o); };
 		poser(chemins().fondre(), bois);
+		/* Le bord du jardin : des galets d'encre, jamais deux pareils, qui s'ouvrent où un chemin arrive. */
+		{ const galet = (graine) => { const g = hasard(graine), m = moule(), pans = 7, a = tour(pans, (w) => [Math.cos(w) * (.8 + g() * .3), Math.sin(w) * (.6 + g() * .3)]); for (let i = 0; i < pans; i += 1) { const n = (i + 1) % pans, k = .3 + g() * .22, t = [k, k * .97, k * .92], p = (q, r, y) => [q[0] * r, y, q[1] * r]; m.quad(p(a[i], 1, -.35), p(a[i], .96, .2), p(a[n], .96, .2), p(a[n], 1, -.35), t).quad(p(a[i], .96, .2), p(a[i], .58, .5), p(a[n], .58, .5), p(a[n], .96, .2), t.map((x) => x * 1.35)).tri(p(a[i], .58, .5), [0, .56, 0], p(a[n], .58, .5), t.map((x) => x * 1.6)); } return m; };
+			const bords = []; for (let w = 0; w < 2 * PI;) { const r = .5 + h() * .75, taille = .0165 * r, p = autour(LIEUX.jardin, JARDIN + .004 + (h() - .5) * .012, w); if (chemin(p).d > LARGE + .012) bords.push({ p, taille, cap: h() * 6.3, penche: (h() - .5) * .2, fond: .002 }); w += (taille * 1.9 + .003) / JARDIN; }
+			for (const g of [0, 1, 2]) tas.push(semer(planete, galet(61 + g), bords.filter((_, i) => i % 3 === g), pierre)); }
 		yield;
 		/* Les pagodes, choisies à la main : sur la crête, sur les flancs, au bord des chemins. */
 		const temples = [[74, 150, .5], [6, 76, .4], [-8, -62, .4], [-74, 110, .46], [34, -112, .44], [-22, 112, .42], [-50, -128, .46]].map(([a, b, taille]) => ({ p: vers(a, b), taille, cap: a + b, fond: .02 }));

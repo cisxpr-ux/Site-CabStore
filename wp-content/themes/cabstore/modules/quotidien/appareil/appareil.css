@@ -13,8 +13,8 @@
 /* L'œil de la caméra perce l'écran, au-dessus de tout. */
 .appareil__ecran::after { content: ""; position: absolute; z-index: 9; top: calc((var(--ty) - var(--th) / 2) / var(--haut) * 100%); left: calc((var(--tx) - var(--tl) / 2) / var(--large) * 100%); width: calc(var(--tl) / var(--large) * 100%); height: calc(var(--th) / var(--haut) * 100%); border-radius: 99px; background: #000000; pointer-events: none; }
 /* Le verre : son reflet et l'éclat de l'objectif, pris par le même studio. Sa lumière s'ajoute à celle de l'écran. */
-.appareil__verre { mix-blend-mode: screen; }
-.appareil__verre img { top: var(--vy); left: var(--vx); width: var(--vl); height: var(--vh); }
+/* Le mélange est sur l'image même : porté par <picture>, Safari pose le reflet en noir plein et cache l'écran. */
+.appareil__verre img { top: var(--vy); left: var(--vx); width: var(--vl); height: var(--vh); mix-blend-mode: screen; }
 /* Les écrans étroits : l'appareil qui a une seconde prise s'y tient debout. */
 @media (max-width: 1199px) {
 	.appareil--double {

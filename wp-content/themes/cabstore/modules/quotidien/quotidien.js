@@ -22,12 +22,14 @@ document.querySelectorAll('[data-quotidien]').forEach((zone) => {
 		new IntersectionObserver(([e]) => scenes.forEach((s) => { s.vue = e.isIntersecting; s.regler(); })).observe(zone.querySelector('.quotidien__usages'));
 		document.addEventListener('visibilitychange', () => scenes.forEach((s) => s.regler()));
 	}
+	/* La bande revient à son début. Safari garde l'accroche sur la carte d'avant, où qu'elle soit partie : on la lui retire le temps de remettre la bande à zéro. */
+	const debut = () => { bande.style.scrollSnapType = 'none'; bande.scrollTo({ left: 0, behavior: 'instant' }); requestAnimationFrame(() => { bande.scrollTo({ left: 0, behavior: 'instant' }); bande.style.scrollSnapType = ''; }); };
 	function choisir(n) {
 		const { usage, lien: vers, phrase: dit, tout } = boutons[n].dataset;
 		boutons.forEach((b, i) => b.setAttribute('aria-pressed', i === n));
 		cartes.forEach((c) => { c.el.hidden = !(usage in c.rangs); });
 		bande.append(...cartes.filter((c) => usage in c.rangs).sort((a, b) => a.rangs[usage] - b.rangs[usage]).map((c) => c.el));
-		bande.scrollTo({ left: 0, behavior: 'instant' });
+		debut();
 		lien.href = vers; lien.firstChild.data = tout; phrase.textContent = dit;
 		scenes.forEach((s) => s.regler());
 		/* Les flèches se règlent au défilement de la bande (socle.js). */
@@ -43,6 +45,7 @@ document.querySelectorAll('[data-quotidien]').forEach((zone) => {
 		bande.style.minHeight = '';
 		bande.style.minHeight = `${bande.offsetHeight}px`;
 		cachees.forEach((c) => { c.el.hidden = true; });
+		debut();
 	}).observe(bande);
 	choisir(0);
 	boutons.forEach((b, n) => b.addEventListener('click', () => {

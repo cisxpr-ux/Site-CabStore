@@ -220,7 +220,7 @@ CabScenes.cahier = async (zone) => {
 	function decoller() { if (!avion || avion.etat !== 'plat' || gommage || scene.poste?.vers || cahier.classList.contains('est-ouverte')) return false; achever(); trait = null; avion.prendre(encre, SUITE[tourne % SUITE.length]); tourne += 1; reveiller(); return true; }
 
 	/* --- L'ordinateur. --- */
-	const [touche, fantome, fermer, ancre] = ['entree', 'fantome', 'fermer', 'ancre'].map((c) => poste.querySelector(`.poste__${c}`)), dire = (detail) => dispatchEvent(new CustomEvent('cab:poste', { detail })), avancer = () => { if (calme.matches) { scene.poste.sauter(); for (let i = 0; i < 60; i += 1) scene.vivre(.2); suivre(scene.vivre(.01)); } reveiller(); };
+	const [touche, haut, bas, liste, fantome, fermer, ancre] = ['entree', 'haut', 'bas', 'liste', 'fantome', 'fermer', 'ancre'].map((c) => poste.querySelector(`.poste__${c}`)), dire = (detail) => dispatchEvent(new CustomEvent('cab:poste', { detail })), avancer = () => { if (calme.matches) { scene.poste.sauter(); for (let i = 0; i < 60; i += 1) scene.vivre(.2); suivre(scene.vivre(.01)); } reveiller(); };
 	/* auClavier : ouvert au clavier, le focus suit les gestes du poste, puis revient à l'ordinateur. */
 	let entree = false, auClavier = false;
 	function inviter() { if (vit && scene?.poste && !scene.poste.vers) dire({ hote: zone, mot: scene.poste.papiers.size ? '' : invite }); }
@@ -232,14 +232,25 @@ CabScenes.cahier = async (zone) => {
 	}
 	/* Fermé : la photo reprend sa place, la main retrouve la feuille. */
 	function refermer() { poste.hidden = true; if (auClavier) pc.focus({ preventScroll: true }); auClavier = false; }
-	function clore() { if (!scene?.poste?.vers) return; scene.fermer(); fermer.hidden = touche.hidden = fantome.hidden = true; inviter(); avancer(); }
+	function clore() { if (!scene?.poste?.vers) return; scene.fermer(); fermer.hidden = touche.hidden = haut.hidden = bas.hidden = liste.hidden = fantome.hidden = true; inviter(); avancer(); }
 	function suivrePoste() {
 		const o = scene.poste, r = o.reperes, pret = o.vers && o.ouvert > .9;
 		if (!o.vers) return;
 		if (poste.hidden) { poste.hidden = false; fermer.hidden = false; if (auClavier) fermer.focus({ preventScroll: true }); }
 		if (touche.hidden === pret) { touche.hidden = !pret; if (pret && auClavier) touche.focus({ preventScroll: true }); }
-		if (pret) poserEn(touche, scene.projeter(r.cle), Math.max(48, zone.offsetWidth * .075));
+		if (pret) { const [x, y] = scene.projeter(r.cle), e = o.petit ? 48 : Math.max(48, zone.offsetWidth * .06); poserEn(touche, o.petit ? [x, y] : [x + e * .25, y - e * .25], e); }
+		/* Choisir : les deux flèches du clavier (sur l'écran, au téléphone), et la liste. */
+		const choix = pret && o.choix, large = zone.offsetWidth * (o.petit ? .1 : .045);
+		if (haut.hidden === choix) { haut.hidden = bas.hidden = !choix; liste.hidden = !choix || o.petit; }
+		if (choix) {
+			const [h, b] = [scene.projeter(r.haut), scene.projeter(r.bas)], e = Math.max(large, Math.abs(b[1] - h[1])), m = (h[1] + b[1]) / 2, gauche = o.petit ? 0 : large * .42;
+			/* La flèche et Entrée sont voisines : leurs places se tournent le dos, elles ne se recouvrent jamais. */
+			poserEn(haut, [h[0] - gauche, m - Math.max(e, 40) / 2], Math.max(large, 44), Math.max(e, 40)); poserEn(bas, [b[0] - gauche, m + Math.max(e, 40) / 2], Math.max(large, 44), Math.max(e, 40));
+			if (!o.petit) { const [[x, y], [x2, y2]] = r.liste.map((q) => scene.projeter(q)); poserEn(liste, [(x + x2) / 2, (y + y2) / 2], x2 - x, y2 - y); }
+		}
 		const la = pret && o.etat === 'tourne';
+		/* Tant que rien n'est posé, un curseur vient montrer qu'il se touche. */
+		fantome.classList.toggle('est-montre', la && o.t > 1.2 && !o.papiers.size);
 		if (fantome.hidden === la) fantome.hidden = !la;
 		if (la) poserEn(fantome, scene.projeter(r.holo), zone.offsetWidth * .23);
 		if (pret && o.etat !== 'ferme' && !entree) { entree = true; poserEn(ancre, scene.projeter(r.sea), zone.offsetWidth * (o.petit ? .1 : .065)); dire({ hote: ancre, dedans: true }); }
@@ -249,15 +260,19 @@ CabScenes.cahier = async (zone) => {
 	zone.addEventListener('cab:toucher', ouvrir);
 	touche.addEventListener('pointerdown', (ev) => { if (!ev.button) presser(); });
 	touche.addEventListener('click', (ev) => { if (!ev.detail) presser(); });
+	const choisir = (quoi, rangee) => { if (!scene?.poste?.vers) return; scene.poste.choisir(quoi, rangee); avancer(); };
+	haut.addEventListener('click', () => choisir(-1)); bas.addEventListener('click', () => choisir(1));
+	liste.addEventListener('click', (ev) => { const c = liste.getBoundingClientRect(); choisir(Math.min(scene.poste.combien - 1, Math.max(0, Math.floor((ev.clientY - c.top) / c.height * scene.poste.combien))), true); });
 	fantome.addEventListener('click', () => { scene.poste.toucher(); avancer(); });
 	fermer.addEventListener('click', clore);
-	/* La vraie touche Entrée, et Échap ; sauf quand on est en train d'agir ailleurs dans la page. */
+	/* La vraie touche Entrée, les flèches, et Échap ; sauf quand on est en train d'agir ailleurs dans la page. */
 	document.addEventListener('keydown', (ev) => {
 		if (!vit || !scene?.poste?.vers || ev.repeat || ev.defaultPrevented || document.querySelector('dialog[open]')) return;
 		const la = document.activeElement;
 		if (la !== document.body && !zone.closest('.quotidien__panneau').contains(la)) return;
 		if (ev.key === 'Escape') { ev.preventDefault(); clore(); }
-		else if (ev.key === 'Enter' && ![touche, fantome, fermer].includes(la)) { ev.preventDefault(); presser(); }
+		else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); choisir(ev.key === 'ArrowUp' ? -1 : 1); }
+		else if (ev.key === 'Enter' && ![touche, haut, bas, fantome, fermer].includes(la)) { ev.preventDefault(); presser(); }
 	});
 
 	/* Le coin : on le tire et la feuille commence à se plier ; un quart du chemin, ou un simple appui, et elle finit seule. */

@@ -1,6 +1,6 @@
 /*
  * La planète d'encre des Jeux : une terre de papier dont on fait tout le tour, et un casse-tête 3 × 3 qui y vit (Clément, 26/12/2026, 20 h 59 ; 27/12/2026, 1 h 58 : « qu'il devienne un vrai personnage »). L'esprit est celui de la planète d'Orbit ; chaque pièce est modelée ici, en code, sans fichier ni image.
- *   const s = await CabPlanete({ calme });   null sans WebGL ; calme : ni plongée, ni vent, ni feuilles
+ *   const s = await CabPlanete({ calme, question });   null sans WebGL ; calme : ni plongée, ni vent, ni feuilles ; question : l'image posée sur le tambour
  *   s.toile ; s.cadrer(l, h)           à poser dans la page, à sa taille
  *   s.tourner(dx, dy) ; s.lacher()     en pixels : de loin, elle suit le doigt et garde son élan ; de près, on tourne autour du cube
  *   s.lancer() ; s.ranger()            le cube s'assemble et la caméra descend ; tout revient au départ, ce qu'on a trouvé reste
@@ -11,7 +11,7 @@
  * Le monde ne bouge pas : la caméra va à lui. Le papier, le soleil, les oiseaux et les feuilles du ciel sont accrochés à elle, la lumière la suit : il fait jour partout où il va.
  * La première image est aussi celle du panneau (assets/images/usages/grande-jeux.webp, refaite par outils/jeux/planete.mjs) : la changer ici, c'est la refaire.
  */
-window.CabPlanete = async ({ calme = false } = {}) => {
+window.CabPlanete = async ({ calme = false, question = '' } = {}) => {
 	const toile = document.createElement('canvas'), gl = toile.getContext('webgl2', { antialias: true, powerPreference: 'low-power' });
 	if (!gl) return null;
 	const { PAPIER, hasard, moule, matiere } = CabEncre, { JARDIN, LIEUX, terre, hauteur } = CabRelief, V = THREE.Vector3, PI = Math.PI;
@@ -57,7 +57,7 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 	const terreSeule = new THREE.Group(), tas = [];
 	scene.add(terreSeule);
 	/* Une matière d'encre dont on change la couleur avant que la lumière ne la prenne. */
-	const tisser = (m, nom, avant, apres = '') => { const faire = m.onBeforeCompile; m.onBeforeCompile = (s) => { faire(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>${avant}`).replace('float eau =', `${apres}\n float eau =`).replace('void main() {', 'uniform float cabTemps;\nvoid main() {'); }; m.customProgramCacheKey = () => `encre-${nom}`; return m; };
+	const tisser = (m, nom, avant, apres = '') => { const faire = m.onBeforeCompile; m.onBeforeCompile = (s) => { faire(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>${avant}`).replace('float eau =', `${apres}\n float eau =`); }; m.customProgramCacheKey = () => `encre-${nom}`; return m; };
 	const J = LIEUX.jardin.toArray().map((v) => v.toFixed(4)).join(',');
 	/* Le sable du jardin : le râteau y a tracé ses cercles. */
 	const sol = tisser(matiere({ grain: .34, trait: .5 }), 'sol', '', `
@@ -78,10 +78,11 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 	terreSeule.add(globe, eau);
 	await souffler();
 	for (const _ of CabDecor.planter(terreSeule, tas)) await souffler();
+	commun.cabJardin.value.copy(LIEUX.jardin); commun.cabCode.value = 0;
 	const COTE = .09, cube = CabCube(COTE), marche = CabMarche(cube, COTE);
 	scene.add(marche.socle);
 	marche.sage = calme;
-	const lieux = CabLieux({ planete: terreSeule, marche, cube, camera, calme, dire: (mot) => s.signaler?.('mot', mot) });
+	const lieux = CabLieux({ planete: terreSeule, marche, cube, camera, calme, question, dire: (mot) => s.signaler?.('mot', mot) });
 	await souffler();
 
 	/* --- Les feuilles au vent et les oiseaux, dans le ciel de la caméra. --- */
@@ -99,7 +100,7 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 	/* --- Ce qui bouge. --- */
 	const neuf = () => new THREE.Object3D().quaternion, X = new V(1, 0, 0), Y = new V(0, 1, 0), pas = neuf(), droit = neuf(), oeil = neuf(), M = new THREE.Object3D().matrix;
 	const melange = (a, b, k) => a + (b - a) * k, lisse = (k) => k * k * k * (k * (6 * k - 15) + 10), vers = (k, dt) => 1 - Math.exp(-dt * k);
-	let temps = 0, tenue = false, repos = 9, la = false, ne = false, naissance = 0, plongee = 0, envie = false, bourrasque = 0, part = 1, rayon = 200, ratio = 1, taille = { l: 1, h: 1 }, tri = 9;
+	let temps = 0, tenue = false, repos = 9, la = false, ne = false, naissance = 0, plongee = 0, envie = false, bourrasque = 0, part = 1, rayon = 200, retour = 1, ratio = 1, taille = { l: 1, h: 1 }, tri = 9;
 	const elan = { x: 0, y: 0 }, manette = { x: 0, y: 0 };
 	/* Le regard : p, au-dessus de quoi elle se tient ; f, son avant, couché sur la boule ; l, d'où vient le jour. Tous glissent avec elle sans jamais pivoter d'eux-mêmes. */
 	const regard = { p: new V(), f: new V(), l: new V(), sol: 1, air: 0 }, D = { p: new V(), q: neuf() }, L = { p: new V(), q: neuf() }, droite = new V(), vise = new V(), cap = new V(), triage = new V();
@@ -121,6 +122,7 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 		taille = { l, h: H }; ratio = l / H;
 		rendu.setPixelRatio(Math.min(devicePixelRatio, 2) * part);
 		rendu.setSize(l, H, false);
+		{ const k = Math.min(devicePixelRatio, 2) * part; commun.cabCase.value.set(7.6 * k, 12 * k); }
 		camera.aspect = ratio;
 		rayon = H / 3.32;
 	}
@@ -170,9 +172,9 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 			const force = Math.hypot(manette.x, manette.y);
 			droite.copy(regard.f).cross(regard.p);
 			cap.set(0, 0, 0).addScaledVector(regard.f, manette.y).addScaledVector(droite, manette.x);
-			const quoi = ne ? marche.avancer(dt, force > .2 ? coucher(cap, marche.p).clone() : null, envie) : '';
+			const quoi = ne ? marche.avancer(dt, force > .2 && !lieux.visite ? coucher(cap, marche.p).clone() : null, envie) : '';
 			envie = false;
-			if (force > .2 && ne) { orbiter(manette.x * (manette.y < -.3 ? .3 : .62) * dt * marche.elan); }
+			if (force > .2 && ne && !lieux.visite) { orbiter(manette.x * (manette.y < -.3 ? .3 : .62) * dt * marche.elan); }
 			if (quoi === 'part') { if (!cube.occupe && cube.mele) cube.resoudre(); bourrasque = Math.max(bourrasque, .6); }
 			if (quoi === 'touche') { bourrasque = 1; s.signaler?.('touche'); if (!cube.occupe && cube.mele < 5) { const [a, b] = marche.ciel(); cube.tourner((a + 1) % 3, b, 1, true); } }
 			if (quoi === 'reve' && !cube.occupe) { const [axe, sens] = marche.ciel(); if (cube.mele < 12) cube.tourner(axe, sens, cube.hasard() < .5 ? -1 : 1); }
@@ -180,10 +182,11 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 			cube.vivre(dt);
 		}
 		/* Elle le suit avec un temps de retard, par-dessus ses pas ; un lieu qui s'éveille l'attire un instant. */
-		regard.p.lerp(marche.p, vers(6, dt)).normalize(); regard.sol += (marche.sol - regard.sol) * vers(5, dt); const air = Math.max(marche.air, lieux.gloire ? .34 : 0); regard.air += (air - regard.air) * vers(air > regard.air ? (lieux.gloire ? 2.4 : 7) : 3.5, dt);
+		const visite = lieux.visite; retour = visite ? 0 : Math.min(1, retour + dt * .8); regard.p.lerp(visite?.p ?? marche.p, vers(visite ? 3 : 2.6 + 3.4 * retour, dt)).normalize(); regard.sol += ((visite ? 1.03 : marche.sol) - regard.sol) * vers(5, dt); const air = visite ? .3 : marche.air; regard.air += (air - regard.air) * vers(air > regard.air && !visite ? 7 : 3.5, dt);
 		coucher(regard.f, regard.p); coucher(regard.l, regard.p);
-		const voir = lieux.cadrer; if (voir) { const v = coucher(voir.clone(), regard.p), a = Math.atan2(-v.dot(droite.copy(regard.f).cross(regard.p)), v.dot(regard.f)); regard.f.applyAxisAngle(regard.p, a * vers(2.6, dt)); }
-		commun.cabCube.value.copy(la ? marche.socle.position : Y).multiplyScalar(la ? 1 : 9);
+		const voir = visite?.cap ?? lieux.cadrer; if (voir) { const v = coucher(voir.clone(), regard.p), a = Math.atan2(-v.dot(droite.copy(regard.f).cross(regard.p)), v.dot(regard.f)); regard.f.applyAxisAngle(regard.p, a * vers(2.6, dt)); }
+		/* Ce qu'on regarde, et devant quoi rien ne reste : le cube, ou l'hologramme pendant une visite. */
+		commun.cabCube.value.copy(la ? (visite ? lieux.holo.lieu : marche.socle.position) : Y).multiplyScalar(la ? 1 : 9);
 		placer(dt);
 		camera.updateMatrixWorld();
 		lieux.vivre(dt, calme ? 0 : temps, ne);
@@ -214,6 +217,7 @@ window.CabPlanete = async ({ calme = false } = {}) => {
 		get la() { return la; }, get ne() { return ne; }, cube, marche, lieux, camera, regard, finesse: (k) => { part = k; cadrer(taille.l, taille.h); }, get part() { return part; }, rendu,
 	};
 	cadrer(2, 2); vivre(0, false);
+	await lieux.pret;
 	await rendu.compileAsync(scene, camera);
 	return s;
 };

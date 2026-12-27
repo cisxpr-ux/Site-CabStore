@@ -55,6 +55,14 @@
 .poste__fermer .icone { width: 20px; height: 20px; }
 .poste__fermer:focus-visible { background: var(--choix); }
 .poste__ancre { position: absolute; top: 0; left: 0; }
+/* Le curseur vient du bas, appuie au milieu de l'hologramme, un rond s'ouvre, et il recommence. */
+.poste__curseur { position: absolute; top: 50%; left: 50%; width: 26px; height: 40px; fill: white; stroke: #0b0b12; stroke-width: 6; stroke-linejoin: round; paint-order: stroke; opacity: 0; pointer-events: none; }
+.poste__fantome::after { content: ""; position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; margin: -28px; border: 3px solid white; border-radius: 50%; opacity: 0; pointer-events: none; }
+.poste__fantome.est-montre .poste__curseur { animation: poste-curseur 2.8s cubic-bezier(.3, 0, .2, 1) infinite; }
+.poste__fantome.est-montre::after { animation: poste-clic 2.8s ease-out infinite; }
+@keyframes poste-curseur { 0% { opacity: 0; translate: 90px 80px; } 14% { opacity: 1; } 40%, 50% { translate: 0 0; scale: 1; } 45% { scale: .8; } 78% { opacity: 1; translate: 0 0; } 90%, 100% { opacity: 0; translate: 0 0; } }
+@keyframes poste-clic { 0%, 44% { opacity: 0; scale: .3; } 47% { opacity: 1; } 68%, 100% { opacity: 0; scale: 1.7; } }
+@media (prefers-reduced-motion: reduce) { .poste__fantome.est-montre .poste__curseur { opacity: 1; animation: none; } }
 .cahier__vol { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cahier__avion { position: absolute; top: 0; left: 0; touch-action: none; pointer-events: auto; }
 .cahier__gomme { position: absolute; top: 84.5%; left: 33%; width: clamp(44px, 6.8%, 66px); aspect-ratio: 190 / 118; rotate: -8deg; touch-action: none; pointer-events: auto; }

@@ -6,7 +6,8 @@
  *   maille(p, c, index)       un volume lissé, ses points partagés
  *   matiere(options)          { grain, trait, clair, double, vent, blocs, franc } : la force du pinceau, celle des veines de la roche, un peu de jour en plus, les deux côtés ; vent : l'herbe ploie, et s'écarte du cube ;
  *                             blocs : des matrices, une par morceau (attribut « bloc »), pour bouger plusieurs pièces en un seul dessin ; franc : ne s'efface jamais, même devant le cube
- *   matiere.commun            ce que toutes partagent : la distance où le papier reprend le dessus, le temps, la place du cube
+ *   matiere.commun            ce que toutes partagent : la distance où le papier reprend le dessus, le temps, la place du cube ; cabCode : jusqu'à quel angle du jardin la planète s'écrit en caractères (0 : nulle part)
+ *   planche                   64 caractères, rangés du moins au plus d'encre, seize par rang
  */
 window.CabEncre = (() => {
 	/* trois.js n'exporte pas ces classes : on les prend à ce qui en hérite. */
@@ -69,6 +70,13 @@ window.CabEncre = (() => {
 		float cabB(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
 			return mix(mix(mix(cabH(i), cabH(i + vec3(1, 0, 0)), f.x), mix(cabH(i + vec3(0, 1, 0)), cabH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(cabH(i + vec3(0, 0, 1)), cabH(i + vec3(1, 0, 1)), f.x), mix(cabH(i + vec3(0, 1, 1)), cabH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 	`;
+	/* Les caractères de l'hologramme et de la planète écrite, comme ceux d'OSP. */
+	const planche = (() => {
+		const c = document.createElement('canvas'), p = c.getContext('2d'); c.width = 1024; c.height = 256; p.fillStyle = '#000'; p.fillRect(0, 0, 1024, 256);
+		Object.assign(p, { fillStyle: '#fff', font: '700 54px ui-monospace, Menlo, Consolas, monospace', textAlign: 'center', textBaseline: 'middle' });
+		['.:-,\'`;_~^"|/\\!i', '+=*<>()[]{}?7rcz', '01354aensxACFJLT', '#@%&$8BMWNQRHKXG'].forEach((r, j) => [...r].forEach((l, i) => p.fillText(l, (i + .5) * 64, (j + .54) * 64)));
+		return Object.assign(new THREE.CanvasTexture(c), { flipY: false });
+	})();
 	/* La lumière reçue décide de l'eau du pinceau : le clair laisse le papier, l'ombre boit l'encre, et entre les deux le poil sec accroche. Le lointain retourne au papier. */
 	function matiere({ grain = .35, trait = 0, clair = 0, double = false, vent = false, blocs = null, franc = false } = {}) {
 		const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: double ? THREE.DoubleSide : 0 });
@@ -109,12 +117,21 @@ window.CabEncre = (() => {
 				vec3 peint = mix(diffuseColor.rgb * vec3(.2, .185, .18), diffuseColor.rgb, eau);
 				float loin = smoothstep(cabPres, cabLoin, vViewPosition.z) * .8;
 				outgoingLight = mix(peint, cabPapier, loin);
-				#include <opaque_fragment>`).replace('void main() {', 'uniform float cabPres, cabLoin, cabVoir; uniform vec3 cabPapier, cabCube;\nvoid main() {');
+				/* La planète en caractères : l'ombre prend les plus chargés, le papier reste blanc ; chaque signe garde la couleur de ce qu'il dessine. */
+				${franc || blocs ? '' : `if (cabCode > 0.) {
+					float loinJ = acos(clamp(dot(normalize(vLieu), cabJardin), -1., 1.)), ecrit = smoothstep(cabCode, cabCode - .05, loinJ), front = smoothstep(.2, 0., abs(loinJ - cabCode));
+					vec2 g = gl_FragCoord.xy / cabCase, k = floor(g), f = g - k;
+					float sombre = clamp(1.1 - dot(outgoingLight, vec3(.38)), 0., 1.), rang = floor(min(3.99, sombre * 5.2)), n = floor(cabH(vec3(k, floor(cabTemps * (.5 + 3. * front) + cabH(vec3(k, 3.)) * 9.))) * 16.);
+					float signe = textureLod(cabLettres, (vec2(n, rang) + vec2(f.x * .84 + .08, 1. - f.y)) / vec2(16., 4.), 2.4).r * step(.09, sombre);
+					vec3 encre = mix(mix(outgoingLight * outgoingLight * .6, outgoingLight * .85, smoothstep(.06, .3, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) - min(outgoingLight.r, min(outgoingLight.g, outgoingLight.b)))), vec3(.42, .16, .95), front * .85);
+					outgoingLight = mix(outgoingLight, mix(cabPapier, encre, min(1., signe * 1.9)), ecrit);
+				}`}
+				#include <opaque_fragment>`).replace('void main() {', `uniform float cabPres, cabLoin, cabVoir, cabCode, cabTemps; uniform vec2 cabCase; uniform vec3 cabPapier, cabCube, cabJardin; uniform sampler2D cabLettres;\nvoid main() {`);
 			Object.assign(s.uniforms, matiere.commun);
 		};
 		m.customProgramCacheKey = () => `encre-${grain}-${trait}-${clair}-${vent}-${blocs?.length ?? 0}-${franc}`;
 		return m;
 	}
-	matiere.commun = { cabPres: { value: 0 }, cabLoin: { value: 1 }, cabPapier: { value: new THREE.Color(PAPIER) }, cabTemps: { value: 0 }, cabVoir: { value: 0 }, cabCube: { value: new THREE.Vector3(0, 9, 0) } };
-	return { PAPIER, hasard, fbm, crete, moule, maille, matiere };
+	matiere.commun = { cabPres: { value: 0 }, cabLoin: { value: 1 }, cabPapier: { value: new THREE.Color(PAPIER) }, cabTemps: { value: 0 }, cabVoir: { value: 0 }, cabCode: { value: 0 }, cabCase: { value: new THREE.Vector2(7, 11) }, cabJardin: { value: new THREE.Vector3(0, 0, 1) }, cabLettres: { value: planche }, cabCube: { value: new THREE.Vector3(0, 9, 0) } };
+	return { PAPIER, hasard, fbm, crete, moule, maille, matiere, planche };
 })();

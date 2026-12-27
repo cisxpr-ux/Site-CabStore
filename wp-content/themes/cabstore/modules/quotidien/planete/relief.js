@@ -23,17 +23,17 @@ window.CabRelief = (() => {
 	};
 	/* La grande route : un tour complet, un peu penché, qui serpente. Elle passe au sommet, juste devant la crête. */
 	const route = (t) => { const u = Math.atan(Math.tan(.17) * Math.sin(t * D + 1.1)) + .09 * Math.sin(3 * t * D + .6); return new V(Math.sin(t * D) * Math.cos(u), Math.cos(t * D) * Math.cos(u), Math.sin(u)); };
-	const boucle = (a) => autour(LIEUX.jardin, .37, a * D);
+	/* Un chemin s'arrête au bord du sable. */
+	const seuil = (a) => autour(LIEUX.jardin, JARDIN + .012, a * D);
 	const suite = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * 360));
 	/* Les points par où chacun passe ; « ferme » : il revient à son départ. */
 	const TRACES = [
 		{ nom: 'route', ferme: true, par: suite(40, route) },
-		{ nom: 'boucle', ferme: true, par: suite(16, boucle) },
-		{ nom: 'traverse', par: [route(-58), vers(27, -62), vers(20, -40), vers(15, -20), boucle(-28)] },
-		{ nom: 'montee', par: [boucle(38), vers(14, 25), vers(24, 23), vers(33, 14), vers(48, 6), route(24)] },
-		{ nom: 'levant', par: [boucle(95), vers(-20, 44), vers(-12, 62), route(98)] },
-		{ nom: 'descente', par: [boucle(170), vers(-52, 26), vers(-64, 48), route(152)] },
-		{ nom: 'rive', par: [boucle(248), vers(-32, -14), vers(-36, -13.5)] },
+		{ nom: 'traverse', par: [route(-58), vers(27, -62), vers(20, -40), vers(15, -20), seuil(-28)] },
+		{ nom: 'montee', par: [seuil(38), vers(14, 25), vers(24, 23), vers(33, 14), vers(48, 6), route(24)] },
+		{ nom: 'levant', par: [seuil(95), vers(-20, 44), vers(-12, 62), route(98)] },
+		{ nom: 'descente', par: [seuil(170), vers(-52, 26), vers(-64, 48), route(152)] },
+		{ nom: 'rive', par: [seuil(248), vers(-32, -14), vers(-36, -13.5)] },
 		{ nom: 'dos', par: [route(76), vers(14, 112), vers(-2, 140), vers(-4, 170), vers(6, -160), vers(10, -128), route(-84)] },
 		{ nom: 'cap', par: [route(34), vers(46, 140), vers(24, 158), vers(-4, 170), vers(-26, 164), vers(-42, 166), vers(-60, 150), route(170)] },
 	];

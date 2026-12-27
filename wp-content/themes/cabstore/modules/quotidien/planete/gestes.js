@@ -6,7 +6,7 @@
  */
 window.CabScenes = window.CabScenes || {};
 CabScenes.planete = async (zone, { calme = false } = {}) => {
-	const s = await CabPlanete({ calme }), bouton = zone.querySelector('.planete');
+	const s = await CabPlanete({ calme, question: zone.dataset.question }), bouton = zone.querySelector('.planete');
 	if (!s) return null;
 	const panneau = zone.closest('.quotidien__panneau'), touche = panneau.firstElementChild, verbe = touche.querySelector('.usage span + span'), croix = zone.querySelector('.croix-jeu'), { commande, saute } = zone.dataset, joue = verbe.textContent;
 	let vit = false, image = 0, avant = 0, lentes = 0, vives = 0, essais = 1, perdu = false, geste = null, glisse = false, etape = 'terre', presse = false, minuteur = 0, silence = 0, demo = 0;

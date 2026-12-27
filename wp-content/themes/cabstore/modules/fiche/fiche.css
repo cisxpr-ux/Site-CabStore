@@ -15,13 +15,14 @@
 
 /* Une rangée tient un écran. La question commence en haut, à la hauteur de l'image. Au téléphone, l'image est au-dessus et prend la place qui reste. */
 .rangee { display: grid; grid-template-rows: minmax(180px, 1fr) auto; gap: 8px; min-height: var(--vue); padding-bottom: 16px; }
+.rangee:has(.face--jaune) { grid-template-rows: minmax(300px, 1fr) auto; }
 .rangee--seule { grid-template-rows: auto; min-height: 0; }
 .rangee:has(.bilan) { grid-template-rows: minmax(280px, 1fr) auto; }
 .vignettes, .rangee__suite { display: none; }
 .face { position: relative; border-radius: var(--rayon); background: var(--fond-vue, var(--carte)); overflow: hidden; }
 /* Le fond est au cadre : il ne bouge pas quand l'objet change. */
 .face--lilas { --fond-vue: var(--lilas); }
-.face--jaune { --fond-vue: var(--jaune); }
+.face--jaune { --fond-vue: var(--jaune); container-type: inline-size; }
 /* Les vignettes du produit sortent de son cadre. */
 .rangee--tete > .face { overflow: visible; }
 /* La première garde le fil au-dessus d'elle : la page ne descend pas toute seule en s'ouvrant. */
@@ -39,8 +40,8 @@
 .face__titre { font: 500 20px/24px var(--titre); letter-spacing: -.02em; white-space: nowrap; }
 .face__exemple { position: absolute; bottom: 12px; right: 16px; color: var(--doux); font-size: 13px; line-height: 20px; }
 .face__vue:has(.face__dit) > .face__exemple { bottom: calc(var(--bande) + 16px); }
-/* Un coin d'appareil, qui entre par l'angle du cadre. */
-.face__vue:has(.face__dit) > .face__sujet--coin { --d-ou: -100% -100%; inset: 0 0 auto; width: 100%; height: calc(100% - var(--bande)); object-position: 0 0; }
+/* Un coin d'appareil, qui entre par l'angle du cadre : toute sa largeur ; dans un cadre plus bas que lui (téléphone), c'est son bas qu'on voit, le haut sort. */
+.face__vue:has(.face__dit) > .face__sujet--coin { --d-ou: -100% -100%; inset: min(0px, 100% - var(--bande) - 75cqi) 0 auto; width: 100%; height: auto; }
 /* La bande sous la photo : son bord haut est une vague. La photo garde son milieu, la bande ne mord que sur huit points. */
 .face__vue:has(.face__dit) > img { height: calc(100% - var(--bande)); }
 .face__vue { --bande: 56px; }
