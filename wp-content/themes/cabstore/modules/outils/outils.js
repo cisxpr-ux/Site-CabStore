@@ -226,7 +226,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 			o.setAttribute('aria-selected', ici);
 			o.tabIndex = ici ? 0 : -1;
 			fenetre.classList.toggle('est-ouvert', ici);
-			if (ici) bureau.style.setProperty('--appli', fenetre.style.getPropertyValue('--appli'));
+			if (ici) ['--appli', '--appli-fonce'].forEach((c) => bureau.style.setProperty(c, fenetre.style.getPropertyValue(c)));
 		});
 	};
 	const sauter = (o) => { const icone = o.querySelector('.icone-appli'); icone.classList.remove('saute'); void icone.getBoundingClientRect(); icone.classList.add('saute'); };

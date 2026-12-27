@@ -25,7 +25,7 @@ window.CabGalerie = (page) => {
 		image.hidden = Boolean(mini.dataset.video);
 		if (mini.dataset.video) image.after(film(mini.dataset.video));
 		else {
-			/* Une autre photo monte par-dessus celle d'avant, derrière la vague ; au doigt, elle suit le geste. */
+			/* La photo d'avant s'en va, l'autre arrive ; au doigt, elle suit le geste. */
 			const cadre = image.parentElement, avant = !net && !sens && !image.hidden && image.currentSrc ? cadre.cloneNode(true) : null;
 			[image, ...page.querySelectorAll('[data-recap-photo] img')].forEach((i) => { i.removeAttribute('srcset'); i.src = mini.dataset.image; });
 			if (avant) {

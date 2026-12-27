@@ -1,4 +1,4 @@
-/* Le panneau se déplie depuis la barre et se replie vers elle. Fermé, il n'existe pas : ses photos ne se chargent pas. */
+/* Le panneau se déplie depuis la barre et se replie vers elle. Fermé, il n'existe pas ; ses photos arrivent quand la page a fini (menu.js). */
 .menu { position: absolute; inset: 100% 0 auto; height: calc(100dvh - var(--haut, 0px) - var(--ligne)); background: var(--carte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transition: clip-path .28s var(--elan), display .28s allow-discrete; }
 .menu:not([data-ouvert]) { display: none; clip-path: inset(0 0 100%); }
 .menu[data-ouvert] { clip-path: inset(0); }
@@ -14,7 +14,7 @@ html:has(.menu[data-ouvert]) { overflow: hidden; }
 .menu__nom, .menu__colonne { display: none; }
 .menu__titre { font: 500 17px/24px var(--titre); letter-spacing: -.01em; white-space: nowrap; }
 .menu__titre--rayons { padding-bottom: 12px; }
-.menu__photo { color-scheme: dark; position: relative; display: block; aspect-ratio: 1; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
+.menu__photo { color-scheme: dark; position: relative; display: block; aspect-ratio: 1; border-radius: var(--rayon); background: var(--teinte); color: var(--texte); overflow: hidden; }
 .menu__photo:has(> i) { color-scheme: light; background: var(--touche); }
 .menu__rayons > :first-child:nth-last-child(odd) .menu__photo { aspect-ratio: 1.6; }
 .menu__photo > picture { display: contents; }

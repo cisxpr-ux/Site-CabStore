@@ -11,14 +11,18 @@
 		nom.closest('.menu__rayons').style.setProperty('--rang', noms.indexOf(nom));
 	};
 
+	/* Les photos arrivent quand la page a fini de se charger : au premier toucher du menu, elles sont déjà là. Sur un forfait qu'on économise, à l'ouverture. */
+	const apporter = () => menu.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+	const plusTard = () => { if (!navigator.connection?.saveData) setTimeout(apporter, 600); };
+	if (document.readyState === 'complete') plusTard(); else addEventListener('load', plusTard, { once: true });
+
 	function basculer(oui) {
 		if (oui === ouvert()) return;
 		const bouton = boutons.find((b) => b.offsetParent);
 		barre.style.setProperty('--haut', `${Math.max(0, barre.getBoundingClientRect().top)}px`);
 		menu.toggleAttribute('data-ouvert', oui);
 		boutons.forEach((b) => b.setAttribute('aria-expanded', oui));
-		/* Les photos arrivent toutes à l'ouverture : ensuite, plus aucune attente. */
-		if (oui) menu.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+		if (oui) apporter();
 		/* Le clavier entre par le rayon montré, et ressort par le bouton. */
 		if (oui) montre().focus();
 		else if (menu.contains(document.activeElement)) bouton?.focus();

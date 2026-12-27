@@ -1,4 +1,5 @@
-/* La nouvelle image monte derrière une vague ; l'ancienne reste dessous jusqu'au bout. --haut : la hauteur du cadre (passage.js). */
-.passe-dessous { z-index: 1; opacity: 1; visibility: visible; }
-.passe-dessus { z-index: 2; mask: url(../../socle/vague-haut.svg) 0 -8px / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 -.5px / 100% 100% no-repeat; animation: passage .75s cubic-bezier(.6, 0, .15, 1); }
-@keyframes passage { from { mask-position: -120px var(--haut), 0 calc(var(--haut) + 7.500px); } }
+/* D'où vient un objet, et par où il repart : du bas, comme ce qu'on tient en main. Une pièce qui vient d'ailleurs le dit chez elle. */
+:where(img, svg, video) { --d-ou: 0 115%; }
+/* L'objet qui s'en va se voit jusqu'au bout ; ses mots, eux, ont déjà laissé la place. */
+.passe-dessous { visibility: visible; }
+.passe-dessous figcaption { visibility: hidden; }

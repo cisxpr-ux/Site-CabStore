@@ -1,15 +1,18 @@
-/* Le bureau : sa teinte suit l'application ouverte. Dedans, une fenêtre à la fois et le dock. Au bureau, toutes les fenêtres ont la taille de la plus grande : passer de l'une à l'autre ne bouge rien.
+/* Le bureau : la pleine couleur de l'application ouverte, et sa vague plus sombre en bas. Dedans, une fenêtre à la fois et le dock. Au bureau, toutes les fenêtres ont la taille de la plus grande : passer de l'une à l'autre ne bouge rien.
    Étroit : le dock passe en haut, la fenêtre a sa hauteur. Le bureau, la fenêtre, puis ce qu'elle contient : chacun est un peu moins rond que ce qui le porte. */
 .outils { container-type: inline-size; }
-.bureau { position: relative; display: grid; gap: 16px; padding: 12px; border-radius: 20px; background: color-mix(in oklab, var(--appli) 20%, var(--fond)); transition: background-color .5s; }
+.bureau { position: relative; display: grid; gap: 16px; padding: 12px; border-radius: 20px; background: var(--appli); isolation: isolate; overflow: clip; transition: background-color .5s; }
+.bureau::before { content: ""; position: absolute; z-index: -1; inset: 46% 0 0; background: color-mix(in oklab, var(--appli) 62%, var(--appli-fonce)); mask: url(../../socle/vague-haut.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; transition: background-color .5s; }
 .bureau:fullscreen { align-content: center; padding: 32px; border-radius: 0; }
-.outil { --part: 0; display: grid; align-content: start; min-width: 0; border-radius: 12px; background: var(--carte); overflow: hidden; }
+.outil { --part: 0; display: grid; align-content: start; min-width: 0; border-radius: 12px; overflow: hidden; }
+.outil__barre, .outil__choix { background: var(--carte); }
 .outil:not(.est-ouvert), .bureau.est-vide .outil { display: none; }
 .outil.est-ouvert { animation: fenetre .42s var(--elan); }
 @keyframes fenetre { from { opacity: 0; transform: translateY(24px) scale(.94); } }
 .outil > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 16px; }
 .outil h3 { flex: none; font-size: 20px; line-height: 24px; white-space: nowrap; }
-.outil__resultat { border-top: 1px solid var(--trait); }
+/* Le résultat : la couleur profonde de l'application, tout y passe en clair. */
+.outil__resultat { --doux: color-mix(in oklab, var(--texte) 72%, transparent); --trait: color-mix(in oklab, var(--texte) 18%, transparent); --touche: color-mix(in oklab, var(--texte) 14%, transparent); --pale: color-mix(in oklab, var(--texte) 46%, transparent); color-scheme: dark; background: var(--appli-fonce); color: var(--texte); }
 .outil__gestes { flex: none; display: flex; gap: 8px; }
 .outil__gestes .bouton:first-child { flex: 1; }
 /* Sans prix au-dessus, ce sont les gestes qui tiennent le bas de la fenêtre. */
@@ -25,30 +28,29 @@
 .outil__feux button:nth-child(2) { --feu: var(--feu-jaune); }
 .outil__feux button:nth-child(3) { --feu: var(--feu-vert); }
 
-/* Le dock : chaque application, son nom, son métier. Un point dessous : elle est ouverte. Touchée, son icône saute. */
-.dock { order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); padding: 8px 0 4px; }
-.dock button { position: relative; display: grid; justify-items: center; min-width: 0; padding-bottom: 12px; text-align: center; white-space: nowrap; }
-.dock .icone-appli { width: 52px; height: 52px; margin-bottom: 6px; }
-.dock strong { font: 500 13px/18px var(--titre); letter-spacing: .02em; }
-.dock span { font-size: 12px; line-height: 16px; }
-.dock button::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--texte); scale: 0; transition: scale .3s var(--elan); }
+/* Le dock : chaque application, son nom dans l'icône. Un point dessous : elle est ouverte. Touchée, son icône saute. */
+.dock { order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; padding: 8px 8px 4px; border-radius: 16px; background: var(--carte); }
+.dock button { position: relative; min-width: 0; padding-bottom: 12px; }
+.icone-appli text { font: 500 12px var(--titre); letter-spacing: .02em; }
+.dock .icone-appli { display: block; width: 100%; }
+.dock button::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--texte); scale: 0; transition: scale .3s var(--elan); }
 .bureau:not(.est-vide) .dock [aria-selected=true]::after { scale: 1; }
 .dock .saute { animation: saut .5s; }
 @keyframes saut { 0%, 100% { transform: none; } 35% { transform: translateY(-14px); animation-timing-function: ease-in; } 70% { transform: none; } 85% { transform: translateY(-4px); } }
 /* Toutes les fenêtres fermées : l'heure, comme sur un écran au repos. */
-.bureau__heure { display: none; justify-items: center; align-content: center; min-height: 280px; white-space: nowrap; }
+.bureau__heure { display: none; color: white; justify-items: center; align-content: center; min-height: 280px; white-space: nowrap; }
 .bureau.est-vide .bureau__heure { display: grid; animation: fenetre .42s var(--elan); }
 .bureau__heure strong { font: 500 88px/1 var(--titre); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .bureau__heure span { margin-top: 12px; font-size: 17px; }
 .bureau__heure span::first-letter { text-transform: uppercase; }
 
 /* L'appareil dont on parle, dans son cadran, puis chaque ligne de son prix. */
-.outil__appareil { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 16px; }
-.cadran { position: relative; display: grid; place-items: center; width: 104px; height: 104px; }
+.outil__appareil { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 16px; }
+.cadran { position: relative; display: grid; place-items: center; width: 128px; height: 128px; }
 .cadran svg { position: absolute; inset: 0; rotate: -90deg; }
-.cadran circle { stroke: var(--touche); stroke-width: 7; }
-.cadran .cadran__part { stroke: var(--appli); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--part)); opacity: min(1, var(--part)); transition: stroke-dashoffset .6s var(--elan), opacity .3s; }
-.cadran img { width: 52px; height: 62px; object-fit: contain; }
+.cadran circle { stroke: var(--trait); stroke-width: 7; }
+.cadran .cadran__part { stroke: white; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--part)); opacity: min(1, var(--part)); transition: stroke-dashoffset .6s var(--elan), opacity .3s; }
+.cadran img { width: 72px; height: 84px; object-fit: contain; }
 .outil__appareil p { display: grid; line-height: 20px; }
 .outil__appareil strong { font: 500 17px/24px var(--titre); white-space: nowrap; }
 .outil__lignes { margin: 0; }
@@ -72,7 +74,7 @@
 .outil__suivi .saisie { width: 100%; }
 .outil__etapes { flex: 1; display: grid; grid-auto-rows: minmax(48px, 1fr); margin: 0; padding: 0; list-style: none; }
 .outil__etapes li { position: relative; display: flex; align-items: center; padding-left: 32px; font-weight: 500; }
-.outil__etapes li::before { content: ""; position: absolute; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--appli); }
+.outil__etapes li::before { content: ""; position: absolute; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--doux); }
 .outil__etapes li:not(:last-child)::after { content: ""; position: absolute; inset-block: calc(50% + 10px) calc(10px - 50%); left: 9px; width: 2px; background: var(--trait); }
 
 /* Une question : son nom, ses réponses dessous, au même bord. La réponse prise a le repère (modules/repere). */
@@ -86,13 +88,13 @@
 .outil__touches .dessin { width: 28px; height: 28px; }
 
 /* Ce qu'un outil conseille, et l'autre outil qu'il ouvre pour le faire. */
-.outil__conseil:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px 8px 16px; border-radius: var(--rayon); background: var(--prix-fond); color: var(--prix); font-size: 14px; font-weight: 500; line-height: 20px; text-align: left; white-space: nowrap; }
+.outil__conseil:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px 8px 16px; border-radius: var(--rayon); background: var(--touche); font-size: 14px; font-weight: 500; line-height: 20px; text-align: left; white-space: nowrap; }
 .outil__conseil .icone { flex: none; width: 16px; height: 16px; }
 
 /* Le résultat, toujours en bas et sur une ligne : ce que c'est à gauche, combien à droite. */
 .outil__prix { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: auto; line-height: 32px; white-space: nowrap; }
-.outil__prix strong { color: var(--prix); font: 500 28px/32px var(--chiffres); }
-.outil__prix .est-mot { color: var(--texte); font-size: 17px; letter-spacing: 0; }
+.outil__prix strong { font: 500 44px/48px var(--chiffres); }
+.outil__prix .est-mot { font-size: 17px; letter-spacing: 0; }
 
 /* Les téléphones qui tiennent dans le budget : on en touche un, il passe à droite. */
 .outil__liste { display: grid; gap: 4px; }
@@ -119,10 +121,8 @@
 @container (min-width: 620px) {
 	.outil { grid-template-columns: minmax(0, 1fr) minmax(280px, 40%); }
 	.outil__barre { display: flex; }
-	.outil__resultat { border-top: 0; border-left: 1px solid var(--trait); }
 	.outil__touches[data-plusieurs] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.dock { order: 1; justify-self: center; grid-template-columns: repeat(5, 92px); padding: 12px 12px 4px; border-radius: 16px; background: color-mix(in srgb, var(--carte) 64%, transparent); }
-	.dock .icone-appli { width: 60px; height: 60px; }
+	.dock { order: 1; justify-self: center; grid-template-columns: repeat(5, 84px); }
 }
 @container (min-width: 860px) {
 	.bureau { padding: 32px 32px 20px; gap: 20px; justify-items: center; }
