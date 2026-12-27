@@ -1,0 +1,13 @@
+/* Les bons signés dans le suivi du client : pliés sur leur date, la même ligne que le devis. */
+.bon-signe summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.bon-signe summary > span { display: grid; gap: 2px; min-width: 0; line-height: 20px; }
+.bon-signe summary strong { font-weight: 500; }
+.bon-signe summary .icone { width: 16px; height: 16px; color: var(--doux); transition: rotate .3s var(--elan); }
+.bon-signe[open] summary .icone { rotate: 180deg; }
+.bon-signe + .bon-signe { border-top: 1px solid var(--trait); }
+.bon-signe dl { margin: 0 0 16px; }
+.bon-signe dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 6px; line-height: 20px; }
+.bon-signe dt { flex: none; max-width: 50%; color: var(--doux); }
+.bon-signe dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.bon-signe img { display: block; width: min(100%, 320px); height: auto; margin-block: 8px; }
+.bon-signe__empreinte { padding-bottom: 8px; overflow-wrap: anywhere; }
