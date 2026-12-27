@@ -1,4 +1,4 @@
-/* La fiche technique : les grands chiffres, puis un groupe par rangée. Partout le nom en haut, la valeur dessous ; les colonnes sont les mêmes d'un groupe à l'autre, tout tombe au même bord (Clément, 27/12/2026, 13 h 48). */
+/* La fiche technique : les grands chiffres, puis un groupe par rangée, en deux lignes : le titre et les noms, puis la flèche et les valeurs. Les colonnes sont les mêmes d'un groupe à l'autre, tout tombe au même bord (Clément, 27/12/2026, 15 h 27). */
 .technique { --bord: 16px; container-type: inline-size; }
 .technique .chiffres { margin-block: 0 var(--ecart); }
 .technique .chiffres dd { white-space: nowrap; }
@@ -7,10 +7,12 @@
 .technique__groupe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px var(--bord); line-height: 20px; }
 .technique__groupe + .technique__groupe { border-top: 1px solid var(--trait); }
 .technique h3 { font-size: 17px; line-height: 24px; white-space: nowrap; }
-.technique__liste dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.technique__liste dl div { display: grid; align-content: start; gap: 2px; }
-.technique__liste dt { color: var(--doux); font-size: 13px; }
-.technique__liste dd { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.technique__groupe > .icone { display: none; }
+/* À l'étroit : une ligne par fait, le nom à gauche, la valeur à droite. */
+.technique__liste dl { display: grid; gap: 12px; }
+.technique__liste dl div { display: flex; justify-content: space-between; gap: 16px; }
+.technique__liste dt { flex: none; max-width: 55%; color: var(--doux); }
+.technique__liste dd { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 /* La suite s'ouvre sous ce qu'on lisait : « Voir plus » descend avec elle. */
 .technique details { display: grid; gap: 16px; }
 .technique summary { order: 1; display: flex; align-items: center; gap: 6px; width: fit-content; min-height: 24px; font-weight: 500; }
@@ -22,9 +24,13 @@
 .technique__sources .lien { min-height: 0; }
 @container (min-width: 640px) {
 	.technique__liste { --bord: 24px; }
-	.technique__groupe { grid-template-columns: 176px minmax(0, 1fr); column-gap: 24px; padding-block: 24px; }
-	.technique__groupe > h3 { grid-row: 1; }
-	.technique__groupe > :is(dl, details) { grid-column: 2; }
-	.technique__liste dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.technique__groupe { grid-template: auto 1fr / 176px minmax(0, 1fr); gap: 4px 24px; padding-block: 24px; }
+	.technique__groupe > .icone { display: block; width: 20px; height: 20px; margin-left: -4px; color: var(--doux); }
+	.technique__groupe > dl { grid-area: 1 / 2 / 3; }
+	.technique__groupe > details { grid-column: 2; margin-top: 12px; }
+	.technique__liste dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+	.technique__liste dl div { display: grid; align-content: start; gap: 4px; }
+	.technique__liste dt { max-width: none; line-height: 24px; }
+	.technique__liste dd { text-align: left; }
 }
 @container (min-width: 960px) { .technique__liste dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

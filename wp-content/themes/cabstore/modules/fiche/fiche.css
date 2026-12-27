@@ -234,11 +234,13 @@ body:has(main .achat) { padding-bottom: 101px; }
 .controles button { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 12px 8px; width: 168px; padding: 8px 12px 12px 8px; border-radius: var(--rayon); background: var(--piece); line-height: 20px; text-align: left; }
 .controles strong { padding-left: 8px; font-weight: 500; white-space: nowrap; }
 .controles button > .icone { width: 16px; height: 16px; }
-.controle__image { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 1.15; margin-right: -4px; border-radius: 4px; background: var(--fond); overflow: hidden; }
+.controle__image { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 1; margin-right: -4px; border-radius: 4px; background: var(--fond); overflow: hidden; }
 .controle__image img { width: 100%; height: 100%; object-fit: cover; }
 .controle__image .icone { width: 40px; height: 40px; }
+/* L'image se voit entière, l'appareil au milieu (Clément, 27/12/2026, 15 h 27) : c'est la fenêtre qui prend sa largeur, jamais l'image qu'on coupe. Sous elle, il reste trois lignes. */
+.fenetre--controle { width: min(440px, 100% - 32px, 86dvh - 248px); }
 .controle__grande { border-radius: 4px; overflow: hidden; }
-.controle__grande img { width: 100%; height: auto; max-height: 44dvh; object-fit: cover; }
+.controle__grande img { display: block; width: 100%; height: auto; }
 .controle__points { margin-top: 12px; }
 .controle__points li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-inline: -20px; padding-inline: 20px; line-height: 20px; }
 .controle__points li + li { border-top: 1px solid var(--trait); }
