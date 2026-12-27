@@ -1,10 +1,10 @@
 /*
- * Ce qui pousse et ce qu'on a bâti sur la planète : rochers, ponts, sentier, pagodes, érables, pins.
- *   planter(planete)     tout poser, en peu de dessins : un modèle par espèce, répété
- *   feuille(moule, matrice, teinte)   une feuille d'érable, cinq pointes
+ * Ce qui pousse et ce qu'on a bâti sur la planète : chemins et ponts, eau, pagodes, portiques, lanternes, rochers, érables, pins, herbe.
+ *   planter(planete, tas)     tout poser, en peu de dessins : un modèle par espèce, répété ; tas reçoit chaque espèce, dont trier(vers, seuil) ne garde que la face qu'on voit
+ *   lanternes · onde()        où sont les lanternes ; la surface de l'eau · feuille(moule, matrice, teinte)   une feuille d'érable, cinq pointes
  */
 window.CabDecor = (() => {
-	const { hasard, fbm, crete, moule, matiere } = CabEncre, { LARGE, JARDIN, route, tablier, pont, lieu, repere, vide, jardin, hauteur } = CabRelief;
+	const { hasard, fbm, crete, moule, matiere } = CabEncre, { LARGE, JARDIN, NIVEAU, ETANG, ILET, LIEUX, CHEMINS, PONTS, fleuve, largeur, vers, autour, chemin, eau, massif, pays, jardin, hauteur, gener } = CabRelief;
 	const V = THREE.Vector3, PI = Math.PI, ROUGE = '#cf2a17', VIF = '#e23a22', SOMBRE = '#8d1a10', ENCRE = '#26221f', CREME = '#efe6d6';
 	const M = new THREE.Object3D().matrix.constructor, tour = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * 2 * PI, i));
 	const placer = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.updateMatrix(); return o.matrix; };
@@ -76,64 +76,133 @@ window.CabDecor = (() => {
 		return m;
 	}
 
-	/* Le chemin, d'un seul tenant : les ponts et leurs planches rouges, leurs mains courantes et leurs pieux ; entre eux, un sentier de bois gris et sa corde. */
-	function chemin() {
-		const m = moule(), N = 300, L = LARGE, ici = (t, d, y) => new V(0, y, d).applyMatrix4(repere(t)).toArray(), gris = ['#a9a197', '#b8b0a5', '#9b948a'], rouges = [ROUGE, '#bd2413', VIF];
-		for (let i = 0; i < N; i += 1) {
-			const a = i / N * 2 * PI, b = (i + .86) / N * 2 * PI, s = (i + 1) / N * 2 * PI, rouge = pont((a + b) / 2) > 0, t = (rouge ? rouges : gris)[(i * 7) % 3], e = .014;
-			const [A, B, C, D] = [[a, -L], [b, -L], [b, L], [a, L]].map(([u, d]) => ici(u, d, 0)), [A2, B2, C2, D2] = [[a, -L], [b, -L], [b, L], [a, L]].map(([u, d]) => ici(u, d, -e));
-			m.quad(A, D, C, B, t).quad(A, B, B2, A2, t).quad(D, D2, C2, C, t).quad(B, C, C2, B2, SOMBRE);
-			if (rouge) for (const d of [-L, L]) for (const [y, r] of [[.078, .0068], [.042, .004]]) m.tube([ici(a, d, y), ici(s, d, y)], r, y > .06 ? VIF : ROUGE, 4);
-			if (rouge) for (const d of [-L * .85, 0, L * .85]) m.tube([ici(a, d, -.02), ici(s, d, -.02)], .009, SOMBRE, 4);
-			if (!(i % (rouge ? 3 : 5))) for (const d of [-L, L]) m.tube([ici(a, d, -.02), ici(a, d, rouge ? .09 : .05)], rouge ? .0068 : .0045, rouge ? ROUGE : '#5a534c', 4);
-			if (!rouge && !(i % 5)) for (const d of [-L, L]) m.tube([0, 1, 2, 3, 4, 5].map((k) => ici(a + k / N * 2 * PI, d, .042 - .014 * Math.sin(k / 5 * PI))), .0022, '#5a534c', 3);
-			if (rouge && !(i % 7) && pont(a) > .12) for (const c of [-1, 1]) { const p = lieu(a, route(a) + c * (L + .012), 0).normalize(); m.tube([ici(a, c * L * .8, -.01), p.multiplyScalar(1 + hauteur(p) - .03).toArray()], .011, SOMBRE, 5); }
+	/* Un portique : deux pieux vermillon et leur linteau relevé aux bouts. */
+	const ECART = .125;
+	function portique() {
+		const m = moule();
+		for (const c of [-1, 1]) { m.tube([[0, -.03, c * ECART], [0, .02, c * ECART]], .019, ENCRE, 8); m.tube([[0, .02, c * ECART], [0, .3, c * ECART * .94]], [.0125, .0105], ROUGE, 8); }
+		m.pave(.016, .018, .27, 0, .225, 0, VIF); m.pave(.012, .04, .012, 0, .254, 0, ROUGE);
+		const n = 10, arc = (i, y, z) => { const k = i / n * 2 - 1; return [z, y + .028 * Math.abs(k) ** 2.4, k * .185]; };
+		for (let i = 0; i < n; i += 1) for (const [y, e, l, t] of [[.272, .016, .013, ROUGE], [.291, .014, .02, ENCRE]]) {
+			const [a, b, c, d] = [arc(i, y, -l), arc(i + 1, y, -l), arc(i + 1, y, l), arc(i, y, l)], [A, B, C, E] = [arc(i, y + e, -l), arc(i + 1, y + e, -l), arc(i + 1, y + e, l), arc(i, y + e, l)];
+			m.quad(A, E, C, B, t).quad(a, b, c, d, t).quad(a, A, B, b, t).quad(d, c, C, E, t);
+			if (!i) m.quad(a, d, E, A, t); if (i === n - 1) m.quad(b, B, C, c, t);
 		}
 		return m;
 	}
+	/* Une lanterne de pierre : un pied, une tablette, une chambre ouverte, un toit. Sa flamme est à part (lieux.js). */
+	function lanterne() {
+		const m = moule(), P = '#8f887d', C = '#b3aca0', rond = (y, r, y2, r2, t, n = 6) => tour(n, (a) => { const b = a + 2 * PI / n, p = (w, q, y) => [Math.cos(w) * q, y, Math.sin(w) * q]; m.quad(p(a, r, y), p(a, r2, y2), p(b, r2, y2), p(b, r, y), t); });
+		rond(-.02, .03, .012, .026, P); rond(.012, .026, .013, .011, C); rond(.013, .011, .06, .009, P); rond(.06, .009, .068, .026, P); rond(.068, .026, .074, .026, C); rond(.074, .026, .0741, .001, C);
+		for (const a of [0, 1, 2, 3]) { const w = a * PI / 2 + PI / 4; m.pave(.006, .03, .006, Math.cos(w) * .019, .089, Math.sin(w) * .019, P); }
+		rond(.103, .001, .1031, .036, P); rond(.1031, .036, .111, .035, C); rond(.111, .035, .13, .006, '#6d665d'); rond(.13, .006, .142, .0012, P);
+		return m;
+	}
+	/* Une touffe d'herbe : cinq coups de pinceau. Sa hauteur vaut un ; celle qui pousse lui donne sa taille. */
+	function touffe(graine) {
+		const h = hasard(graine), m = moule();
+		for (let i = 0; i < 5; i += 1) { const a = i * 1.26 + h(), d = .1 + h() * .25, l = .75 + h() * .4, x = Math.cos(a), z = Math.sin(a), g = .34 + h() * .3, w = .07, bas = [x * d, -.12, z * d], mi = [x * (d + .1), l * .55, z * (d + .1)], bout = [x * (d + .34), l, z * (d + .34)], t = [g, g * .97, g * .9]; m.quad([bas[0] - z * w, bas[1], bas[2] + x * w], [bas[0] + z * w, bas[1], bas[2] - x * w], [mi[0] + z * w * .7, mi[1], mi[2] - x * w * .7], [mi[0] - z * w * .7, mi[1], mi[2] + x * w * .7], t).tri([mi[0] - z * w * .7, mi[1], mi[2] + x * w * .7], [mi[0] + z * w * .7, mi[1], mi[2] - x * w * .7], bout, t); }
+		return m;
+	}
 
-	/* Répéter un modèle : chaque pied est posé au sol, debout sur la planète, tourné au hasard. */
-	function semer(planete, m, pieds, matiere) {
-		if (!pieds.length) return;
-		const forme = m.fondre(), tas = new THREE.InstancedMesh(forme, matiere, pieds.length), o = new THREE.Object3D(), Y = new V(0, 1, 0);
-		pieds.forEach(({ p, taille, cap = 0, penche = 0, fond = 0 }, i) => {
+	/* Un point des planches : le chemin c, l'arc s, d à côté, y au-dessus. */
+	function sur(c, s, d, y) {
+		const n = c.p.length - 1, x = Math.max(0, Math.min(n - 1e-6, s / c.pas)), i = Math.floor(x), k = x - i, p = c.p[i].clone().lerp(c.p[i + 1], k).normalize(), t = c.t[i].clone().lerp(c.t[i + 1], k), z = t.cross(p).normalize(), q = p.clone().addScaledVector(z, d).normalize();
+		return { q, arche: c.k[i][1] + (c.k[i + 1][1] - c.k[i][1]) * k, pont: c.k[i][0] + (c.k[i + 1][0] - c.k[i][0]) * k, p: q.multiplyScalar(1 + pays(q) + .011 + c.k[i][1] + (c.k[i + 1][1] - c.k[i][1]) * k + y).toArray() };
+	}
+	/* Les chemins, d'un seul tenant : des planches de bois gris posées dans l'herbe, chacune un peu à sa façon ; sur l'eau, un pont rouge, ses mains courantes et ses pieux. */
+	function chemins() {
+		const m = moule(), h = hasard(77), L = LARGE, gris = ['#a9a197', '#bab2a7', '#9b948a', '#c4bcb0'], rouges = [ROUGE, '#bd2413', VIF];
+		CHEMINS.forEach((c, i) => {
+			const N = Math.round(c.longueur / .031), pas = c.longueur / N;
+			for (let n = 0; n < N; n += 1) {
+				const s = n * pas, u = sur(c, s + pas / 2, 0, 0), rouge = u.pont > .03;
+				/* À un carrefour, le premier chemin garde ses planches ; l'autre s'arrête à son bord. */
+				if (!rouge && CHEMINS.slice(0, i).some((o) => o.p.some((q) => q.distanceTo(u.q.clone().normalize()) < L * .96))) continue;
+				const t = (rouge ? rouges : gris)[Math.floor(h() * (rouge ? 3 : 4))], e = .013, b = s + pas * .86, l = rouge ? [L, L] : [L * (.86 + h() * .16), L * (.86 + h() * .16)], w = rouge ? 0 : (h() - .5) * .008, y = rouge ? 0 : (h() - .5) * .002;
+				const P = (a, d, y) => sur(c, a, d, y).p, [A, B, C, D] = [P(s - w, -l[0], y), P(b - w, -l[0], y), P(b + w, l[1], y), P(s + w, l[1], y)], [A2, B2, C2, D2] = [P(s - w, -l[0], -e), P(b - w, -l[0], -e), P(b + w, l[1], -e), P(s + w, l[1], -e)];
+				m.quad(A, D, C, B, t).quad(A, B, B2, A2, t).quad(D, D2, C2, C, t).quad(B, C, C2, B2, rouge ? SOMBRE : '#6e675e').quad(A, A2, D2, D, rouge ? SOMBRE : '#6e675e');
+				if (!rouge) continue;
+				const f = s + pas;
+				for (const d of [-L, L]) for (const [y, r] of [[.058, .0052], [.031, .003]]) m.tube([P(s, d, y), P(f, d, y)], r, y > .05 ? VIF : ROUGE, 5);
+				for (const d of [-L * .85, L * .85]) m.tube([P(s, d, -.018), P(f, d, -.018)], .007, SOMBRE, 4);
+				if (!(n % 2)) for (const d of [-L, L]) m.tube([P(s, d, -.02), P(s, d, .068)], .0056, ROUGE, 5);
+				if (u.pont > .4 && !(n % 3)) for (const d of [-L * .8, L * .8]) { const q = sur(c, s, d, 0).q.clone().normalize(); m.tube([P(s, d, -.01), q.multiplyScalar(1 + hauteur(q) - .02).toArray()], .008, SOMBRE, 6); }
+			}
+			/* Les bouts d'un pont : quatre bornes à tête ronde. */
+			for (const o of PONTS) if (CHEMINS[o.i] === c) for (const s of [-1, 1]) for (const d of [-L, L]) { const a = o.s + s * o.long * .84, P = (y) => sur(c, a, d, y).p; m.tube([P(-.03), P(.072)], .009, ROUGE, 7).tube([P(.072), P(.079), P(.088), P(.096)], [.006, .0115, .0095, .001], ENCRE, 7); }
+		});
+		return m;
+	}
+
+	/* L'eau : un ruban sur la rivière, une nappe sur l'étang. Sa matière coule (planete.js). La teinte porte l'arc parcouru et l'écart au milieu : les traits de l'eau suivent le courant. */
+	function onde() {
+		const m = moule(), { p, t, pas } = fleuve, R = 1 + NIVEAU, N = p.length - 1, COTES = 6;
+		const point = (i, k) => { const z = t[i].clone().cross(p[i]), l = (largeur(p[i]) + .02) * (k / COTES * 2 - 1); return [p[i].clone().addScaledVector(z, l).normalize().multiplyScalar(R).toArray(), [i * pas, k / COTES * 2 - 1, 0]]; };
+		const face = (...q) => { for (const [a, b] of q) { m.p.push(...a); m.c.push(...b); } };
+		for (let i = 0; i < N; i += 1) { if (p[i].distanceTo(LIEUX.etang) < ETANG - .03) break; for (let k = 0; k < COTES; k += 1) { const [a, b, c, d] = [point(i, k), point(i + 1, k), point(i + 1, k + 1), point(i, k + 1)]; face(a, d, c, a, c, b); } }
+		const E = 40, rond = (r, i) => [autour(LIEUX.etang, r, i / E * 2 * PI).multiplyScalar(R + .0004).toArray(), [r * 1.2, .2, 1]];
+		for (const [a, b] of [[.03, .08], [.08, .13], [.13, ETANG + .018]]) for (let i = 0; i < E; i += 1) { const q = [rond(a, i), rond(b, i), rond(b, i + 1), rond(a, i + 1)]; face(q[0], q[1], q[2], q[0], q[2], q[3]); }
+		return m;
+	}
+
+	/* Répéter un modèle : chaque pied est posé au sol, debout sur la planète. Rend de quoi ne dessiner que la face qu'on voit. */
+	function semer(planete, m, pieds, matiere, ombre = true) {
+		if (!pieds.length) return null;
+		const tas = new THREE.InstancedMesh(m.fondre(), matiere, pieds.length), o = new THREE.Object3D(), Y = new V(0, 1, 0);
+		const poses = pieds.map(({ p, taille, cap = 0, penche = 0, fond = 0, sol = null }, i) => {
 			const dir = p.clone().normalize();
-			o.position.copy(dir).multiplyScalar(1 + hauteur(dir) - fond);
+			o.position.copy(dir).multiplyScalar(1 + (sol ?? hauteur(dir)) - fond);
 			o.quaternion.setFromUnitVectors(Y, dir);
 			o.rotateY(cap); o.rotateZ(penche);
 			o.scale.setScalar(taille); o.updateMatrix(); tas.setMatrixAt(i, o.matrix);
+			return { dir, m: o.matrix.clone() };
 		});
-		tas.castShadow = tas.receiveShadow = true;
-		/* Une instance n'a pas de boîte à elle : le tout reste toujours dessiné. */
+		tas.castShadow = ombre; tas.receiveShadow = true;
+		/* Une instance n'a pas de boîte à elle. */
 		tas.frustumCulled = false;
 		planete.add(tas);
+		return { tas, poses, trier(vers, seuil) { let n = 0; for (const { dir, m } of poses) if (dir.x * vers.x + dir.y * vers.y + dir.z * vers.z > seuil) { tas.setMatrixAt(n, m); n += 1; } tas.count = n; tas.instanceMatrix.needsUpdate = true; } };
 	}
-	const dir = (t, u) => lieu(t, u, 0);
-	function* planter(planete) {
+	/* Tout poser. Chaque chose en travers du passage le dit à la carte (relief.js › gener), à sa vraie taille. */
+	function* planter(planete, tas) {
 		const h = hasard(41), pierre = matiere({ grain: .7, trait: .3 }), bois = matiere({ grain: .3 }), flore = matiere({ grain: .22, double: true });
 		const poser = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; planete.add(o); };
-		poser(chemin().fondre(), bois);
+		poser(chemins().fondre(), bois);
 		yield;
-		/* Les pagodes, choisies à la main : derrière le chemin, ou assez loin devant pour ne jamais cacher le cube. */
-		const temples = [[.75, .86, .26], [1.62, -.34, .3], [2.75, -.52, .33], [3.5, .84, .27], [4.75, -.56, .3], [5.95, -.42, .36]].map(([t, u, taille]) => ({ p: dir(t, u), taille, cap: t * 2, fond: .0 }));
-		semer(planete, pagode(), temples, bois);
+		/* Les pagodes, choisies à la main : sur la crête, sur les flancs, au bord des chemins. */
+		const temples = [[74, 150, .5], [6, 76, .4], [-8, -62, .4], [-74, 110, .46], [34, -112, .44], [-22, 112, .42], [-50, -128, .46]].map(([a, b, taille]) => ({ p: vers(a, b), taille, cap: a + b, fond: .02 }));
+		temples.forEach(({ p, taille }) => gener({ p, r: .4 * taille, haut: 1 }));
+		tas.push(semer(planete, pagode(), temples, bois));
+		/* Les portiques, en travers des chemins ; leurs deux pieux seuls arrêtent. */
+		const portes = [['montee', .66], ['cap', .22], ['levant', .5], ['route', .69]].map(([nom, k]) => { const c = CHEMINS.find((x) => x.nom === nom), i = Math.round(k * (c.p.length - 1)); return { c, i, p: c.p[i], t: c.t[i] }; });
+		{ const f = moule(), g = portique(); for (const { p, t } of portes) { const z = t.clone().cross(p).normalize(), o = new M().makeBasis(z.clone().cross(p).negate(), p, z).setPosition(p.clone().multiplyScalar(1 + pays(p))); f.joindre(g, o); for (const c of [-1, 1]) gener({ p: p.clone().addScaledVector(z, c * ECART).normalize(), r: .008, haut: .3 }); } poser(f.fondre(), bois); }
+		/* Les lanternes, une au bord de chaque carrefour et le long des chemins ; celle qu'on frôle s'allume (lieux.js). */
+		CHEMINS.forEach((c, i) => { for (let s = .3 + i * .13; s < c.longueur; s += .92) { const n = Math.round(s / c.pas); if (n >= c.p.length) break; const z = c.t[n].clone().cross(c.p[n]), p = c.p[n].clone().addScaledVector(z, (i % 2 ? 1 : -1) * (LARGE + .045)).normalize(); if (eau(p) > .05 && chemin(p).d > LARGE + .02 && jardin(p) > JARDIN && lanternes.every((o) => o.p.distanceTo(p) > .3) && portes.every((o) => o.p.distanceTo(p) > .16)) { lanternes.push({ p, taille: 1 }); gener({ p, r: .02, haut: .14 }); } } });
+		tas.push(semer(planete, lanterne(), lanternes, pierre));
 		yield;
-		/* On sème au hasard sur toute la boule ; la place prise par le chemin, les pagodes et le jardin est laissée libre. */
-		const pris = temples.map((s) => ({ p: s.p, r: .17 })), libre = (p, r, marge) => vide(p) > marge * (p.z > route(Math.atan2(p.x, p.y)) ? 1.25 : 1) && pris.every((q) => q.p.distanceTo(p) > q.r + r);
-		const semis = (n, essais, r, marge, garde, faire) => { const s = []; for (let i = 0; i < essais && s.length < n; i += 1) { const z = 2 * h() - 1, a = h() * 2 * PI, w = Math.sqrt(1 - z * z), p = new V(w * Math.cos(a), w * Math.sin(a), z); if (jardin(p) > JARDIN + .05 && libre(p, r, marge) && garde(p)) { pris.push({ p, r }); s.push(faire(p)); } } return s; };
-		const massif = (p) => fbm(p.x * 1.7 + 3, p.y * 1.7 + 8, p.z * 1.7, 2);
-		const erables = [...semis(24, 1400, .11, .28, (p) => massif(p) < .53, (p) => ({ p, taille: .2 + h() * .13, cap: h() * 6.3, penche: (h() - .5) * .3 })), { p: dir(0, PI / 2 - .3), taille: .34, cap: 1, penche: .1 }];
-		const pins = semis(18, 1400, .1, .27, () => true, (p) => ({ p, taille: .18 + h() * .1, cap: h() * 6.3, penche: (h() - .5) * .3 }));
-		const rocs = semis(110, 3600, .055, .25, (p) => massif(p) > .47 || h() < .12, (p) => ({ p, taille: .12 + h() * .12 + .2 * Math.max(0, massif(p) - .5) + .06 * Math.min(1, vide(p)), cap: h() * 6.3, penche: (h() - .5) * .35, fond: .015 }));
-		/* Les rochers du jardin, trois, au milieu des cercles du râteau. */
-		for (const [t, d, taille] of CabDecor.PIERRES) rocs.push({ p: dir(t, PI / 2 - d), taille, cap: t * 3, fond: .01 });
-		for (const g of [0, 1, 2]) semer(planete, rocher(3 + g), rocs.filter((_, i) => i % 3 === g), pierre);
+		/* On sème au hasard sur toute la boule ; les chemins, l'eau et les lieux restent libres. */
+		const pris = [...temples.map((s) => ({ p: s.p, r: .4 * s.taille })), ...lanternes.map((s) => ({ p: s.p, r: .03 })), ...portes.map((s) => ({ p: s.p, r: .17 })), { p: LIEUX.naissance, r: .13 }, { p: LIEUX.arcade, r: .25 }, { p: LIEUX.phare, r: .25 }, { p: LIEUX.tambour, r: .22 }, { p: LIEUX.colline, r: .13 }, { p: LIEUX.etang, r: ILET + .02 }];
+		const place = (p, r, bord) => chemin(p).d > LARGE + bord && eau(p) > bord + .01 && jardin(p) > JARDIN + bord && pris.every((q) => q.p.distanceTo(p) > q.r + r);
+		const semis = (n, essais, r, bord, garde, faire) => { const s = []; for (let i = 0; i < essais && s.length < n; i += 1) { const z = 2 * h() - 1, a = h() * 2 * PI, w = Math.sqrt(1 - z * z), p = new V(w * Math.cos(a), w * Math.sin(a), z); if (garde(p) && place(p, r, bord)) { pris.push({ p, r }); s.push(faire(p)); } } return s; };
+		const erables = [[29, 44, .4], [-52, 4, .4]].map(([a, b, taille]) => ({ p: vers(a, b), taille, cap: a, penche: .08 })).concat(semis(26, 1500, .13, .055, (p) => massif(p) < .1, (p) => ({ p, taille: .27 + h() * .14, cap: h() * 6.3, penche: (h() - .5) * .3 })));
+		const pins = semis(26, 1800, .1, .05, (p) => massif(p) < .6, (p) => ({ p, taille: .24 + h() * .12, cap: h() * 6.3, penche: (h() - .5) * .3 }));
+		/* Les pieux de pierre poussent sur les montagnes, serrés ; dans la plaine, quelques-uns, qu'on contourne. */
+		const rocs = [...semis(120, 9000, .034, .05, (p) => massif(p) > .22, (p) => ({ p, taille: .13 + h() * .1 + .14 * massif(p), cap: h() * 6.3, penche: (h() - .5) * .35, fond: .02 })), ...semis(34, 1500, .075, .035, (p) => massif(p) < .1, (p) => ({ p, taille: .07 + h() * .1, cap: h() * 6.3, penche: (h() - .5) * .3, fond: .008 }))];
+		for (const { p, taille } of [...erables, ...pins]) gener({ p, r: .075 * taille, haut: .4 });
+		for (const { p, taille } of rocs) gener({ p, r: .46 * taille, haut: taille });
+		for (const g of [0, 1, 2]) tas.push(semer(planete, rocher(3 + g), rocs.filter((_, i) => i % 3 === g), pierre));
 		yield;
-		for (const g of [0, 1]) semer(planete, erable(11 + g), erables.filter((_, i) => i % 2 === g), flore);
+		for (const g of [0, 1]) tas.push(semer(planete, erable(11 + g), erables.filter((_, i) => i % 2 === g), flore));
 		yield;
-		semer(planete, pin(23), pins, flore);
+		tas.push(semer(planete, pin(23), pins, flore));
+		yield;
+		/* L'herbe, par bouquets : rase au bord des chemins, plus haute au pied des montagnes. Elle n'a pas d'ombre, elle est l'ombre. */
+		const brins = [];
+		for (let i = 0; i < 9000 && brins.length < 3000; i += 1) { const z = 2 * h() - 1, a = h() * 2 * PI, w = Math.sqrt(1 - z * z), p = new V(w * Math.cos(a), w * Math.sin(a), z), f = fbm(p.x * 6, p.y * 6, p.z * 6, 2); if (f < .47 || massif(p) > .3) continue; if (chemin(p).d > LARGE + .004 && eau(p) > .012 && jardin(p) > JARDIN + .012) brins.push({ p, taille: .016 + h() * .02 + .05 * (f - .47), cap: h() * 6.3, fond: 0 }); if (i % 900 === 899) yield; }
+		tas.push(semer(planete, touffe(5), brins, matiere({ grain: .3, double: true, vent: true }), false));
 	}
+	const lanternes = [];
 
-	/* Les rochers du jardin de sable : leur angle, leur distance au milieu, leur taille ; la matière du sol trace ses cercles autour (planete.js). */
-	return { PIERRES: [[.6, .13, .1], [2.9, .2, .07], [4.6, .1, .055]], planter, feuille };
+	return { lanternes, planter, semer, feuille, onde, erable };
 })();

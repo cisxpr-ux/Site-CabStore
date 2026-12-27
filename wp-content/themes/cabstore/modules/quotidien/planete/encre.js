@@ -4,7 +4,9 @@
  *   fbm(x, y, z, n) · crete()  un bruit doux, en n couches ; le même, plié en arêtes de montagne
  *   moule()                   un volume qu'on construit face par face : .tri(a, b, c, teinte), .quad(…), .tube(points, rayons, teinte), .joindre(moule, matrice), .fondre()
  *   maille(p, c, index)       un volume lissé, ses points partagés
- *   matiere(options)          { grain, trait, clair, double } : la force du pinceau, celle des veines de la roche, un peu de jour en plus, les deux côtés
+ *   matiere(options)          { grain, trait, clair, double, vent, blocs, franc } : la force du pinceau, celle des veines de la roche, un peu de jour en plus, les deux côtés ; vent : l'herbe ploie, et s'écarte du cube ;
+ *                             blocs : des matrices, une par morceau (attribut « bloc »), pour bouger plusieurs pièces en un seul dessin ; franc : ne s'efface jamais, même devant le cube
+ *   matiere.commun            ce que toutes partagent : la distance où le papier reprend le dessus, le temps, la place du cube
  */
 window.CabEncre = (() => {
 	/* trois.js n'exporte pas ces classes : on les prend à ce qui en hérite. */
@@ -68,14 +70,32 @@ window.CabEncre = (() => {
 			return mix(mix(mix(cabH(i), cabH(i + vec3(1, 0, 0)), f.x), mix(cabH(i + vec3(0, 1, 0)), cabH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(cabH(i + vec3(0, 0, 1)), cabH(i + vec3(1, 0, 1)), f.x), mix(cabH(i + vec3(0, 1, 1)), cabH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 	`;
 	/* La lumière reçue décide de l'eau du pinceau : le clair laisse le papier, l'ombre boit l'encre, et entre les deux le poil sec accroche. Le lointain retourne au papier. */
-	function matiere({ grain = .35, trait = 0, clair = 0, double = false } = {}) {
+	function matiere({ grain = .35, trait = 0, clair = 0, double = false, vent = false, blocs = null, franc = false } = {}) {
 		const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: double ? THREE.DoubleSide : 0 });
 		m.onBeforeCompile = (s) => {
-			s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLieu;').replace('#include <project_vertex>', `#include <project_vertex>
+			if (blocs) {
+				s.uniforms.cabBlocs = { value: blocs };
+				s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float bloc; uniform mat4 cabBlocs[${blocs.length}];`)
+					.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = mat3(cabBlocs[int(bloc + .5)]) * objectNormal;')
+					.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = (cabBlocs[int(bloc + .5)] * vec4(transformed, 1.)).xyz;');
+			}
+			/* Le pied du brin ne bouge pas ; sa pointe suit le vent, et le cube qui passe la couche. */
+			if (vent) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float cabTemps; uniform vec3 cabCube;').replace('#include <project_vertex>', `
+				vec4 mvPosition = instanceMatrix * vec4(transformed, 1.);
+				vec3 pied = (instanceMatrix * vec4(0., 0., 0., 1.)).xyz, fuite = pied - cabCube;
+				float pousse = 1. - smoothstep(.03, .11, length(fuite)), h2 = transformed.y * transformed.y * length(instanceMatrix[1].xyz);
+				mvPosition.xyz += h2 * (normalize(cross(pied, vec3(.3, 1., .2))) * .16 * sin(cabTemps * 1.7 + pied.x * 9. + pied.z * 7.) + normalize(fuite + 1e-4) * pousse * .9);
+				mvPosition = modelViewMatrix * mvPosition;
+				gl_Position = projectionMatrix * mvPosition;`);
+			s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLieu;').replace('#include <fog_vertex>', `#include <fog_vertex>
 				vLieu = position;
 				#ifdef USE_INSTANCING
 				vLieu = (instanceMatrix * vec4(position, 1.)).xyz;
 				#endif`);
+			/* Ce qui passe entre l'œil et le cube s'efface en pointillé : on ne le perd jamais de vue. */
+			if (!franc) s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+				if (cabVoir > 0.) { vec3 v = cabCube - cameraPosition, w = vLieu - cameraPosition; float t = dot(w, v) / dot(v, v), d = length(w - v * t);
+					if (t > 0. && t < .9 && d < .16 * cabVoir && fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) > smoothstep(.05, .16, d)) discard; }`);
 			s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${GLSL}`).replace('#include <opaque_fragment>', `
 				float recu = dot(outgoingLight, vec3(.33)) / max(.04, dot(diffuseColor.rgb, vec3(.33)));
 				float poil = cabB(vLieu * 46.) * .55 + cabB(vLieu * 120.) * .45;
@@ -89,12 +109,12 @@ window.CabEncre = (() => {
 				vec3 peint = mix(diffuseColor.rgb * vec3(.2, .185, .18), diffuseColor.rgb, eau);
 				float loin = smoothstep(cabPres, cabLoin, vViewPosition.z) * .8;
 				outgoingLight = mix(peint, cabPapier, loin);
-				#include <opaque_fragment>`).replace('void main() {', 'uniform float cabPres, cabLoin; uniform vec3 cabPapier;\nvoid main() {');
+				#include <opaque_fragment>`).replace('void main() {', 'uniform float cabPres, cabLoin, cabVoir; uniform vec3 cabPapier, cabCube;\nvoid main() {');
 			Object.assign(s.uniforms, matiere.commun);
 		};
-		m.customProgramCacheKey = () => `encre-${grain}-${trait}-${clair}`;
+		m.customProgramCacheKey = () => `encre-${grain}-${trait}-${clair}-${vent}-${blocs?.length ?? 0}-${franc}`;
 		return m;
 	}
-	matiere.commun = { cabPres: { value: 0 }, cabLoin: { value: 1 }, cabPapier: { value: new THREE.Color(PAPIER) } };
+	matiere.commun = { cabPres: { value: 0 }, cabLoin: { value: 1 }, cabPapier: { value: new THREE.Color(PAPIER) }, cabTemps: { value: 0 }, cabVoir: { value: 0 }, cabCube: { value: new THREE.Vector3(0, 9, 0) } };
 	return { PAPIER, hasard, fbm, crete, moule, maille, matiere };
 })();

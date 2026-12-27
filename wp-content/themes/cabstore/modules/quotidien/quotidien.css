@@ -18,10 +18,21 @@
 /* La planète : toute la place de la photo. Un doigt de côté la tourne, vers le haut ou le bas il fait défiler la page. */
 .planete { position: absolute; inset: 0; pointer-events: auto; touch-action: pan-y; }
 .planete canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Conduire le cube : deux flèches à l'encre, en haut à droite ; le coin du bas est à SEA, l'autre à l'étiquette. */
-.conduite { position: absolute; top: 8px; right: 8px; display: flex; gap: 8px; pointer-events: auto; }
-.conduite button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); touch-action: none; }
-.conduite button:focus-visible { background: var(--choix); }
+/* La planète est là même resserrée : la même image, au même endroit, sous un voile. La scène vivante se fond dessus ; refermée, elle s'efface. */
+.quotidien__photo--planete { opacity: 1; visibility: visible; }
+.quotidien__photo--planete::after { content: ""; position: absolute; inset: 0; background: rgb(28 29 32 / .36); transition: opacity .35s; }
+[aria-pressed=true] + .quotidien__photo--planete::after { opacity: 0; }
+.quotidien__photo--planete .quotidien__scene { transition: opacity .35s, visibility .35s; }
+[aria-pressed=false] + .quotidien__photo--planete .quotidien__scene { opacity: 0; visibility: hidden; }
+/* La croix directionnelle : une vraie, photographiée dans ses neuf positions (outils/jeux/croix.mjs) ; --x, --y : de quel côté elle s'enfonce. En haut à droite ; le coin du bas est à SEA, l'autre au bouton rouge. */
+.croix-jeu { --cote: 112px; --x: 1; --y: 1; position: absolute; top: 8px; right: 8px; width: var(--cote); height: var(--cote); border-radius: 50%; background: var(--croix) calc(var(--x) * 50%) calc(var(--y) * 50%) / 300%; touch-action: none; user-select: none; -webkit-user-select: none; pointer-events: auto; animation: croix-entre .7s var(--elan); }
+@keyframes croix-entre { from { translate: 60% -120%; rotate: 70deg; } 60% { translate: 0 4%; rotate: -6deg; } }
+.croix-jeu button { position: absolute; inset: 34%; border-radius: var(--rayon); pointer-events: none; }
+.croix-jeu [data-va="0 1"] { translate: 0 -100%; }
+.croix-jeu [data-va="0 -1"] { translate: 0 100%; }
+.croix-jeu [data-va="-1 0"] { translate: -100% 0; }
+.croix-jeu [data-va="1 0"] { translate: 100% 0; }
+.croix-jeu button:focus-visible { background: rgb(255 255 255 / .22); }
 /* Ce qui se pose sur une photo, au point près : la même boîte qu'elle, quand elle couvre le panneau. */
 .quotidien__photo > img, .cahier { --l: calc(max(100cqw, 100cqh * 1.5) * var(--pres, 1)); --haut: calc((100cqh - var(--l) / 1.5) * var(--cale, .5)); --gauche: calc((100cqw - var(--l)) * var(--cote, .5)); }
 .cahier { position: absolute; top: var(--haut); left: var(--gauche); width: var(--l); aspect-ratio: 1.5; }
@@ -32,18 +43,30 @@
 .cahier__table { position: absolute; top: 2.54%; left: 0; width: 48.89%; height: 85.94%; visibility: hidden; }
 .est-pliable .cahier__coin, .est-envolee .cahier__table { visibility: inherit; }
 .est-envolee .cahier__feuille, .est-envolee .cahier__coin { visibility: hidden; }
-.cahier__coin:focus-visible { background: var(--focus); }
+.cahier__coin:focus-visible, .cahier__pc:focus-visible { background: var(--focus); }
+/* L'ordinateur de la photo, à toucher. Ouvert, la 3D prend toute la place, et les gestes se posent sur elle. */
+.cahier__pc { position: absolute; top: 30.6%; left: 53.6%; width: 34.6%; height: 35.6%; border-radius: var(--rayon); pointer-events: auto; }
+.est-ouverte > * { visibility: hidden; }
+.cahier__poste { position: absolute; inset: 0; }
+.cahier__poste button { position: absolute; top: 0; left: 0; border-radius: var(--rayon); touch-action: manipulation; pointer-events: auto; }
+.cahier__poste .poste__fermer { display: grid; place-items: center; top: 8px; right: 8px; left: auto; width: 44px; height: 44px; background: var(--action); color: var(--sur-action); }
+/* Au téléphone, l'ordinateur touche presque le bord droit : la croix passe de l'autre côté. */
+@media (max-width: 575px) { .cahier__poste .poste__fermer { right: auto; left: 8px; } }
+.poste__fermer .icone { width: 20px; height: 20px; }
+.poste__fermer:focus-visible { background: var(--choix); }
+.poste__ancre { position: absolute; top: 0; left: 0; }
 .cahier__vol { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cahier__avion { position: absolute; top: 0; left: 0; aspect-ratio: 1; touch-action: none; pointer-events: auto; }
+.cahier__avion { position: absolute; top: 0; left: 0; touch-action: none; pointer-events: auto; }
 .cahier__gomme { position: absolute; top: 84.5%; left: 33%; width: clamp(44px, 6.8%, 66px); aspect-ratio: 190 / 118; rotate: -8deg; touch-action: none; pointer-events: auto; }
 /* Fermée, elle dit la catégorie ; ouverte, ce qu'on y fait, et la toucher le fait (22 h 50 : « le bouton jeux, il devient jouer »). */
 .usage span + span, [aria-pressed=true] .usage span:first-child { display: none; }
 [aria-pressed=true] .usage span + span { display: block; animation: verbe .45s var(--elan); }
 @keyframes verbe { from { translate: 0 60%; opacity: 0; } }
-/* Le bouton rouge des Jeux : il s'enfonce, il appelle, jusqu'à ce qu'on joue. */
-.usage i { position: absolute; top: 9px; right: 12px; width: 26px; height: 26px; }
-.quotidien__panneau:not(.est-lance) [aria-pressed=true] .usage i { animation: appelle 1.6s ease-in-out infinite; }
-@keyframes appelle { 0%, 55%, 100% { scale: 1; } 70% { scale: .8; } 85% { scale: 1.1; } }
+/* Le bouton rouge des Jeux : sa lampe clignote dès que le cube est là, jusqu'à ce qu'on l'appuie ; sous le doigt, il s'enfonce. */
+.usage i { position: absolute; top: 9px; right: 12px; width: 26px; height: 26px; transition: scale .12s; }
+.est-appelant .usage i { animation: appelle 1s ease-in-out infinite; }
+[aria-pressed=true]:active .usage i { scale: .84; }
+@keyframes appelle { 0%, 100% { filter: brightness(.62); scale: .94; } 45%, 60% { filter: brightness(1.7) saturate(1.15); scale: 1.08; } }
 /* Une capsule par usage (Clément, 16 h 48 : « faut une identité ») : une pellicule, une façade de console aux coins en pixels, une page arrachée d'un cahier, une étiquette
    de tissu crantée. La découpe fait la forme, la photo (--matiere) fait la matière. */
 .usage { position: absolute; z-index: 2; bottom: 8px; left: 8px; display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; background: var(--matiere, linear-gradient(var(--choix) 0 0)) 0 50% / cover; font: 500 17px/1 var(--titre); letter-spacing: -.02em; white-space: nowrap; }
@@ -62,6 +85,7 @@
 	.quotidien { --bande: 120px; }
 	.quotidien__usages { flex-direction: row; height: 472px; max-height: none; }
 	.quotidien__photo { width: calc(min(var(--large), 100vw - 2 * var(--marge)) - 3 * var(--bande)); height: 100%; }
+	.croix-jeu { --cote: 136px; }
 	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
 	.quotidien__bande > * { width: calc((100% - 48px) / 4); }
 }

@@ -1,6 +1,6 @@
 /*
  * Les bruits du menu : fabriqués par nous, note par note, dans l'esprit des vieilles consoles de salon (Clément, 26/12/2026, 22 h 18). Aucun son d'une marque.
- *   const b = CabBruits();   b.jouer('rayon' | 'appareil' | 'entrer' | 'sortir' | 'allumer')   rien tant que le visiteur n'a rien touché : le navigateur l'interdit
+ *   const b = CabBruits();   b.jouer('rayon' | 'appareil' | 'entrer' | 'sortir' | 'butee' | 'choisir' | 'allumer')   rien tant que le visiteur n'a rien touché : le navigateur l'interdit
  *   b.coupe                  vrai : muet ; retenu d'une visite à l'autre
  */
 window.CabBruits = () => {
@@ -34,6 +34,9 @@ window.CabBruits = () => {
 		appareil() { souffle(4300, .012, .24); note(1319, { duree: .055, force: .085 }); },
 		entrer() { souffle(2400, .03, .2); [392, 587, 880, 1175].forEach((f, i) => note(f, { a: i * .05, duree: .75 - i * .06, force: .085, attaque: .02 })); note(98, { vers: 196, duree: .6, force: .12, attaque: .05 }); },
 		sortir() { souffle(1800, .03, .16); [880, 587, 392].forEach((f, i) => note(f, { a: i * .055, duree: .42, force: .075, attaque: .012 })); },
+		/* Au bout d'un axe : un coup sourd, sans note. */
+		butee() { note(110, { vers: 82, duree: .09, force: .11, attaque: .002 }); },
+		choisir() { souffle(3600, .014, .2); note(880, { duree: .12, force: .08 }); note(1319, { a: .07, duree: .3, force: .075, attaque: .006 }); },
 		allumer() { [98, 147, 220, 294, 440, 587].forEach((f, i) => note(f, { a: i * .12, duree: 2.1 - i * .12, force: .06, attaque: .55 })); },
 	};
 	return {

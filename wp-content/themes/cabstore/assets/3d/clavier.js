@@ -1,6 +1,6 @@
 // Un vrai clavier, en AZERTY : ses touches noires à leur place et à leur largeur, et leurs lettres. Le plan vient du premier ordinateur de SEA (pmndrs, MIT, outils/sites/pieces/realisations/images),
 // avec une rangée de fonctions entière. Pour l'ordinateur (ordinateur.js), qui le pose au fond de son creux.
-//   const { touches, lettres } = CLAVIER.pieces(large, haut, epais);   touches : une seule géométrie, couchée, son dessus à 0 ; lettres : l'image transparente à poser dessus
+//   const { touches, lettres } = CLAVIER.pieces(large, haut, epais);   touches : une seule géométrie, couchée, son dessus à 0 (touches.userData.plan : la place de chacune) ; lettres : l'image transparente à poser dessus
 const CLAVIER = (() => {
   'use strict';
   // Une rangée : des touches [ce qui est écrit, largeur en parts d'une touche] ; « a|b » : b au-dessus de a ; largeur 1 si elle n'est pas dite. Chaque rangée fait 14,5
@@ -43,6 +43,8 @@ const CLAVIER = (() => {
     const u = large / UNITES, v = haut / 6, b = .004, touches = plan();
     const formes = touches.map(({ x, y, l, h }) => { const j = JEU * u / 2 + b, jv = h < 1 ? j * .5 : j; return rect(x * u - large / 2 + j, haut / 2 - (y + h) * v + jv, l * u - 2 * j, h * v - 2 * jv, .014); });
     const g = new THREE.ExtrudeGeometry(formes, { depth: epais - b, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: 4 });
+    // Où est chaque touche, pour en faire bouger une : son milieu et sa taille dans le plan du clavier (z vers nous), et ses triangles dans la géométrie
+    g.userData.plan = touches.map(({ mot, x, y, l, h }, i) => ({ mot, x: (x + l / 2) * u - large / 2, z: (y + h / 2) * v - haut / 2, l: l * u, h: h * v, debut: g.groups[2 * i].start, fin: g.groups[2 * i + 1].start + g.groups[2 * i + 1].count }));
     return { touches: g.translate(0, 0, -epais).rotateX(-Math.PI / 2), lettres: lettres(touches, large, haut) };
   }
   return { pieces };

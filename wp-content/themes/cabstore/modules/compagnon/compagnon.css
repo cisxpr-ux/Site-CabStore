@@ -2,6 +2,9 @@
 .compagnon { position: fixed; z-index: 7; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
 .compagnon button { position: relative; width: 56px; height: 56px; border-radius: 50%; pointer-events: auto; }
 .compagnon button::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--action); opacity: 0; transition: opacity .3s; }
+/* Son coin est pris : elle se fait toute petite, le temps qu'il se libère. */
+.compagnon button { transition: scale .3s var(--elan); }
+.compagnon.est-ecarte button { scale: 0; pointer-events: none; }
 .compagnon canvas { position: relative; width: 100%; height: 100%; transition: opacity .3s; }
 /* Les yeux de SEA : deux traits blancs, qui s'ouvrent, clignent et regardent le doigt. */
 .compagnon i { position: absolute; top: calc(50% - 6px); left: calc(50% - 9px); width: 5px; height: 12px; border-radius: 3px; background: var(--sur-action); opacity: 0; translate: var(--x, 0) var(--y, 0); scale: 1 .1; transition: opacity .2s, scale .25s var(--elan), translate .15s; }
@@ -10,5 +13,12 @@
 .compagnon.est-eveille i { scale: 1; }
 .compagnon.est-eveille canvas { opacity: .9; }
 .compagnon.est-clin i { scale: 1 .1; }
+/* Entrée dans un écran : elle n'est plus sur la page. */
+.compagnon.est-dedans button { opacity: 0; pointer-events: none; }
 .compagnon__dit { padding: 0 14px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); font-size: 15px; font-weight: 500; line-height: 40px; white-space: nowrap; }
+/* Une commande : l'invite, les lettres, le curseur qui bat. */
+.est-commande .compagnon__dit { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+.est-commande .compagnon__dit::before { content: "› "; opacity: .55; }
+.est-commande .compagnon__dit::after { content: ""; display: inline-block; width: .55em; height: 1.1em; margin-left: 2px; background: currentColor; vertical-align: -.18em; animation: invite 1s step-end infinite; }
+@keyframes invite { 50% { opacity: 0; } }
 .compagnon button:focus-visible { background: var(--focus); }

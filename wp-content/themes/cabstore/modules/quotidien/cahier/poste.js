@@ -1,0 +1,194 @@
+/*
+ * L'ordinateur des Études : celui de la photo, en vrai. Il s'ouvre ; SEA vient au coin de son écran et écrit une commande ; Entrée la lance : l'origami se dessine en lumière au-dessus de la table, se plie, tourne ; touché, il devient du papier.
+ *   const o = CabPoste({ matieres, scene, rendu, jour, pomme, loin })      loin : la hauteur de la caméra d'aplomb, d'où vient aussi le jour ; null si une pièce manque
+ *   o.ouvrir() ; o.fermer()                  le capot, le soir qui tombe, l'écran ; o.ouvert (0 à 1) ; o.vers : ce qui est demandé
+ *   o.entree()                               la touche Entrée : elle descend, et fait ce que l'écran attend ; o.toucher() : l'hologramme devient du papier
+ *   o.vivre(dt)                              un pas de temps ; dit s'il faut redessiner ; o.etat : ferme, vient, ecrit, pret, genere, tourne, pose
+ *   o.reperes                                la touche, l'hologramme, le coin de SEA : des points du monde, pour poser les boutons dessus
+ *   o.petit = true                           un petit écran : moins de choses, écrites plus gros ; o.trajet : le temps que SEA met pour arriver du coin de la page
+ */
+window.CabPoste = ({ matieres, scene, rendu, jour, pomme, loin }) => {
+	const V = THREE.Vector3, Q = () => new THREE.Object3D().quaternion, PI = Math.PI, borner = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), doux = (k, a = 0, b = 1) => { const t = borner((k - a) / (b - a)); return t * t * t * (t * (6 * t - 15) + 10); }, melange = (a, b, k) => a + (b - a) * k;
+	const PLACE = [1.95, .05, -.1], { commun } = matieres;
+
+	/* --- La machine : la même que sur la photo (outils/cahier/mac.js), dans la même lumière. --- */
+	const lampe = ORDINATEUR.eclairer(scene, rendu, { force: .5 }); lampe.intensity = .35; lampe.castShadow = false;
+	const CIEL = scene.environmentIntensity, SOLEIL = 3.6, CHAMP = 15 * PI / 180;
+	const fenetre = new THREE.SpotLight('#fff4dc', SOLEIL, 0, .5, 0, 0);
+	fenetre.position.set(0, loin, 0); fenetre.map = jour; fenetre.castShadow = true;
+	fenetre.shadow.camera.up.set(0, 0, -1); fenetre.shadow.focus = CHAMP / .5; fenetre.shadow.mapSize.set(1536, 1024); fenetre.shadow.bias = -.002;
+	scene.add(fenetre, fenetre.target);
+	const dos = Object.assign(document.createElement('canvas'), { width: 1920, height: 1308 }), pd = dos.getContext('2d'), hp = 300, lp = hp * pomme.width / pomme.height;
+	pd.translate(1920, 1308); pd.rotate(PI); pd.drawImage(pomme, 960 - lp / 2, 654 - hp / 2, lp, hp); pd.resetTransform();
+	pd.globalCompositeOperation = 'source-in'; pd.fillStyle = '#26272b'; pd.fillRect(0, 0, 1920, 1308);
+	const marque = new THREE.CanvasTexture(dos); marque.colorSpace = THREE.SRGBColorSpace; marque.anisotropy = 16;
+	const pieces = ORDINATEUR.pieces('ronde'), pc = ORDINATEUR.creer('#8d8f96', pieces, marque);
+	Object.assign(pc, { calme: true, clos: 1, vers: 1 });
+	pc.coque.metalness = .2; pc.sol.visible = false;
+	/* Son pavé est satiné : sans cela, l'écran y ferait une tache blanche. */
+	pc.tourne.children.find((m) => m.geometry === pieces.pave).material.roughness = .62; pc.tout.position.set(...PLACE);
+	const contact = new THREE.Mesh(pieces.sol, pieces.ombre.clone()); contact.rotation.x = -PI / 2; contact.position.set(PLACE[0], .002, PLACE[2] + .05); contact.material.opacity = .95; contact.renderOrder = -5;
+	scene.add(pc.tout, contact);
+
+	/* La touche Entrée, sortie du clavier pour pouvoir descendre et s'éclairer. */
+	const touche = pieces.touches.userData.plan.find((t) => t.mot === '↩'), CREUX_Z = -.355, DESSUS = .043;
+	const cle = new THREE.Group(), g = new (Object.getPrototypeOf(THREE.BoxGeometry))(), Nombres = Object.getPrototypeOf(new THREE.PlaneGeometry().attributes.position.constructor), peau = new THREE.MeshStandardMaterial({ color: '#17181b', roughness: .58, emissive: '#6aa8ff', emissiveIntensity: 0 });
+	for (const [nom, a] of Object.entries(pieces.touches.attributes)) { const n = a.itemSize, bout = a.array.slice(touche.debut * n, touche.fin * n); g.setAttribute(nom, new Nombres(bout, n)); if (nom === 'position') { a.array.fill(0, touche.debut * n, touche.fin * n); a.needsUpdate = true; } }
+	cle.add(new THREE.Mesh(g, peau));
+	const lettres = pieces.encre.map.image, pl = lettres.getContext('2d'), LC = 2.5, HC = .99;
+	pl.clearRect((touche.x - touche.l / 2 + LC / 2) / LC * lettres.width, (touche.z - touche.h / 2 + HC / 2) / HC * lettres.height, touche.l / LC * lettres.width, touche.h / HC * lettres.height); pieces.encre.map.needsUpdate = true;
+	const signe = Object.assign(document.createElement('canvas'), { width: 128, height: 192 }), ps = signe.getContext('2d');
+	ps.strokeStyle = '#fff'; ps.lineWidth = 11; ps.lineCap = ps.lineJoin = 'round'; ps.beginPath(); ps.moveTo(92, 62); ps.lineTo(92, 108); ps.lineTo(36, 108); ps.moveTo(56, 86); ps.lineTo(34, 108); ps.lineTo(56, 130); ps.stroke();
+	const fleche = new THREE.Mesh(new THREE.PlaneGeometry(touche.l * .82, touche.l * 1.23), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signe), transparent: true, depthWrite: false, toneMapped: false }));
+	fleche.rotation.x = -PI / 2; fleche.position.set(touche.x, .0022, touche.z); cle.add(fleche);
+	cle.position.set(0, DESSUS, CREUX_Z); pc.tourne.add(cle);
+	/* L'écran éclaire le clavier. */
+	const clarte = new THREE.SpotLight('#a9c6ff', 0, 0, 1.15, .9, 0); clarte.position.set(0, 1.25, -1.35); clarte.target.position.set(0, 0, .3); pc.tourne.add(clarte, clarte.target);
+	commun.ecran.value.set(PLACE[0], 1.2, PLACE[2] - 1.35);
+
+	/* --- L'écran. --- */
+	const LE = 1280, HE = Math.round(LE / ORDINATEUR.RATIO), ecran = Object.assign(document.createElement('canvas'), { width: LE, height: HE }), e = ecran.getContext('2d'), image = new THREE.CanvasTexture(ecran);
+	image.colorSpace = THREE.SRGBColorSpace; image.anisotropy = 16; pc.verre.map = image;
+	const boule = Object.assign(document.createElement('canvas'), { width: 300, height: 300 }), sea = window.CabBulle?.(boule);
+	sea?.sea();
+	const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace', ORDRE = ['grue', 'bateau', 'etoile', 'papillon', 'baleine', 'avion'], modeles = CabOrigamis;
+	let etat = 'ferme', vers = 0, ouvert = 0, elan = 0, cible = 0, soir = 0, t = 0, horloge = 0, rang = -1, nom = ORDRE[0], mot = '', ecrit = 0, prochaine = 0, venue = 0, dernier = 0, enfonce = 0, appui = 0, bouge = true, tourSea = 0;
+	const o = { petit: false, trajet: 0, reperes: { cle: new V(), holo: new V(), rayon: .8, sea: new V(), grand: .3 } }, plans = {};
+	const plan = (n) => (plans[n] ??= CabPliage(modeles[n]).plis);
+	function dessiner(dt) {
+		const p = o.petit, allume = doux(ouvert, .55, .8);
+		e.setTransform(1, 0, 0, 1, 0, 0); e.globalAlpha = 1; e.fillStyle = '#07090f'; e.fillRect(0, 0, LE, HE);
+		if (!allume) { image.needsUpdate = true; return; }
+		const fond = e.createLinearGradient(0, 0, LE, HE); fond.addColorStop(0, '#141a2e'); fond.addColorStop(1, '#1d1433'); e.globalAlpha = allume; e.fillStyle = fond; e.fillRect(0, 0, LE, HE);
+		/* Le plan des plis de l'origami demandé : il se trace pendant que l'hologramme se trace. */
+		const M = p ? 90 : 84, cote = p ? 500 : 470, trace = etat === 'genere' ? borner(t / 1.5) : ['tourne', 'pose'].includes(etat) ? 1 : 0, lignes = nom ? plan(nom) : [], m = Math.max(...lignes.flatMap((l) => l.slice(0, 4).map(Math.abs)), 1), X = (x) => M + (x / m * .5 + .5) * cote, Y = (y) => 74 + (.5 - y / m * .5) * cote;
+		e.lineCap = 'round';
+		if (nom && nom !== 'ranger') lignes.forEach(([a, b, x, y, bord], i) => { const k = borner(trace * (lignes.length + 8) / 8 - i / 8); e.globalAlpha = allume * .2; e.strokeStyle = '#9fc4ff'; e.lineWidth = bord ? 5 : 3; e.beginPath(); e.moveTo(X(a), Y(b)); e.lineTo(X(x), Y(y)); e.stroke(); if (!k) return; e.globalAlpha = allume; e.strokeStyle = bord ? '#ffffff' : '#7fb2ff'; e.beginPath(); e.moveTo(X(a), Y(b)); e.lineTo(X(melange(a, x, k)), Y(melange(b, y, k))); e.stroke(); });
+		/* Ce qui a déjà été fait, une ligne chacun. */
+		e.textBaseline = 'alphabetic'; e.textAlign = 'left'; e.globalAlpha = allume;
+		if (!p) ORDRE.forEach((n, i) => { const fait = papiers.has(n), la = n === nom; e.font = `500 44px ${MONO}`; e.fillStyle = la ? '#ffffff' : fait ? '#9fc4ff' : '#66718f'; e.fillText(modeles[n].mot, M + cote + 150, 112 + i * 80); if (fait || la) { e.fillStyle = fait ? modeles[n].recto : '#ffffff'; e.beginPath(); if (fait) e.rect(M + cote + 92, 82 + i * 80, 28, 28); else { e.moveTo(M + cote + 94, 80 + i * 80); e.lineTo(M + cote + 116, 96 + i * 80); e.lineTo(M + cote + 94, 112 + i * 80); } e.fill(); } });
+		/* La ligne de commande, et SEA au bout, dans le coin. */
+		const corps = p ? 80 : 68, bas = HE - (p ? 90 : 96), R = p ? 196 : 190, attend = ['pret', 'tourne'].includes(etat);
+		e.font = `500 ${corps}px ${MONO}`; e.fillStyle = '#7fb2ff'; e.fillText('›', M, bas);
+		const debut = M + corps * .95, texte = mot.slice(0, ecrit); e.fillStyle = '#ffffff'; e.fillText(texte, debut, bas);
+		const bout = debut + e.measureText(texte).width + corps * .12;
+		if (venue > .9 && !attend) { e.fillStyle = '#b48bff'; e.fillRect(bout, bas - corps * .78, corps * .5, corps * .98); }
+		/* Elle attend la touche Entrée : son dessin bat au bout de la ligne, en même temps que la vraie. */
+		if (attend) {
+			const c = corps * .98, x = bout + corps * .2, y = bas - corps * .8, k = .5 + .5 * Math.sin(t * 4.2 - 1.6);
+			e.globalAlpha = allume * (.35 + .65 * k); e.fillStyle = '#6aa8ff'; e.beginPath(); e.roundRect(x, y, c, c, 10); e.fill();
+			e.globalAlpha = allume; e.strokeStyle = '#ffffff'; e.lineWidth = corps * .085; e.lineJoin = 'round'; e.beginPath(); e.moveTo(x + c * .72, y + c * .26); e.lineTo(x + c * .72, y + c * .58); e.lineTo(x + c * .28, y + c * .58); e.moveTo(x + c * .43, y + c * .42); e.lineTo(x + c * .27, y + c * .58); e.lineTo(x + c * .43, y + c * .74); e.stroke();
+		}
+		if (sea && venue > 0) {
+			tourSea += dt * (etat === 'ecrit' ? 3.4 : etat === 'genere' ? 5 : .7) + dt * 9 * (1 - venue);
+			sea.peindre(150, tourSea, p ? 15 : 14); const k = doux(venue), r = R * (.4 + .6 * k), x = melange(LE + R, LE - R - (p ? 36 : 44), k), y = HE - R - (p ? 20 : 26) + Math.sin(k * PI) * -70 + (etat === 'ecrit' ? Math.sin(horloge * 22) * 3 : 0);
+			e.globalAlpha = 1; e.drawImage(boule, x + (R - r) / 2, y + (R - r) / 2, r, r);
+		}
+		image.needsUpdate = true;
+	}
+
+	/* --- L'hologramme et les papiers posés. --- */
+	const HOLO = new V(-1.45, 1.32, .15), faisceau = matieres.faisceau(), rond = matieres.rond(.78), papiers = new Map(), table = new THREE.Group();
+	rond.position.set(HOLO.x, .006, HOLO.z); table.rotation.x = -PI / 2; scene.add(faisceau, rond, table);
+	/* Six places devant l'ordinateur, en quinconce : deux papiers ne se touchent jamais, et le coin reste à SEA ; au téléphone elle y tient plus de place, les papiers sont plus petits et plus serrés. */
+	const ranger = (i) => (o.petit ? { x: i * .55, z: i % 2 ? 2.05 : 1.5, r: .33 } : { x: .12 + i * .68, z: i % 2 ? 2.12 : 1.55, r: .4 });
+	let holo = null, souffle = null;
+	const mesure = (P, q) => { const c = new V(); let r = 0, bas = 0; P.plier(1); for (let i = 0; i < P.nombre; i += 1) { c.set(...[0, 1, 2].map((j) => P.points[i * 3 + j] - P.centre[j])).applyQuaternion(q); r = Math.max(r, c.length()); bas = Math.min(bas, c.z); } return { r, bas }; };
+	function lever() {
+		const modele = modeles[nom], P = CabPliage(modele), droit = CabPosture(modele), { r } = mesure(P, Q()), { bas } = mesure(P, droit), lumiere = matieres.fantome(P), pivot = new THREE.Group();
+		P.plier(0); lumiere.suivre(); pivot.add(lumiere); scene.add(pivot);
+		holo = { nom, modele, P, droit, bas, r, lumiere, pivot, tour: 0, elan: 0, grand: .95 / r, large: .86 / Math.max(...modele.papier.flat().map(Math.abs)), papier: null };
+	}
+	function eteindre(h) { if (!h) return; h.lumiere.jeter(); h.pivot.removeFromParent(); }
+	function projeter(dt) {
+		const h = holo, P = h.P, TRACE = 1.5, plie = P.duree * .9, k = etat === 'genere' ? borner((t - TRACE - .5) / plie) : 1, u = h.lumiere.u;
+		u.trace.value = etat === 'genere' ? borner(t / TRACE) : 1; u.plein.value = etat === 'genere' ? borner((t - TRACE * .7) / .9) : 1;
+		P.plier(k); h.lumiere.suivre();
+		if (etat === 'genere' && k === 1) { etat = 'tourne'; t = 0; }
+		h.elan += ((etat === 'genere' ? 0 : 1) - h.elan) * Math.min(1, dt * 1.6); h.tour += dt * h.elan * .55;
+		const s = melange(h.large, h.grand, doux(k, 0, .8)), a = h.modele.debout ? h.tour : 1.05 * Math.sin(h.tour * 1.3), flotte = Math.sin(horloge * 1.5) * .025;
+		h.pivot.position.copy(HOLO); h.pivot.position.y += flotte; h.pivot.scale.setScalar(s);
+		h.pivot.rotation.set(-.3, a + .22, 0);
+		h.lumiere.rotation.set(...P.vue.map((x) => x * PI / 180)); h.lumiere.position.set(...P.centre).negate().applyQuaternion(h.lumiere.quaternion);
+		const haut = etat === 'genere' ? 1.0 : .8; u.hauteurs.value.set(HOLO.y - haut, HOLO.y + haut); u.balai.value = etat === 'genere' ? (t < TRACE ? -1 : (t * .7) % 1.3 - .1) : (horloge * .32) % 1.6 - .1; u.force.value = .001 + borner(t * 6 + (etat === 'genere' ? 0 : 1));
+		/* Le faisceau écrit le trait, puis il s'amincit et veille. */
+		const y = etat === 'genere' ? HOLO.y + haut * (t < TRACE ? .95 * Math.cos(t / TRACE * PI) : Math.sin(horloge * 2.2) * .8) : HOLO.y + haut * (u.balai.value * 2 - 1) * .9, large = .8 * (etat === 'genere' ? 1 : .7);
+		faisceau.viser([PLACE[0], 2.04, PLACE[2] - 1.62], [HOLO.x - large, y, HOLO.z], [HOLO.x + large, y, HOLO.z]);
+		const f = etat === 'genere' ? 1 : .32; faisceau.u.force.value += (f - faisceau.u.force.value) * Math.min(1, dt * 5); rond.u.force.value += (f * .7 + .3 - rond.u.force.value) * Math.min(1, dt * 5);
+	}
+	/* De la lumière au papier : une ligne monte, dessous c'est de la matière ; puis il va se poser à sa place. */
+	function poser(dt) {
+		const h = holo, a = borner(t / .9), b = doux(t, .95, 2.15), bas = HOLO.y - 1.05, haut = HOLO.y + 1.05, ligne = melange(bas, haut, a);
+		if (!h.papier) {
+			h.papier = matieres.objet(h.P, h.modele); h.corps = new THREE.Group(); h.tient = new THREE.Group(); h.corps.add(h.tient); h.tient.add(h.papier); table.add(h.corps);
+			/* D'où il part : la pose exacte de l'hologramme, dite dans le repère de la table. */
+			h.pivot.updateMatrixWorld(true); h.q0 = Q().setFromAxisAngle(new V(1, 0, 0), PI / 2).multiply(h.pivot.quaternion).multiply(h.lumiere.quaternion); h.y0 = h.pivot.position.y; h.s0 = h.pivot.scale.x;
+			const i = ORDRE.indexOf(h.nom); h.place = ranger(i); h.s1 = h.place.r / h.r * (h.modele.debout ? 1.12 : 1); h.q1 = Q().setFromAxisAngle(new V(0, 0, 1), h.modele.cap * PI / 180).multiply(h.droit);
+			h.papier.position.set(...h.P.centre).negate();
+		}
+		h.papier.matiere.u.seuil.value = a < 1 ? ligne : 99; h.lumiere.u.dessus.value = ligne; h.lumiere.u.balai.value = -1; h.lumiere.visible = a < 1;
+		const { x, z } = h.place, s = melange(h.s0, h.s1, b), pose = -h.bas * h.s1 + .003;
+		h.corps.position.set(melange(HOLO.x, x, b), melange(-HOLO.z, -z, b), melange(h.y0, pose, b) + Math.sin(b * PI) * .35);
+		h.corps.scale.setScalar(s); h.tient.quaternion.copy(h.q0).slerp(h.q1, doux(b, .1, 1));
+		h.papier.children.forEach((m, i) => { if (i < 8) m.visible = a === 1; });
+		const f = 1 - a; faisceau.u.force.value *= Math.exp(-dt * 5); rond.u.force.value = Math.min(rond.u.force.value, f);
+		if (b === 1) { h.pivot.removeFromParent(); h.lumiere.jeter(); papiers.set(h.nom, h); holo = null; ecrire(); }
+	}
+	/* La suivante : le premier origami qui n'est pas déjà sur la table ; quand ils y sont tous, elle propose de ranger. */
+	function ecrire() {
+		let n = 0; do { rang += 1; n += 1; } while (papiers.has(ORDRE[rang % ORDRE.length]) && n <= ORDRE.length);
+		const plein = papiers.size === ORDRE.length; nom = plein ? '' : ORDRE[rang % ORDRE.length]; if (plein) rang = -1;
+		mot = plein ? 'ranger' : `origami ${modeles[nom].mot}`; ecrit = 0; prochaine = .35; etat = 'ecrit'; t = 0;
+	}
+
+	Object.assign(o, {
+		pc, contact, papiers,
+		ouvrir() { vers = 1; bouge = true; },
+		fermer() { vers = 0; bouge = true; if (holo?.papier) { t = 9; poser(0); } if (holo) { souffle = { ...holo, reste: 1 }; holo = null; } etat = 'ferme'; venue = 0; ecrit = 0; },
+		entree() {
+			appui = 1; bouge = true;
+			if (etat === 'pret' && nom) { lever(); etat = 'genere'; t = 0; }
+			else if (etat === 'pret') { for (const h of papiers.values()) h.part = 0; etat = 'range'; t = 0; }
+			else if (etat === 'tourne') { souffle = { ...holo, reste: 1 }; holo = null; ecrire(); }
+			else if (etat === 'ecrit') { ecrit = mot.length; }
+		},
+		toucher() { if (etat === 'tourne') { etat = 'pose'; t = 0; } },
+		/* L'état posé, sans mouvement. */
+		sauter() { ouvert = cible = vers; soir = vers; elan = 0; bouge = true; },
+		vivre(dt) {
+			horloge += dt; commun.temps.value = horloge;
+			/* Le capot : une main l'accompagne (la cible part et arrive en douceur), le poids le suit et se cale sans rebond. */
+			cible += Math.sign(vers - cible) * Math.min(Math.abs(vers - cible), dt / (vers ? 1.15 : 1));
+			for (let r = dt; r > 0; r -= 1 / 240) { const p = Math.min(r, 1 / 240); elan += (90 * (doux(cible) - ouvert) - 19 * elan) * p; ouvert += elan * p; }
+			const pose = Math.abs(ouvert - vers) < .0004 && Math.abs(elan) < .002; if (pose) { ouvert = vers; elan = 0; }
+			soir += (doux(ouvert, .15, 1) - soir) * Math.min(1, dt * 4); if (Math.abs(soir - vers) < .002 && pose) soir = vers;
+			pc.clos = pc.vers = 1 - ouvert; pc.elan = 0; pc.vivre(0); pc.verre.color.setScalar(doux(ouvert, .3, .6));
+			fenetre.shadow.needsUpdate = !pose || bouge;
+			commun.soir.value = soir; commun.lueur.value = doux(ouvert, .6, 1) * .55; clarte.intensity = doux(ouvert, .6, 1) * .8; fenetre.intensity = SOLEIL * (1 - .66 * soir); scene.environmentIntensity = CIEL * (1 - .5 * soir); lampe.intensity = .35 * (1 - .5 * soir);
+			if (vers && etat === 'ferme' && ouvert > .93) { etat = 'vient'; t = 0; }
+			t += dt;
+			if (etat === 'vient' && t > o.trajet) { venue = Math.min(1, venue + dt / .9); if (venue === 1) { rang = -1; ecrire(); } }
+			if (etat === 'ecrit') { prochaine -= dt; if (prochaine < 0 && ecrit < mot.length) { ecrit += 1; prochaine = .055 + .07 * Math.abs(Math.sin(ecrit * 7.3)) + (mot[ecrit - 1] === ' ' ? .16 : 0); } if (ecrit === mot.length) { etat = 'pret'; t = 0; } }
+			if (etat === 'range') { let reste = 0; [...papiers.values()].forEach((h, i) => { const k = doux(t - i * .09, 0, .6); h.corps.scale.setScalar(h.s1 * (1 - k) + 1e-4); h.corps.rotation.z = k * 2.4; h.corps.position.z += k * dt * 1.6; if (k < 1) reste += 1; }); if (!reste) { for (const h of papiers.values()) { h.corps.removeFromParent(); h.papier.forme.dispose(); } papiers.clear(); ecrire(); } }
+			if (holo) (etat === 'pose' ? poser : projeter)(dt);
+			else { for (const x of [faisceau, rond]) x.u.force.value *= Math.exp(-dt * 6); }
+			faisceau.visible = faisceau.u.force.value > .01; rond.visible = rond.u.force.value > .01;
+			if (souffle) { souffle.reste -= dt * 3; souffle.lumiere.u.force.value = Math.max(0, souffle.reste) ** 2; souffle.pivot.scale.multiplyScalar(1 - dt * .5); if (souffle.reste <= 0) { eteindre(souffle); souffle = null; } }
+			/* La touche : elle appelle quand elle attend, elle descend quand on l'enfonce. */
+			appui = Math.max(0, appui - dt * 4.5); enfonce += ((appui > .35 ? 1 : 0) - enfonce) * Math.min(1, dt * 26);
+			const appelle = ['pret', 'tourne'].includes(etat), bat = appelle ? .5 + .5 * Math.sin(t * 4.2 - 1.6) : 0, clair = Math.max(bat * (etat === 'pret' ? 1 : .45), enfonce) * doux(ouvert, .8, 1);
+			cle.position.y = DESSUS - .016 * enfonce; peau.emissiveIntensity += (clair * 1.5 - peau.emissiveIntensity) * Math.min(1, dt * 14);
+			dernier += dt; if (ouvert > .3 && (dernier > .033 || bouge)) { dessiner(dernier); dernier = 0; }
+			pc.tout.updateMatrixWorld(true);
+			cle.localToWorld(o.reperes.cle.set(touche.x, 0, touche.z)); o.reperes.holo.copy(HOLO);
+			pc.ecran.localToWorld(o.reperes.sea.set(ORDINATEUR.EL * .415, -ORDINATEUR.EH * .345, 0));
+			const vit = !pose || soir !== vers || vers > 0 || !!souffle || bouge; bouge = false;
+			return vit;
+		},
+	});
+	Object.defineProperties(o, { etat: { get: () => etat }, ouvert: { get: () => ouvert }, vers: { get: () => vers }, nom: { get: () => nom }, mot: { get: () => mot }, t: { get: () => t } });
+	/* L'ombre ne se recalcule que lorsque le capot bouge. */
+	fenetre.shadow.autoUpdate = false; fenetre.shadow.needsUpdate = true;
+	dessiner(0);
+	return o;
+};

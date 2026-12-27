@@ -86,6 +86,12 @@
 	--tache-reprise: #466200; --tache-reprise-fond: #e0f0bb;
 	--tache-stock: #46536e; --tache-stock-fond: #e1e5ee;
 	--tache-avis: #4a4b52; --tache-avis-fond: #ebebee;
+	/* Les cinq outils de gestion (modules/gestion), mêmes règles. */
+	--tache-registre: #5a3fa8; --tache-registre-fond: #e7e0fb;
+	--tache-marge: #0a6b40; --tache-marge-fond: #cdeedb;
+	--tache-conseil: #86307c; --tache-conseil-fond: #f7def3;
+	--tache-pieces: #9c2f2b; --tache-pieces-fond: #fcdfdb;
+	--tache-qualite: #0b6296; --tache-qualite-fond: #d2eafa;
 	/* Le carré d'une personne dans la messagerie : huit teintes adoucies, qui se distinguent entre elles. Le blanc s'y lit (AA). */
 	--visage-0: #3a6a9f; --visage-1: #985c34; --visage-2: #2f7562; --visage-3: #94487a; --visage-4: #746b22; --visage-5: #a04c43; --visage-6: #5860a6; --visage-7: #656b76;
 	/* Nos applications : les trois feux d'une fenêtre, puis les essais plein écran d'ORYOS (réussi, raté, la force du son et la case peinte). */

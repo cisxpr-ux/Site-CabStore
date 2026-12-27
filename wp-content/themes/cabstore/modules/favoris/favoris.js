@@ -28,5 +28,6 @@ window.CabFavoris = (() => {
 		if (garde && !matchMedia('(prefers-reduced-motion: reduce)').matches) coeur.firstElementChild.animate([{ scale: 1 }, { scale: 1.14, offset: .5 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
 	});
 	montrer();
-	return { montrer };
+	/* ids : ce qui est gardé, le dernier d'abord (l'écran des rayons en fait une ligne). */
+	return { montrer, get ids() { return ids; } };
 })();

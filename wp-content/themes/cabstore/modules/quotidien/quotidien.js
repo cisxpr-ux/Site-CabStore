@@ -4,13 +4,13 @@ document.querySelectorAll('[data-quotidien]').forEach((zone) => {
 	const bande = zone.querySelector('.quotidien__bande'), lien = zone.querySelector('.lien'), phrase = zone.querySelector('.quotidien__phrase');
 	const cartes = [...bande.children].map((el) => ({ el, rangs: JSON.parse(el.dataset.pour) }));
 	const calme = matchMedia('(prefers-reduced-motion: reduce)');
-	/* Une scène : ses fichiers, puis CabScenes[nom](zone) la monte et rend { vivre(oui), agir() } : vivre, quand elle entre en vue, en sort, ou que l'onglet se cache ; agir, quand on touche l'étiquette du panneau déjà ouvert : Jouer, Étudier… */
-	const scenes = [...zone.querySelectorAll('[data-scene]')].filter((el) => !(el.dataset.scene === 'planete' && calme.matches)).map((el) => {
-		const bouton = el.closest('.quotidien__panneau').firstElementChild, s = { bouton, vue: false, scene: null, demandee: null };
-		s.regler = () => { const la = s.vue && !document.hidden && bouton.getAttribute('aria-pressed') === 'true'; if (la) s.monter(); s.scene?.vivre(la); };
+	/* Une scène : ses fichiers, puis CabScenes[nom](zone) la monte et rend { vivre(oui, ouvert), agir() } : vivre, quand elle entre en vue, en sort, ou que l'onglet se cache ; ouvert : son panneau est le choisi ; agir, quand on touche l'étiquette du panneau déjà ouvert : Jouer, Étudier… attend : qui préfère le calme n'a la planète que s'il la demande ; d'ici là, son image. */
+	const scenes = [...zone.querySelectorAll('[data-scene]')].map((el) => {
+		const bouton = el.closest('.quotidien__panneau').firstElementChild, s = { bouton, vue: false, scene: null, demandee: null, attend: el.dataset.scene === 'planete' && calme.matches };
+		s.regler = () => { const la = s.vue && !document.hidden && bouton.getAttribute('aria-pressed') === 'true'; if (la && !s.attend) s.monter(); s.scene?.vivre(la, bouton.getAttribute('aria-pressed') === 'true'); };
 		s.monter = () => { s.demandee ??= (async () => {
 			for (const src of JSON.parse(el.dataset.pieces)) await CabApporter(src);
-			s.scene = await CabScenes[el.dataset.scene](el);
+			s.scene = await CabScenes[el.dataset.scene](el, { calme: calme.matches });
 			s.regler();
 		})().catch(() => { el.hidden = true; }); };
 		return s;
@@ -18,7 +18,7 @@ document.querySelectorAll('[data-quotidien]').forEach((zone) => {
 	if (scenes.length) {
 		const repos = window.requestIdleCallback ?? ((f) => setTimeout(f, 300));
 		/* Qui économise ses données ne charge une scène qu'en ouvrant son panneau. */
-		new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (!navigator.connection?.saveData) scenes.forEach((s) => repos(s.monter)); }, { rootMargin: '500px 0px' }).observe(zone);
+		new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (!navigator.connection?.saveData) scenes.forEach((s) => { if (!s.attend) repos(s.monter); }); }, { rootMargin: '500px 0px' }).observe(zone);
 		new IntersectionObserver(([e]) => scenes.forEach((s) => { s.vue = e.isIntersecting; s.regler(); })).observe(zone.querySelector('.quotidien__usages'));
 		document.addEventListener('visibilitychange', () => scenes.forEach((s) => s.regler()));
 	}

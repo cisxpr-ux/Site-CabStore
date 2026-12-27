@@ -1,310 +1,322 @@
 /*
- * Les gestes de l'étagère. La 3D (ecran.js) se charge à l'approche de l'écran ; tant qu'elle n'est pas là, et sans WebGL, l'étagère en HTML tient la place.
- * Ses vrais liens restent : chacun se pose sur son objet, pour le doigt, la souris et le clavier. Glisser de côté, ou les flèches du clavier, passe d'un rayon à l'autre ;
- * un objet touché nous fait entrer dans l'écran (Clément, 22 h 18) : il passe en première page, sans prix ni panier, juste « Voir », et le menu devient une croix : les rayons en ligne, les appareils du rayon en colonne.
- * Dedans : gauche et droite changent de rayon, haut et bas d'appareil, Échap ressort. Glisser sur l'objet le tourne, le tirer vers le bas ou toucher à côté fait ressortir, glisser à côté passe au suivant.
+ * L'étagère : l'écran sur son plateau, et Cabine dedans. Ici se rencontrent les gestes (clavier, souris, doigt, manette) et ce qui se montre ; chaque pièce a son fichier (module.php en dit la liste).
+ * Tout se charge à l'approche de l'écran ; avant, et sans WebGL, les rayons en HTML tiennent la place. Les modèles 3D viennent rayon par rayon, à mesure qu'on s'en approche.
+ * Le cadre se voit toujours en entier : on n'entre plus dans l'écran, c'est l'objet qui le remplit. Le menu est là, ou à un geste : cabine.js le garantit.
+ * Flèches ou glisser : aller. Entrée ou toucher : ouvrir. Échap, toucher à côté : revenir. « Menu », ou M : le menu. Sortir de l'écran puis y revenir remet au menu, au même endroit.
  */
 document.querySelectorAll('[data-etagere]').forEach((etagere) => {
-	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-	const boite = etagere.querySelector('.etagere__scene'), ecran = etagere.querySelector('.etagere__ecran'), rayons = etagere.querySelector('.etagere__rayons'), demarrage = etagere.querySelector('.etagere__demarrage'), prise = etagere.querySelector('.etagere__prise'), croix = etagere.querySelector('.etagere__croix'), poignee = etagere.querySelector('.etagere__poignee'), indice = etagere.querySelector('.etagere__indice');
-	const [nom, couleurs] = ['nom', 'couleurs'].map((n) => prise.querySelector(`.etagere__${n}`)), voir = prise.querySelector('.bouton'), dedans = voir.querySelector('.cache');
-	const planches = [...etagere.querySelectorAll('.etagere__planche')].map((p) => [...p.querySelectorAll('a')]);
-	const liens = planches.flat(), objets = liens.map((a) => { const o = JSON.parse(a.dataset.objet); return { ...o, teinte: o.offres[0].teinte, vue: 0 }; });
-	let bruits = null, croisee = null, vagues = null, allume = false, onde = 0, vitrine = null, visible = false, image = 0, avant = 0, geste = null, glisse = false, lentes = 0, reprise = 1;
+	const boite = etagere.querySelector('.etagere__scene'), liste = etagere.querySelector('.etagere__liste'), poste = etagere.querySelector('.cabine'), $ = (n) => poste.querySelector(`.cabine__${n}`), lire = (n) => JSON.parse(etagere.dataset[n]);
+	const eveil = $('eveil'), defile = $('defile'), fiche = $('objet'), couleurs = $('couleurs'), coeur = poste.querySelector('[data-coeur]'), voir = poste.querySelector('.bouton'), dit = poste.querySelector('output');
+	const objets = [...etagere.querySelectorAll('[data-objet]')].map((a) => ({ ...JSON.parse(a.dataset.objet), vue: 0 })), rang = (test) => objets.findIndex(test);
+	const reduit = matchMedia('(prefers-reduced-motion: reduce)'), DEBOUT = matchMedia('(max-width: 699px) and (orientation: portrait)'), REPOS = 45000, VIOLET = '#5b46d6';
+	let cabine = null, croix = null, scene = null, ecran = null, vagues = null, bruits = null, manette = null;
+	let visible = false, vu = false, image = 0, avant = 0, peint = 0, touche = 0, joue = false, coule = true, allure = 1, debut = 0, geste = null, glisse = false, couleur = VIOLET, attend = false;
 
-	/* Une pièce après l'autre : chacune se sert de la précédente. Celles du héros ne se chargent pas deux fois. */
-	async function apporter() { for (const src of JSON.parse(etagere.dataset.pieces)) await CabApporter(src); }
+	/* Les réglages, retenus dans ce navigateur ; sans mémoire, le temps de la visite. */
+	const garde = (ou, cle) => ({ get lu() { try { return JSON.parse(window[ou].getItem(cle)); } catch { return null; } }, set lu(v) { try { window[ou].setItem(cle, JSON.stringify(v)); } catch { /* Navigation privée. */ } } });
+	const memoire = garde('localStorage', 'cabCabine'), place = garde('sessionStorage', 'cabCabinePlace'), choix = { teinte: 'rayon', mouvement: 'vivant', ...memoire.lu };
+	const calme = () => reduit.matches || choix.mouvement === 'pose', pris = (l, id) => (l.id === 'son' ? (bruits.coupe ? 'non' : 'oui') : choix[l.id]) === id;
+
 	async function monter() {
-		await apporter();
-		bruits = CabBruits();
-		await Promise.all([document.fonts.load('50px "Permanent Marker"')]);
-		const ton = (n) => { const e = document.createElement('i'); e.style.color = `var(${n})`; etagere.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
-		const ouvrir = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }, logos = JSON.parse(etagere.dataset.marques);
-		const [chene, cou, ...signes] = await Promise.all([...JSON.parse(etagere.dataset.images), ...Object.values(logos)].map(ouvrir)), marques = Object.fromEntries(Object.keys(logos).map((nom, n) => [nom, signes[n]]));
-		const scene = await CabEcran(planches.map((p) => p.map((a) => objets[liens.indexOf(a)])), { serre: boite.clientWidth < 700, chene, cou, marques, encre: ton('--texte') });
+		for (const src of lire('pieces')) await CabApporter(src);
+		const ouvrir = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }, logos = lire('marques');
+		const [chene, cou, ...signes] = await Promise.all([...lire('images'), ...Object.values(logos)].map(ouvrir));
+		scene = CabScene(Object.fromEntries(Object.keys(logos).map((n, i) => [n, signes[i]])));
 		if (!scene) return;
-		liens.forEach((a, i) => etiqueter(scene, i));
-		croiser(scene);
-		boite.prepend(scene.toile);
-		vitrine = scene;
-		vagues = CabVagues(rayons.firstElementChild.dataset.couleur);
-		if (vagues) boite.prepend(vagues.toile);
-		ecran.hidden = false;
-		mesurer();
-		new ResizeObserver(mesurer).observe(boite);
-		scene.toile.addEventListener('webglcontextlost', () => { fermer(false); vitrine = null; croisee?.remove(); etagere.classList.remove('est-vivante'); ecran.hidden = true; vagues?.toile.remove(); vagues = null; });
-		scene.vivre(.001);
-		suivre();
+		bruits = CabBruits();
+		ecran = CabEcran(scene.rendu, scene.lumiere, { chene, cou });
+		vagues = CabVagues();
+		const pile = Object.assign(document.createElement('div'), { className: 'cabine__croisees' });
+		poste.prepend(...[vagues?.toile, scene.toile, pile].filter(Boolean));
+		croix = CabCroix(pile);
+		cabine = CabCabine(lire('croix').map((c) => ({ ...c, lignes: c.lignes.map((l) => ({ ...l, feuilles: l.objets?.map((objet) => ({ objet })) ?? l.choix?.map((o) => ({ ...o, choix: o.id })) })) })), { changer: suivre, partir: (lien) => { bruits.jouer('entrer'); location.href = lien; }, regler });
+		cabine.rendre(place.lu);
+		manette = CabManette({ aller: (dx, dy) => { if (cabine.etat === 'objet' && dy) approcher(dy < 0); else aller(dx, dy); }, entrer: () => (cabine.etat === 'objet' ? voir.click() : agir('entrer')), revenir: () => agir('revenir'), menu: () => agir('menu'), suivant: (pas) => { if (cabine.etat === 'objet') aller(pas, 0); else if (cabine.etat === 'liste') aller(0, pas); }, pres: () => { if (cabine.etat === 'objet') approcher(); }, tourner: scene.pousser, branchee: (oui) => { $('manette').hidden = !oui; reveiller(); } });
+		scene.toile.addEventListener('webglcontextlost', demonter);
+		boite.prepend(ecran.toile);
+		poste.hidden = false; liste.hidden = true;
 		etagere.classList.add('est-vivante');
-		marquer();
+		apaiser(); reduit.addEventListener('change', apaiser);
+		mesurer(); new ResizeObserver(mesurer).observe(boite);
+		garnir();
+		suivre({ avant: 'eveil', etat: cabine.etat, dx: 0, dy: 0 });
+		vagues?.teindre(CabVagues.heure(couleur, heure()), true); vagues?.lever(0); vagues?.vivre(0);
+		setInterval(dater, 20000); dater();
 		reveiller();
-		onduler();
-		demarrer();
 	}
-	/* L'écran s'allume une fois, quand on le voit : le programme se lance, compte ses appareils, puis le menu. Un toucher passe la suite. */
-	function demarrer() {
-		if (allume || !vitrine || !visible || boite.getBoundingClientRect().top > innerHeight * .55) return;
-		allume = true;
-		bruits.jouer('allumer');
-		[...demarrage.children].forEach((p, i) => p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: 350 + i * 480, fill: 'both' }));
-		const fin = demarrage.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 2300, fill: 'forwards' });
-		demarrage.addEventListener('pointerdown', () => fin.finish(), { once: true });
-		fin.finished.then(() => demarrage.remove());
-	}
-	addEventListener('scroll', demarrer, { passive: true });
-	/* Le fond ondule tant qu'on le voit, trente fois par seconde. */
-	function onduler(t = 0) {
-		cancelAnimationFrame(onde);
-		if (!vagues || !visible) return;
-		if (t - (onduler.avant ?? 0) > 30) { onduler.avant = t; vagues.vivre(t / 1000); }
-		onde = requestAnimationFrame(onduler);
-	}
-	/* La carte posée à côté de l'objet : sa marque, son nom, son prix. */
-	const etiqueter = (scene, i) => scene.etiqueter(i, liens[i].querySelector('.prix-etiquette').textContent.trim());
+	/* La carte graphique a lâché : les rayons en HTML reprennent la place. */
+	function demonter() { cancelAnimationFrame(image); scene = null; poste.hidden = true; liste.hidden = false; ecran.toile.remove(); etagere.classList.remove('est-vivante'); }
+
 	function mesurer() {
-		if (!vitrine || !boite.clientWidth) return;
-		vitrine.cadrer(boite.clientWidth, boite.clientHeight, Math.min(boite.clientWidth - 2 * parseFloat(getComputedStyle(boite).getPropertyValue('--marge')), 1160));
-		const { x, y, l, h } = vitrine.repos, lieu = (m) => `left: ${x - m}px; top: ${y - m}px; width: ${l + 2 * m}px; height: ${h + 2 * m}px`;
-		ecran.style.cssText = lieu(0);
-		/* Le fond passe un peu sous le cadre : aucun jour entre les deux. */
-		if (vagues) vagues.toile.style.cssText = lieu(2);
-		aligner();
-		marquer();
-		reveiller();
+		const l = boite.clientWidth, h = boite.clientHeight;
+		if (!scene || !l || !h) return;
+		const d = ecran.cadrer(l, h, DEBOUT.matches, parseFloat(getComputedStyle(boite).getPropertyValue('--marge')) * .7);
+		poste.style.cssText = `left: ${d.x}px; top: ${d.y}px; width: ${d.l}px; height: ${d.h}px`;
+		poste.classList.toggle('est-debout', d.h > d.l);
+		croix.cadrer(d.l, d.h); scene.cadrer(d.l, d.h); caler(); reveiller();
+	}
+	const heure = () => { const t = new Date(); return t.getHours() + t.getMinutes() / 60; };
+	function dater() {
+		const t = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), e = poste.querySelector('time');
+		if (e.textContent !== t) { e.textContent = t; teindre(); }
+	}
+	/* La teinte : celle qu'on a réglée, ou celle du rayon ; dans les deux cas, à la lumière de l'heure. Au réglage, on la voit avant de la prendre. */
+	function teindre() {
+		const l = cabine?.ligne, essai = cabine?.etat === 'liste' && l.id === 'teinte' ? cabine.feuille.id : choix.teinte;
+		const fixe = lire('croix').find((c) => c.id === 'reglages')?.lignes.find((x) => x.id === 'teinte').choix.find((x) => x.id === essai)?.teinte;
+		couleur = fixe ?? l?.couleur ?? VIOLET;
+		vagues?.teindre(CabVagues.heure(couleur, heure())); coule = Boolean(vagues); reveiller();
+	}
+	function apaiser() { const c = calme(); croix.calme = c; scene.calme = c; etagere.toggleAttribute('data-calme', c); reveiller(); }
+	function regler(ligne, { choix: id }) {
+		if (ligne.id === 'son') bruits.coupe = id === 'non'; else { choix[ligne.id] = id; memoire.lu = choix; }
+		bruits.jouer('choisir'); apaiser(); suivre({ avant: 'liste', etat: 'liste', dx: 0, dy: 0 });
 	}
 
-	/* La croix se tient sur l'axe du panier de la barre, où qu'il soit ; le bouton des bruits, juste à sa gauche. */
-	const panier = [...document.querySelectorAll('.barre__compteur')].map((c) => c.parentElement).find((b) => !b.closest('dialog'))?.querySelector('.icone');
-	function aligner() { const r = panier?.getBoundingClientRect(); if (r?.width) { const x = r.left + r.width / 2 - boite.getBoundingClientRect().left - croix.offsetWidth / 2; croix.style.left = `${x}px`; croisee?.style.setProperty('--son', `${x - 48}px`); } }
-
-	/* Une image seulement quand quelque chose bouge, et rien hors de l'écran. */
-	function battre(maintenant) {
-		image = 0;
-		if (!vitrine || !visible) return;
-		const dt = maintenant - avant, bouge = vitrine.vivre(Math.min(.05, dt / 1000));
-		avant = maintenant;
-		/* L'appareil peine : la scène se dessine plus gros pendant le mouvement, et reprend toute sa netteté à l'arrêt. */
-		lentes = Math.max(0, lentes + (dt > 26 ? 1 : -.5));
-		if (lentes > 8 && vitrine.finesseVue > .5) { lentes = 0; vitrine.finesse(Math.max(.5, vitrine.finesseVue - .2)); }
-		if (!bouge) {
-			if (vitrine.finesseVue < 1) { const k = vitrine.finesseVue; vitrine.finesse(1); vitrine.montrer(); vitrine.vivre(0, false); reprise = k; }
-			return;
+	/* --- Ce qu'on garde : les favoris et les derniers vus. Un produit hors des rayons de l'écran se demande à la boutique. --- */
+	async function garnir() {
+		/* En main, un favori qu'on rend ne nous échappe pas : sa ligne attend qu'on le repose. */
+		if (cabine.etat === 'objet' && cabine.cat.id === 'gardes') { attend = true; return; }
+		attend = false;
+		const ids = CabFavoris.ids, noms = CabVus.noms, manque = { ids: ids.filter((id) => !objets.some((o) => o.id === id)), noms: noms.filter((n) => !objets.some((o) => o.slug === n)) };
+		if (manque.ids.length || manque.noms.length) {
+			const a = etagere.dataset.adresse, neufs = await fetch(`${a}${a.includes('?') ? '&' : '?'}ids=${manque.ids.join(',')}&noms=${manque.noms.join(',')}`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+			for (const o of neufs) if (!objets.some((x) => x.id === o.id)) objets.push({ ...o, vue: 0 });
 		}
-		suivre();
-		image = requestAnimationFrame(battre);
+		const de = { favoris: ids.map((id) => rang((o) => o.id === id)), vus: noms.map((n) => rang((o) => o.slug === n)) };
+		cabine.remplacer('gardes', lire('croix').find((c) => c.id === 'gardes').lignes.map((l) => ({ ...l, feuilles: de[l.id].filter((i) => i >= 0).map((objet) => ({ objet })) })));
 	}
-	function reveiller() { if (!image && visible && vitrine) { if (reprise < 1) { vitrine.finesse(reprise); reprise = 1; } avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
-	/* Chaque lien suit son objet. */
-	function suivre() {
-		/* Pendant la plongée, le fond et le menu grandissent avec l'écran. */
-		const d = vitrine.dalle, r = vitrine.repos, k = d.l / r.l, pousse = `translate(${d.x - r.x}px, ${d.y - r.y}px) scale(${k})`;
-		ecran.style.transform = pousse;
-		if (vagues) vagues.toile.style.transform = `translate(${d.x - r.x + 2 - 2 * k}px, ${d.y - r.y + 2 - 2 * k}px) scale(${k})`;
-		liens.forEach((a, i) => {
-			const { x, y, l, h } = i === vitrine.pris ? vitrine.tenu() : vitrine.place(i);
-			if (i === vitrine.pris) poignee.style.cssText = `transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px); width: ${l.toFixed(1)}px; height: ${h.toFixed(1)}px`;
-			a.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-			a.style.width = `${l.toFixed(1)}px`;
-			a.style.height = `${h.toFixed(1)}px`;
-		});
-	}
+	document.addEventListener('cab:favoris', () => { if (scene) garnir(); });
+	document.addEventListener('close', () => { if (scene) garnir(); }, true);
 
-	/* Le rayon qu'on regarde : le menu glisse jusqu'à lui, le fond prend sa couleur. */
-	function marquer() {
-		rayons.style.setProperty('--choisi', vitrine.choisie);
-		[...rayons.children].forEach((b, i) => { if (b.dataset.planche) b.setAttribute('aria-pressed', i === vitrine.choisie); });
-		vagues?.teindre(rayons.children[vitrine.choisie].dataset.couleur);
-		const ici = new Date();
-		ecran.querySelector('time').textContent = `${ici.toLocaleDateString('fr-FR', { day: 'numeric', month: 'numeric' })}  ${ici.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+	/* --- Montrer --- */
+	const compte = (l) => lire('compte')[l.feuilles.length > 1 ? 1 : 0].replace('%d', l.feuilles.length), objetsDe = (l) => (l.feuilles?.[0]?.objet === undefined ? [] : l.feuilles.map((f) => f.objet));
+	const telephones = () => objets.map((o, i) => [o, i]).filter(([o], n, t) => o.forme === 'telephone' && t.findIndex(([x]) => x.forme === 'telephone' && x.marque === o.marque) === n).map(([, i]) => i);
+	/* L'atelier se montre avec de vrais appareils : l'un ouvert, l'autre de dos, trois au choix. */
+	const ATELIER = { ouvert: () => ['cote', ['eclate'], { tour: -.86, pique: .3 }, 1], referme: () => ['cote', ['eclate'], { tour: -.6, pique: .16 }, .3], seul: () => ['cote', [rang((o) => o.forme === 'telephone')], { tour: 2.62, pique: .08 }], rang: () => ['rang', telephones(), {}] };
+	function vueDe(l, etat) {
+		if (l.montre) { const v = ATELIER[l.montre](); return v[1].length && v[1][0] !== -1 ? v : [null, []]; }
+		const o = objetsDe(l), n = cabine.rangDe(l);
+		return o.length ? [{ menu: 'rang', eveil: 'rang', liste: 'cote', objet: 'face' }[etat], etat === 'liste' || etat === 'objet' ? [o[n]] : [...o.slice(n), ...o.slice(0, n)]] : [null, []];
 	}
-	/* D'un rayon à l'autre : dehors, sa page ; dedans, l'appareil qu'on y avait laissé. */
-	const vus = planches.map(() => 0), page = (i) => planches.findIndex((p) => p.includes(liens[i])), premier = (p) => liens.indexOf(planches[p][vus[p]]);
-	function changer(p) {
-		if (p < 0 || p >= vitrine.pages || p === vitrine.choisie) return;
-		if (vitrine.pris >= 0) { ouvrir(premier(p), 1, 'rayon'); return; }
-		bruits.jouer('rayon'); vitrine.regarder(p); marquer(); reveiller();
+	function suivre({ avant: d, etat, dx, dy }) {
+		const { cat, ligne } = cabine, cats = cabine.cats, sens = [dx, dy];
+		const mot = (l) => (l.choix ? l.choix.find((o) => pris(l, o.id))?.nom : objetsDe(l).length ? compte(l) : '');
+		croix.poser(0, { cle: cats.map((c) => c.id).join(), rang: cats.indexOf(cat), cases: cats }, { cle: `${cat.id}:${cat.lignes.map((l) => l.id).join()}`, rang: cat.lignes.indexOf(ligne), cases: cat.lignes.map((l) => ({ nom: l.nom, icone: l.icone, mot: mot(l) })) }, sens);
+		if (ligne.feuilles) croix.poser(1, { cle: `${cat.id}:${cabine.voisines.map((l) => l.id).join()}`, rang: cabine.voisines.indexOf(ligne), cases: cabine.voisines }, { cle: `${cat.id}/${ligne.id}:${objetsDe(ligne).join()}`, rang: cabine.rang, cases: ligne.feuilles.map((f) => (f.choix ? { nom: f.nom, icone: f.icone, teinte: f.teinte, pris: pris(ligne, f.choix) } : { nom: objets[f.objet].nom, photo: objets[f.objet].vignette })) }, sens);
+		if (d !== etat || etat === 'eveil') croix.montrer({ menu: 0, liste: 1 }[etat] ?? -1);
+		const [vue, cles, pose, ouvre] = vueDe(ligne, etat);
+		scene.montrer(vue, cles, dx || dy ? sens : null, pose);
+		if (ouvre !== undefined) scene.ouvrir(ouvre);
+		apporter(vue === 'rang' ? cles.slice(0, 4) : cles);
+		poste.dataset.etat = etat;
+		fiche.hidden = etat !== 'objet';
+		if (etat === 'objet') { if (d !== 'objet' || dx) decrire(cabine.feuille.objet); approcher(false); }
+		else if (attend) { garnir(); return; }
+		$('menu').hidden = etat === 'menu' || etat === 'eveil';
+		$('son').toggleAttribute('data-muet', bruits.coupe);
+		dit.textContent = etat === 'menu' ? `${cat.nom}. ${ligne.nom}. ${mot(ligne) ?? ''}` : etat === 'liste' ? `${ligne.nom}. ${cabine.feuille.nom ?? objets[cabine.feuille.objet].nom}` : '';
+		/* Ce qui disparaît sous le clavier rend la main à l'écran. */
+		if (poste.contains(document.activeElement) && document.activeElement !== poste && !document.activeElement.checkVisibility({ visibilityProperty: true })) poste.focus({ preventScroll: true });
+		teindre(); caler();
+		if (etat !== 'eveil') place.lu = cabine.garder();
 	}
-	/* La croix : les mêmes icônes, puis la colonne des appareils du rayon, chacun avec sa petite vue 3D. */
-	function croiser(scene) {
-		const creer = (balise, classe, plus = {}) => Object.assign(document.createElement(balise), { className: classe, ...plus });
-		croisee = creer('div', 'etagere__croisee', { hidden: true });
-		const ligne = creer('div', 'etagere__ligne'), colonnes = planches.map((p, n) => {
-			const c = creer('div', 'etagere__colonne');
-			c.append(...p.map((a) => {
-				const i = liens.indexOf(a), b = creer('button', '', { type: 'button' });
-				b.append(scene.vignette(i, 192), creer('strong', '', { textContent: objets[i].nom }));
-				b.addEventListener('click', () => { if (i !== vitrine.pris) ouvrir(i, i > vitrine.pris ? 1 : -1); });
-				return b;
-			}));
-			return c;
-		});
-		ligne.append(...[...rayons.querySelectorAll('[data-planche]')].map((b) => { const c = b.cloneNode(true); c.removeAttribute('data-planche'); return c; }));
-		[...ligne.children].forEach((b, p) => b.addEventListener('click', () => changer(p)));
-		const son = creer('button', 'croix etagere__son', { type: 'button', innerHTML: etagere.querySelector('template[data-son]').innerHTML, ariaLabel: 'Les bruits du menu', ariaPressed: String(!bruits.coupe) });
-		son.addEventListener('click', () => { bruits.coupe = !bruits.coupe; son.ariaPressed = String(!bruits.coupe); bruits.jouer('rayon'); });
-		croisee.append(ligne, ...colonnes, son);
-		boite.insertBefore(croisee, poignee);
+	/* Un modèle après l'autre : ce qu'on regarde d'abord, puis les voisins, une fois qu'on a touché l'écran. */
+	let file = [], charge = false;
+	async function apporter(cles) {
+		const { cat, ligne, etat } = cabine, n = cat.lignes.indexOf(ligne), pres = etat === 'menu' ? [cat.lignes[n + 1], cat.lignes[n - 1]].filter(Boolean).flatMap((l) => vueDe(l, 'menu')[1].slice(0, 4)) : objetsDe(ligne);
+		file = [...cles, ...(joue ? pres : [])];
+		if (charge) return;
+		charge = true;
+		while (file.length && scene) { const c = file.shift(); await scene.charger(c, c === 'eclate' ? '#d2541f' : { ...objets[c], teinte: objets[c].offres[objets[c].vue].teinte }); reveiller(); await new Promise((f) => { setTimeout(f, 16); }); }
+		charge = false;
 	}
-	/* Où en est la croix : le rayon et l'appareil choisis tiennent son centre, le reste glisse autour. */
-	function pointer(i) {
-		const p = page(i), rang = planches[p].indexOf(liens[i]);
-		vus[p] = rang;
-		croisee.style.setProperty('--choisi', p);
-		[...croisee.querySelector('.etagere__ligne').children].forEach((b, n) => b.setAttribute('aria-pressed', n === p));
-		croisee.querySelectorAll('.etagere__colonne').forEach((c, n) => { c.hidden = n !== p; if (n === p) [...c.children].forEach((b, k) => { b.style.setProperty('--loin', k - rang); b.dataset.cote = Math.sign(k - rang); b.toggleAttribute('data-bas', k - rang > 2); b.setAttribute('aria-pressed', k === rang); }); });
-	}
-	const offre = (o) => o.offres[o.vue];
-	/* « Voir » mène à la version de la couleur montrée. */
-	function viser(i) {
-		const o = objets[i], c = offre(o);
-		voir.href = c.lien;
-		[...couleurs.children].forEach((b, n) => b.setAttribute('aria-pressed', n === o.vue));
-	}
-	function dire(i) {
-		const o = objets[i], a = liens[i];
-		nom.textContent = a.querySelector('h3').textContent;
-		/* Ce que l'aperçu reprend en attendant la fiche : le nom et la photo. */
-		dedans.replaceChildren(Object.assign(document.createElement('h3'), { textContent: nom.textContent }), a.querySelector('.etagere__photo').firstElementChild.cloneNode(true));
+	/* La fiche courte : la marque, le nom, trois faits. Le prix, l'état et la capacité se lisent sur la vraie fiche. */
+	function decrire(i) {
+		const o = objets[i], feuilles = cabine.ligne.feuilles;
+		$('marque').textContent = o.marque; $('nom').textContent = o.nom;
+		fiche.querySelector('dl').replaceChildren(...o.faits.map(([mot, valeur]) => { const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: mot }), Object.assign(document.createElement('dd'), { textContent: valeur })); return d; }));
 		couleurs.replaceChildren(...(o.offres.length > 1 ? o.offres.map((k, n) => {
-			const b = Object.assign(document.createElement('button'), { type: 'button', ariaLabel: k.nom });
+			const b = Object.assign(document.createElement('button'), { type: 'button', ariaLabel: k.nom, ariaPressed: String(n === o.vue) });
 			b.style.setProperty('--teinte-point', k.teinte);
-			b.addEventListener('click', () => { if (o.vue === n) return; o.vue = n; colorer(i); });
+			b.addEventListener('click', () => { if (o.vue === n) return; o.vue = n; bruits.jouer('appareil'); scene.colorer(i, k.teinte); [...couleurs.children].forEach((x, m) => x.setAttribute('aria-pressed', m === n)); viser(o); reveiller(); });
 			return b;
 		}) : []));
-		viser(i);
-		prise.setAttribute('aria-label', nom.textContent);
+		coeur.dataset.coeur = o.id; CabFavoris.montrer(poste);
+		/* Ce que l'aperçu reprend en attendant la fiche : le nom et la photo. */
+		voir.querySelector('.cache').replaceChildren(Object.assign(document.createElement('h3'), { textContent: o.nom }), Object.assign(new Image(), { src: o.vignette, alt: '' }));
+		viser(o);
+		const [gauche, droite] = poste.querySelectorAll('.cabine__fleche');
+		gauche.hidden = !cabine.rang; droite.hidden = cabine.rang === feuilles.length - 1;
+		if (!calme()) $('fiche').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+		dit.textContent = `${o.marque} ${o.nom}. ${o.faits.map((f) => f.join(' ')).join('. ')}`;
 	}
-	/* La couleur touchée passe à l'objet, à son étiquette dans l'écran et à son lien. */
-	function colorer(i) {
-		const c = offre(objets[i]);
-		vitrine.colorer(i, c.teinte);
-		liens[i].querySelector('.prix-etiquette').outerHTML = c.etiquette;
-		liens[i].href = c.lien;
-		etiqueter(vitrine, i);
-		viser(i);
-		reveiller();
-		/* Sa petite vue prend la couleur, elle aussi, une fois la grande changée. */
-		setTimeout(() => { const p = page(i); croisee.querySelectorAll('.etagere__colonne')[p].children[planches[p].indexOf(liens[i])].querySelector('canvas').replaceWith(vitrine.vignette(i, 192)); reveiller(); }, 1100);
-	}
-	function ouvrir(i, sens = 1, bruit = 'appareil') {
-		bruits.jouer(vitrine.pris < 0 ? 'entrer' : bruit);
-		vitrine.prendre(i, sens);
-		dire(i);
-		pointer(i);
-		croisee.hidden = false;
-		prise.hidden = croix.hidden = poignee.hidden = false;
-		/* La première fois seulement, on dit comment le reposer. */
-		if (!sessionStorage.cabEtagere) { indice.hidden = false; sessionStorage.cabEtagere = 1; }
-		aligner();
-		etagere.classList.add('est-prise');
-		liens.forEach((a) => { a.tabIndex = -1; });
-		if (!prise.contains(document.activeElement)) prise.focus({ preventScroll: true });
-		marquer();
-		reveiller();
-	}
-	function fermer(rendre = true) {
-		if (!vitrine || vitrine.pris < 0) return;
-		const i = vitrine.pris;
-		bruits.jouer('sortir');
-		vitrine.poser();
-		croisee.hidden = prise.hidden = croix.hidden = poignee.hidden = indice.hidden = true;
-		etagere.classList.remove('est-prise');
-		liens.forEach((a) => { a.removeAttribute('tabindex'); });
-		if (rendre) liens[i].focus({ preventScroll: true });
-		reveiller();
-		onduler();
-	}
-	/* L'appareil d'à côté, dans le même rayon ; au bout de la colonne, on ne bouge plus, comme sur la console. */
-	const passer = (pas) => { const p = page(vitrine.pris), a = planches[p][planches[p].indexOf(liens[vitrine.pris]) + pas]; if (a) ouvrir(liens.indexOf(a), pas); };
+	const viser = (o) => { voir.href = o.offres[o.vue].lien; };
+	/* De près, l'objet a tout l'écran : les mots s'effacent, les gestes restent. */
+	const dePres = () => { const oui = scene.pres > 1.2; $('pres').setAttribute('aria-pressed', oui); poste.classList.toggle('est-pres', oui); };
+	function approcher(oui = scene.pres < 1.2) { scene.approcher(oui ? 1.75 : 1); dePres(); reveiller(); }
 
-	rayons.addEventListener('click', (e) => {
-		const b = e.target.closest('[data-planche]');
-		if (b) changer(Number(b.dataset.planche));
-	});
-	prise.addEventListener('click', (e) => { const b = e.target.closest('[data-pas]'); if (b) passer(Number(b.dataset.pas)); });
-	croix.addEventListener('click', () => fermer());
-	liens.forEach((a, i) => {
-		a.addEventListener('click', (e) => {
-			if (!vitrine || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-			e.preventDefault();
-			if (!glisse) ouvrir(i);
-		});
-		/* Au clavier, la page de l'objet visé vient. */
-		a.addEventListener('focus', () => { if (vitrine && a.matches(':focus-visible')) { vitrine.amener(i); marquer(); reveiller(); } });
-	});
-	etagere.addEventListener('keydown', (e) => {
-		if (!vitrine || document.querySelector('dialog[open]')) return;
-		const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-		if (vitrine.pris < 0) { if (pas) { e.preventDefault(); changer(vitrine.choisie + pas); if (rayons.contains(document.activeElement)) rayons.children[vitrine.choisie].focus({ preventScroll: true }); } return; }
-		const haut = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-		if (e.key === 'Escape') fermer();
-		else if (pas) changer(vitrine.choisie + pas);
-		else if (haut) passer(haut);
+	/* --- Agir : chaque geste passe par ici, avec son bruit. --- */
+	const toucher = () => { touche = performance.now(); joue = true; };
+	function aller(dx, dy) {
+		eveilFini(); toucher();
+		const bouge = cabine.aller(dx, dy);
+		bruits.jouer(!bouge ? 'butee' : dx && cabine.etat !== 'objet' ? 'rayon' : 'appareil');
+		reveiller();
+		return bouge;
+	}
+	function agir(quoi) {
+		if (cabine.etat === 'eveil') { eveilFini(); return true; }
+		toucher();
+		const avantEtat = cabine.etat, fait = cabine[quoi]();
+		if (cabine.etat !== avantEtat) bruits.jouer(quoi === 'entrer' ? 'entrer' : 'sortir');
+		reveiller();
+		return fait;
+	}
+	/* Droit sur une case : celle du croisement s'ouvre, une autre y vient. Une réponse des réglages se prend du même geste. */
+	function aLaCase(axe, n, ouvrir = true) {
+		toucher();
+		const { etat, cat } = cabine, but = etat === 'menu' ? (axe === 'x' ? { cat: n } : { ligne: n }) : axe === 'x' ? { ligne: cat.lignes.indexOf(cabine.voisines[n]) } : { feuille: n };
+		const bouge = cabine.viser(but);
+		if (bouge) bruits.jouer(axe === 'x' ? 'rayon' : 'appareil');
+		if (ouvrir && axe === 'y' && (!bouge || (etat === 'liste' && cabine.feuille.choix))) agir('entrer');
+		reveiller();
+	}
+
+	poste.addEventListener('click', (e) => {
+		if (glisse) { e.preventDefault(); e.stopPropagation(); return; }
+		const c = e.target.closest('.cabine__case'), g = e.target.closest('[data-geste]')?.dataset.geste;
+		if (c) { aLaCase(c.dataset.axe, Number(c.dataset.rang)); poste.focus({ preventScroll: true }); }
+		else if (g === 'menu') agir('menu'); else if (g === 'pres') approcher(); else if (g) aller(g === 'apres' ? 1 : -1, 0);
+	}, true);
+	poste.addEventListener('keydown', (e) => {
+		if (!scene || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+		const sens = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key], bouton = e.target !== poste && !e.target.closest('.cabine__case');
+		let fait = true;
+		if (sens && cabine.etat === 'objet' && sens[1]) approcher(sens[1] < 0);
+		/* Au bout de la colonne du menu, une nouvelle pression revient à la page, qui défile ; tenue, la flèche s'arrête là. */
+		else if (sens) fait = aller(...sens) || e.repeat || cabine.etat !== 'menu';
+		else if (['Enter', ' '].includes(e.key)) { if (bouton) return; if (cabine.etat === 'objet') voir.click(); else agir('entrer'); }
+		else if (['Escape', 'Backspace'].includes(e.key)) fait = agir('revenir');
+		else if (['m', 'M', 'Home'].includes(e.key)) fait = agir('menu');
 		else return;
-		e.preventDefault();
+		if (fait) e.preventDefault();
 	});
 
-	/* Un seul doigt mène le geste ; de haut en bas, la page défile comme partout. */
-	const point = (e) => { const r = boite.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-	boite.addEventListener('pointerdown', (e) => {
+	/* --- Glisser. De haut en bas au doigt, la page défile ; sur la colonne, c'est elle qui défile (cabine__defile), puis la page une fois au bout. --- */
+	const point = (e) => { const r = poste.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }, doigts = new Map();
+	const dansObjet = (p) => { const t = scene.tenu(); if (t) return p.x > t.x && p.x < t.x + t.l && p.y > t.y && p.y < t.y + t.h; return cabine.etat === 'menu' && vueDe(cabine.ligne, 'menu')[0] === 'rang' && (poste.classList.contains('est-debout') ? p.y > poste.clientHeight * .6 : p.x > poste.clientWidth * .5 && p.y > poste.clientHeight * .28); };
+	poste.addEventListener('pointerdown', (e) => {
 		glisse = false;
-		if (!vitrine || geste || e.button || e.target.closest('.etagere__prise button, .etagere__prise a, .etagere__croisee button, .croix')) return;
-		const p = point(e), t = vitrine.pris >= 0 ? vitrine.tenu() : null;
-		geste = { id: e.pointerId, x: p.x, y: p.y, debut: p, dessus: Boolean(t && p.x > t.x && p.x < t.x + t.l && p.y > t.y && p.y < t.y + t.h), pris: Boolean(t), panneau: prise.contains(e.target) };
+		if (!scene || e.button) return;
+		const p = point(e);
+		doigts.set(e.pointerId, p);
+		if (doigts.size === 2 && cabine.etat === 'objet') { const [a, b] = [...doigts.values()]; geste = { pince: Math.hypot(a.x - b.x, a.y - b.y), pres: scene.pres }; glisse = true; return; }
+		if (geste || e.target.closest('.cabine__menu, .cabine__gestes, .cabine__fleche')) return;
+		geste = { id: e.pointerId, x: p.x, y: p.y, debut: p, sur: dansObjet(p), souris: e.pointerType === 'mouse', cible: e.target };
 	});
 	addEventListener('pointermove', (e) => {
-		if (!vitrine) return;
-		if (!geste) {
-			if (e.pointerType !== 'mouse' || !visible) return;
-			const p = point(e);
-			if (p.x < 0 || p.y < 0 || p.x > boite.clientWidth || p.y > boite.clientHeight) return;
-			vitrine.viser(p.x / boite.clientWidth * 2 - 1, p.y / boite.clientHeight * 2 - 1);
-			reveiller();
-			return;
-		}
-		if (e.pointerId !== geste.id) return;
+		if (!scene || !doigts.has(e.pointerId)) return;
 		const p = point(e);
-		if (!glisse) {
-			if (Math.abs(p.x - geste.debut.x) < 6 && (!geste.dessus || Math.abs(p.y - geste.debut.y) < 6)) return;
+		doigts.set(e.pointerId, p);
+		if (geste?.pince) { if (doigts.size < 2) return; const [a, b] = [...doigts.values()]; scene.approcher(geste.pres * Math.hypot(a.x - b.x, a.y - b.y) / geste.pince); dePres(); reveiller(); return; }
+		if (!geste || e.pointerId !== geste.id || cabine.etat === 'eveil') return;
+		if (!geste.mode) {
+			const x = Math.abs(p.x - geste.debut.x), y = Math.abs(p.y - geste.debut.y);
+			if (Math.max(x, y) < 6) return;
 			glisse = true;
-			boite.setPointerCapture(geste.id);
-			/* L'objet part droit vers le bas : on le repose ; sinon, on le tourne. */
-			geste.tire = geste.dessus && p.y - geste.debut.y > Math.abs(p.x - geste.debut.x) * 1.4;
-			geste.x = p.x; geste.y = p.y;
+			geste.mode = geste.sur && cabine.etat !== 'menu' ? 'tourne' : cabine.etat === 'objet' ? 'passe' : x > y ? 'x' : geste.souris ? 'y' : 'page';
+			if (geste.mode !== 'page') poste.setPointerCapture(geste.id);
 		}
-		if (geste.tire) vitrine.tirer(p.y - geste.y);
-		else if (geste.dessus) vitrine.tourner(p.x - geste.x, p.y - geste.y);
-		else if (!geste.pris) {
-			vitrine.glisser(p.x - geste.x);
-			if (e.pointerType !== 'mouse') vitrine.viser((p.x - geste.debut.x) / boite.clientWidth * -.8, 0);
-		}
-		geste.x = p.x; geste.y = p.y;
+		const dx = p.x - geste.x, dy = p.y - geste.y;
+		geste.x = p.x; geste.y = p.y; toucher();
+		if (geste.mode === 'tourne') scene.tourner(dx, dy);
+		else if (geste.mode === 'x' || geste.mode === 'y') { const n = croix.glisser(geste.mode, geste.mode === 'x' ? dx : dy); if (n !== geste.rang) { if (geste.rang !== undefined || n !== rangSur(geste.mode)) aLaCase(geste.mode, n, false); geste.rang = n; } }
 		reveiller();
 	});
-	const finir = (e) => {
+	const rangSur = (axe) => (cabine.etat === 'menu' ? (axe === 'x' ? cabine.cats.indexOf(cabine.cat) : cabine.cat.lignes.indexOf(cabine.ligne)) : axe === 'x' ? cabine.voisines.indexOf(cabine.ligne) : cabine.rang);
+	function finir(e) {
+		doigts.delete(e.pointerId);
+		if (geste?.pince) { if (!doigts.size) geste = null; return; }
 		if (!geste || e.pointerId !== geste.id) return;
-		const { pris, dessus, panneau, debut, x } = geste;
+		const { mode, sur, debut, x, y, cible } = geste;
 		geste = null;
-		if (!vitrine) return;
-		if (vitrine.lacher() && e.type === 'pointerup') { fermer(); return; }
-		if (e.pointerType !== 'mouse') vitrine.viser(0, 0);
-		if (pris && !dessus && e.type === 'pointerup') {
-			if (glisse && Math.abs(x - debut.x) > 40) passer(x < debut.x ? 1 : -1);
-			else if (!glisse && !panneau) fermer();
-		}
-		marquer();
+		if (!scene) return;
+		if (mode === 'tourne') scene.lacher();
+		else if (mode === 'x' || mode === 'y') { const n = croix.elan(mode); croix.lacher(mode, n); if (n !== rangSur(mode)) aLaCase(mode, n, false); caler(); }
+		else if (mode === 'passe' && Math.abs(x - debut.x) > 40) aller(x < debut.x ? 1 : -1, 0);
+		else if (!mode && e.type === 'pointerup' && !cible.closest('button, a')) taper({ x, y }, sur);
 		reveiller();
-	};
+	}
 	addEventListener('pointerup', finir);
 	addEventListener('pointercancel', finir);
+	/* Un toucher : l'objet s'ouvre, ou se regarde de près ; à côté, on revient d'un cran. */
+	function taper(p, sur) {
+		if (cabine.etat === 'eveil') { eveilFini(); return; }
+		if (sur) { if (cabine.etat === 'objet') approcher(); else agir('entrer'); return; }
+		const c = croix.toucher(p.x, p.y);
+		if (c) aLaCase(c.axe, c.rang); else if (cabine.etat !== 'menu') agir('revenir');
+	}
+	/* La colonne, au doigt : un vrai défilement du navigateur, avec son élan et ses crans. Quand elle est au bout, la page prend la suite. */
+	function caler() {
+		const n = cabine.etat === 'menu' ? cabine.cat.lignes.length : cabine.etat === 'liste' ? cabine.ligne.feuilles.length : 0;
+		defile.hidden = n < 2;
+		defile.style.setProperty('--rang', `${croix.rang}px`); defile.style.setProperty('--n', n - 1);
+		const y = Math.round(rangSur('y') * croix.rang);
+		if (n > 1 && !defile.touche && Math.abs(defile.scrollTop - y) > 1) { defile.vise = y; defile.scrollTop = y; }
+	}
+	let pause = 0;
+	defile.addEventListener('scroll', () => {
+		if (!scene || (defile.vise !== undefined && Math.abs(defile.scrollTop - defile.vise) < 2)) { defile.vise = undefined; return; }
+		defile.touche = true; toucher();
+		const y = defile.scrollTop / croix.rang, n = Math.round(y);
+		croix.caler(y);
+		if (n !== rangSur('y')) { aLaCase('y', n, false); croix.caler(y); }
+		clearTimeout(pause); pause = setTimeout(() => { defile.touche = false; croix.lacher('y', rangSur('y')); caler(); reveiller(); }, 140);
+		reveiller();
+	}, { passive: true });
 
-	new IntersectionObserver(([vu]) => { visible = vu.isIntersecting; reveiller(); onduler(); demarrer(); }).observe(boite);
-	new IntersectionObserver(([vu], moi) => {
-		if (!vu.isIntersecting) return;
+	/* --- Le temps : une image seulement quand quelque chose bouge, et rien hors de l'écran. --- */
+	const doux = (t) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
+	/* Le démarrage : un fil de lumière traverse le noir, s'ouvre en rubans, et le nom se lit. Une fois par visite ; ensuite, il se lève sans attendre. Un geste passe la suite. */
+	function eveiller(t) {
+		const long = place.lu ? 700 : 2600, k = (t - debut) / long;
+		vagues?.lever(doux(k * 1.15 - .12));
+		if (long > 700) { eveil.style.opacity = Math.min(doux(k * 3.4 - .9), 1 - doux(k * 6 - 4.9)).toFixed(3); eveil.style.letterSpacing = `${(.2 + .1 * doux(k)).toFixed(4)}em`; }
+		if (k >= 1) eveilFini();
+	}
+	function eveilFini() {
+		if (cabine.etat !== 'eveil') return;
+		vagues?.lever(1); eveil.remove(); cabine.eveiller(); reveiller();
+	}
+	function battre(t) {
+		image = 0;
+		if (!scene || !visible) return;
+		const dt = Math.min(.05, (t - avant) / 1000);
+		avant = t;
+		if (cabine.etat === 'eveil') { if (vu) { if (!debut) { debut = t; bruits.jouer('allumer'); } if (calme()) eveilFini(); else eveiller(t); } } else if (manette.la && vu) manette.lire(t, dt);
+		const croise = croix.vivre(dt), bouge = scene.vivre(dt) || croise;
+		/* Le fond ondule trente fois par seconde. Personne ne touche à rien : il ralentit, puis tout dort. */
+		const vif = !calme() && t - touche < REPOS;
+		allure += ((vif ? 1 : 0) - allure) * Math.min(1, dt * 1.2);
+		if (vagues && t - peint > 30) { coule = vagues.vivre(calme() ? 1 : Math.min(.1, (t - peint) / 1000), calme() ? 0 : allure); peint = t; }
+		if (bouge || vif || coule || (allure > .02 && !calme()) || (cabine.etat === 'eveil' && vu) || manette.la) image = requestAnimationFrame(battre);
+	}
+	function reveiller() { if (!image && visible && scene) { avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
+
+	new IntersectionObserver(([v]) => {
+		visible = v.isIntersecting; vu = v.intersectionRatio > .45;
+		/* Sorti de l'écran : on le retrouvera au menu, au même endroit. */
+		if (!visible && scene && cabine.etat !== 'eveil') cabine.menu();
+		if (vu) touche = performance.now();
+		reveiller();
+	}, { threshold: [0, .46] }).observe(boite);
+	new IntersectionObserver(([v], moi) => {
+		if (!v.isIntersecting) return;
 		moi.disconnect();
-		const pret = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => monter().catch(() => {}), { timeout: 1500 });
+		const pret = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => monter().catch((e) => { console.warn('Cabine', e); }), { timeout: 1500 });
 		if (document.readyState === 'complete') pret(); else addEventListener('load', pret, { once: true });
 	}, { rootMargin: '700px 0px' }).observe(etagere);
-	/* Pour les essais : la scène, sans attendre l'horloge de la page. */
-	etagere.essai = { get vitrine() { return vitrine; }, suivre };
+	/* Pour les essais : les pièces, et l'horloge à la main. */
+	etagere.essai = { get cabine() { return cabine; }, get scene() { return scene; }, get croix() { return croix; }, get vagues() { return vagues; }, get dort() { return !image; }, avancer(s) { for (let t = 0; t < s; t += 1 / 60) { croix.vivre(1 / 60); scene.vivre(1 / 60); } } };
 });

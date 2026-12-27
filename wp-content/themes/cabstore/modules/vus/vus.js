@@ -2,6 +2,8 @@
 (() => {
 	const CLE = 'cab-vus';
 	const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)) ?? []; } catch { return []; } };
+	/* Leurs noms d'adresse, le dernier d'abord ; rien sans accord (l'écran des rayons en fait une ligne). */
+	window.CabVus = { get noms() { return CabCookies.permis('vus') ? lire() : []; } };
 	function noter() {
 		if (!CabCookies.permis('vus') || !location.href.startsWith(CAB_VUS.base)) return;
 		const nom = location.href.slice(CAB_VUS.base.length).split(/[/?#]/)[0];
