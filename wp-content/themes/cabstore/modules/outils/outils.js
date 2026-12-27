@@ -149,7 +149,7 @@ function chiffrer(carte, outil) {
 		essayer.hidden = false;
 		essayer.addEventListener('click', async () => {
 			await CabApporter(bureau.dataset.essais);
-			CabEssais(essayer.querySelector('.signe'), ({ pannes, bons, faits }) => {
+			CabEssais(essayer.querySelector('.icone-appli'), ({ pannes, bons, faits }) => {
 				sante = faits ? bons / faits * 100 : 0;
 				if (!pannes.length) { calculer(); bureau.querySelector('[aria-controls=outil-reprise]')?.click(); return; }
 				groupes.pannes.poser(pannes);
@@ -229,7 +229,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 			if (ici) bureau.style.setProperty('--appli', fenetre.style.getPropertyValue('--appli'));
 		});
 	};
-	const sauter = (o) => { const icone = o.querySelector('.signe'); icone.classList.remove('saute'); void icone.getBoundingClientRect(); icone.classList.add('saute'); };
+	const sauter = (o) => { const icone = o.querySelector('.icone-appli'); icone.classList.remove('saute'); void icone.getBoundingClientRect(); icone.classList.add('saute'); };
 	/* Tout fermer : il reste le bureau et l'heure. */
 	const fermer = () => {
 		if (document.fullscreenElement) document.exitFullscreen();
