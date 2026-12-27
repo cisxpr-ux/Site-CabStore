@@ -36,7 +36,7 @@
 .parcours__nom { display: grid; gap: 4px; min-width: 0; }
 .parcours__nom strong { font: 500 17px/1.2 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
 .parcours__nom > span { line-height: 1.4; }
-.parcours__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
+.parcours__prix { color: var(--prix); font-family: var(--chiffres); font-weight: 500; font-variant-numeric: tabular-nums; }
 .parcours__appareil { display: block; }
 .parcours__appareil :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
 /* Une image et son nom : deux zones, bord à bord, séparées d'une petite vague (Clément, 19 h 35). L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, elle porte sa bulle dans l'angle : l'image reste entière. */
@@ -81,20 +81,24 @@
 .parcours__dessin { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--rayon); background: var(--dessin-case); }
 .parcours__dessin .dessin { width: 32px; height: 32px; }
 
-/* La caisse : à l'encre, collée au bas. L'appareil et ce qui est dit, puis le prix quand il y en a un, puis les gestes. */
+/* La caisse : à l'encre, collée au bas. L'appareil et ce qui est dit, puis l'estimation, puis les gestes. Partout deux lignes : le gris sur la même, le blanc sur la même, à la même taille (Clément, 1 h 51). Aucun trait au-dessus de l'étape en cours : il se confondait avec la page. */
 .parcours__caisse { position: sticky; z-index: 16; bottom: 0; color-scheme: dark; border-bottom: 1px solid var(--trait); background: var(--choix); color: var(--texte); }
 .parcours__caisse > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(100% - 2 * var(--marge), var(--large)); margin-inline: auto; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .parcours__resume { flex: 1 0 100%; min-width: 0; }
 .parcours__portrait { display: none; }
-.parcours__tarif:not([hidden]) { display: grid; gap: 4px; line-height: 1.2; }
-.parcours__tarif strong { font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.parcours__tarif:not([hidden]) { display: grid; line-height: 1.4; white-space: nowrap; }
+/* Un vrai montant se voit de loin, posé sur la ligne des autres. */
+.parcours__tarif .parcours__prix { font-size: 20px; line-height: 0; }
 .parcours__tarif[hidden] + .gestes .parcours__continuer { flex: 1; }
 .parcours__caisse .gestes { flex: 1; justify-content: flex-end; }
-.parcours__dit { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(calc(100% / 3), max-content); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.parcours__dit button { scroll-snap-align: start; display: grid; align-content: center; gap: 0; min-width: 0; height: 60px; padding: 0 16px 0 0; border-top: 2px solid transparent; text-align: left; line-height: 1.4; }
+.parcours__caisse .parcours__dit { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.parcours__dit button { scroll-snap-align: start; display: grid; align-content: center; min-width: 0; height: 60px; padding: 0 16px 0 0; text-align: left; line-height: 1.4; }
+/* Des parts égales ; un nom long prend sa place, jamais celle du suivant. */
+.parcours__caisse .parcours__dit button { flex: 1 0 calc(100% / 3); min-width: max-content; }
 .parcours__dit button > span { white-space: nowrap; }
+/* De quoi amener la dernière étape avec les deux d'avant, sans en couper une. */
+.parcours__caisse .parcours__dit::after { content: ""; flex: 0 0 40%; }
 .parcours__dit button > :last-child { min-height: 21px; }
-.parcours__dit [aria-current] { border-color: var(--texte); }
 .parcours__dit :disabled .doux { color: var(--pale); }
 /* La caisse touche le pied : aucune bande vide entre les deux. */
 :root:has(.parcours:not(.est-debut)) { --avant-pied: 0px; }
@@ -107,7 +111,7 @@
 .parcours__somme { display: block; margin-block: 8px; font-size: 56px; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .parcours__estime ul { margin-inline: 16px; }
 .parcours__estime li { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-top: 1px solid var(--trait); }
-.parcours__estime .parcours__dit { grid-auto-flow: row; grid-template-columns: 1fr 1fr; padding: 8px 16px; border-top: 1px solid var(--trait); }
+.parcours__estime .parcours__dit { display: grid; grid-template-columns: 1fr 1fr; padding: 8px 16px; border-top: 1px solid var(--trait); }
 .parcours__form { position: relative; display: grid; gap: 16px; padding: 16px; }
 .parcours__piege { position: absolute; left: -9999px; }
 .parcours__photos { display: grid; grid-template-columns: 1fr auto 20px; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: var(--rayon); background: var(--touche); font-weight: 500; }
@@ -161,15 +165,16 @@
 	.parcours__portrait:empty + div { grid-column: 1 / -1; }
 	.parcours__portrait .parcours__appareil { height: 56px; }
 	.parcours__caisse .gestes { flex: none; }
-	.parcours__dit { grid-auto-columns: minmax(0, 1fr); }
 	.parcours__dit button { height: 88px; }
+	.parcours__caisse .parcours__dit button { flex: 1 1 0; padding-right: 24px; }
+	.parcours__caisse .parcours__dit::after { content: none; }
 	.parcours__continuer { min-width: 160px; }
 
 	.parcours__montant { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 48px; }
 	.parcours__montant > .parcours__appareil { order: 0; width: 240px; height: 240px; margin: 0; }
 	.parcours__somme { margin-block: 16px; font-size: 112px; }
 	.parcours__estime ul { margin-inline: 48px; }
-	.parcours__estime .parcours__dit { grid-auto-flow: column; grid-template-columns: none; padding: 16px 48px; }
+	.parcours__estime .parcours__dit { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; padding: 16px 48px; }
 	.parcours__form { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 48px; }
 	.parcours__form > .large { grid-column: 1 / -1; }
 	.parcours--contact .parcours__form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 24px; }

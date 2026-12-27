@@ -235,9 +235,9 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	}
 
 	/* La caisse : elle naît avec la deuxième question et reste la même jusqu'au montant. */
-	const prix = creer('strong', { ariaLive: 'polite' });
+	const prix = creer('span');
 	const portrait = creer('div', { className: 'parcours__portrait' });
-	const objet = creer('div', { className: 'parcours__tarif' }, parcours.tarif && doux(parcours.tarif), prix);
+	const objet = creer('div', { className: 'parcours__tarif' }, parcours.tarif && doux(parcours.tarif), creer('span', { ariaLive: 'polite' }, prix));
 	const suite = bouton({ className: 'bouton parcours__continuer', textContent: 'Continuer' });
 	const retour = bouton({ className: 'bouton bouton--doux bouton--carre parcours__retour', ariaLabel: 'Question précédente' }, icone('gauche'));
 	const reponsesDites = creer('div');
@@ -246,7 +246,9 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	retour.addEventListener('click', revenir);
 	function caisse() {
 		reponsesDites.replaceChildren(dit());
-		reponsesDites.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+		/* L'étape en cours se voit en entier, et la première visible commence au bord : rien n'est coupé à gauche. */
+		const file = reponsesDites.firstElementChild, ici = file.querySelector('[aria-current]');
+		if (ici) file.scrollLeft = ([...file.children].find((b) => ici.offsetLeft + ici.offsetWidth - b.offsetLeft <= file.clientWidth) ?? ici).offsetLeft - file.firstElementChild.offsetLeft;
 		portrait.replaceChildren(...[imageDite()].filter(Boolean));
 		/* Le prix n'apparaît que lorsqu'il y a quelque chose à chiffrer : une panne cochée, ou un appareil dont on connaît la reprise. */
 		const { total } = parcours.tarif ? estimer() : { total: 0 };
