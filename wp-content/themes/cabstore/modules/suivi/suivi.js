@@ -55,11 +55,28 @@ document.querySelectorAll('[data-suivi]').forEach((page) => {
 		form.addEventListener('submit', (e) => { e.preventDefault(); essayer({ code: form.elements.code.value, contact: form.elements.contact.value }); });
 		/* Le code venu d'un e-mail (« #CAB-… ») se pose dans le champ et quitte l'adresse. */
 		const venu = location.hash.match(/^#(CAB-\w{4}-\w{4})$/i)?.[1];
+		/* David scanne le QR code du client : son dossier s'ouvre dans l'atelier. */
+		if (venu && page.dataset.atelier) { location.replace(page.dataset.atelier + venu); return; }
 		if (venu) { history.replaceState(null, '', location.pathname); form.elements.code.value = venu; form.elements.contact.focus(); }
 		addEventListener('hashchange', () => { if (location.hash.startsWith('#CAB-')) location.reload(); });
 		const garde = memoire.lire();
 		if (garde && (!venu || venu === garde.code)) essayer(garde);
 	}
+
+	/* La venue : on choisit une autre heure, ou on annule (modules/venue). */
+	place.addEventListener('click', (e) => {
+		const carte = e.target.closest('.carte-venue'), ouvrir = e.target.closest('[data-venue-changer]'), annuler = e.target.closest('[data-venue]');
+		if (!carte || (!ouvrir && !annuler)) return;
+		const envoyer = async (quand) => {
+			try { montrer(await demander('/venue', { ...cles, quand })); } catch (panne) { carte.querySelector('.suivi__erreur').textContent = panne.statut ? panne.message : 'Pas de réponse. Réessayez.'; }
+		};
+		if (annuler) { envoyer(''); return; }
+		const valider = Object.assign(document.createElement('button'), { type: 'button', className: 'bouton', textContent: 'Valider', disabled: true });
+		let quand = '';
+		const choix = CabVenue({ horaires: ouvrir.dataset.horaires, depart: 'jour', change: (v) => { quand = v; valider.disabled = !v; } });
+		valider.addEventListener('click', () => { valider.disabled = true; envoyer(quand); });
+		ouvrir.closest('.gestes').replaceWith(choix, valider);
+	});
 
 	place.addEventListener('click', async (e) => {
 		const bouton = e.target.closest('[data-reponse]');

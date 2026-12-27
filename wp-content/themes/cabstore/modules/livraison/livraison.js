@@ -13,7 +13,7 @@ window.CabLivraison = (zone) => {
 	const FERIES = ['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25'];
 	const ouvre = (d) => d.getDay() % 6 !== 0 && !FERIES.includes(cle(d)) && ![1, 39, 50].some((n) => +plus(paques(d.getFullYear()), n) === +d);
 	const apres = (d, n) => { let j = d; for (let r = n; r > 0;) { j = plus(j, 1); if (ouvre(j)) r -= 1; } return j; };
-	const maintenant = new Date(), jour = plus(maintenant, 0), dire = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+	const maintenant = new Date(), jour = plus(maintenant, 0), dire = (d) => CabDate(d, { day: 'numeric', month: 'long' });
 	const cartes = [...zone.querySelectorAll('[data-de]')].map((el) => ({ el, de: apres(jour, Number(el.dataset.de)), a: apres(jour, Number(el.dataset.a)) }));
 	const fin = Math.max(...cartes.map((c) => +c.a)), jours = [];
 	for (let j = jour; +j <= fin; j = plus(j, 1)) jours.push(j);

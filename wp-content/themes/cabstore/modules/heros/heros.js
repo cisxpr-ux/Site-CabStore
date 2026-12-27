@@ -3,7 +3,7 @@
  * SEA, dans les angles, entre dans l'ordinateur et devient tout son fond d'écran ; derrière elle, les cartes se plient en petites boules.
  * Matière aimantée, elle se resserre autour de chacune et repart en petites sphères : il ne reste qu'un écran noir. Elles attendent autour de l'ordinateur, qui se met de face et se ferme ; puis elles descendent, et chacune s'ouvre en carte.
  * En remontant, tout se rejoue à l'envers.
- * Au repos rien ne tourne ici. a, l'avancée, suit le doigt, mais à son pas : jamais plus vite que VITE, pour qu'on voie tout. Un coup de molette trop fort arrive à la fin de l'ouverture, et la page s'arrête là le temps que tout se pose (retenir) : quatre secondes environ, jamais plus. Chaque pièce (l'écran qui se remplit, l'aimant, une sphère sur sa route,
+ * Au repos rien ne tourne ici. a, l'avancée, suit le doigt, mais à son pas : jamais plus vite que VITE, pour qu'on voie tout. Un coup de molette trop fort arrive à la fin de l'ouverture, et la page s'arrête là le temps que tout se pose (retenir) : cinq secondes environ. Chaque pièce (l'écran qui se remplit, l'aimant, une sphère sur sa route,
  * un pli, l'ordinateur) rejoint ensuite sa valeur à son rythme et attend celle dont elle dépend : aucune ne saute, où que le doigt s'arrête.
  * La boucle n'écrit que transform et ne mesure rien : les places se lisent une fois, quand la page change de taille. Arrivé, un objet s'efface et la carte montre la même image, à la même taille.
  *   lettres.js : SEA · pli.js : une carte qui se plie · geste.js : l'ordinateur

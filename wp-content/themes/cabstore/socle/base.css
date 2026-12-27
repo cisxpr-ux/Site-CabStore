@@ -94,6 +94,8 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .d-chaud { fill: var(--dessin-chaud); }
 .d-trait { fill: none; stroke: #ffffff; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
 .d-fente { fill: none; stroke: #26272c; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
+/* Un signe blanc et épais, sur l'encre. */
+.d-lien { fill: none; stroke: #ffffff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .d-pli { fill: none; stroke: var(--dessin-acier); stroke-width: 1.500; stroke-linecap: round; }
 .d-onde { fill: none; stroke: var(--dessin-acier); stroke-width: 3; stroke-linecap: round; }
 /* Le badge d'un grade (modules/attributs) : une plaque carrée, sa taille donnée par l'endroit où il est. */

@@ -1,0 +1,40 @@
+/* Choisir quand venir (venue.js), puis la carte du suivi. Partout le nom en haut, ce qu'il veut dire dessous, au même bord. */
+.venue { display: grid; gap: 24px; }
+.venue [hidden] { display: none; }
+.venue button { display: grid; align-content: center; gap: 2px; min-width: 0; padding: 0 16px; border-radius: var(--rayon); background: var(--carte); text-align: left; transition: background-color .2s; }
+.venue button strong { font: 500 17px/1.3 var(--titre); }
+.venue button span { color: var(--doux); font-size: 14px; line-height: 1.4; }
+.venue button:disabled strong { color: var(--doux); }
+.venue__modes, .venue__jours, .venue__heures .reperes { display: grid; gap: var(--ecart); }
+.venue__modes button { min-height: 72px; }
+.venue__jours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.venue__jours button { min-height: 60px; }
+.venue__jours button strong { font-size: 15px; }
+.venue__heures { display: grid; gap: 24px; }
+.venue__heures > div { animation: etape .3s var(--elan); }
+.venue__heures p { margin-bottom: 8px; color: var(--doux); }
+.venue__heures .reperes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.venue__heures button { min-height: 48px; padding: 0 4px; text-align: center; }
+.venue__heures button strong { font: 500 15px/1 var(--courant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Dans une carte blanche, les cases prennent le gris. */
+.suivi__carte .venue button { background: var(--touche); }
+.carte-venue { display: grid; gap: 16px; }
+.carte-venue__haut { display: flex; justify-content: space-between; gap: 16px; }
+.carte-venue__quand { margin-block: 8px 4px; font: 500 20px/1.25 var(--titre); }
+.carte-venue .qr { flex: none; width: 112px; height: 112px; border-radius: var(--rayon); }
+.carte-venue .gestes { flex-wrap: wrap; }
+.carte-venue .gestes > [data-venue-changer] { flex: 1 0 100%; }
+.carte-venue .suivi__erreur:empty { display: none; }
+@media (min-width: 861px) {
+	.venue { gap: 32px; }
+	.venue__modes { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+	.venue__modes button { min-height: 104px; padding-inline: 24px; }
+	.venue__modes button strong { font-size: 20px; }
+	.venue__jours { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	.venue__jours button { min-height: 72px; }
+	.venue__heures .reperes { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+	.carte-venue .gestes > [data-venue-changer] { flex: 1; }
+	.suivi__carte .venue__modes { grid-auto-flow: row; }
+	.suivi__carte .venue__jours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.suivi__carte .venue__heures .reperes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

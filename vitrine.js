@@ -13,16 +13,24 @@
 		const adresse = String(demande?.url ?? demande);
 		const json = (corps) => new Response(JSON.stringify(corps), { headers: { 'Content-Type': 'application/json' } });
 		if (adresse.includes('cab_panier')) return json(repondre(options.body));
-		/* Un dossier d'exemple, le même pour tous : le code donné en fin de demande l'ouvre, et le devis s'y accepte. */
-		const exemple = async () => (await vraiFetch(`${window.VITRINE}/suivi.json`)).json();
-		if (adresse.includes('/cab/v1/demandes')) return json({ recu: true, message: NOTE, code: options.body instanceof FormData && ['reparation', 'reprise'].includes(options.body.get('type')) ? (await exemple()).code : '' });
+		/* Deux dossiers d'exemple, les mêmes pour tous : une réparation, dont le devis s'accepte, et une reprise, dont la venue se change. Le code donné en fin de demande ouvre le sien. */
+		const exemples = async () => (await vraiFetch(`${window.VITRINE}/suivi.json`)).json();
+		if (adresse.includes('/cab/v1/demandes')) {
+			const d = options.body instanceof FormData && (await exemples())[options.body.get('type')];
+			return json(d ? { recu: true, message: `C'est noté. ${NOTE}`, code: d.code, qr: d.qr } : { recu: true, message: NOTE });
+		}
 		if (adresse.includes('/cab/v1/compte/')) return json({ dit: NOTE, html: document.querySelector('[data-profil]')?.innerHTML ?? '' });
 		if (adresse.includes('/cab/v1/favoris')) {
 			const { id, garde } = JSON.parse(options.body), { ids } = window.CAB_FAVORIS;
 			window.CAB_FAVORIS.ids = garde ? [id, ...ids.filter((n) => n !== id)] : ids.filter((n) => n !== id);
 			return json({ ids: window.CAB_FAVORIS.ids });
 		}
-		if (adresse.includes('/cab/v1/suivi')) return json({ html: (await exemple()).vues[JSON.parse(options.body).reponse ?? ''] });
+		if (adresse.includes('/cab/v1/suivi')) {
+			const { code = '', reponse = '', quand } = JSON.parse(options.body), tous = await exemples(), d = Object.values(tous).find((x) => x.code === code.toUpperCase()) ?? tous.reparation;
+			if (quand === undefined) return json({ html: d.vues[reponse] });
+			const jour = quand && new Date(quand === 'maintenant' ? Date.now() : quand), dit = jour && `${CabDate(jour, { weekday: 'long', day: 'numeric', month: 'long' })} à ${jour.getHours()} h${jour.getMinutes() ? ` ${String(jour.getMinutes()).padStart(2, '0')}` : ''}`;
+			return json({ html: dit ? d.vues[''].replace(/(carte-venue__quand">)[^<]*/, `$1${dit}`) : d.vues.annulee });
+		}
 		if (adresse.includes('/cab/v1/chercher')) {
 			/* Comme cab_trouver (modules/recherche/trouver.php). */
 			const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);

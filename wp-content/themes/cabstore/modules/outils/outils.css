@@ -46,7 +46,6 @@
 .bureau.est-vide .bureau__heure { display: grid; animation: fenetre .42s var(--elan); }
 .bureau__heure strong { font: 500 88px/1 var(--titre); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .bureau__heure span { margin-top: 12px; font-size: 17px; }
-.bureau__heure span::first-letter { text-transform: uppercase; }
 
 /* L'appareil dont on parle, dans son cadran, puis chaque ligne de son prix. */
 .outil__appareil { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 16px; }

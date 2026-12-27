@@ -32,6 +32,6 @@ window.KoFond = (L, H, { teinte = '#3d6fd8', cadre = [0, 0, 1, 1] } = {}) => {
 		const f = p.createLinearGradient(0, Math.min(y, z) - h * .06, l * .3, Math.max(y, z) + h * .26); f.addColorStop(0, nuance(dh, .35, clair + .1)); f.addColorStop(1, nuance(dh + .04, .25, clair - .14)); tracer(); p.lineTo(l + 9, h + 9); p.lineTo(-9, h + 9); p.closePath(); p.fillStyle = f; p.fill();
 		tracer(); p.strokeStyle = nuance(dh, .4, Math.min(.95, clair + .26)); p.globalAlpha = .5; p.lineWidth = l * .004; p.stroke(); p.globalAlpha = 1;
 	});
-	const d = new Date(); KoVeille(p, l, h, { heure: d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), jour: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) });
+	const d = new Date(); KoVeille(p, l, h, { heure: d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), jour: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/(?<!\p{L})\p{Ll}(?=\p{L}{2})/gu, (l) => l.toUpperCase()) });
 	return c;
 };

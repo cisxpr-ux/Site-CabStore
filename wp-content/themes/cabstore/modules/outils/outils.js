@@ -140,7 +140,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		if (document.fullscreenElement) document.exitFullscreen();
 		const d = new Date();
 		heure.children[0].textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-		heure.children[1].textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+		heure.children[1].textContent = CabDate(d, { weekday: 'long', day: 'numeric', month: 'long' });
 		bureau.classList.add('est-vide');
 		onglets.find((o) => o.tabIndex === 0).focus({ preventScroll: true });
 	};
