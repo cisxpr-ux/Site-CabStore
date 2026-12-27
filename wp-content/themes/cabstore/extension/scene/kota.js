@@ -8,7 +8,7 @@ window.KoSceneKota = (o) => {
 	if (!p) return;
 	const { ressort } = KoPlateau, POSE = { tour: -.36, pique: .07 }, aide = o.racine.querySelector('[data-aide]'), retourner = o.racine.querySelector('[data-retourner]'), remettre = o.racine.querySelector('[data-remettre]'), finesse = o.doigt ? .8 : 1;
 	const groupe = new THREE.Group(), tour = ressort(POSE.tour - 1.9, 42, .82), pique = ressort(.3, 60, .7), roule = ressort(0, 90, .5), z = ressort(-1.4, 60, .9), allume = ressort(1, 60), penche = [ressort(0, 40), ressort(0, 40)];
-	let tel = null, faces = {}, dos = false, geste = null, montre = false, demo = [], traits = [], X = 0, S = 1; p.scene.add(groupe);
+	let tel = null, faces = {}, dos = false, geste = null, montre = false, casse = false, demo = [], traits = [], X = 0, S = 1; p.scene.add(groupe);
 
 	/* Des miettes de verre, qui sautent et retombent. */
 	const N = 26, forme = new THREE.ShapeGeometry(new THREE.Shape([[0, .5], [-.4, -.4], [.5, -.25]].map(([a, b]) => new THREE.Vector2(a, b)))), miettes = new THREE.InstancedMesh(forme, new THREE.MeshStandardMaterial({ color: '#dfeaff', roughness: .05, metalness: .3, side: THREE.DoubleSide, transparent: true, opacity: .85 }), N), un = new THREE.Object3D(), vol = Array.from({ length: N }, () => null);
@@ -46,7 +46,7 @@ window.KoSceneKota = (o) => {
 		if (avant.modele !== c.modele) { construire(o.modele); for (const f of ['ecran', 'dos']) if (c[f]) dessiner(f, c[f]); tour.v += 9; }
 		else if (qui !== 'verre') for (const f of ['ecran', 'dos']) if (avant[f] !== c[f]) { dessiner(f, c[f]); if (c[f] && qui !== 'demo') tourner(f === 'dos'); }
 		if (avant.marche !== c.marche && dos) tourner(false);
-		allume.vers = c.marche ? 1 : 0; dire(); if (qui && qui !== 'demo') arreter(); p.reveiller();
+		allume.vers = c.marche ? 1 : 0; dire(); p.reveiller();
 	});
 	retourner.addEventListener('click', () => { arreter(); tourner(!dos); });
 	remettre.addEventListener('click', () => o.changer({ ecran: 0, dos: 0, marche: true }, 'remettre'));
@@ -78,8 +78,10 @@ window.KoSceneKota = (o) => {
 	boite.addEventListener('pointerup', lever); boite.addEventListener('pointercancel', lever); boite.addEventListener('pointerleave', () => { penche[0].vers = penche[1].vers = 0; p.reveiller(); });
 
 	/* --- La démonstration, une seule fois. --- */
-	const arreter = () => { if (demo) { demo.forEach(clearTimeout); demo = null; aide.classList.add('est-dit'); } };
-	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour; if (p.calme) { demo = null; return; } demo = [setTimeout(() => { o.changer({ ecran: 3 }, 'demo'); }, 1500), setTimeout(() => { o.changer({ ecran: 0 }, 'demo'); demo = []; }, 3900)]; };
+	/* Un geste l'arrête, et le téléphone redevient tel qu'il était : ce que la démonstration a cassé ne compte jamais pour la personne. D'où l'écoute avant tout le monde. */
+	const arreter = () => { if (!demo) return; demo.forEach(clearTimeout); demo = null; aide.classList.add('est-dit'); if (casse) { casse = false; o.changer({ ecran: 0 }, 'demo'); } };
+	for (const quoi of ['click', 'ko:poser']) o.racine.addEventListener(quoi, arreter, true);
+	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour; if (p.calme) { demo = null; return; } demo = [setTimeout(() => { casse = true; o.changer({ ecran: 3 }, 'demo'); }, 1500), setTimeout(() => { casse = false; o.changer({ ecran: 0 }, 'demo'); demo = []; }, 3900)]; };
 
 	/* --- La place, et chaque image. --- */
 	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(.86 * large, .74 * large * A / .49 * .62); X = A > 1.05 ? large * A * .12 : 0; };
