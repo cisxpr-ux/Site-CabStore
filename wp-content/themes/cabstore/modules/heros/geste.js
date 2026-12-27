@@ -3,6 +3,8 @@
  *   const geste = CabGeste(toile, fixe)     fixe : l'image du repos, avec ses cartes ; elle reste tant que la 3D n'est pas prête, et partout où il n'y a pas de WebGL
  *   geste.vivre(dt, ferme)                  le fait avancer vers fermé ou ouvert ; dit s'il bouge encore ; dt infini : il y est
  *   geste.repos                             vrai : ouvert, dans sa pose de départ
+ *   geste.clos                              vrai : son capot est presque rabattu
+ *   geste.monter(y, e)                      le déplacer de y pixels, à l'échelle e : fermé, il laisse la place aux cartes
  *   geste.montrer(parti, nuit)              parti : ses cartes l'ont quitté ; nuit : de 0, l'écran violet, à 1, l'écran noir
  * Chaque charnière est un ressort qui suit une main : la main va d'un pas égal, le ressort lui donne le poids. Interrompu, il garde son élan. Rien n'est dessiné tant que rien ne bouge.
  */
@@ -52,6 +54,8 @@ window.CabGeste = (toile, fixe) => {
 			const net = dt === Infinity, a = avancer(pivot, ferme || (!net && capot.x > .5) ? 1 : 0, TOURNER, dt), b = avancer(capot, ferme && (net || pivot.x > .55) ? 1 : 0, ferme ? FERMER : OUVRIR, dt);
 			return a || b || (ferme ? capot.x < 1 : pivot.x > 0);
 		},
+		get clos() { return capot.x > .6; },
+		monter(y, e) { toile.style.transform = fixe.style.transform = y || e !== 1 ? `translateY(${y.toFixed(1)}px) scale(${e.toFixed(4)})` : ''; },
 		get repos() { return pivot.x === 0 && capot.x === 0; },
 		montrer(...quoi) { [parti, nuit] = quoi; peindre(); },
 	};

@@ -1,6 +1,7 @@
 /*
  * Une vague du logo de SEA (le symbole « vagues », deux fois la même, l'une sous l'autre), en bande de papier : à plat, une bande droite ; levée, la vague, exacte. Le même langage que pliage.js (cahier), pour que la même lumière la trace et la forme.
  *   const p = CabVague()      large de 1, son milieu à l'origine : { plier(k, phase), points, normales, papier, bords, bords2, plis, nombre } ; k : de la bande à la vague ; phase : une fois levée, elle continue d'onduler
+ *   CabVague.point(k, phase)  un point de la vague levée, k de 0 à 1 sur sa longueur : [x, y, z], puis son angle
  *   CabVague.ligne · .trait · .ecart      le tracé, son épaisseur et la distance d'une vague à l'autre, à la même échelle
  */
 window.CabVague = (() => {
@@ -39,5 +40,6 @@ window.CabVague = (() => {
 		const p = { points, normales, papier, bords, bords2, plis, nombre: T, plier };
 		return plier(1);
 	};
-	return Object.assign(CabVague, { ligne, trait: R * 2, ecart: 4.6 / E });
+	const point = (k, phase) => { const s = k * L, a = place(s, 0, 1, phase), b = place(s - .01, 0, 1, phase), c = place(s + .01, 0, 1, phase); return [...a, Math.atan2(c[1] - b[1], c[0] - b[0])]; };
+	return Object.assign(CabVague, { point, ligne, trait: R * 2, ecart: 4.6 / E });
 })();

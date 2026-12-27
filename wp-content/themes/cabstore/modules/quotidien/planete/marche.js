@@ -4,6 +4,7 @@
  *   m.poser(p, cap)              le mettre là, d'un coup ; p, une direction ; cap, où il regarde
  *   m.avancer(dt, vers, saut)    vers : le cap voulu, tangent au sol, ou null ; saut : on vient de le demander. Rend ce qui s'est passé : 'pose', 'part', 'touche', 'bute', 'bord', ou ''
  *   m.bondir({ loin, haut, temps })   un saut qu'il n'a pas demandé : le tambour · m.danser()   il est content · m.saluer()   il prend sa première respiration · m.dalle(p, r, plus)   une place qui l'attire
+ *   m.devenir(haut)             il s'élève de haut, se défait, et ses petits cubes sont la vague (cube.js › deplier) ; dès qu'on rebouge, il se refait et redescend. m.onde : où il en est, de 0, cube posé, à 1, vague
  *   m.p · m.cap · m.sol · m.air  où il est, au milieu de son pas ; où il regarde ; le rayon du sol sous lui ; sa hauteur au-dessus
  * Une case libre l'est pour tout le monde : relief.js › libre. Il n'entre jamais ailleurs, et peut toujours revenir d'où il vient.
  */
@@ -18,21 +19,30 @@ window.CabMarche = (cube, cote) => {
 
 	/* Le repère d'une case : o, le point du sol ; q : x devant, y vers le ciel, couché sur la pente. */
 	function cadre(p, f, plus = 0) {
-		const c = f.clone().cross(p), h = appui(p) + plus, e = D * .9, pf = (appui(aller(p, f, e)) - appui(aller(p, f, -e))) / (2 * e), pc = (appui(aller(p, c, e)) - appui(aller(p, c, -e))) / (2 * e);
+		const c = f.clone().cross(p), h = appui(p), e = D * .84, R = e * Math.SQRT2, la = (v, r) => { const q = aller(p, v, r), h = appui(q, p); return { q, h }; };
+		const [av, ar, dr, ga] = [f, f.clone().negate(), c, c.clone().negate()].map((v) => la(v, e)), pf = (av.h - ar.h) / (2 * e), pc = (dr.h - ga.h) / (2 * e);
 		const n = p.clone().addScaledVector(f, -pf).addScaledVector(c, -pc).normalize(), x = tangent(f, n), z = x.clone().cross(n);
-		/* Sur une bosse, le sol monte plus haut au bord qu'au milieu : il se pose dessus, jamais dedans. */
-		const bosse = Math.max(0, (appui(aller(p, f, e)) + appui(aller(p, f, -e))) / 2 - h, (appui(aller(p, c, e)) + appui(aller(p, c, -e))) / 2 - h);
-		return { p, f, plus, h: h + bosse, o: p.clone().multiplyScalar(1 + h + bosse), q: neuf().setFromRotationMatrix(M.makeBasis(x, n, z)), x };
+		/*
+		 * Collé au sol, partout (Clément, 27/12/2026, 15 h 41) : sa face se couche sur la pente et descend jusqu'à toucher ce qu'il y a de plus haut sous elle ; sur un sol bosselé elle s'y enfonce un rien, comme un vrai poids dans l'herbe.
+		 * Neuf points : son milieu, ses quatre bords, ses quatre coins.
+		 */
+		const o = p.clone().multiplyScalar(1 + h), coins = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => la(f.clone().multiplyScalar(a).addScaledVector(c, b).normalize(), R));
+		const ecarts = [0, ...[av, ar, dr, ga, ...coins].map((m) => m.q.clone().multiplyScalar(1 + m.h).sub(o).dot(n))], haut = Math.max(...ecarts), moyen = ecarts.reduce((a, b) => a + b) / 9, bosse = haut - Math.min(.006, (haut - moyen) * .4);
+		return { p, f, plus, h: h + bosse, o: o.addScaledVector(n, bosse), q: neuf().setFromRotationMatrix(M.makeBasis(x, n, z)), x };
 	}
-	let ici = null, pose = neuf(), etat = 'repos', t = 0, pas = null, elan = 0, lasse = 0, bute = 0;
+	let cale = 0, ici = null, pose = neuf(), etat = 'repos', t = 0, pas = null, elan = 0, lasse = 0, bute = 0;
 	/* L'écrasement : un ressort. s < 0, il est tassé. */
 	let s = 0, vs = 0;
 	const tasser = (v) => { vs -= v; };
-	const m = { p: new V(), cap: new V(), sol: 1, air: 0, socle, get etat() { return etat; }, get elan() { return elan; } };
+	/* En vague. t : de 0, posé, à 1, là-haut et défait ; tenu : le cap qu'on tenait en arrivant : ce n'est pas encore repartir. */
+	const onde = { t: 0, haut: 0, tenu: true, depuis: 0, part: false };
+	const m = { p: new V(), cap: new V(), sol: 1, air: 0, socle, get etat() { return etat; }, get onde() { return etat === 'onde' ? borner((onde.t - .3) / .7) : 0; }, get elan() { return elan; } };
 
-	function poser(p, f) { ici = cadre(p, tangent(f, p)); pose.identity(); m.garde = null; m.joie = false; route = null; etat = 'repos'; t = elan = lasse = 0; pas = null; s = vs = 0; m.p.copy(p); m.cap.copy(ici.f); m.sol = 1 + ici.h; m.air = 0; ecrire(ici.o, ici.q, 0); }
+	function poser(p, f) { ici = cadre(p, tangent(f, p)); pose.identity(); m.garde = null; m.joie = false; route = null; onde.t = 0; etat = 'repos'; t = elan = lasse = 0; pas = null; s = vs = 0; m.p.copy(p); m.cap.copy(ici.f); m.sol = 1 + ici.h; m.air = 0; ecrire(ici.o, ici.q, 0); }
 	/* Écrire la pose : le socle au point du sol, puis le corps au-dessus, dans le repère du socle. */
 	const q1 = neuf(), q2 = neuf();
+	/* Ses arêtes sont rondes (cube.js, ROND) : quand il bascule, c'est leur rond qui roule sur le sol. a : de combien il est penché ; rend de combien il descend. */
+	const ROND = cote * .17, rouler = (a) => ROND * (Math.cos(a) + Math.abs(Math.sin(a)) - 1);
 	function ecrire(o, q, roule, { lacet = 0, penche = 0, lever = 0, cote: arete = null, vrille = null } = {}) {
 		socle.position.copy(o); socle.quaternion.copy(q);
 		const e = Math.max(.55, 1 + s), l = 1 / Math.sqrt(e);
@@ -41,7 +51,7 @@ window.CabMarche = (cube, cote) => {
 		const [ax, dx] = arete ?? [Z, 0];
 		corps.quaternion.setFromAxisAngle(ax, roule);
 		corps.position.set(0, D, 0);
-		if (arete) { corps.position.set(ax === Z ? -dx : 0, D, ax === X ? -dx : 0).applyQuaternion(corps.quaternion); if (ax === Z) corps.position.x += dx; else corps.position.z += dx; }
+		if (arete) { corps.position.set(ax === Z ? -dx : 0, D, ax === X ? -dx : 0).applyQuaternion(corps.quaternion); if (ax === Z) corps.position.x += dx; else corps.position.z += dx; corps.position.y -= rouler(roule); }
 		corps.position.y += lever;
 		if (penche) corps.quaternion.multiply(q1.setFromAxisAngle(X, penche));
 		if (vrille) corps.quaternion.multiply(vrille);
@@ -121,7 +131,7 @@ window.CabMarche = (cube, cote) => {
 		}
 		const reste = viser(v.g), vers = cadre(v.q, tangent(v.g, v.q));
 		pas = { a: ici, b: vers, reste, d: ici.p.distanceTo(v.q), temps: .27 - .1 * elan };
-		etat = 'roule'; t = 0; elan = Math.min(1, elan + .22);
+		etat = 'roule'; t = cale = 0; elan = Math.min(1, elan + .22);
 		return '';
 	}
 	/* Où il retombe : le plus loin possible dans ce cap, sur une case libre. Un peu plus loin s'il le faut pour passer l'eau ; rien devant, il cherche en biais : d'un îlot ou d'un creux, on ressort toujours. À défaut, sur place. */
@@ -152,7 +162,7 @@ window.CabMarche = (cube, cote) => {
 		/* Il passe d'une fesse sur l'autre. */
 		{ temps: 1.5, faire: (k) => { const x = Math.sin(k * Math.PI * 4), a = Math.sin(k * Math.PI); return { roule: x * .13 * a, plus: { cote: [X, x > 0 ? D : -D] } }; } },
 		/* Il regarde à gauche, puis à droite. */
-		{ temps: 1.7, faire: (k) => ({ roule: 0, plus: { lacet: .42 * Math.sin(k * Math.PI * 2) * Math.sin(k * Math.PI) ** .5, lever: .004 * Math.abs(Math.sin(k * Math.PI * 4)) } }) },
+		{ temps: 1.7, faire: (k) => ({ roule: 0, plus: { lacet: .42 * Math.sin(k * Math.PI * 2) * Math.sin(k * Math.PI) ** .5 } }) },
 		/* Un sursaut, deux petits bonds. */
 		{ temps: .8, faire: (k) => { const x = Math.abs(Math.sin(k * Math.PI * 2)); return { roule: 0, plus: { lever: .035 * x * (1 - k * .5), lacet: .2 * Math.sin(k * Math.PI * 2) } }; } },
 		/* Il se hisse sur son arête, regarde devant, et se rassoit. */
@@ -165,6 +175,18 @@ window.CabMarche = (cube, cote) => {
 		t += dt; bute = Math.max(0, bute - dt);
 		/* Le ressort de son écrasement. */
 		for (let i = 0; i < 3; i += 1) { const e = dt / 3; vs += (-s * 520 - vs * 20) * e; s += vs * e; }
+		if (etat === 'onde') {
+			onde.depuis += dt;
+			if (!vers) onde.tenu = false;
+			if (saut || (vers && (!onde.tenu || onde.depuis > 2.2))) { onde.part = true; if (saut) m.garde = vers ?? 'place'; }
+			onde.t = Math.max(0, Math.min(1, onde.t + (onde.part ? -dt / .6 : dt / 1.5)));
+			/* Il monte d'abord, en tournant ; il se défait en montant. */
+			const k = lisse(borner(onde.t / .5)) * onde.haut;
+			ecrire(ici.o, ici.q, 0, { lever: k, lacet: 2 * Q * lisse(borner(onde.t / .5)) });
+			m.p.copy(ici.p); m.cap.copy(ici.f); m.sol = 1 + ici.h; m.air = k * .6;
+			if (onde.part && onde.t === 0) { etat = 'repos'; t = lasse = 0; m.air = 0; tasser(4); quoi = 'touche'; ecrire(ici.o, ici.q, 0); }
+			return quoi;
+		}
 		if (saut && etat !== 'saute' && etat !== 'roule') { finir(); const f = vers ?? ici.f; elancer(f, vers ? cote * 2.7 : 0, vers ? .15 : .19, vers ? .56 : .74); quoi = 'part'; }
 		else if (saut && etat === 'roule') m.garde = vers ?? 'place';
 		if (vers && (etat === 'gigote' || (etat === 'danse' && t > .7))) finir();
@@ -179,8 +201,10 @@ window.CabMarche = (cube, cote) => {
 			q2.copy(a.q).slerp(b.q, e);
 			/* L'arête, qui ne bouge pas : devant lui au départ, derrière lui à l'arrivée. */
 			const o = a.o.clone().addScaledVector(a.x, D).lerp(b.o.clone().addScaledVector(b.x, -D), e), th = -Q * e;
-			socle.position.copy(o);
-			corpsRoule(o, q2, th, reste * g, reste * .45 * Math.sin(Math.PI * k), Math.abs(reste) * .012 * Math.sin(Math.PI * k));
+			/* Entre deux places, le sol n'est pas une ligne droite : une bosse, le bord d'une planche. L'arête suit ce qu'il y a de plus haut sous elle, en trois points. */
+			const zc = Z.clone().applyQuaternion(q2), sous = Math.max(...[-.7, 0, .7].map((c) => { const w = o.clone().addScaledVector(zc, c * D), r = w.length(); return appui(w.divideScalar(r), a.p) + 1 - r; })), but = (sous - .0012) * Math.min(1, 5 * k, 5 * (1 - k));
+			cale += (but - cale) * (1 - Math.exp(-dt * 40)); o.setLength(o.length() + cale);
+			corpsRoule(o, q2, th, reste * g, reste * .45 * Math.sin(Math.PI * k));
 			m.p.copy(a.p).lerp(b.p, k).normalize(); m.cap.copy(a.f).lerp(b.f, k).normalize(); m.sol = 1 + a.h + (b.h - a.h) * k; m.air = 0;
 			if (k === 1) { pose.premultiply(q1.setFromAxisAngle(Z, -Q)).normalize(); ici = b; etat = 'repos'; t = 0; pas = null; tasser(1 + .5 * elan); quoi = 'pose'; ecrire(ici.o, ici.q, 0); }
 			return quoi;
@@ -226,18 +250,19 @@ window.CabMarche = (cube, cote) => {
 		return quoi;
 	};
 	/* Le pas : le corps tourne autour de l'arête, penché dans le virage. */
-	function corpsRoule(o, q, th, lacet, penche, lever) {
+	function corpsRoule(o, q, th, lacet, penche) {
 		socle.position.copy(o); socle.quaternion.copy(q);
 		const e = Math.max(.6, 1 + s * .5), l = 1 / Math.sqrt(e); socle.scale.set(l, e, l);
 		corps.quaternion.setFromAxisAngle(Z, th);
-		corps.position.set(-D, D, 0).applyQuaternion(corps.quaternion); corps.position.y += lever;
+		corps.position.set(-D, D, 0).applyQuaternion(corps.quaternion); corps.position.y -= rouler(th);
 		corps.quaternion.premultiply(q1.setFromAxisAngle(X, penche)).multiply(q1.setFromAxisAngle(Y, lacet)).multiply(pose);
 	}
 	/* Dans ce cap, peut-il partir, en roulant ou d'un bond ? banc/jeux.mjs le demande partout où il passe. */
 	m.ouvert = (f) => !!suivre(f) || retomber(f, cote * 2.7, .15) !== ici.p;
 	m.poser = poser;
 	m.bondir = ({ loin = 0, haut, temps }) => { elancer(ici.f, loin, haut, temps, true); };
-	m.danser = () => { if (etat === 'saute' || etat === 'roule') { m.joie = true; return; } finir(); etat = 'danse'; t = 0; };
+	m.devenir = (haut) => { if (etat === 'saute' || etat === 'roule' || etat === 'onde') return; finir(); etat = 'onde'; Object.assign(onde, { t: 0, haut, tenu: true, depuis: 0, part: false }); };
+	m.danser = () => { if (etat === 'saute' || etat === 'roule' || etat === 'onde') { m.joie = true; return; } finir(); etat = 'danse'; t = 0; };
 	/* La tranche tournée vers le ciel : la seule qui puisse tourner sans mordre le sol. */
 	m.ciel = () => { const u = Y.clone().applyQuaternion(pose.clone().invert()).toArray(), axe = u.reduce((a, x, i) => (Math.abs(x) > Math.abs(u[a]) ? i : a), 0); return [axe, Math.sign(u[axe])]; };
 	m.dalle = (p, r, plus = 0) => dalles.push({ p, r, plus });

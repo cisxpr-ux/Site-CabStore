@@ -96,6 +96,7 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 	let pret = null;
 	if (question) { const image = new Image(); image.src = question; pret = image.decode().then(() => { sceau.material.map = peindre(384, 384, (p) => p.drawImage(image, 0, 0, 384, 384)); sceau.material.needsUpdate = true; sceau.visible = true; }, () => {}); }
 	sceau.rotation.x = -PI / 2; sceau.position.y = .0026; peau.add(sceau);
+	CabRelief.porter({ p: LIEUX.tambour, r: .098, haut: PEAU + .002 }); for (const l of lettres) if (l.haut < .2) CabRelief.porter({ p: l.p, r: .05, haut: .0121 });
 	marche.dalle(LIEUX.tambour, .115, PEAU); marche.dalle(LIEUX.etang, .1, 1e-4); gener({ p: LIEUX.tambour, r: .075, haut: .05 });
 	let frappe = 9;
 
@@ -105,7 +106,7 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 		rond(m, -.02, .062, .008, .059, ENCRE, 24); rond(m, .008, .059, .0085, .046, '#3a3531', 24); ajouter(g, m, bois);
 		rond(b, 0, .045, .014, .044, '#b31f10', 24); rond(b, .014, .044, .017, .038, '#e23a22', 24); rond(b, .017, .038, .0172, .001, '#d9301b', 24);
 		const o = ajouter(g, b, vif);
-		marche.dalle(p, .072);
+		marche.dalle(p, .072); CabRelief.porter({ p, r: .06, haut: .0085 });
 		return { p, o, bas: 0, faire, dessus: false };
 	}
 
@@ -183,6 +184,19 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 	const amas = moule(); for (let i = 0; i < 90; i += 1) { const a = h() * 2 * PI, r = Math.sqrt(h()) * .068; pose.position.set(Math.cos(a) * r, .03 * (1 - (r / .07) ** 2) * (.5 + h() * .6) + .003, Math.sin(a) * r); pose.rotation.set((h() - .5) * .9, h() * 6, (h() - .5) * .9); pose.scale.setScalar(.012 + h() * .007); pose.updateMatrix(); feuille(amas, pose.matrix, ['#cf2a17', '#e23a22', '#b3200f', '#ee5233', '#e2a32c'][Math.floor(h() * 5)]); }
 	const tas = [[24, 27], [3, 44], [44, -8], [10, -52], [-46, 34], [20, 128], [-14, -104], [48, 172], [-52, 172], [-2, -172]].map(([a, b]) => ({ p: vers(a, b), la: 1 })).filter(({ p }) => CabRelief.libre(p)), amasses = semer(planete, amas, tas.map(({ p }) => ({ p, taille: 1, cap: h() * 6, sol: CabRelief.appui(p) })), matiere({ grain: .15, double: true }), false);
 	const echelle = new V();
+	/* Le bouton de l'hologramme : dès que le cube est dessus, il s'élève et devient la vague. Resté là sans qu'on le touche, il recommence. */
+	marche.dalle(LIEUX.jardin, .072);
+	let onde = false, attente = 0;
+	const surHolo = () => p.distanceTo(LIEUX.jardin) < .02, elever = () => { if (visite) return; marche.devenir(holo.haut - .045); if (marche.etat !== 'onde') return; onde = true; holo.ranger(cube.blocs, cube.corps); fete(LIEUX.jardin, 6, .6); };
+	function onduler(dt, temps, actif) {
+		attente = actif && marche.etat !== 'onde' && surHolo() ? attente + dt : 0;
+		if (attente > 1.6 && !cube.occupe) elever();
+		if (!onde) return;
+		const k = calme && marche.onde > 0 ? 1 : marche.onde;
+		holo.charger(marche.etat === 'onde' ? 1 : 0);
+		cube.deplier(k, holo.places(cube.corps, temps, .09));
+		if (marche.etat !== 'onde') { onde = false; cube.deplier(0); holo.charger(0); }
+	}
 
 	const p = marche.p;
 	/* Ce que rend un pas : c'est là, et seulement là, que les choses arrivent. */
@@ -191,6 +205,7 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 		if (quoi === 'touche' && p.distanceTo(LIEUX.tambour) < .03) { frappe = 0; marche.bondir({ loin: .3, haut: .62, temps: 1.65 }); fete(p, 10, .9); }
 		if ((quoi === 'pose' || quoi === 'touche') && jardin(p) < JARDIN - .03) marquer(p, marche.cap);
 		if (quoi === 'pose' || quoi === 'touche') for (const d of dalles) { const la = d.p.distanceTo(p) < .02; if (la && !d.dessus) { d.faire(); fete(d.p, 8, .7); } d.dessus = la; }
+		if ((quoi === 'pose' || quoi === 'touche') && surHolo() && !onde) elever();
 	}
 	function vivre(dt, temps, actif) {
 		souffler(dt);
@@ -213,6 +228,7 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 			if (l.t === 1) { l.o.visible = false; holo.recevoir(); for (let n = 0; n < 3; n += 1) fete(autour(LIEUX.jardin, .1, n * 2.1), lettres.every((x) => x.prise) ? 16 : 5, .9); if (lettres.every((x) => x.prise)) { marche.danser(); cube.couronne(marche.ciel(), 8); } }
 		});
 		holo.vivre(dt, temps, marche.socle.position);
+		onduler(dt, temps, actif);
 		/* Le signe formé, le code part du jardin et couvre toute la planète, puis se retire. La dalle le rappelle. */
 		if (holo.signe && !dit) { dit = true; ecrire(true, 6.5); voirJardin(2.2); }
 		if (reste > 0 && (reste -= dt) <= 0) ecrit = false;

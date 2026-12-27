@@ -4,7 +4,8 @@
  *   vers(lat, lon)            la direction d'une place
  *   chemin(p)                 le chemin le plus proche : { i, n, s, d, k } ; d : l'écart à son milieu ; k : de 0 à 1, sur un pont
  *   eau(p)                    l'écart à la rive, négatif dans l'eau
- *   hauteur(p) · appui(p)     le sol nu ; ce qui porte le cube : le sol, les planches ou le pont
+ *   hauteur(p) · appui(p, centre)   le sol nu ; ce qui porte le cube, tel qu'on le voit : le sol, une planche, le pont, une pierre ; centre : où est son milieu
+ *   porter({ p, r, haut })    une pierre ronde sur laquelle on monte ; haut : au-dessus du pays
  *   libre(p, air)             le cube peut-il s'y poser ; air : à cette hauteur, il passe au-dessus de ce qui est plus bas
  *   gener({ p, r, haut })     une chose en travers du passage
  */
@@ -109,9 +110,12 @@ window.CabRelief = (() => {
 	}
 	/* Les planches : un rien au-dessus du sol, et l'arche du pont. */
 	const PLANCHE = .011, planches = (p, c = chemin(p)) => pays(p) + PLANCHE + c.arc;
-	function appui(p) {
-		const c = chemin(p), h = hauteur(p);
-		return c.k > .02 ? (c.d < LARGE + .03 ? planches(p, c) : h) : h + (planches(p, c) - h) * (1 - doux(LARGE - .02, LARGE + .03, c.d));
+	const pierres = [], porter = (o) => pierres.push(o);
+	/* Au bord exact de ce qu'on voit, jamais en pente douce entre les deux : il flottait au-dessus de l'herbe, le long des planches (Clément, 27/12/2026, 15 h 41). Une pierre haute ne porte que celui dont le milieu est dessus. */
+	function appui(p, centre = p) {
+		const c = chemin(p), h = c.d < (c.k > .02 ? LARGE + .03 : LARGE * .98) ? planches(p, c) : hauteur(p);
+		for (const o of pierres) if (o.p.distanceToSquared(p) < o.r * o.r && (o.haut < .02 || o.p.distanceToSquared(centre) < o.r * o.r)) return Math.max(h, pays(o.p) + o.haut);
+		return h;
 	}
 
 	/* Ce qui gêne le passage, rangé par cases : on ne regarde que les voisins. */
@@ -148,5 +152,5 @@ window.CabRelief = (() => {
 		});
 		return g;
 	}
-	return { LARGE, JARDIN, NIVEAU, ETANG, ILET, LIEUX, CHEMINS, PONTS, fleuve, largeur, vers, autour, chemin, eau, massif, pays, hauteur, planches, appui, libre, heurte, gener, jardin, terre, doux };
+	return { LARGE, JARDIN, NIVEAU, ETANG, ILET, LIEUX, CHEMINS, PONTS, fleuve, largeur, vers, autour, chemin, eau, massif, pays, hauteur, planches, appui, porter, libre, heurte, gener, jardin, terre, doux };
 })();

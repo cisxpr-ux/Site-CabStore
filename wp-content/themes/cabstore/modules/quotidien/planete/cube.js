@@ -1,6 +1,7 @@
 /*
  * Le casse-tête 3 × 3, héros des Jeux : vingt-six petits cubes, un seul dessin (chacun a sa matrice, encre.js › blocs).
- *   CabCube(cote)      { corps, tourner(axe, rang, quart, vif), couronne(ciel, tours), melanger(n), resoudre(), vivre(dt), naitre(k), occupe, mele }   corps se pose où l'on veut, centré sur son milieu
+ *   CabCube(cote)      { corps, tourner(axe, rang, quart, vif), couronne(ciel, tours), melanger(n), resoudre(), vivre(dt), naitre(k), deplier(k, places), occupe, mele }   corps se pose où l'on veut, centré sur son milieu
+ *   deplier(k, places)      ses vingt-six petits cubes quittent leur place pour d'autres : k, de 0, le cube, à 1, tous arrivés ; places : une par petit cube, dans le repère de corps, { p, q, e }
  * Sa démarche est dans marche.js.
  */
 window.CabCube = (cote) => {
@@ -50,6 +51,9 @@ window.CabCube = (cote) => {
 		const o = new THREE.Object3D();
 		o.position.set(...ou.map((x) => x * P));
 		o.ou = new V(...ou);
+		/* La face peinte qu'il montrera, s'il quitte le cube : jamais un côté noir. Un coin en a trois : chacun la sienne, les teintes se mêlent. */
+		const peintes = [0, 1, 2].filter((k) => ou[k]), k = peintes[rang % peintes.length];
+		o.face = new V(...[0, 1, 2].map((x) => (x === k ? ou[k] : 0)));
 		blocs.push(o);
 	}
 	for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) petit([x, y, z]);
@@ -62,7 +66,16 @@ window.CabCube = (cote) => {
 	const ombre = new THREE.Mesh(new THREE.BoxGeometry(cote * .93, cote * .93, cote * .93), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
 	ombre.castShadow = true;
 	corps.add(peau, ombre);
-	const ecrire = () => blocs.forEach((b, i) => { b.updateMatrix(); matrices[i].copy(b.matrix); });
+	/* ailleurs : où ils vont, quand ils ne sont plus un cube. Chacun part à son tour, passe au large, et se pose. */
+	let ailleurs = null;
+	const brin = new THREE.Object3D(), lisse = (x) => x * x * (3 - 2 * x);
+	const ecrire = () => blocs.forEach((b, i) => {
+		if (!ailleurs) { b.updateMatrix(); matrices[i].copy(b.matrix); return; }
+		const { p, q, e } = ailleurs.places[i], k = lisse(Math.max(0, Math.min(1, ailleurs.k * 1.6 - i / 25 * .6))), large = Math.sin(k * Math.PI) * cote * .7, a = i * 2.4;
+		brin.position.copy(b.position).lerp(p, k); brin.position.x += Math.cos(a) * large; brin.position.z += Math.sin(a) * large;
+		brin.quaternion.copy(b.quaternion).slerp(q, k); brin.scale.setScalar(b.scale.x + (e - b.scale.x) * k); brin.updateMatrix(); matrices[i].copy(brin.matrix);
+	});
+	function deplier(k, places) { if (!k && !ailleurs) return; ailleurs = k ? { k, places } : null; ombre.scale.setScalar(Math.max(1e-3, 1 - k * 1.5)); ecrire(); }
 	/* faits : les quarts de tour qui l'ont mélangé ; les défaire, à rebours, le résout. */
 	const h = hasard(19), faits = [], file = [], AXES = [new V(1, 0, 0), new V(0, 1, 0), new V(0, 0, 1)], q = Q();
 	let geste = null;
@@ -109,5 +122,5 @@ window.CabCube = (cote) => {
 		ombre.scale.setScalar(Math.max(1e-3, k)); ecrire();
 	}
 	ecrire();
-	return { corps, tourner, couronne, resoudre, melanger, vivre, naitre, get occupe() { return !!geste || file.length > 0; }, get reste() { return (file.length + (geste ? 1 : 0)) * DUREE.vif; }, get mele() { return faits.length; }, hasard: h };
+	return { corps, blocs, deplier, tourner, couronne, resoudre, melanger, vivre, naitre, get occupe() { return !!geste || file.length > 0; }, get reste() { return (file.length + (geste ? 1 : 0)) * DUREE.vif; }, get mele() { return faits.length; }, hasard: h };
 };

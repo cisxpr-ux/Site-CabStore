@@ -100,7 +100,7 @@ window.CabPlanete = async ({ calme = false, question = '' } = {}) => {
 	/* --- Ce qui bouge. --- */
 	const neuf = () => new THREE.Object3D().quaternion, X = new V(1, 0, 0), Y = new V(0, 1, 0), pas = neuf(), droit = neuf(), oeil = neuf(), M = new THREE.Object3D().matrix;
 	const melange = (a, b, k) => a + (b - a) * k, lisse = (k) => k * k * k * (k * (6 * k - 15) + 10), vers = (k, dt) => 1 - Math.exp(-dt * k);
-	let temps = 0, tenue = false, repos = 9, la = false, ne = false, naissance = 0, plongee = 0, envie = false, bourrasque = 0, part = 1, rayon = 200, retour = 1, ratio = 1, taille = { l: 1, h: 1 }, tri = 9;
+	let temps = 0, tenue = false, repos = 9, la = false, ne = false, naissance = 0, plongee = 0, envie = false, bourrasque = 0, part = 1, rayon = 200, retour = 1, vague = 0, ratio = 1, taille = { l: 1, h: 1 }, tri = 9;
 	const elan = { x: 0, y: 0 }, manette = { x: 0, y: 0 };
 	/* Le regard : p, au-dessus de quoi elle se tient ; f, son avant, couché sur la boule ; l, d'où vient le jour. Tous glissent avec elle sans jamais pivoter d'eux-mêmes. */
 	const regard = { p: new V(), f: new V(), l: new V(), sol: 1, air: 0 }, D = { p: new V(), q: neuf() }, L = { p: new V(), q: neuf() }, droite = new V(), vise = new V(), cap = new V(), triage = new V();
@@ -115,7 +115,7 @@ window.CabPlanete = async ({ calme = false, question = '' } = {}) => {
 	const orbiter = (x) => { regard.f.applyAxisAngle(regard.p, -x); };
 	function tourner(dx, dy) { tenue = true; repos = 0; const x = dx / rayon, y = dy / rayon; if (la) { orbiter(x * 1.4); elan.x = elan.x * .6 + x * 24; elan.y = 0; return; } pivoter(x, y); elan.x = elan.x * .6 + x * 24; elan.y = elan.y * .6 + y * 24; }
 	function lancer() { if (la) return; la = true; lieux.holo.disperser(); ne = false; naissance = calme ? 1 : 0; if (calme) { plongee = 1; cube.naitre(1); } elan.x = elan.y = 0; }
-	function ranger() { la = ne = envie = tenue = false; naissance = plongee = 0; manette.x = manette.y = elan.x = elan.y = 0; repos = 9; oeil.identity(); cube.naitre(0); partir(); lieux.holo.recues < 3 && lieux.holo.former(); vivre(0); }
+	function ranger() { la = ne = envie = tenue = false; naissance = plongee = 0; manette.x = manette.y = elan.x = elan.y = 0; repos = 9; oeil.identity(); cube.naitre(0); partir(); lieux.holo.former(); vivre(0); }
 	const piloter = (x, y) => { manette.x = x; manette.y = y; };
 	function sauter() { if (la) envie = true; }
 	function cadrer(l, H) {
@@ -131,7 +131,7 @@ window.CabPlanete = async ({ calme = false, question = '' } = {}) => {
 		const k = lisse(plongee);
 		L.p.set(0, LOIN.y, LOIN.z).applyQuaternion(oeil); L.q.copy(oeil);
 		/* Sur un petit écran, elle s'approche. */
-		const pres = taille.h < 330 ? .84 : 1, u = regard.p, recul = (1 + regard.air * .55) * pres;
+		const pres = (taille.h < 330 ? .84 : 1) * (1 - .3 * vague), u = regard.p, recul = (1 + regard.air * .55) * pres;
 		D.p.copy(u).multiplyScalar(regard.sol + PRES.haut * recul).addScaledVector(regard.f, -PRES.recul * recul);
 		/* Jamais dans une montagne. */
 		const dir = D.p.clone().normalize(), bas = 1 + hauteur(dir) + .3; if (D.p.length() < bas) D.p.setLength(bas);
@@ -187,6 +187,8 @@ window.CabPlanete = async ({ calme = false, question = '' } = {}) => {
 		const voir = visite?.cap ?? lieux.cadrer; if (voir) { const v = coucher(voir.clone(), regard.p), a = Math.atan2(-v.dot(droite.copy(regard.f).cross(regard.p)), v.dot(regard.f)); regard.f.applyAxisAngle(regard.p, a * vers(2.6, dt)); }
 		/* Ce qu'on regarde, et devant quoi rien ne reste : le cube, ou l'hologramme pendant une visite. */
 		commun.cabCube.value.copy(la ? (visite ? lieux.holo.lieu : marche.socle.position) : Y).multiplyScalar(la ? 1 : 9);
+		/* Il devient la vague : elle s'approche pour le voir. */
+		vague += ((marche.onde > 0 ? 1 : 0) - vague) * vers(2.4, dt);
 		placer(dt);
 		camera.updateMatrixWorld();
 		lieux.vivre(dt, calme ? 0 : temps, ne);

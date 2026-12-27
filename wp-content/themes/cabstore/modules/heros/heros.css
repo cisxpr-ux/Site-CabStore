@@ -1,7 +1,12 @@
-/* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Les objets passent par-dessus la suite de la page quand ils rejoignent leur carte. */
-.heros { --haut: var(--barre); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); background: var(--carte); overflow-x: clip; }
+/* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Il reste collé sous la barre tant que dure son ouverture ; les cartes des rayons montent dans son bas, et ses objets se posent dessus. Il laisse passer le doigt : seul son bouton le prend. */
+.heros { --haut: var(--barre); --h: max(340px, 100svh - var(--haut)); position: sticky; z-index: 1; top: var(--barre); height: var(--h); overflow-x: clip; pointer-events: none; }
+/* Son blanc est à part : au dernier tableau il se retire vers le haut, et les cartes se posent sur le gris de la page. Il monte jusque sous la barre : elle s'efface quand on descend. */
+.heros__fond { position: absolute; inset: calc(-1 * var(--barre)) 0 0; background: var(--carte); will-change: transform; }
+/* Tant que toutes les cartes ne sont pas posées, la page s'arrête à la fin de l'ouverture (--retenue) : un grand coup de molette y arrive, et l'on voit tout se jouer (heros.js). */
+html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
+.est-retenu body { height: calc(var(--retenue) + 100lvh); overflow: clip; }
 /* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
-.heros::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
+.heros__fond::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
 /* Le décor : toutes les matières des rayons débordent des coins, le milieu et le bas restent blancs (assets/images/decor). lettres.js l'écrit en lettres ; sans lui, il reste peint. */
 /* Devant l'ordinateur : les lettres entrent dans son écran sous nos yeux. heros.js allonge leur toile jusqu'aux cartes, où elles descendent. */
 .heros__lettres { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -26,7 +31,7 @@
 .heros__objets i:nth-of-type(7) { --x: 64.12; --y: 47.64; --e: 0.470; --coins: 58.58 36.89 70.96 38.03 69.75 58.57 57.45 57.02; }
 .heros__objets i:nth-of-type(8) { --x: 78.08; --y: 49.17; --e: 0.493; --coins: 72.29 38.15 85.27 39.34 83.96 60.37 71.07 58.74; }
 /* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 12,4 fois son corps). */
-.heros__dit { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
+.heros__dit { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
 .heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 12.600); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
 .heros__dit a { flex: none; pointer-events: auto; }
 /* Le papier d'une carte (pli.js) : son milieu suit celui de l'objet. */
