@@ -36,7 +36,7 @@
 :is(.grande__liste, .galerie__liste):has(.est-active) .galerie__mini:not(.est-active) { opacity: .45; }
 
 /* La grande vue : presque tout l'écran, l'objet au milieu, la petite galerie dessous. */
-.grande { width: calc(100vw - 48px); max-width: none; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--visuel); overflow: hidden; }
+.grande { width: calc(100vw - 48px); max-width: none; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--visuel); overflow: clip; }
 .grande[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; animation: etage .3s var(--elan); }
 .grande__scene { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; overflow: hidden; touch-action: none; user-select: none; }
 .grande__scene > * { width: 76%; height: 76%; object-fit: contain; pointer-events: none; transition: transform .35s var(--elan); }

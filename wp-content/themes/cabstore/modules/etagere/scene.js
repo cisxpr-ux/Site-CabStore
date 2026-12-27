@@ -4,7 +4,7 @@
  *   s.toile, transparente ; s.rendu, s.lumiere : pour l'écran qui la porte (ecran.js)
  *   s.cadrer(l, h)                  la taille de la dalle, en pixels
  *   await s.charger(cle, fiche)     prépare un objet (ce que lit CabObjets) ; il paraît dès qu'il est prêt, si on l'attend
- *   s.montrer(vue, cles, sens, pose) vue : « rang » (jusqu'à quatre, le premier devant), « cote » ou « face » (le premier seul), ou rien. sens [dx, dy] : par où arrive ce qui arrive ; ce qui part sort en face ; pose { tour, pique } : comment il se tient, s'il ne se montre pas de trois quarts
+ *   s.montrer(vue, cles, sens, pose) vue : « rang » (jusqu'à quatre, le premier devant), « cote » ou « face » (le premier seul), ou rien. sens [dx, dy] : par où arrive ce qui arrive ; ce qui part sort en face, et d'abord : jamais deux objets l'un sur l'autre (Clément, 27/12/2026, 7 h 04) ; pose { tour, pique } : comment il se tient, s'il ne se montre pas de trois quarts
  *   s.ouvrir(k)                     le téléphone de l'atelier (clé « eclate », eclate.js), de 0 fermé à 1 en pièces
  *   s.tourner(dx, dy) puis s.lacher()   en pixels : l'objet suit le doigt, puis garde son élan ; s.pousser(x, y, dt) : au manche d'une manette
  *   s.approcher(k)                  de 1 à 2,2 : on le regarde de près ; s.pres : où l'on en est
@@ -37,7 +37,9 @@ window.CabScene = (marques) => {
 	/* La hauteur visible va de -1 à 1 ; A : la largeur, dans la même mesure. debout : au téléphone ; bas : au téléphone couché. */
 	let taille = { l: 1, h: 1 }, A = 1.78, debout = false, bas = false, reveil = true, saisie = false, pres = 1, part = 1, lentes = 0, calme = false;
 	const objets = new Map(), attentes = new Map();
-	let vue = null, cles = [], ouverture = null, ouvre = 0;
+	/* arrivees : ce qui entre dès que la scène est vide. SORTIE : la raideur de qui s'en va, plus vif que qui arrive. */
+	const SORTIE = 130;
+	let vue = null, cles = [], ouverture = null, ouvre = 0, arrivees = [];
 	const ressort = (x, raideur) => ({ x, v: 0, vers: x, raideur });
 
 	function ajouter(cle, o) {
@@ -75,28 +77,38 @@ window.CabScene = (marques) => {
 		const [dx, dy] = sens ?? [0, 0];
 		/* De côté, un objet seul en scène traverse l'écran ; près de la colonne, il ne passe jamais sous les mots : il grandit ou s'efface sur place, en glissant à peine. */
 		const loin = quoi === 'face' ? A * 1.1 + .5 : .16 * A, surPlace = !dy && (!dx || quoi !== 'face');
+		/* Qui n'est plus attendu s'en va, plus loin que le bord : il n'y ralentit pas. */
+		for (const [c, o] of objets) if (o.la && !o.part && !prets.includes(c)) {
+			o.part = true;
+			o.x.vers -= dx * loin * 1.8; o.y.vers += dy * 4;
+			if (surPlace) o.s.vers = -.3 * o.s.x;
+			for (const k of ['x', 'y', 's']) o[k].raideur = SORTIE;
+		}
+		arrivees = [];
 		prets.forEach((c, i) => {
 			const o = objets.get(c), but = { ...places[i], ...pose };
-			/* Il arrive du côté où l'on va ; sans côté, il grandit à sa place. Déjà là, il glisse d'une vue à l'autre. */
-			if (!o.la) {
+			/* Déjà là, il glisse d'une vue à l'autre. Sinon il attend que la scène soit vide, puis arrive du côté où l'on va ; sans côté, il grandit à sa place. */
+			if (o.la) { placer(o, but, quoi); return; }
+			arrivees.push(() => {
 				for (const k of ['x', 'y', 'z', 's', 'tour', 'pique']) { o[k].x = but[k]; o[k].v = 0; }
 				o.x.x += dx * loin; o.y.x -= dy * 2.3;
 				if (surPlace) o.s.x = but.s * .02;
 				o.tour.x -= .5;
-			}
-			o.la = true; o.part = false;
-			for (const k of ['x', 'y', 'z', 's']) o[k].vers = but[k];
-			/* Le plus court chemin vers sa pose, sans défaire les tours qu'on lui a faits. */
-			o.tour.vers = but.tour + (quoi === 'rang' || !saisie ? Math.round((o.tour.x - but.tour) / (2 * Math.PI)) * 2 * Math.PI : 0);
-			o.pique.vers = but.pique;
+				placer(o, but, quoi);
+			});
 		});
-		for (const [c, o] of objets) if (o.la && !o.part && !prets.includes(c)) {
-			o.part = true;
-			o.x.vers -= dx * loin; o.y.vers += dy * 2.3;
-			if (surPlace) o.s.vers = 0;
-		}
+		entrer();
 		saisie = false; pres = 1; reveil = true;
 	}
+	/* Vers sa place. Le plus court chemin vers sa pose, sans défaire les tours qu'on lui a faits. */
+	function placer(o, but, quoi) {
+		o.la = true; o.part = false;
+		for (const k of ['x', 'y', 'z', 's']) { o[k].vers = but[k]; o[k].raideur = 58; }
+		o.tour.vers = but.tour + (quoi === 'rang' || !saisie ? Math.round((o.tour.x - but.tour) / (2 * Math.PI)) * 2 * Math.PI : 0);
+		o.pique.vers = but.pique;
+	}
+	/* La scène est vide de ceux qui partaient : la suite entre. */
+	function entrer() { if (!arrivees.length || [...objets.values()].some((o) => o.la && o.part)) return; for (const f of arrivees) f(); arrivees = []; reveil = true; }
 
 	const seul = () => (vue === 'cote' || vue === 'face' ? objets.get(cles[0]) : null);
 	function tourner(dx, dy) {
@@ -142,10 +154,11 @@ window.CabScene = (marques) => {
 				o.allumer(borner(Math.abs(o.teinte.x * 2 - 1), 0, 1));
 			}
 		}
+		entrer();
 		/* Une machine qui peine dessine un peu plus gros pendant le mouvement ; à l'arrêt, la netteté revient. La toile se redessine aussitôt : changer sa taille l'efface. */
 		if (bouge) { lentes = Math.max(0, lentes + (dt > .028 ? 1 : -.5)); if (lentes > 10 && part > .7) { lentes = 0; part = Math.max(.7, part - .15); } } else if (part < 1) { part = 1; dessiner(); return false; }
 		if (bouge) dessiner();
-		return bouge;
+		return bouge || reveil;
 	}
 	function dessiner() {
 		const fin = Math.min(devicePixelRatio, 2) * part, L = Math.floor(taille.l * fin), H = Math.floor(taille.h * fin);
@@ -176,6 +189,7 @@ window.CabScene = (marques) => {
 			return { x: taille.l / 2 + o.x.x * k - l / 2, y: taille.h / 2 - o.y.x * k - h / 2, l, h };
 		},
 		/* Pour les essais : ce qui est à l'image, et où. */
+		tous: () => [...objets].filter(([, o]) => o.la).map(([cle, o]) => ({ cle, part: o.part })),
 		etat: () => [...objets].filter(([, o]) => o.la && !o.part).map(([cle, o]) => ({ cle, nom: o.nom, x: o.x.vers / A, y: o.y.vers, demi: [o.l * o.s.vers / 2 / A, o.h * o.s.vers / 2] })),
 	};
 };
