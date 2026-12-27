@@ -1,5 +1,5 @@
 /*
- * Les lettres dont le code est fait : la même planche pour le décor du héros (lettres.js) et pour la bulle (bulle.js), qui sont une seule et même matière.
+ * Les lettres dont le code est fait : la même planche pour SEA dans le héros (lettres.js) et pour son compagnon (modules/compagnon/bulle.js), une seule et même matière.
  *   const l = CabGlyphes(toile, sommet, uniformes, attributs)      null sans WebGL ; l.g : le contexte ; l.u : les uniformes par nom ; l.charger(données) : un point par lettre ; l.dessiner()
  *   sommet : le GLSL qui place une lettre. Il écrit teinte (sa couleur), rang (sa place dans RAMPE), voile (son opacité), penche (son angle), et peut appeler tourne(point, angle).
  */

@@ -6,7 +6,7 @@
  *   o.teindre(hex)   ses matières et son écran passent à cette couleur ; o.allumer(k) : son écran, de 0 à 1
  *   o.jumeau         le même appareil, à part : la scène le pose de dos, à côté de lui, et il y reste quand on prend o.tout ; o.ecart : où ils se tiennent
  *   o.cap, o.penche  comment il se tient sur sa planche ; o.pied : la largeur de son support, 0 sans support
- * Une forme inconnue, ou la photo d'une peluche : un présentoir découpé d'après l'image.
+ * Une forme inconnue : un présentoir découpé d'après l'image.
  */
 window.CabObjets = (nettete, marques = {}) => {
 	const V = CabVolumes, { rond, dalle, face, tour, arc, balayage, unir } = V, Q = Math.PI / 2;

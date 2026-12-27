@@ -1,6 +1,6 @@
 /**
  * Joue un parcours : une question à la fois, en grand. La caisse, collée au bas de l'écran, garde les réponses (chacune se reprend d'un toucher), le prix qui se construit et les deux gestes.
- * On peut aussi taper son modèle : les étapes déjà dites sautent. À la fin, le montant, puis le formulaire ; ou le rayon filtré.
+ * Devant la liste des modèles, on peut taper le sien. À la fin, le montant, puis le formulaire ; ou le rayon filtré.
  * Chaque étape est un cran de l'historique : le retour du navigateur et le rechargement ne perdent aucune réponse.
  */
 const creer = (balise, reglages = {}, ...enfants) => {
@@ -29,7 +29,6 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		marques: () => [...Object.keys(modeles[reponses.Appareil] ?? {}), AUTRE],
 		modeles: () => modeles[reponses.Appareil]?.[reponses.Marque] ?? [],
 	};
-	const tous = Object.entries(modeles).flatMap(([appareil, marques]) => Object.entries(marques).flatMap(([marque, liste]) => liste.map((m) => ({ appareil, marque, nom: m, mots: `${serre(m)} ${serre(marque)}${serre(m)}` }))));
 	/* Dès qu'un choix dit pour quels appareils il est (« pour »), les autres sont ceux d'un téléphone, d'une tablette ou d'une montre. */
 	const PORTES = ['Smartphone', 'Tablette', 'Montre'];
 	const choixDe = (e) => {
@@ -71,7 +70,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			boutons.forEach((b) => { b.hidden = i > 0 && generation(b.dataset.modele) !== noms[i - 1]; });
 			c.scrollIntoView({ block: 'nearest', inline: 'center' });
 		}));
-		return creer('div', { className: 'parcours__generations', role: 'group', ariaLabel: 'Génération' }, ...capsules);
+		return creer('div', { className: 'parcours__generations reperes', role: 'group', ariaLabel: 'Génération' }, ...capsules);
 	}
 
 	/* La suite : la première question sans réponse. Une réponse reprise ramène donc là où on en était. */
@@ -105,9 +104,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 
 	/* Touché, le champ souffle un exemple, lettre par lettre, l'efface, puis reste vide : à vous d'écrire. La première frappe l'arrête. */
 	function souffler(champ, exemple) {
-		const repos = champ.placeholder, regle = document.createElement('canvas').getContext('2d');
-		/* Au repos, le champ s'arrête juste après ses mots : le même air à droite du texte qu'à gauche de la loupe. */
-		document.fonts.ready.then(() => { const s = getComputedStyle(champ); regle.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; champ.form.style.setProperty('--repos', `${Math.ceil(regle.measureText(repos).width) + parseFloat(s.paddingLeft) + 16}px`); });
+		const repos = champ.placeholder;
 		let suite;
 		const ecrire = (n, pas) => {
 			champ.placeholder = exemple.slice(0, n) || ' ';
@@ -119,18 +116,19 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		champ.addEventListener('blur', () => { clearTimeout(suite); champ.placeholder = repos; });
 	}
 
-	/* Taper son modèle : la page répond sous le champ. Ce qui n'est pas dans la liste se garde tel quel. */
-	function chercheur(liste, choisir, autrement) {
-		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 60, autocomplete: 'off', minLength: 2, placeholder: matchMedia('(max-width: 860px)').matches ? 'Votre modèle' : 'Renseignez votre modèle', ariaLabel: 'Votre modèle' });
-		souffler(champ, liste === tous ? 'iPhone 13' : liste[0]?.nom ?? 'iPhone 13');
-		const trouves = creer('div', { className: 'parcours__choix parcours__choix--modeles colle', hidden: true });
+	/* Taper son modèle, à l'étape de la liste seulement : elle se réduit à ce qu'on écrit. Ce qui n'y est pas se garde tel quel. */
+	function chercheur(noms, choisir, liste) {
+		const marque = serre(reponses.Marque ?? '');
+		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 60, autocomplete: 'off', minLength: 2, placeholder: 'Votre modèle', ariaLabel: 'Votre modèle' });
+		if (noms.length) souffler(champ, noms[0]);
+		const trouves = creer('div', { className: 'parcours__choix parcours__choix--modeles colle reperes', hidden: true });
 		const form = creer('form', { className: 'parcours__chercher' }, icone('recherche'), champ);
 		const chercher = () => {
-			const mots = serre(champ.value);
-			const vus = mots ? liste.filter((m) => m.mots.includes(mots)).slice(0, liste === tous ? 12 : 60) : [];
-			trouves.replaceChildren(...vus.map((m) => touche(m.nom, { suite: photo(m.nom) ?? image(m.appareil, m.marque), clic: () => choisir(m) })), ...(mots && !vus.length ? [touche(`Continuer avec « ${champ.value.trim()} »`, { suite: icone('chevron'), clic: () => choisir({ nom: champ.value.trim() }) })] : []));
+			const mots = serre(champ.value), mot = champ.value.trim();
+			const vus = mots ? noms.filter((m) => `${serre(m)} ${marque}${serre(m)}`.includes(mots)) : [];
+			trouves.replaceChildren(...vus.map((m) => touche(m, { suite: photo(m) ?? image(reponses.Appareil, reponses.Marque), clic: () => choisir(m) })), ...(mots && !vus.length ? [touche(`Continuer avec « ${mot} »`, { suite: icone('chevron'), clic: () => choisir(mot) })] : []));
 			trouves.hidden = !mots;
-			autrement.forEach((a) => { a.hidden = Boolean(mots); });
+			liste.forEach((a) => { a.hidden = Boolean(mots); });
 		};
 		champ.addEventListener('input', chercher);
 		form.addEventListener('submit', (ev) => { ev.preventDefault(); trouves.querySelector('button')?.click(); });
@@ -179,7 +177,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		if (e.source === 'modeles') boutons.forEach((b, i) => { b.dataset.modele = choix[i].nom; });
 		regler();
 		const rang = (classes, liste) => {
-			const g = creer('div', { className: `parcours__choix ${classes}` }, ...liste);
+			const g = creer('div', { className: `parcours__choix reperes ${classes}` }, ...liste);
 			g.style.setProperty('--nombre', liste.length <= 5 ? liste.length : e.dessins ? (liste.length % 5 ? 4 : 5) : e.source === 'marques' ? 5 : 3);
 			return g;
 		};
@@ -192,20 +190,10 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			? creer('div', { className: 'parcours__rangs' }, ...(courants.length ? [titre('Les plus courantes'), rang('parcours__choix--pannes parcours__choix--courantes', courants), titre('Les autres')] : []), rang('parcours__choix--pannes', autres), seuls.length && rang('parcours__choix--reponses', seuls))
 			: rang(enPhotos ? 'parcours__choix--vrais' : `parcours__choix--${forme}${e.source === 'modeles' ? ' colle' : ''}`, boutons);
 		Object.assign(grille, { role: e.plusieurs ? 'group' : 'radiogroup', ariaLabel: e.question || parcours.titre });
-		if (e.source === 'types') {
-			if (parcours.autre) grille.append(touche(parcours.autre.titre, { suite: dessin(autre, 'parcours__appareil'), clic: () => { reponses = { Appareil: 'Autre' }; suivre(); } }));
-			const [champ, trouves] = chercheur(tous, (m) => {
-				reponses = m.appareil ? { Appareil: m.appareil, Marque: m.marque, Modèle: m.nom } : { Appareil: 'Autre', Modèle: m.nom };
-				etape = parcours.etapes.find((x) => x.source === 'types');
-				suivre();
-			}, [grille]);
-			page.querySelector('.parcours__place').replaceChildren(champ);
-			return [trouves, grille];
-		}
+		if (e.source === 'types' && parcours.autre) grille.append(touche(parcours.autre.titre, { suite: dessin(autre, 'parcours__appareil'), clic: () => { reponses = { Appareil: 'Autre' }; suivre(); } }));
 		if (e.source !== 'modeles') return [grille];
-		const liste = tous.filter((m) => m.appareil === reponses.Appareil && m.marque === reponses.Marque);
 		const tri = generations(boutons);
-		return [...chercheur(liste, (m) => { repondre(e, m.nom); suivre(); }, [grille, tri].filter(Boolean)), tri, choix.length && grille];
+		return [...chercheur(choix.map((c) => c.nom), (m) => { repondre(e, m); suivre(); }, [grille, tri].filter(Boolean)), tri, choix.length && grille];
 	}
 
 	/* Reprise : prix de l'appareil intact, multiplié par chaque réponse déjà donnée. Un coefficient nul demande une étude. Sans tarif : zéro, « Sur devis ». */
@@ -249,7 +237,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	/* La caisse : elle naît avec la deuxième question et reste la même jusqu'au montant. */
 	const prix = creer('strong', { ariaLive: 'polite' });
 	const portrait = creer('div', { className: 'parcours__portrait' });
-	const objet = creer('div', { className: 'parcours__objet' }, parcours.tarif && doux(parcours.tarif), prix);
+	const objet = creer('div', { className: 'parcours__tarif' }, parcours.tarif && doux(parcours.tarif), prix);
 	const suite = bouton({ className: 'bouton parcours__continuer', textContent: 'Continuer' });
 	const retour = bouton({ className: 'bouton bouton--doux bouton--carre parcours__retour', ariaLabel: 'Question précédente' }, icone('gauche'));
 	const reponsesDites = creer('div');
@@ -320,7 +308,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		}
 		if (!jours.length) return null;
 		const garde = creer('input', { type: 'hidden', name: 'passage' });
-		const rangJours = creer('div', { className: 'parcours__creneaux', role: 'group', ariaLabel: 'Jour' }), rangMoments = creer('div', { className: 'parcours__creneaux', role: 'group', ariaLabel: 'Moment' });
+		const rangJours = creer('div', { className: 'parcours__creneaux reperes', role: 'group', ariaLabel: 'Jour' }), rangMoments = creer('div', { className: 'parcours__creneaux reperes', role: 'group', ariaLabel: 'Moment' });
 		let choisi = null, moment = '';
 		const ecrire = () => { garde.value = choisi ? `${choisi.jour.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${moment ? `, ${moment.toLowerCase()}` : ''}` : ''; };
 		const montrer = () => {

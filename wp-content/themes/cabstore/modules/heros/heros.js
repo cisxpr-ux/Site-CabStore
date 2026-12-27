@@ -1,178 +1,156 @@
 /*
- * Au repos rien ne tourne ici : l'ordinateur est une image, ou une pose de son geste, chaque objet est dans sa case. Le défilement réveille une boucle,
- * qui s'arrête dès que tout est posé. Elle n'écrit que transform et ne mesure rien : les places se lisent une fois, quand la page change de taille.
- * D'abord le décor en lettres entre dans l'écran et y devient une bulle. Elle absorbe les cartes : une par une, elles se plient sur leur objet en petites boules de papier et y entrent.
- * Puis elle descend, passe au-dessus de chaque place et y lâche sa boule, qui se déplie : la carte blanche, son objet, et la bande de couleur qui monte (Clément, 00 h 07 ; pli.js).
- * Le voyage se déduit d'un seul nombre, a, l'avancée. Se plier et se déplier prennent leur temps à eux : commencés, ils vont au bout, où que le doigt s'arrête. En remontant, tout se rejoue à l'envers.
- * La page défile librement ; a suit le doigt, mais à son pas : jamais plus vite que VITE, pour qu'on voie tout.
- * La dernière boule reste au milieu de la bulle : elle l'accompagne, devient la bordure de sa carte, puis ses couleurs filent dans les vagues de toutes les cartes (20 h 18).
- * Arrivé, un objet s'efface et la carte montre la même image, à la même taille.
+ * La scène du héros (Clément, 27/12/2026, 1 h 04). SEA, dans les angles, entre dans l'ordinateur et devient tout son fond d'écran ; derrière elle, les cartes se plient en petites boules.
+ * Matière aimantée, elle se resserre autour de chacune et repart en petites sphères : il ne reste qu'un écran noir. Elles attendent autour de l'ordinateur, qui se met de face et se ferme ; puis elles descendent, et chacune s'ouvre en carte.
+ * En remontant, tout se rejoue à l'envers.
+ * Au repos rien ne tourne ici. La page défile librement ; a, l'avancée, suit le doigt, mais à son pas : jamais plus vite que VITE, pour qu'on voie tout. Chaque pièce (l'écran qui se remplit, l'aimant, une sphère sur sa route,
+ * un pli, l'ordinateur) rejoint ensuite sa valeur à son rythme et attend celle dont elle dépend : aucune ne saute, où que le doigt s'arrête.
+ * La boucle n'écrit que transform et ne mesure rien : les places se lisent une fois, quand la page change de taille. Arrivé, un objet s'efface et la carte montre la même image, à la même taille.
+ *   lettres.js : SEA · pli.js : une carte qui se plie · geste.js : l'ordinateur
  */
 document.querySelectorAll('[data-heros]').forEach((heros) => {
-	const toileBulle = heros.querySelector('.heros__bulle'), bulle = window.CabBulle?.(toileBulle);
-	const lettres = CabLettres(heros.querySelector('.heros__lettres'), heros.querySelector('.heros__ordinateur'), (l) => bulle?.remplir(l));
-	heros.classList.toggle('est-en-lettres', Boolean(lettres));
-	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-	const boite = heros.querySelector('.heros__ordinateur');
+	const boite = heros.querySelector('.heros__ordinateur'), toile = heros.querySelector('.heros__lettres');
 	const cartes = [...document.querySelectorAll('.defile__rayons .vue__case')];
-	const objets = [...heros.querySelectorAll('.heros__objets i')].map((el, i) => ({ el, i, but: cartes[i]?.firstElementChild, vue: cartes[i]?.closest('.vue'), p: 0, q: 0, arrive: null })).filter((o) => o.but);
+	const objets = [...heros.querySelectorAll('.heros__objets i')].map((el, i) => ({ el, i, but: cartes[i]?.firstElementChild, vue: cartes[i]?.closest('.vue'), arrive: null })).filter((o) => o.but);
+	/* L'ordinateur dans le héros : son coin, les coins de sa vitre, le milieu de chaque carte. */
+	const coin = () => ({ x: boite.offsetLeft - boite.offsetWidth / 2, y: boite.offsetTop - boite.offsetHeight / 2 });
+	const coins = (el, nom) => { const { x, y } = coin(), v = getComputedStyle(el).getPropertyValue(nom).trim().split(/\s+/).map(Number); return [0, 1, 2, 3].map((n) => ({ x: x + v[2 * n] / 100 * boite.offsetWidth, y: y + v[2 * n + 1] / 100 * boite.offsetHeight })); };
+	const milieu = (el) => ({ x: coin().x + el.offsetLeft + el.offsetWidth / 2, y: coin().y + el.offsetTop + el.offsetHeight / 2 });
+	const lettres = CabLettres(toile, boite, () => ({ vitre: coins(boite, '--vitre'), cases: objets.map((o) => milieu(o.el)) }));
+	heros.classList.toggle('est-en-lettres', Boolean(lettres));
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches || !objets.length) return;
+
+	const geste = CabGeste(boite.querySelector('canvas'), boite.querySelector('img'));
 	/* Le papier de chaque carte, sous son objet. */
 	objets.forEach((o) => {
 		o.toile = document.createElement('canvas');
 		o.el.before(o.toile);
 		o.pli = CabPli(o.toile, getComputedStyle(o.vue).getPropertyValue('--bande'));
 	});
-	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-	const doux = (k) => k * k * (3 - 2 * k);
-	const meler = (a, b, k) => a + (b - a) * k;
-	let visible = false, image = 0, avant = 0, course = 1, a = 0, s = 0, route = [], rayon = 0, carte = null, ecran = null, partie = false;
+	const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), doux = (k) => k * k * (3 - 2 * k), meler = (a, b, k) => a + (b - a) * k;
+	const n = objets.length, rang = (o) => o.i / Math.max(1, n - 1);
+	let visible = false, image = 0, avant = 0, course = 1, partie = false;
+
+	/* Les heures du voyage, en part de l'avancée. Elles sortent ensemble, attendent (VOIR : tout ce qui se joue devant l'ordinateur), puis se posent une à une. */
+	const VITE = .25, ENTRER = .2, SORTIR = .15, VOIR = .64;
+	const plier = (o) => ENTRER + .05 * rang(o), aimanter = (o) => ENTRER + .03 + .04 * rang(o), partir = (o) => .42 + .05 * rang(o), quitter = (o) => VOIR + .1 * o.tour / Math.max(1, n - 1), DESCENDRE = .25;
+	/* Ce que dure un pli, un carton qui s'ouvre, le geste de l'ordinateur, en secondes. */
+	const PLIER = .75, OUVRIR = .8, FERMER = 1.9;
+	/* DEHORS : la part de sa route où une sphère attend, à côté de l'ordinateur. */
+	const DEHORS = .4;
+	const etat = { a: 0, entre: 0, k: 0, ferme: false, monte: false };
+	objets.forEach((o) => Object.assign(o, { aimant: 0, u: 0, p: 0, q: 0 }));
+	const boules = new Float32Array(32), cadres = new Float32Array(32);
 
 	function mesurer() {
 		course = innerHeight * .8;
-		const haut = heros.getBoundingClientRect(), x = boite.offsetLeft - boite.offsetWidth / 2, y = boite.offsetTop - boite.offsetHeight / 2;
+		const haut = heros.getBoundingClientRect();
 		objets.forEach((o) => {
 			o.cote = o.el.offsetWidth;
-			o.x = x + o.el.offsetLeft + o.cote / 2;
-			o.y = y + o.el.offsetTop + o.cote / 2;
-			const b = o.but.getBoundingClientRect();
+			Object.assign(o, milieu(o.el));
+			const b = o.but.getBoundingClientRect(), v = o.vue.getBoundingClientRect(), dx = v.width / 2, dy = v.height / 2;
 			o.fin = { x: b.left - haut.left + b.width / 2, y: b.top - haut.top + b.height / 2, e: Math.min(b.width, b.height) / o.cote };
 			/* Sa carte, deux fois : dans l'écran, en perspective, et dans la page. Ses coins se comptent depuis son milieu. */
-			const style = getComputedStyle(o.el), ici = style.getPropertyValue('--coins').trim().split(/\s+/).map(Number), v = o.vue.getBoundingClientRect(), dx = v.width / 2, dy = v.height / 2;
-			o.e = Number(style.getPropertyValue('--e'));
-			o.case = [0, 1, 2, 3].map((n) => ({ x: x + ici[2 * n] / 100 * boite.offsetWidth - o.x, y: y + ici[2 * n + 1] / 100 * boite.offsetHeight - o.y }));
+			o.e = Number(getComputedStyle(o.el).getPropertyValue('--e'));
+			o.case = coins(o.el, '--coins').map((c) => ({ x: c.x - o.x, y: c.y - o.y }));
 			o.page = [{ x: -dx, y: -dy }, { x: dx, y: -dy }, { x: dx, y: dy }, { x: -dx, y: dy }];
 			o.sol = { x: v.left - haut.left + dx, y: v.top - haut.top + dy };
+			/* Sa sphère : petite dans l'écran, un peu plus grande dehors. */
+			o.r = [Math.abs(o.case[1].x - o.case[0].x) * .4, Math.min(...objets.map((x) => { const c = x.vue.getBoundingClientRect(); return Math.min(c.width, c.height) * .32; }), 58)];
 			o.toile.style.left = `${o.el.offsetLeft + o.cote / 2}px`; o.toile.style.top = `${o.el.offsetTop + o.cote / 2}px`;
 			o.pli.tailler(Math.max(v.width, ...o.case.map((c) => 2 * Math.abs(c.x))), Math.max(v.height, ...o.case.map((c) => 2 * Math.abs(c.y))));
 			o.fait = '';
 		});
-		/* La route de la sphère : l'écran, le bas de l'ordinateur, puis le dessus de chaque carte. */
-		rayon = boite.offsetWidth * .15;
-		const milieu = x + boite.offsetWidth * .56;
-		ecran = { x: milieu, y: y + boite.offsetHeight * .36 };
-		const derniere = cartes[objets.length - 1].closest('.vue').getBoundingClientRect();
-		carte = { x: derniere.left - haut.left + derniere.width / 2, y: derniere.top - haut.top + derniere.height / 2, l: derniere.width, h: derniere.height };
-		route = [{ t: 0, ...ecran }, { t: .22, ...ecran }, { t: .33, x: milieu, y: y + boite.offsetHeight * .92 }, ...objets.map((o) => ({ t: lacher(o.i), x: o.sol.x, y: o.sol.y - rayon * 1.100 - o.page[2].y })), { t: 1, x: carte.x, y: carte.y }];
+		attendre();
+		/* SEA voyage du héros aux cartes : sa toile couvre les deux. */
+		toile.style.height = `${Math.ceil(Math.max(...objets.map((o) => o.sol.y + o.page[2].y)) + 24)}px`;
 		if (visible) reveiller(); else arriver();
 	}
 
-	/* Le moment où la bulle appelle la carte i, puis celui où elle lâche sa boule ; la dernière attend la fin de la course. */
-	const prendre = (i) => .005 + i * .11 / objets.length, lacher = (i) => (i === objets.length - 1 ? .93 : .44 + i * .44 / Math.max(1, objets.length - 1));
-	/* Le temps de se plier et d'entrer dans la bulle, puis d'en tomber et de se déplier, en secondes. */
-	const PLIER = .75, DEPLIER = .7;
-	/* Chaque carte avance vers là où elle doit être ; dt infini : elle y est. */
+	/* Où elles attendent, et leur tour : personne ne se croise. De chaque côté de l'ordinateur, sur deux colonnes ; s'il prend toute la largeur, au-dessus de lui, chacune dans la colonne de sa carte, et celles du dessous partent d'abord, la carte la plus basse en tête. */
+	function attendre() {
+		const { y } = coin(), l = heros.offsetWidth, cote = (l - boite.offsetWidth) / 2 + boite.offsetWidth * .04, moitie = Math.ceil(n / 2);
+		if (cote > 150) {
+			objets.forEach((o) => {
+				const droite = o.i >= moitie, k = droite ? o.i - moitie : o.i, col = Math.floor(k / 2);
+				o.tour = o.i;
+				o.halte = { x: cote * (.3 + .4 * col) + (droite ? l - cote : 0), y: y + boite.offsetHeight * (.3 + .34 * (k % 2) + (col === (droite ? 1 : 0) ? .08 : 0)) };
+			});
+			return;
+		}
+		[objets.slice(0, 4), objets.slice(4)].forEach((ligne, bas) => {
+			[...ligne].sort((o, q) => o.sol.x - q.sol.x || q.sol.y - o.sol.y).forEach((o, k) => { o.halte = { x: l * (k + .5) / ligne.length, y: y * (bas ? .86 : .5) }; });
+			[...ligne].sort((o, q) => q.sol.y - o.sol.y || o.sol.x - q.sol.x).forEach((o, k) => { o.tour = bas ? k : k + n - ligne.length; });
+		});
+	}
+
+	/* Chacun avance vers là où il doit être ; dt infini : il y est. */
 	const vers = (v, but, pas) => v + borner(but - v, -pas, pas);
 	function suivre(dt) {
+		const { a } = etat, pas = dt * VITE * 1.7;
 		let bouge = false;
+		const tenir = (qui, cle, but, vite) => { qui[cle] = vers(qui[cle], but, vite); bouge ||= qui[cle] !== but; };
+		tenir(etat, 'entre', objets.some((o) => o.aimant > 0 || o.p > 0) ? 1 : borner(a / ENTRER), pas / ENTRER);
+		/* L'ordinateur se ferme quand toutes l'ont quitté ; en remontant, il se rouvre avant leur retour. */
+		if (etat.monte ? a < .85 : objets.every((o) => o.u >= DEHORS)) etat.ferme = !etat.monte;
+		tenir(etat, 'k', etat.ferme ? 1 : 0, dt / FERMER);
 		objets.forEach((o) => {
-			const p = o.q > 0 || s >= prendre(o.i) ? 1 : 0, q = s >= lacher(o.i) && o.p === 1 ? 1 : 0;
-			o.p = vers(o.p, p, dt / PLIER); o.q = vers(o.q, q, dt / DEPLIER);
-			bouge ||= o.p !== p || o.q !== q;
+			const route = borner((a - partir(o)) / SORTIR) * DEHORS + borner((a - quitter(o)) / DESCENDRE) * (1 - DEHORS);
+			tenir(o, 'p', o.u > 0 || o.aimant === 1 || (a >= plier(o) && etat.entre === 1) ? 1 : 0, dt / PLIER);
+			tenir(o, 'aimant', o.u > 0 ? 1 : etat.entre === 1 ? borner((a - aimanter(o)) / .17) : 0, pas / .17);
+			tenir(o, 'u', o.q > 0 ? 1 : o.p === 1 && o.aimant === 1 ? Math.max(route, etat.k > 0 ? DEHORS : 0) : 0, o.u < DEHORS ? pas / SORTIR * DEHORS : pas / DESCENDRE * (1 - DEHORS));
+			tenir(o, 'q', o.u === 1 && route === 1 ? 1 : 0, dt / OUVRIR);
 		});
 		return bouge;
 	}
-	/* Une courbe qui passe par chaque étape sans s'y arrêter. */
-	function centre() {
-		let n = route.findIndex((p) => p.t > s);
-		if (n < 0) return route.at(-1);
-		n = Math.max(1, n);
-		const [a, b, c, d] = [route[Math.max(0, n - 2)], route[n - 1], route[n], route[Math.min(route.length - 1, n + 1)]], u = (s - b.t) / (c.t - b.t);
-		const lier = (p) => .5 * (2 * b[p] + (c[p] - a[p]) * u + (2 * a[p] - 5 * b[p] + 4 * c[p] - d[p]) * u * u + (3 * b[p] - a[p] - 3 * c[p] + d[p]) * u ** 3);
-		return { x: lier('x'), y: lier('y') };
+	/* La route d'une sphère : elle sort vers nous et gagne sa halte par une courbe ; puis elle tombe droit sur sa carte. */
+	function lieu(o) {
+		const aller = o.u <= DEHORS, k = doux(aller ? o.u / DEHORS : (o.u - DEHORS) / (1 - DEHORS)), r = 1 - k, [de, vers] = aller ? [o, o.halte] : [o.halte, o.sol], loin = vers.y - de.y;
+		const courbe = (a, b, c, d) => r ** 3 * a + 3 * r * r * k * b + 3 * r * k * k * c + k ** 3 * d;
+		return aller
+			? { x: courbe(de.x, meler(de.x, vers.x, .3), vers.x, vers.x), y: courbe(de.y, de.y - 40, vers.y - 70, vers.y) }
+			: { x: courbe(de.x, de.x, vers.x, vers.x), y: courbe(de.y, de.y + loin * .2, vers.y - loin * .5, vers.y) };
 	}
-	/* Les places de la sphère : deux couronnes décalées, pour que personne ne se touche ; elle tourne avec le défilement. Une place devant est plus grande et passe devant. */
-	function place(i, r) {
-		const haut = i % 2 ? -1 : 1, tour = i * Math.PI * 2 / objets.length + s * 7, z = Math.cos(tour) * .86;
-		return { x: Math.sin(tour) * .92 * r, y: (haut * .56 + z * .3) * r, z };
-	}
-	const rangCartes = cartes[0]?.closest('.defile__rayons'), MARGE = 10;
 	function poser() {
-		/* La bulle tient dans l'écran, puis prend sa taille en sortant. */
-		const souffle = meler(.62, 1, doux(borner(s / .3)));
-		lettres?.peindre(borner(a / FORMER), ecran, rayon * souffle * 1.5);
-		const c = centre(), n = objets.length, reste = objets.reduce((t, o) => t + 1 - doux(o.q), 0) / n;
-		/* Seule, la dernière boule garde la bulle, à sa taille ; à la fin, la bulle prend la forme de la carte. */
-		const dernier = objets.at(-1), r = Math.max(rayon * .5 * borner(s / .4), rayon * Math.cbrt(reste)) * souffle, seul = borner((reste * n - 1) / 1.500), cadre = doux(borner((s - .93) / .07));
-		if (bulle) {
-			toileBulle.hidden = a < FORMER;
-			const l = meler(r * 3, carte.l + 2, cadre) + 2 * MARGE, h = meler(r * 3, carte.h + 2, cadre) + 2 * MARGE;
-			toileBulle.style.transform = `translate3d(${meler(c.x, carte.x, cadre).toFixed(1)}px, ${meler(c.y, carte.y, cadre).toFixed(1)}px, 0) scale(${(l / 240).toFixed(4)}, ${(h / 240).toFixed(4)})`;
-			if (!toileBulle.hidden) bulle.peindre(l, h, cadre, s * 5);
-		}
-		const fini = s > .998;
-		/* Sa course finie, elle devient le compagnon du site (modules/compagnon). */
-		if (fini !== partie) { partie = fini; dispatchEvent(new CustomEvent('cab:bulle', { detail: fini ? { de: cartes[objets.length - 1].getBoundingClientRect() } : null })); }
-		toileBulle.classList.toggle('est-partie', fini);
-		rangCartes?.classList.toggle('est-irise', fini);
-		/* Dès qu'une carte part, l'écran est vide : celles qui attendent leur tour sont déjà en papier. */
-		const parti = objets.some((o) => o.p > 0);
 		objets.forEach((o) => {
+			const c = lieu(o), dehors = doux(borner(o.u / DEHORS)), ouvre = doux(borner(o.q / .62)), rayon = meler(...o.r, dehors) * (1 + .2 * Math.sin(Math.PI * borner(o.u / DEHORS)));
+			boules.set([c.x, c.y, rayon, o.aimant], 4 * o.i);
+			cadres.set([o.page[1].x, o.page[2].y, ouvre, 1 - doux(borner((o.q - .6) / .4))], 4 * o.i);
 			const arrive = o.q === 1;
-			if (arrive !== o.arrive) { o.arrive = arrive; o.vue.classList.toggle('est-a-venir', !arrive); o.but.classList.toggle('est-attendu', !arrive); }
-			const range = !parti || arrive;
-			if (range !== o.range) { o.range = range; o.toile.style.visibility = range ? 'hidden' : ''; }
+			if (arrive !== o.arrive) { o.arrive = arrive; o.vue.classList.toggle('est-a-venir', !arrive); o.but.classList.toggle('est-attendu', !arrive); o.vue.classList.toggle('est-irise', arrive); }
+			/* À plat dans l'écran, la carte est celle de l'image ; dès que l'écran se vide, elle est en papier. */
+			const range = etat.entre < 1 || arrive;
+			if (range !== o.range) { o.range = range; o.toile.style.visibility = range ? 'hidden' : ''; o.fait = ''; }
 			o.el.style.visibility = arrive ? 'hidden' : '';
 			if (arrive) return;
-			/* k : pliée ou non. Le trajet commence quand elle est presque une boule, et finit avant qu'elle s'ouvre. */
-			const descend = o.q > 0, k = descend ? 1 - doux(borner((o.q - .38) / .62)) : doux(borner(o.p / .62)), entre = doux(borner((o.p - .38) / .62)), sort = doux(borner(o.q / .5));
-			const p = place(o.i, o === dernier ? r * seul : r), boule = rayon * .19 * (.86 + .2 * p.z);
-			/* Elle entre et sort par une courbe, jamais tout droit. */
-			const but = descend ? o.sol : o, reste = descend ? sort : 1 - entre, vole = Math.sin(Math.PI * reste) * rayon * .5 * (descend ? .4 : 1);
-			const px = meler(c.x + p.x, but.x, reste) + vole * (o.i % 2 ? 1 : -1) * (descend ? 0 : .8), py = meler(c.y + p.y, but.y, reste) - vole;
-			/* L'objet tient toujours dans l'ouverture du papier : il s'y range, il en sort. */
-			const ouvert = 1 - doux(borner((k - .12) / .48)), dans = descend ? { x: o.fin.x - o.sol.x, y: o.fin.y - o.sol.y, e: o.fin.e } : { x: 0, y: 0, e: o.e };
-			o.el.style.transform = `translate3d(${((px + dans.x * ouvert - o.x) / o.e).toFixed(2)}px, ${((py + dans.y * ouvert - o.y) / o.e).toFixed(2)}px, 0) scale(${(dans.e / o.e * ouvert).toFixed(4)})`;
-			if (range) { o.fait = ''; return; }
-			o.toile.style.transform = `translate3d(${(px - o.x).toFixed(1)}px, ${(py - o.y).toFixed(1)}px, 0)`;
-			const tour = s * 9 + o.i, fait = `${descend}${k.toFixed(3)}${boule.toFixed(1)}${tour.toFixed(2)}`;
-			if (fait !== o.fait) { o.fait = fait; o.pli.dessiner(descend ? o.page : o.case, k, boule, tour); }
-			const plan = k > .5 ? (p.z > 0 ? 4 : 3) : 1;
-			if (plan !== o.plan) { o.plan = plan; o.el.style.zIndex = o.toile.style.zIndex = plan; }
+			/* k : pliée ou non. L'objet tient toujours dans l'ouverture du papier : il s'y range, il en sort. */
+			const tombe = o.q > 0, k = tombe ? 1 - doux(borner((o.q - .06) / .8)) : doux(o.p), ouvert = 1 - doux(borner((k - .12) / .5)), dans = tombe ? { x: o.fin.x - o.sol.x, y: o.fin.y - o.sol.y, e: o.fin.e } : { x: 0, y: 0, e: o.e };
+			o.el.style.transform = `translate3d(${((c.x + dans.x * ouvert - o.x) / o.e).toFixed(2)}px, ${((c.y + dans.y * ouvert - o.y) / o.e).toFixed(2)}px, 0) scale(${(dans.e / o.e * ouvert).toFixed(4)})`;
+			if (range) return;
+			o.toile.style.transform = `translate3d(${(c.x - o.x).toFixed(1)}px, ${(c.y - o.y).toFixed(1)}px, 0)`;
+			const boule = rayon * .44, tour = o.u * 9 + o.i, fait = `${tombe}${k.toFixed(3)}${boule.toFixed(1)}${tour.toFixed(2)}`;
+			if (fait !== o.fait) { o.fait = fait; o.pli.dessiner(tombe ? o.page : o.case, k, boule, tour); }
 		});
+		const fini = objets.every((o) => o.q === 1);
+		lettres?.peindre(etat.entre, boules, cadres, fini);
+		/* La nuit tombe sur l'écran pendant qu'elle le remplit. */
+		geste.montrer(etat.entre === 1, borner(Math.min(...objets.map((o) => o.p)) * 1.2), etat.k);
+		/* Sa course finie, elle devient le compagnon du site (modules/compagnon), depuis la dernière carte posée. */
+		const derniere = objets.find((o) => o.tour === n - 1);
+		if (fini !== partie) { partie = fini; dispatchEvent(new CustomEvent('cab:bulle', { detail: fini ? { de: cartes[derniere.i].getBoundingClientRect() } : null })); }
 	}
-	/* FORMER : la part de l'avancée où le décor devient la bulle ; ensuite vient s, le voyage. Tôt : les cartes se plient pendant qu'on voit encore tout l'écran. VITE : l'avancée la plus rapide, par seconde. */
-	const FORMER = .2, VITE = .26, viser = () => borner(scrollY / course), avancer = (ou) => { a = ou; s = borner((a - FORMER) / (1 - FORMER)); };
-	function arriver() { avancer(viser()); suivre(Infinity); suivre(Infinity); poser(); tourner(); }
-	/* Le geste de l'ordinateur : l'écran sans ses cartes, puis vingt-quatre poses jusqu'à droit de face et fermé ; en remontant, il se rouvre (Clément, 23 h 06). Elles se chargent au calme, après la page ; tant qu'il en manque, l'image fixe reste. */
-	const fixe = boite.querySelector('img'), toile = boite.querySelector('canvas'), POSES = 24, poses = [];
-	let pose = -1;
-	async function charger() {
-		const petit = boite.offsetWidth * Math.min(devicePixelRatio, 2) < 900 ? '-petit' : '';
-		const images = await Promise.all(Array.from({ length: POSES + 1 }, async (_, n) => {
-			const i = new Image();
-			i.src = `${toile.dataset.poses}${String(n).padStart(2, '0')}${petit}.webp?ver=${toile.dataset.version}`;
-			await i.decode();
-			return i;
-		}));
-		toile.width = images[0].naturalWidth; toile.height = images[0].naturalHeight;
-		poses.push(...images);
-		tourner();
-	}
-	const plume = toile.getContext('2d');
-	/* Tant qu'aucune carte n'est partie, l'image fixe. Il se tourne quand la dernière est dans la bulle, et se ferme dès qu'elle l'a quitté, tant qu'on le voit encore. */
-	const tour = () => (objets.some((o) => o.p > 0) ? Math.round(borner((s - .22) / .22) * POSES) : -1);
-	function tourner() {
-		if (!poses.length) return;
-		const n = tour();
-		if (n === pose) return;
-		pose = n;
-		if (n >= 0) { plume.clearRect(0, 0, toile.width, toile.height); plume.drawImage(poses[n], 0, 0, toile.width, toile.height); }
-		toile.hidden = n < 0;
-		fixe.style.visibility = n < 0 ? '' : 'hidden';
-	}
-	const calme = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 300)))(() => charger().catch(() => {}), { timeout: 2500 });
-	if (document.readyState === 'complete') calme(); else addEventListener('load', calme, { once: true });
+	/* Les premiers pas du doigt suffisent à jouer tout ce qui se passe devant l'ordinateur, tant qu'on le voit ; le reste mène aux cartes. */
+	const PAS = .15, viser = () => { const f = borner(scrollY / course); return f < PAS ? f / PAS * VOIR : meler(VOIR, 1, (f - PAS) / (1 - PAS)); };
+	function arriver() { etat.a = viser(); etat.monte = false; for (let i = 0; i < 6; i += 1) suivre(Infinity); poser(); }
 
 	function battre(maintenant) {
-		const dt = borner((maintenant - avant) / 1000, .001, .05);
+		const dt = borner((maintenant - avant) / 1000, .001, .05), but = viser(), ecart = but - etat.a;
 		avant = maintenant;
+		if (Math.abs(ecart) > .002) etat.monte = ecart < 0;
 		/* Un cran de molette ne saute rien : la scène rattrape le doigt, calmement. */
-		const but = viser();
-		avancer(Math.abs(but - a) < .0008 ? but : a + borner((but - a) * (1 - Math.exp(-7 * dt)), -VITE * dt, VITE * dt));
+		etat.a = Math.abs(ecart) < .0008 ? but : etat.a + borner(ecart * (1 - Math.exp(-7 * dt)), -VITE * dt, VITE * dt);
 		const bouge = suivre(dt);
 		poser();
-		tourner();
-		image = (bouge || a !== but) && visible ? requestAnimationFrame(battre) : 0;
+		image = (bouge || etat.a !== but) && visible ? requestAnimationFrame(battre) : 0;
 	}
 	function reveiller() {
 		if (image || !visible) return;
@@ -182,7 +160,7 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 
 	addEventListener('scroll', reveiller, { passive: true });
 	/* Les images des cartes sont prêtes avant l'arrivée. */
-	cartes.slice(0, objets.length).forEach((c) => c.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }));
+	cartes.slice(0, n).forEach((c) => c.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }));
 	new ResizeObserver(mesurer).observe(document.body);
 	new IntersectionObserver(([vu]) => {
 		visible = vu.isIntersecting;

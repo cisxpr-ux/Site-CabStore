@@ -1,6 +1,6 @@
-/* Le repère de ce qui est choisi (Clément, 27/12/2026) : un arc de cercle, à l'encre, entre par le bord droit de la capsule ; elle se fonce à peine. L'encre pleine reste au seul bouton qui compte.
+/* Le repère de ce qui est choisi (Clément, 27/12/2026) : un quart de bulle à l'encre remplit tout l'angle haut gauche de la capsule, bombé vers l'intérieur (1 h 17) ; elle se fonce à peine. L'encre pleine reste au seul bouton qui compte.
    « reperes » : le conteneur, dont les enfants disent leur état (aria-pressed, aria-selected, aria-current, aria-checked, une case cochée, ou est-pris). --arc : sa couleur ; --pris : le fond de la capsule. */
 .reperes > * { transition: background-color .2s; }
-.reperes > :is([aria-pressed=true], [aria-selected=true], [aria-checked=true], [aria-current], .est-pris, :has(> :checked)), .prise:has(:checked, [type=hidden]) { background: radial-gradient(circle, var(--arc, var(--texte)) 59.5px, transparent 60px) right -109px center / 120px 120px no-repeat, var(--pris, color-mix(in srgb, var(--choisi) 60%, var(--fond))); animation: arc .4s var(--elan); }
-@keyframes arc { from { background-position: right -121px center; } }
+.reperes > :is([aria-pressed=true], [aria-selected=true], [aria-checked=true], [aria-current], .est-pris, :has(> :checked)), .prise:has(:checked, [type=hidden]) { background: radial-gradient(farthest-side at 0 0, var(--arc, var(--texte)) 96%, transparent) 0 0 / 17px 17px no-repeat, var(--pris, color-mix(in srgb, var(--choisi) 60%, var(--fond))); animation: arc .4s var(--elan); }
+@keyframes arc { from { background-size: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .reperes > *, .prise { animation: none; } }

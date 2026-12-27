@@ -42,7 +42,6 @@
 .etagere__son { position: absolute; top: 0; left: var(--son, auto); }
 .etagere__son[aria-pressed=false] { opacity: .45; }
 /* Au bout de la ligne, le jeu : son nom se lit toujours. */
-.etagere__rayons [data-jouer], .etagere__rayons [data-jouer] span { opacity: 1; }
 .etagere__heure { display: none; position: absolute; top: 3.4cqh; right: 2cqw; font: 14px/20px var(--chiffres); white-space: pre; }
 .etagere__demarrage { position: absolute; inset: 0; display: grid; align-content: center; gap: 6px; padding-left: 9cqw; background: #06070a; font: 14px/22px ui-monospace, Menlo, monospace; white-space: nowrap; }
 

@@ -10,49 +10,36 @@
 .parcours__affiche { font-size: 28px; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
 .parcours__affiche + .doux { margin-top: 8px; }
 
-/* L'entrée : un mur peint d'un bord à l'autre, un graffiti différent par parcours. Il reste sombre partout : le titre et le champ se posent dessus.
+/* L'entrée : un mur peint d'un bord à l'autre, un graffiti différent par parcours. Il reste sombre partout : le titre seul se pose dessus.
    Sa hauteur est celle de ce qu'il porte, avec le même air au-dessus et au-dessous : jamais un mur vide. */
 .parcours__entree { margin-bottom: 24px; }
 .parcours__entree--photo { color-scheme: dark; position: relative; padding: 24px 16px; border-radius: var(--rayon); background: var(--choix); color: var(--texte); overflow: hidden; }
-.parcours__entree--photo > div { position: relative; z-index: 1; }
-.parcours__entree--photo .parcours__chercher { margin-top: 20px; }
+.parcours__entree--photo > h1 { position: relative; z-index: 1; }
 .parcours__entree--photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* La peluche est assise ou couchée sur le bord bas du mur, à droite, dans l'air que laisse le titre ; le champ ouvert passe devant elle. */
-.parcours__peluche { position: absolute; inset: 62px 12px 0 auto; width: 34%; }
-/* Un mur sans champ est plus bas : la peluche tient à côté du titre, pas dessous. */
-@media (max-width: 860px) { div:has(> .parcours__place:empty) ~ .parcours__peluche { inset: 24px 8px 0 auto; } }
-.parcours__peluche img { position: absolute; right: 0; bottom: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; }
 .parcours__etape { position: relative; display: grid; gap: 24px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; } }
 .parcours__etape:focus { background: none; text-decoration: none; }
 .parcours__tete p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 4px; }
 .parcours__tete .lien { color: var(--texte); }
-/* Le champ et ses réponses restent blancs, sur la photo comme sur la page. */
-.parcours__place { color-scheme: light; color: var(--texte); }
+/* Le champ d'une longue liste de modèles, au-dessus d'elle. */
 .parcours__chercher { position: relative; }
-/* Dans l'affiche, il a deux largeurs : au repos celle de ses mots (--repos, parcours.js), touché ou rempli la plus grande. */
-.parcours__entree .parcours__chercher { width: min(var(--repos, 248px), 100%); max-width: 440px; transition: width .4s var(--elan); }
-.parcours__entree .parcours__chercher:is(:focus-within, :has(input:not(:placeholder-shown))) { width: 100%; }
 .parcours__chercher .parcours__icone { position: absolute; top: 12px; left: 16px; color: var(--doux); }
 .parcours__chercher .saisie { padding-left: 48px; background: var(--carte); }
-/* Blanc, touché ou non : gris, il se confondrait avec la photo. */
-.parcours__chercher .saisie:focus { background: var(--carte); }
 .parcours__chercher .saisie::-webkit-search-cancel-button { display: none; }
 
-/* Une réponse : son nom à gauche, son image, sa couleur ou son dessin au bout. Choisie, elle passe à l'encre. */
+/* Une réponse : son nom à gauche, son image, sa couleur ou son dessin au bout. Choisie, elle porte sa bulle (modules/repere). */
 .parcours__rangs { display: grid; gap: var(--ecart); }
 .parcours__rangs > .titre-3 { padding-block: 8px; }
 .parcours__rangs > .titre-3:not(:first-child) { padding-top: 24px; }
 .parcours__choix { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
 .parcours__bouton { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 12px 16px; border-radius: var(--rayon); background: var(--carte); text-align: left; transition: background-color .2s, color .2s; }
-.parcours__choix:not(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__bouton[aria-checked=true], :is(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__bouton[aria-checked=true] .parcours__nom { color-scheme: dark; background: var(--choix); color: var(--texte); }
 .parcours__nom { display: grid; gap: 4px; min-width: 0; }
 .parcours__nom strong { font: 500 17px/1.2 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
 .parcours__nom > span { line-height: 1.4; }
 .parcours__prix { color: var(--prix); font-weight: 500; font-variant-numeric: tabular-nums; }
 .parcours__appareil { display: block; }
 .parcours__appareil :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-/* Une image et son nom : deux zones, bord à bord, séparées d'une petite vague (Clément, 19 h 35). L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, le bandeau seul passe à l'encre : l'image reste entière. */
+/* Une image et son nom : deux zones, bord à bord, séparées d'une petite vague (Clément, 19 h 35). L'image sur le blanc, le nom dessous sur un bandeau un peu plus foncé. Choisie, elle porte sa bulle dans l'angle : l'image reste entière. */
 :is(.parcours__choix--types, .parcours__choix--photos) .parcours__bouton { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 :is(.parcours__choix--types, .parcours__choix--photos) .parcours__nom { background: var(--touche); transition: background-color .2s, color .2s; }
 :is(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__nom { mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; }
@@ -63,13 +50,12 @@
 .parcours__choix--vrais .parcours__appareil { order: -1; min-height: 0; padding: 12px; }
 .parcours__choix--vrais .parcours__nom { align-content: center; height: 52px; padding: 6px 8px 0; background: var(--touche); transition: background-color .2s, color .2s; }
 .parcours__choix--vrais .parcours__nom strong { font-size: 13px; line-height: 16px; }
-/* Une capsule par génération ; celle qu'on touche passe à l'encre. Le même geste choisit un jour de passage. */
+/* Une capsule par génération ; celle qu'on touche porte sa bulle (modules/repere). Le même geste choisit un jour de passage. */
 .parcours__generations { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scrollbar-width: none; }
 :is(.parcours__generations, .parcours__creneaux) button { flex: none; height: 40px; padding: 0 14px; border-radius: var(--rayon); font-weight: 500; white-space: nowrap; transition: background-color .2s, color .2s; }
 .parcours__generations button { background: var(--carte); }
 .parcours__creneaux button { background: var(--touche); }
 .parcours__creneaux button::first-letter { text-transform: uppercase; }
-:is(.parcours__generations, .parcours__creneaux) [aria-pressed=true] { color-scheme: dark; background: var(--choix); color: var(--texte); }
 .parcours__passage { display: grid; gap: 12px; padding-bottom: 8px; }
 .parcours__creneaux { display: flex; flex-wrap: wrap; gap: 8px; }
 .parcours__creneaux:empty { display: none; }
@@ -100,13 +86,13 @@
 .parcours__caisse > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(100% - 2 * var(--marge), var(--large)); margin-inline: auto; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .parcours__resume { flex: 1 0 100%; min-width: 0; }
 .parcours__portrait { display: none; }
-.parcours__objet:not([hidden]) { display: grid; gap: 4px; line-height: 1.2; }
-.parcours__objet strong { font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.parcours__tarif:not([hidden]) { display: grid; gap: 4px; line-height: 1.2; }
+.parcours__tarif strong { font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.parcours__tarif[hidden] + .gestes .parcours__continuer { flex: 1; }
 .parcours__caisse .gestes { flex: 1; justify-content: flex-end; }
-.parcours__objet[hidden] + .gestes .parcours__continuer { flex: 1; }
-.parcours__dit { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.parcours__dit { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(calc(100% / 3), max-content); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
 .parcours__dit button { scroll-snap-align: start; display: grid; align-content: center; gap: 0; min-width: 0; height: 60px; padding: 0 16px 0 0; border-top: 2px solid transparent; text-align: left; line-height: 1.4; }
-.parcours__dit button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.parcours__dit button > span { white-space: nowrap; }
 .parcours__dit button > :last-child { min-height: 21px; }
 .parcours__dit [aria-current] { border-color: var(--texte); }
 .parcours__dit :disabled .doux { color: var(--pale); }
@@ -132,7 +118,7 @@
 .parcours__erreur:empty { display: none; }
 .parcours__merci { padding: 24px 16px; animation: etage .5s var(--elan); }
 .parcours__code { margin-block: 24px 16px; font: 500 28px/1.2 var(--titre); white-space: nowrap; -webkit-user-select: text; user-select: text; }
-@media (max-width: 360px) { .parcours__affiche { font-size: 20px; } .parcours__peluche { width: 28%; } .parcours__choix--modeles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 360px) { .parcours__affiche { font-size: 20px; } .parcours__choix--modeles { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 861px) {
 	.parcours__corps { padding-top: 32px; }
 	.parcours:not(.est-debut) .parcours__corps { padding-bottom: 64px; }
@@ -143,8 +129,6 @@
 	.parcours__etape { gap: 32px; }
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
 	.parcours__entree--photo { padding: 48px; }
-	.parcours__peluche { inset: 16px 48px 0 auto; width: 288px; }
-	.parcours__entree--photo .parcours__chercher { margin-top: 24px; }
 	.parcours__chercher { width: 440px; }
 	.parcours__choix { grid-template-columns: repeat(var(--nombre, 3), minmax(0, 1fr)); }
 	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
@@ -177,7 +161,6 @@
 	.parcours__portrait:empty + div { grid-column: 1 / -1; }
 	.parcours__portrait .parcours__appareil { height: 56px; }
 	.parcours__caisse .gestes { flex: none; }
-	.parcours__objet strong { font-size: 28px; }
 	.parcours__dit { grid-auto-columns: minmax(0, 1fr); }
 	.parcours__dit button { height: 88px; }
 	.parcours__continuer { min-width: 160px; }

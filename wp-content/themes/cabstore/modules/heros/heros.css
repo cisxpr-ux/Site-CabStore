@@ -3,16 +3,13 @@
 /* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
 .heros::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
 /* Le décor : toutes les matières des rayons débordent des coins, le milieu et le bas restent blancs (assets/images/decor). lettres.js l'écrit en lettres ; sans lui, il reste peint. */
-/* Devant l'ordinateur : en descendant, les lettres entrent dans son écran sous nos yeux. */
-.heros__lettres { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Devant l'ordinateur : les lettres entrent dans son écran sous nos yeux. heros.js allonge leur toile jusqu'aux cartes, où elles descendent. */
+.heros__lettres { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .heros:not(.est-en-lettres)::before { content: ""; position: absolute; inset: 0; background: url(../../assets/images/decor/haut.webp) 50% 0 / 100% auto no-repeat; }
-/* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. Au téléphone il se pose au-dessus du titre : le décor a le haut pour lui, et ne le touche jamais. */
-.heros__ordinateur { --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc(var(--h) - 150px - var(--l) / 2.640); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
+/* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. --vitre : les coins de sa vitre, en part de lui (outils/ordinateur/places.py). Au téléphone il se pose au-dessus du titre : le décor a le haut pour lui, et ne le touche jamais. */
+.heros__ordinateur { --vitre: 31.83 8.62 89.94 11.27 86.59 64.41 29.45 56.84; --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc(var(--h) - 150px - var(--l) / 2.640); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
 /* La toile montre les poses du geste, exactement à la place de l'image. */
 .heros__ordinateur > :is(img:first-child, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* La bulle qui porte les objets (bulle.js) : son centre est au coin du héros, heros.js la déplace. Sa course finie, elle s'éteint et ses couleurs passent dans les vagues des cartes. */
-.heros__bulle { position: absolute; z-index: 1; top: -120px; left: -120px; width: 240px; height: 240px; pointer-events: none; will-change: transform; transition: opacity .5s; }
-.heros__bulle.est-partie { opacity: 0; }
 /* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet ; --coins : ceux de sa carte (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
 .heros__objets { position: absolute; inset: 0; }

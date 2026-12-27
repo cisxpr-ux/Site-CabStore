@@ -1,7 +1,7 @@
 /*
- * Le compagnon : la bulle de code du héros, en petit. Elle tourne avec la page ; touchée, elle ouvre les yeux et parle.
+ * Le compagnon : une petite sphère de SEA, la matière du héros. Elle tourne avec la page ; touchée, elle ouvre les yeux et parle.
  * « cab:poste », envoyé par une scène : detail { hote, mot } : elle vient se poser au coin de l'hôte, y défile avec la page et écrit son mot, lettre à lettre ; la toucher lui envoie « cab:toucher ». Sans detail, elle retourne à son coin.
- * « cab:bulle », envoyé par heros.js : la bulle a fini sa course (detail.de : la carte où elle était), ou l'a reprise (detail nul). Hors de l'accueil, elle est là d'emblée.
+ * « cab:bulle », envoyé par heros.js : SEA a posé toutes ses cartes (detail.de : la dernière), ou les reprend (detail nul). Hors de l'accueil, elle est là d'emblée.
  */
 document.querySelectorAll('[data-compagnon]').forEach((zone) => {
 	const bouton = zone.querySelector('button'), toile = zone.querySelector('canvas'), dit = zone.querySelector('output'), mots = JSON.parse(zone.dataset.compagnon), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +14,7 @@ document.querySelectorAll('[data-compagnon]').forEach((zone) => {
 	let tour = 0, elan = .5, image = 0, avant = 0, la = false, tours = 0;
 	function battre(t) {
 		image = 0;
-		if (t - avant > 31) { const dt = Math.min(.05, (t - avant) / 1000); avant = t; tour += dt * elan; elan += (.5 - elan) * dt * 2; bulle.peindre(COTE + 20, COTE + 20, 0, tour, LETTRE); }
+		if (t - avant > 31) { const dt = Math.min(.05, (t - avant) / 1000); avant = t; tour += dt * elan; elan += (.5 - elan) * dt * 2; bulle.peindre(COTE + 20, tour, LETTRE); }
 		if (la && !document.hidden && !calme) image = requestAnimationFrame(battre);
 	}
 	const reveiller = () => { if (la && !image) image = requestAnimationFrame(battre); };

@@ -81,7 +81,7 @@ wc-order-attribution-inputs { display: none; }
 /* Au retrait, il n'y a pas d'autre adresse à donner. */
 .etape--envoi:has([value^=local_pickup]:checked) .woocommerce-shipping-fields { display: none; }
 
-/* Une réponse à prendre : son nom, un mot, son prix au bout. Prise, elle porte l'arc (modules/repere). */
+/* Une réponse à prendre : son nom, un mot, son prix au bout. Prise, elle porte sa bulle (modules/repere). */
 .prise { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; background: var(--fond); color: var(--texte); font-size: 15px; line-height: 20px; }
 .prise input { position: absolute; opacity: 0; pointer-events: none; }
 .prise:has(:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }

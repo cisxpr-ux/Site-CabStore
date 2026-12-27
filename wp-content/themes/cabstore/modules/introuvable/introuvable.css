@@ -1,0 +1,26 @@
+/* La page introuvable : un écran d'encre qui tient la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Le terminal en haut, le 404 au milieu, de quoi repartir en bas. */
+.introuvable { --haut: var(--barre); --h: max(480px, 100svh - var(--haut)); --etire: 2.3; --part: 50vw; color-scheme: dark; position: relative; height: var(--h); background: var(--choix); color: var(--texte); overflow: hidden; }
+.introuvable canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* La toile est dessous et reçoit le doigt ; seuls les gestes, au-dessus, se touchent. */
+.introuvable .cadre { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; padding-block: 32px 24px; pointer-events: none; }
+.introuvable__gestes { pointer-events: auto; }
+/* La ligne du terminal : une seule, coupée après un signe entier (introuvable.js la mesure). Le curseur, plein, attend au bout. */
+.introuvable__ligne { height: 20px; color: var(--doux); font: 400 13px/20px ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; overflow: hidden; overflow-wrap: anywhere; }
+.introuvable__ligne b { color: var(--texte); font-weight: 400; }
+.introuvable__ligne::after { content: ""; display: inline-block; width: 1ch; height: 16px; background: var(--texte); vertical-align: -3px; }
+@media (prefers-reduced-motion: no-preference) { .introuvable__ligne:not(.est-frappe)::after { animation: curseur 1.060s steps(1) infinite; } }
+@keyframes curseur { 50% { opacity: 0; } }
+/* Le 404 : sa place et sa taille servent aussi aux lettres (introuvable.js). Au téléphone il s'étire en hauteur pour prendre l'écran. En texte quand les lettres manquent : les couleurs de SEA. */
+.introuvable__code { place-self: center; padding-block: .06em; font: 500 min(var(--part), var(--h) * .78 / var(--etire))/.72 var(--titre); letter-spacing: .02em; white-space: nowrap; background: linear-gradient(100deg, var(--savon)) text; color: transparent; scale: 1 var(--etire); }
+.introuvable.est-en-lettres .introuvable__code { visibility: hidden; }
+@media (scripting: enabled) { .introuvable:not(.est-prete) :is(.introuvable__code, .introuvable__ligne > *) { visibility: hidden; } }
+.introuvable__bas { display: grid; gap: 16px; }
+.introuvable__gestes { display: flex; gap: var(--ecart); }
+.introuvable__gestes .bouton { flex: auto; }
+/* Un écran large, ou un téléphone couché : le 404 à ses proportions. */
+@media (min-width: 861px), (orientation: landscape) { .introuvable { --etire: 1; --part: 46vw; } }
+@media (min-width: 861px) {
+	.introuvable .cadre { padding-block: 40px; }
+	.introuvable__ligne { font-size: 14px; }
+	.introuvable__bas { display: flex; align-items: center; justify-content: space-between; }
+}

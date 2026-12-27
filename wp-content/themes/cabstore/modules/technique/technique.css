@@ -4,6 +4,7 @@
 .technique .chiffres { margin-block: 0 var(--ecart); }
 .technique .chiffres div { position: relative; }
 .technique .chiffres dd { white-space: nowrap; }
+.technique .chiffres small { font-size: 15px; }
 .chiffres button { display: flex; align-items: center; gap: 4px; line-height: 20px; }
 .chiffres button::after { content: ""; position: absolute; inset: 0; }
 .chiffres .icone { width: 12px; height: 12px; }
