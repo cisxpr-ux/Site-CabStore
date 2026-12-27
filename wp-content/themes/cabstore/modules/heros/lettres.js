@@ -40,9 +40,9 @@ window.CabLettres = (toile, devant, scene) => {
 			vec2 bord = s.xy / max(.02, max(abs(s.x), abs(s.y)));
 			p = mix(p, b.xy + vec2(bord.x, -bord.y) * cadre.xy, cadre.z);
 
-			/* 5. Le curseur passe : elles s'en écartent, comme de l'eau, et reviennent. doigt : où il est, et sa force. */
-			vec2 fuit = p - doigt.xy; float pres = clamp(1. - length(fuit) / 96., 0., 1.);
-			p += fuit / max(length(fuit), 1.) * pres * pres * (3. - 2. * pres) * 52. * doigt.z * (1. - cadre.z);
+			/* 5. Le curseur passe : juste sous sa pointe, un tout petit point s'ouvre, et se referme (Clément, 27/12/2026, 14 h 56 : pas un gros trou). doigt : où il est, et sa force. */
+			vec2 fuit = p - doigt.xy; float pres = clamp(1. - length(fuit) / 14., 0., 1.);
+			p += fuit / max(length(fuit), 1.) * pres * pres * (3. - 2. * pres) * 5. * doigt.z * (1. - cadre.z);
 
 			gl_Position = vec4(p.x / taille.x * 2. - 1., 1. - p.y / taille.y * 2., 0., 1.);
 			float cote = length(s.xy), rond = smoothstep(.55, 1., prise);

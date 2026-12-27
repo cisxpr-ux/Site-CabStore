@@ -21,4 +21,4 @@
 .frise .est-arrive span { background: var(--violet); color: #ffffff; font-weight: 500; }
 .livraison:has([data-trajet=commande][aria-pressed=true]) :is(.trajet--stock, .transporteurs__date, .frise), .livraison:not(:has([data-trajet=commande][aria-pressed=true])) :is(.trajet--commande, .livraison__note, .transporteurs__date ~ .transporteurs__delai),
 .livraison:has([data-lieu=relais][aria-pressed=true]) .transporteurs--domicile, .livraison:has([data-lieu=domicile][aria-pressed=true]) .transporteurs--relais { display: none; }
-@media (min-width: 700px) { .demarche, .trajet__mot, .transporteurs > li { padding: 20px 24px; } }
+@media (min-width: 700px) { .livraison .demarche, .trajet__mot, .transporteurs > li { padding: 20px 24px; } }

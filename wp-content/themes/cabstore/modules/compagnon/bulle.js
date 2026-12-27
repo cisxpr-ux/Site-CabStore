@@ -12,9 +12,9 @@ window.CabBulle = (toile) => {
 		const float MARGE = 10.;
 		void main() {
 			vec3 b = tourne(boule, tour);
-			/* Le curseur la touche : ses lettres s'écartent de lui. doigt : où il est sur elle, de -1 à 1, et sa force. */
-			vec2 q = b.xy, fuit = q - doigt.xy; float pres = clamp(1. - length(fuit) / .95, 0., 1.);
-			q += fuit / max(length(fuit), .02) * pres * pres * .62 * doigt.z;
+			/* Le curseur la touche : le même tout petit point s'ouvre sous lui. doigt : où il est sur elle, de -1 à 1, et sa force. */
+			vec2 q = b.xy, fuit = q - doigt.xy; float pres = clamp(1. - length(fuit) / .35, 0., 1.);
+			q += fuit / max(length(fuit), .02) * pres * pres * .12 * doigt.z;
 			gl_Position = vec4(q * (1. - 2. * MARGE / cote), 0., 1.);
 			gl_PointSize = grain / cote * (.72 + .4 * b.z);
 			float saut = step(.9, fract(sort.y * 71. + floor(tour * 1.4 + sort.y * 5.) * .381));
