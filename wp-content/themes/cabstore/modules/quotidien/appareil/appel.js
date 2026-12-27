@@ -1,19 +1,28 @@
 /*
- * Le téléphone simple (Clément, 27/12/2026, d'après ses trois captures) : le numéro de la boutique se tape tout seul, le bouton vert appelle, le rouge raccroche. Rien n'appelle pour de vrai.
- * data-etat : repos (le clavier), sonne (« Appel… »), ligne (le temps passe) ; data-clavier-ouvert : le clavier pendant l'appel.
+ * Le téléphone Android (Clément, 27/12/2026, d'après ses trois captures) : le numéro de la boutique se tape tout seul, le bouton vert appelle, le rouge raccroche.
+ * Sur un téléphone, le bouton vert ouvre le vrai appel (tel:) quand le numéro est celui de la boutique. Ailleurs, l'appel se joue à l'écran et le numéro reste écrit.
+ * data-etat : repos (le clavier), sonne, ligne (le temps passe), fini ; data-clavier-ouvert : le clavier pendant l'appel. « Ajouter » met l'appel en attente et rend le clavier ; la bande verte y ramène.
  */
 window.CabScenes = window.CabScenes || {};
 CabScenes.appel = async (zone) => {
-	const tel = zone.querySelector('.appel'), NUMERO = tel.dataset.numero.slice(0, 10), CHIFFRES = 10, SONNE = 2400;
-	const composer = tel.querySelector('.appel__composer'), ligne = tel.querySelector('.appel__ligne'), heure = tel.querySelector('time'), temps = tel.querySelector('[role=timer]'), tapes = tel.querySelector('.appel__tapes');
-	const geste = (cle) => tel.querySelector(`[data-geste=${cle}]`), touche = (signe) => composer.querySelector(`[data-touche="${signe}"]`), calme = matchMedia('(prefers-reduced-motion: reduce)');
-	const clavier = geste('clavier'), prises = [...tel.querySelectorAll('[aria-pressed]')];
-	/* seul : le numéro se tape encore tout seul ; le premier geste du visiteur l'arrête. */
-	let saisi = '', seul = true, vu = false, suite = 0, horloge = 0;
+	const tel = zone.querySelector('.appel'), { nom: NOM, numero: NUMERO } = tel.dataset, CHIFFRES = 10, SONNE = 2400;
+	const composer = tel.querySelector('.appel__composer'), ligne = tel.querySelector('.appel__ligne'), heure = tel.querySelector('time'), tapes = tel.querySelector('.appel__tapes'), fiche = tel.querySelector('.appel__fiche'), qui = tel.querySelector('[data-qui]'), ou = tel.querySelector('[data-ou]');
+	const geste = (cle) => tel.querySelector(`[data-geste=${cle}]`), touche = (signe) => composer.querySelector(`[data-touche="${signe}"]`), calme = matchMedia('(prefers-reduced-motion: reduce)'), mobile = matchMedia('(pointer: coarse) and (max-device-width: 600px)');
+	const clavier = geste('clavier'), reprendre = geste('reprendre'), attente = geste('attente'), prises = [...tel.querySelectorAll('[aria-pressed]')];
+	const espacer = (n) => n.replace(/..(?=.)/g, '$& '), poser = (b, oui) => b.setAttribute('aria-pressed', oui);
+	/* seul : le numéro se tape encore tout seul ; le premier geste du visiteur l'arrête. debut : quand l'appel a été pris ; appele : le numéro en ligne. */
+	let saisi = '', seul = true, vu = false, suite = 0, horloge = 0, duree = 0, appele = '', chrono = 0;
 
-	const ecrire = (chiffres) => { saisi = chiffres.slice(0, CHIFFRES); tel.querySelectorAll('[data-numero-ecrit]').forEach((e) => { e.textContent = saisi.replace(/..(?=.)/g, '$& '); }); };
+	function ecrire(chiffres) {
+		saisi = chiffres.slice(0, CHIFFRES);
+		tel.querySelector('[data-numero-ecrit]').textContent = espacer(saisi);
+		const connue = saisi.length > 1 && NUMERO.startsWith(saisi);
+		fiche.classList.toggle('est-connue', connue); fiche.tabIndex = connue ? 0 : -1;
+		geste('effacer').style.opacity = saisi ? '' : 0;
+	}
 	const allumer = (bouton) => { if (!calme.matches) bouton.animate({ backgroundColor: ['rgb(0 0 0 / .14)', 'rgb(0 0 0 / 0)'] }, { duration: 380, easing: 'ease-out' }); };
 	const donnerHeure = () => { heure.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+	const dire = (mot) => tel.querySelectorAll('[data-temps]').forEach((e) => { e.textContent = mot; });
 	function taperSeul() {
 		if (calme.matches) ecrire(NUMERO);
 		if (saisi.length >= NUMERO.length) { seul = false; return; }
@@ -30,34 +39,55 @@ CabScenes.appel = async (zone) => {
 		clavier.lastElementChild.textContent = oui ? 'Masquer' : 'Clavier';
 		tapes.textContent = '';
 	}
-	/* L'écran change : au clavier, le focus suit sur le bouton rond, jamais perdu. */
-	function passer(etat) {
-		const ici = tel.contains(document.activeElement), repos = etat === 'repos', change = ligne.hidden !== repos;
-		tel.dataset.etat = etat;
-		composer.hidden = !repos; ligne.hidden = repos;
-		['attente', 'muet'].forEach((cle) => { geste(cle).disabled = etat !== 'ligne'; });
-		if (change && ici) geste(repos ? 'appeler' : 'raccrocher').focus({ preventScroll: true });
+	/* L'écran change : l'appel s'ouvre en rond depuis le bouton vert, et s'y referme. Au clavier, le focus suit, jamais perdu. */
+	function montrer(appel) {
+		if (ligne.hidden !== appel) return;
+		const ici = tel.contains(document.activeElement), bord = ['circle(0% at 50% 82%)', 'circle(125% at 50% 82%)'];
+		const finir = () => { ligne.hidden = !appel; composer.hidden = appel; };
+		ligne.hidden = composer.hidden = false;
+		if (ici) geste(appel ? 'raccrocher' : 'appeler').focus({ preventScroll: true });
+		if (calme.matches) { finir(); return; }
+		ligne.getAnimations().forEach((a) => a.cancel());
+		ligne.animate({ clipPath: appel ? bord : bord.toReversed() }, { duration: appel ? 520 : 380, easing: 'cubic-bezier(.3, .7, .2, 1)' }).finished.then(finir, () => {});
 	}
-	function compter(s) {
-		if (s === 1) passer('ligne');
-		temps.textContent = [s / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
-		suite = setTimeout(compter, 1000, s + 1);
+	function passer(etat) {
+		tel.dataset.etat = etat;
+		['attente', 'muet', 'ajouter'].forEach((cle) => { geste(cle).disabled = etat !== 'ligne'; });
+	}
+	const enAttente = () => attente.getAttribute('aria-pressed') === 'true';
+	function compter() {
+		if (tel.dataset.etat === 'sonne') passer('ligne');
+		if (!enAttente()) duree += 1;
+		dire(enAttente() ? 'En attente' : [duree / 60, duree % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':'));
+		chrono = setTimeout(compter, 1000);
 	}
 	function appeler() {
-		if (tel.dataset.etat !== 'repos') return;
+		if (tel.dataset.etat === 'fini') return;
+		if (tel.dataset.etat !== 'repos') { revenir(); return; }
 		clearTimeout(suite);
 		if (seul || !saisi) ecrire(NUMERO);
-		seul = false;
-		temps.textContent = 'Appel…';
+		seul = false; appele = saisi; duree = 0;
+		const boutique = appele === NUMERO;
+		qui.textContent = boutique ? NOM : espacer(appele); ou.textContent = boutique ? espacer(NUMERO) : 'France';
+		dire('Appel en cours');
 		passer('sonne');
-		suite = setTimeout(compter, SONNE, 1);
+		montrer(true);
+		if (boutique && mobile.matches) location.href = `tel:+33${NUMERO.slice(1)}`;
+		chrono = setTimeout(compter, SONNE);
 	}
-	function raccrocher() {
-		clearTimeout(suite);
+	/* Un second appel : le premier attend, le clavier revient sous la bande verte. */
+	function ajouter() { poser(attente, true); dire('En attente'); reprendre.hidden = false; ouvrirClavier(false); ecrire(''); tel.dataset.etat = 'ligne'; montrer(false); }
+	function revenir() { poser(attente, false); reprendre.hidden = true; montrer(true); }
+	function reposer() {
+		clearTimeout(chrono);
 		ouvrirClavier(false);
-		prises.forEach((b) => b.setAttribute('aria-pressed', false));
+		prises.forEach((b) => poser(b, false));
+		reprendre.hidden = true;
 		passer('repos');
+		ecrire(appele || saisi);
+		montrer(false);
 	}
+	function raccrocher() { clearTimeout(chrono); ouvrirClavier(false); passer('fini'); dire('Appel terminé'); chrono = setTimeout(reposer, calme.matches ? 0 : 900); }
 
 	tel.addEventListener('click', (e) => {
 		const b = e.target.closest('button');
@@ -68,19 +98,37 @@ CabScenes.appel = async (zone) => {
 			if (ligne.contains(b)) { tapes.textContent = (tapes.textContent + signe).slice(-CHIFFRES); return; }
 			reprendreLaMain();
 			ecrire(saisi + signe);
-		} else if (cle === 'effacer') { reprendreLaMain(); ecrire(saisi.slice(0, -1)); }
+			return;
+		}
+		if (cle === 'effacer') { reprendreLaMain(); ecrire(saisi.slice(0, -1)); }
+		else if (cle === 'fiche') { reprendreLaMain(); ecrire(NUMERO); }
 		else if (cle === 'appeler') appeler();
 		else if (cle === 'raccrocher') raccrocher();
+		else if (cle === 'reprendre') revenir();
+		else if (cle === 'ajouter') ajouter();
 		else if (cle === 'clavier') ouvrirClavier(!tel.hasAttribute('data-clavier-ouvert'));
-		else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+		else { poser(b, b.getAttribute('aria-pressed') !== 'true'); if (b === attente) { clearTimeout(chrono); duree -= enAttente() ? 0 : 1; compter(); } }
 	});
-	donnerHeure();
+	/* Rester appuyé sur l'effaceur vide tout ; les chiffres du clavier de l'ordinateur composent aussi. */
+	let long = 0;
+	geste('effacer').addEventListener('pointerdown', () => { long = setTimeout(() => { reprendreLaMain(); ecrire(''); }, 550); });
+	for (const quoi of ['pointerup', 'pointerleave', 'pointercancel']) geste('effacer').addEventListener(quoi, () => clearTimeout(long));
+	tel.addEventListener('keydown', (e) => {
+		if (/^[\d*#]$/.test(e.key)) (composer.hidden ? ligne : composer).querySelector(`[data-touche="${e.key}"]`).click();
+		else if (e.key === 'Backspace' && !composer.hidden) geste('effacer').click();
+	});
+	/* La charge de l'appareil du visiteur, quand son navigateur la donne. */
+	navigator.getBattery?.().then((pile) => {
+		const lire = () => { tel.querySelector('[data-charge]').textContent = `${Math.round(pile.level * 100)} %`; tel.style.setProperty('--charge', pile.level); };
+		lire(); pile.addEventListener('levelchange', lire);
+	}).catch(() => {});
+	ecrire(''); passer('repos'); donnerHeure();
 	return {
 		vivre(oui) {
 			if (oui === vu) return;
 			vu = oui;
 			clearTimeout(suite); clearInterval(horloge);
-			if (oui) { donnerHeure(); horloge = setInterval(donnerHeure, 10000); if (seul) taperSeul(); } else if (tel.dataset.etat !== 'repos') raccrocher();
+			if (oui) { donnerHeure(); horloge = setInterval(donnerHeure, 10000); if (seul) taperSeul(); } else if (tel.dataset.etat !== 'repos') reposer();
 		},
 		agir: appeler,
 	};

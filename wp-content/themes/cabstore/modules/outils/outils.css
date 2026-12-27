@@ -1,26 +1,54 @@
-/* L'espace : une seule carte, trois zones séparées d'un trait : les services, les choix, le résultat. Tous les outils ont la hauteur du plus grand : passer de l'un à l'autre ne bouge rien.
-   Étroit : les services deviennent une ligne qui défile, puis les choix, puis le résultat. */
+/* Le bureau : sa teinte suit l'application ouverte. Dedans, une fenêtre à la fois et le dock. Au bureau, toutes les fenêtres ont la taille de la plus grande : passer de l'une à l'autre ne bouge rien.
+   Étroit : le dock passe en haut, la fenêtre a sa hauteur. Le bureau, la fenêtre, puis ce qu'elle contient : chacun est un peu moins rond que ce qui le porte. */
 .outils { container-type: inline-size; }
-/* Le cadre translucide autour, comme le bord d'un écran : une seule coque. La carte blanche suit la courbe du cadre, à son épaisseur près : les deux restent parallèles (Clément, 19 h 39 et 20 h 23). */
-.outils__espace { --bord: 8px; --coque: 20px; display: grid; border: var(--bord) solid color-mix(in srgb, var(--texte) 7%, transparent); border-radius: var(--coque); background: var(--carte) padding-box; overflow: hidden; }
-.outils__menu { display: flex; gap: 4px; padding: 12px; border-bottom: 1px solid var(--trait); overflow-x: auto; scrollbar-width: none; }
-.outils__menu > div { flex: none; display: flex; gap: 4px; }
-/* La bulle du choix a l'angle pour elle : le signe commence après. */
-.outils__menu :is(button, a) { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 20px; border-radius: var(--rayon); font-size: 14px; font-weight: 500; white-space: nowrap; text-align: left; }
-.signe { flex: none; width: 32px; height: 32px; border-radius: 4px; }
-.signe .o-trait { stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.outils__menu .icone { width: 16px; height: 16px; color: var(--doux); }
-.outil { display: grid; min-width: 0; }
-.outil:not(.est-ouvert) { display: none; }
-.outil > * { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 16px; }
+.bureau { position: relative; display: grid; gap: 16px; padding: 12px; border-radius: 20px; background: color-mix(in oklab, var(--appli) 20%, var(--fond)); transition: background-color .5s; }
+.bureau:fullscreen { align-content: center; padding: 32px; border-radius: 0; }
+.outil { --part: 0; display: grid; align-content: start; min-width: 0; border-radius: 12px; background: var(--carte); overflow: hidden; }
+.outil:not(.est-ouvert), .bureau.est-vide .outil { display: none; }
+.outil.est-ouvert { animation: fenetre .42s var(--elan); }
+@keyframes fenetre { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+.outil > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 16px; }
 .outil h3 { flex: none; font-size: 20px; line-height: 24px; white-space: nowrap; }
 .outil__resultat { border-top: 1px solid var(--trait); }
 .outil__gestes { flex: none; display: flex; gap: 8px; }
 .outil__gestes .bouton:first-child { flex: 1; }
+/* Sans prix au-dessus, ce sont les gestes qui tiennent le bas de la fenêtre. */
+.outil__resultat > :not(.outil__prix) + .outil__gestes { margin-top: auto; }
 
-/* L'appareil dont on parle, puis chaque ligne de son prix. */
-.outil__appareil { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 16px; }
-.outil__appareil img { width: 64px; height: 80px; object-fit: contain; }
+/* La barre d'une fenêtre : ses trois feux, son nom au milieu. */
+.outil__barre { grid-column: 1 / -1; position: relative; display: none; align-items: center; justify-content: center; height: 44px; border-bottom: 1px solid var(--trait); }
+.outil__barre strong { font: 500 14px/20px var(--titre); letter-spacing: .04em; }
+.outil__feux { position: absolute; left: 10px; display: flex; }
+.outil__feux button { display: grid; place-items: center; width: 22px; height: 32px; }
+.outil__feux button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--feu); }
+.outil__feux button:nth-child(1) { --feu: var(--feu-rouge); }
+.outil__feux button:nth-child(2) { --feu: var(--feu-jaune); }
+.outil__feux button:nth-child(3) { --feu: var(--feu-vert); }
+
+/* Le dock : chaque application, son nom, son métier. Un point dessous : elle est ouverte. Touchée, son icône saute. */
+.dock { order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); padding: 8px 0 4px; }
+.dock button { position: relative; display: grid; justify-items: center; min-width: 0; padding-bottom: 12px; text-align: center; white-space: nowrap; }
+.dock .signe { width: 52px; height: 52px; margin-bottom: 6px; }
+.dock strong { font: 500 13px/18px var(--titre); letter-spacing: .02em; }
+.dock span { font-size: 12px; line-height: 16px; }
+.dock button::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--texte); scale: 0; transition: scale .3s var(--elan); }
+.bureau:not(.est-vide) .dock [aria-selected=true]::after { scale: 1; }
+.dock .saute { animation: saut .5s; }
+@keyframes saut { 0%, 100% { transform: none; } 35% { transform: translateY(-14px); animation-timing-function: ease-in; } 70% { transform: none; } 85% { transform: translateY(-4px); } }
+/* Toutes les fenêtres fermées : l'heure, comme sur un écran au repos. */
+.bureau__heure { display: none; justify-items: center; align-content: center; min-height: 280px; white-space: nowrap; }
+.bureau.est-vide .bureau__heure { display: grid; animation: fenetre .42s var(--elan); }
+.bureau__heure strong { font: 500 88px/1 var(--titre); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.bureau__heure span { margin-top: 12px; font-size: 17px; }
+.bureau__heure span::first-letter { text-transform: uppercase; }
+
+/* L'appareil dont on parle, dans son cadran, puis chaque ligne de son prix. */
+.outil__appareil { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 16px; }
+.cadran { position: relative; display: grid; place-items: center; width: 104px; height: 104px; }
+.cadran svg { position: absolute; inset: 0; rotate: -90deg; }
+.cadran circle { stroke: var(--touche); stroke-width: 7; }
+.cadran .cadran__part { stroke: var(--appli); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--part)); opacity: min(1, var(--part)); transition: stroke-dashoffset .6s var(--elan), opacity .3s; }
+.cadran img { width: 52px; height: 62px; object-fit: contain; }
 .outil__appareil p { display: grid; line-height: 20px; }
 .outil__appareil strong { font: 500 17px/24px var(--titre); white-space: nowrap; }
 .outil__lignes { margin: 0; }
@@ -33,13 +61,27 @@
 .outil__modele strong { font: 500 15px/1.2 var(--titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .outil__modele .icone { width: 16px; height: 16px; color: var(--doux); }
 
+/* Ce que l'appareil sait faire seul : se reconnaître, se tester. */
+.outil__lancer:not([hidden]) { flex: none; display: grid; grid-template-columns: 32px minmax(0, 1fr) 16px; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 12px; border-radius: var(--rayon); background: color-mix(in oklab, var(--appli) 12%, var(--carte)); text-align: left; white-space: nowrap; }
+.outil__lancer .signe { width: 32px; height: 32px; }
+.outil__lancer strong { font: 500 15px/1.2 var(--titre); }
+.outil__lancer .icone { width: 16px; height: 16px; color: var(--doux); }
+
+/* VIGI : les étapes d'un dépôt, sur leur fil. */
+.outil__suivi { display: grid; gap: 16px; }
+.outil__suivi .saisie { width: 100%; }
+.outil__etapes { flex: 1; display: grid; grid-auto-rows: minmax(48px, 1fr); margin: 0; padding: 0; list-style: none; }
+.outil__etapes li { position: relative; display: flex; align-items: center; padding-left: 32px; font-weight: 500; }
+.outil__etapes li::before { content: ""; position: absolute; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--appli); }
+.outil__etapes li:not(:last-child)::after { content: ""; position: absolute; inset-block: calc(50% + 10px) calc(10px - 50%); left: 9px; width: 2px; background: var(--trait); }
+
 /* Une question : son nom, ses réponses dessous, au même bord. La réponse prise a le repère (modules/repere). */
 .outil__question { display: grid; gap: 8px; line-height: 20px; }
 .outil__touches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .outil__touches button { display: grid; justify-items: center; align-content: center; min-width: 0; height: 44px; border-radius: var(--rayon); background: var(--fond); font-size: 13px; line-height: 1; white-space: nowrap; }
 /* Une panne : son nom à gauche, son dessin au bout. */
 .outil__touches[data-plusieurs] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.outil__touches[data-plusieurs] button { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 0 8px 0 16px; }
+.outil__touches[data-plusieurs] button { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 0 8px 0 20px; }
 .outil__touches i { order: 1; }
 .outil__touches .dessin { width: 28px; height: 28px; }
 
@@ -74,21 +116,65 @@
 .dessin--pouce { position: absolute; top: 50%; right: 0; width: 38px; height: 38px; margin-top: -19px; }
 .outil__lieu:not(:has(.est-ouvert)) .dessin--pouce { --dessin-acier: var(--pale); --dessin-clair: var(--touche); }
 
-@container (min-width: 620px) { .outil { grid-template-columns: minmax(0, 1fr) minmax(240px, 40%); } .outil__resultat { border-top: 0; border-left: 1px solid var(--trait); } .outil__touches[data-plusieurs] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 620px) {
+	.outil { grid-template-columns: minmax(0, 1fr) minmax(280px, 40%); }
+	.outil__barre { display: flex; }
+	.outil__resultat { border-top: 0; border-left: 1px solid var(--trait); }
+	.outil__touches[data-plusieurs] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.dock { order: 1; justify-self: center; grid-template-columns: repeat(5, 92px); padding: 12px 12px 4px; border-radius: 16px; background: color-mix(in srgb, var(--carte) 64%, transparent); }
+	.dock .signe { width: 60px; height: 60px; }
+}
 @container (min-width: 860px) {
-	.outils__espace { grid-template-columns: 208px minmax(0, 1fr); }
-	.outils__menu { grid-area: 1 / 1; flex-direction: column; padding: 20px 12px; border: 0; border-right: 1px solid var(--trait); }
-	.outils__menu > div { flex-direction: column; }
-	.outils__menu a .icone { margin-left: auto; }
-	.outil { grid-area: 1 / 2; grid-template-columns: minmax(0, 1fr) 320px; }
-	.outil:not(.est-ouvert) { display: grid; visibility: hidden; }
-	.outil > * { gap: 24px; padding: 32px; }
-	/* Peu de choix : ils prennent la hauteur, l'espace n'a jamais de vide. */
+	.bureau { padding: 32px 32px 20px; gap: 20px; justify-items: center; }
+	.outil, .bureau__heure { grid-area: 1 / 1; }
+	.dock { grid-area: 2 / 1; }
+	.outil { grid-template-columns: minmax(0, 1fr) 336px; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; width: min(100%, 1080px); }
+	.outil:not(.est-ouvert), .bureau.est-vide .outil { display: grid; visibility: hidden; }
+	.outil > div { gap: 24px; padding: 28px 32px 32px; }
+	/* Peu de choix : ils prennent la hauteur, la fenêtre n'a jamais de vide. */
 	.outil__question:has([data-plusieurs]) { flex: 1; grid-template-rows: auto minmax(0, 1fr); }
 	.outil__touches[data-plusieurs] button { height: auto; min-height: 44px; padding: 16px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: end; font-size: 15px; }
 	.outil__touches[data-plusieurs] i { order: 0; align-self: center; justify-self: center; }
-	.outil__touches[data-plusieurs] .dessin { width: 56px; height: 56px; }
+	.outil__touches[data-plusieurs] .dessin { width: 52px; height: 52px; }
 }
+@media (prefers-reduced-motion: reduce) { .outil.est-ouvert, .dock .saute, .bureau__heure { animation: none; } }
+
+/* ORYOS au travail : tout l'écran, un essai à la fois, un seul geste à faire. */
+.essais { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #0e0e12; color: white; color-scheme: dark; overflow: hidden; touch-action: manipulation; }
+.essais[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.essais__haut { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px 0 20px; }
+.essais__haut .signe { width: 32px; height: 32px; }
+.essais__haut strong { font: 500 15px/20px var(--titre); letter-spacing: .04em; }
+.essais__haut .croix { margin-left: auto; }
+/* L'avancée : un trait par essai. */
+.essais__fil { flex: 1; display: flex; gap: 4px; max-width: 240px; margin-left: 12px; }
+.essais__fil i { flex: 1; height: 3px; border-radius: 2px; background: #3a3a44; }
+.essais__fil .est-bon { background: var(--essai-bon); }
+.essais__fil .est-mauvais { background: var(--essai-mauvais); }
+.essais__fil .est-ici { background: white; }
+.essais__scene { position: relative; display: grid; place-content: center; justify-items: center; gap: 24px; min-height: 0; padding: 0 20px; text-align: center; }
+.essais__scene h2 { font-size: clamp(26px, 6vw, 40px); line-height: 1.15; white-space: nowrap; }
+.essais__scene p { color: #a9a9b6; }
+.essais__gestes { display: flex; justify-content: center; gap: 8px; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
+.essais__gestes .bouton { flex: 1; max-width: 220px; }
+.essais__rond { --force: 0; display: grid; place-items: center; width: min(56vw, 34vh, 260px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--essai-force) calc(24% + var(--force) * 60%), var(--essai-ombre) calc(25% + var(--force) * 60%) calc(48% + var(--force) * 50%), #1a1a20 calc(49% + var(--force) * 50%)); overflow: hidden; }
+.essais__rond.est-sonore { animation: sonner 1s infinite; }
+@keyframes sonner { 50% { scale: 1.08; } }
+.essais__rond video { width: 100%; height: 100%; object-fit: cover; }
+.essais__rond b { font: 500 44px/1 var(--titre); }
+/* La dalle : on la peint du doigt, case par case. Les couleurs : tout l'écran. */
+.essais__dalle { position: fixed; z-index: 2; inset: 0; display: grid; grid-template: repeat(12, 1fr) / repeat(6, 1fr); gap: 1px; background: #0e0e12; touch-action: none; }
+.essais__dalle i { background: #23232b; }
+.essais__dalle .est-peinte { background: var(--essai-force); }
+.essais__dalle > span { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; pointer-events: none; font: 500 20px/1.2 var(--titre); white-space: nowrap; }
+.essais__dalle > .bouton { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; translate: -50%; }
+.essais__couleur { position: fixed; z-index: 2; inset: 0; width: 100%; background: var(--c); }
+/* Le bilan : une ligne par essai. */
+.essais__bilan { width: min(420px, 100vw - 40px); margin: 0; }
+.essais__bilan div { display: flex; justify-content: space-between; height: 44px; align-items: center; border-bottom: 1px solid #2c2c35; font-size: 15px; }
+.essais__bilan dd { margin: 0; color: #a9a9b6; }
+.essais__bilan .est-bon { color: var(--essai-bon); }
+.essais__bilan .est-mauvais { color: var(--essai-mauvais); }
 
 /* Le tiroir des modèles : la marque, puis ses appareils et leur prix. */
 .modeles-tete { padding-left: 12px; }

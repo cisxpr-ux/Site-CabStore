@@ -23,109 +23,8 @@
 .conduite button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); touch-action: none; }
 .conduite button:focus-visible { background: var(--choix); }
 /* Ce qui se pose sur une photo, au point près : la même boîte qu'elle, quand elle couvre le panneau. */
-.quotidien__photo > img, .calque, .cahier { --l: calc(max(100cqw, 100cqh * 1.5) * var(--pres, 1)); --haut: calc((100cqh - var(--l) / 1.5) * var(--cale, .5)); --gauche: calc((100cqw - var(--l)) * var(--cote, .5)); }
-.calque, .cahier { position: absolute; top: var(--haut); left: var(--gauche); width: var(--l); aspect-ratio: 1.5; }
-/* Le panneau est plus large que la photo : elle garde son bas, pour les tirages. */
-.quotidien__photo--photo { --cale: .86; }
-.quotidien__photo--photo > img { object-position: 50% 86%; }
-/* Au téléphone, on s'approche de l'appareil : ses touches tombent sous le doigt. La photo prend la boîte du calque, elle avance avec lui. */
-@media (max-width: 575px) {
-	.quotidien__photo--appel { --pres: 1.3; --cale: .44; --cote: .76; }
-	.quotidien__photo--appel > img { inset: auto; top: var(--haut); left: var(--gauche); width: var(--l); max-width: none; height: auto; }
-}
-/* L'écran qui photographie : ce qu'il vise, ses zooms à gauche, son déclencheur à droite, à portée du pouce. */
-.viseur { position: absolute; top: 27.93%; left: 20.18%; width: 59.44%; height: 42.1%; border-radius: 4% / 8.6%; background: var(--choix); overflow: hidden; pointer-events: auto; }
-.viseur__vue, .tirage div { position: absolute; inset: 0; overflow: hidden; }
-.viseur__vue img, .tirage img { transform: scale(var(--zoom, 1)); transform-origin: 32% 40%; transition: transform .45s var(--elan); }
-.viseur__zooms { position: absolute; bottom: 4%; left: 50%; display: none; gap: 4px; translate: -50%; }
-.viseur__zooms button { min-width: 44px; height: 32px; border-radius: var(--rayon); background: rgb(28 29 32 / .55); color: #ffffff; font-size: 14px; font-weight: 500; }
-.viseur__zooms [aria-pressed=true] { background: #ffffff; color: #1c1d20; }
-.viseur__declic { position: absolute; top: calc(50% - 22px); right: 3%; width: 44px; height: 44px; border: 3px solid #ffffff; border-radius: 50%; }
-.viseur__declic::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #ffffff; transition: scale .15s; }
-.viseur__declic:active::before { scale: .84; }
-.viseur__declic:focus-visible::before { background: var(--focus); }
-.viseur__eclair { position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; }
-/* Les tirages : du papier photo, son bord blanc, posés de travers devant nous. */
-.tirage { position: absolute; bottom: 5.5%; left: 47%; width: 18%; aspect-ratio: 1.42; background: #ffffff; rotate: -3deg; }
-.tirage div { inset: 4% 3%; }
-.tirage + .tirage { left: 70%; rotate: 2.5deg; }
-/* L'écran du téléphone simple : la disposition et les couleurs des captures de Clément, en centièmes de l'écran (cqw, cqh). Un mot ne descend jamais sous 9 px : trop petit, il s'enlève. */
-.appel { position: absolute; top: 13.67%; left: 52.6%; width: 23.31%; height: 69.83%; border-radius: 13.5% / 6.7%; background: #fcfcfe; color: #000000; color-scheme: light; line-height: 1; text-align: center; white-space: nowrap; overflow: hidden; container-type: size; pointer-events: auto; }
-.appel .icone { width: 7cqw; height: 7cqw; stroke-width: 2; }
-.appel button { touch-action: manipulation; }
-.appel :is(small, span) { font-size: max(5cqw, 9px); }
-.appel__composer, .appel__ligne { position: absolute; inset: 0; animation: scene .25s ease-out; }
-.appel__barre { position: absolute; z-index: 1; top: 1.6cqh; inset-inline: 8cqw; display: flex; align-items: center; gap: 1.5cqw; height: 9px; color: #4a4b50; font-size: max(5cqw, 9px); font-variant-numeric: tabular-nums; }
-.appel__barre time { margin-right: auto; }
-.appel__barre .icone:last-child { fill: currentColor; }
-.appel__retour { position: absolute; bottom: 1.2cqh; inset-inline: 7.5cqw; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; color: #8d8e94; }
-.appel:not([data-etat=repos]) .appel__retour { color: rgb(255 255 255 / .75); }
-.appel__outils { position: absolute; top: 7.6cqh; right: 5cqw; display: flex; gap: 4cqw; }
-/* Le numéro, son curseur vert au bout. */
-.appel__numero { position: absolute; top: 33.8cqh; inset-inline: 0; display: flex; align-items: center; justify-content: center; height: 6cqh; translate: 0 -50%; }
-.appel__numero span { font-size: 11.6cqw; letter-spacing: -.02em; }
-.appel__numero i { flex: none; width: max(.6cqw, 1.5px); height: 100%; margin-left: .5cqw; background: var(--appel-oui); }
-[aria-pressed=true] + .quotidien__photo .appel__numero i { animation: curseur 1.1s step-end infinite; }
-@keyframes curseur { 50% { opacity: 0; } }
-/* Les touches : trois colonnes, un écart entre elles ; celle qu'on touche se teinte. */
-.appel__touches, .appel__gestes, .appel__bas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-.appel__touches button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 0; border-radius: 4cqw; }
-.appel__touches b { font-size: 9.6cqw; font-weight: 400; }
-.appel__touches .icone { width: 9.6cqw; height: 9.6cqw; stroke-width: 1.8; }
-.appel__touches small { min-height: 1em; opacity: .55; }
-.appel__touches button:active { background: rgb(0 0 0 / .1); }
-.appel__composer .appel__touches { position: absolute; top: 39.6cqh; inset-inline: 7.5cqw; grid-auto-rows: 1fr; height: 37cqh; }
-.appel__bas { position: absolute; top: 81.7cqh; inset-inline: 7.5cqw; place-items: center; translate: 0 -50%; }
-.appel__bas > i { display: grid; place-items: center; width: 10.6cqw; height: 10.6cqw; border: 1px solid #d6d6da; border-radius: 50%; }
-.appel__efface { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 4cqw; color: #6d6d6d; }
-.appel__efface .icone { width: 9cqw; height: 9cqw; }
-.appel__efface path:first-child { fill: currentColor; }
-.appel__efface path + path { stroke: #ffffff; }
-.appel__rond { display: grid; place-items: center; width: 18cqw; height: 18cqw; border-radius: 50%; background-color: var(--appel-oui); color: #ffffff; transition: scale .2s var(--elan); }
-.appel__rond:active { scale: .92; }
-/* Au clavier, la teinte commune se perdrait sur le vert et le rouge : ils foncent franchement. */
-[data-clavier] .appel__rond:focus-visible { background-image: linear-gradient(rgb(0 0 0 / .36) 0 0); }
-.appel__rond .icone { width: 9.5cqw; height: 9.5cqw; fill: currentColor; stroke-width: 1; }
-/* En ligne : le ciel, puis un panneau translucide. Le clavier ouvert, le ciel se voile et le panneau monte. */
-.appel__ligne { background: linear-gradient(rgb(0 0 0 / var(--voile, 0)) 0 0), var(--appel-ciel); color: #232428; }
-.appel[data-clavier-ouvert] { --voile: .2; }
-.appel__temps { position: absolute; top: 7.5cqh; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 2cqw; font-variant-numeric: tabular-nums; translate: 0 -50%; }
-.appel .appel__temps span { font-size: max(5.4cqw, 10px); }
-.appel__temps .icone { width: 5.4cqw; height: 5.4cqw; fill: currentColor; }
-.appel:not([data-etat=ligne]) .appel__temps .icone, .appel:not([data-etat=ligne]) .appel__ligne > .icone { display: none; }
-.appel__ligne > .icone { position: absolute; top: 7.5cqh; right: 9cqw; translate: 0 -50%; }
-.appel__qui { position: absolute; top: 15.6cqh; inset-inline: 0; display: grid; justify-items: center; gap: 1.4cqh; }
-.appel__qui strong { font-size: 8.6cqw; }
-.appel__tapes { position: absolute; top: 15cqh; inset-inline: 7.5cqw; height: 1em; font-size: 8.6cqw; translate: 0 -50%; }
-.appel__panneau { position: absolute; top: 49cqh; bottom: 9.3cqh; inset-inline: 7.5cqw; display: grid; grid-template-rows: minmax(0, 1fr) 13cqh 14cqh; justify-items: center; align-items: center; border-radius: 7cqw; background: rgb(255 255 255 / .4); transition: top .4s var(--elan); }
-.appel__panneau > div { width: 100%; height: 100%; padding: 2px; }
-.appel__panneau .appel__touches { display: none; grid-auto-rows: 1fr; padding-top: 2cqh; }
-.appel[data-clavier-ouvert] .appel__panneau { top: 21.8cqh; }
-.appel[data-clavier-ouvert] .appel__touches { display: grid; }
-.appel[data-clavier-ouvert] :is(.appel__qui, .appel__gestes:first-child) { display: none; }
-.appel__gestes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqh; border-radius: 4cqw; }
-.appel__gestes .icone { width: 8.4cqw; height: 8.4cqw; }
-.appel__gestes :disabled { opacity: .4; }
-.appel__gestes :is([aria-pressed=true], [aria-expanded=true]) .icone { color: var(--appel-oui); }
-.appel__panneau .appel__rond { background-color: var(--appel-non); }
-.appel__panneau .appel__rond .icone { rotate: 135deg; }
-/* Au téléphone : ni lettres, ni mots, ni petits outils ; les chiffres et les dessins prennent leur place. */
-@container (width < 150px) {
-	.appel__touches small, .appel__gestes span, .appel__outils, .appel .appel__ligne > .icone { display: none; }
-	.appel__touches b { font-size: 13cqw; }
-	.appel__temps { top: 11cqh; }
-	.appel__temps .icone { width: 8cqw; height: 8cqw; }
-	.appel__tapes { top: 17.5cqh; }
-	.appel__qui { top: 17cqh; }
-	.appel__touches .icone, .appel__gestes .icone { width: 13cqw; height: 13cqw; }
-	.appel__numero { top: 19cqh; height: 8cqh; }
-	.appel__composer .appel__touches { top: 26cqh; height: 47cqh; }
-	.appel__rond { width: 24cqw; height: 24cqw; }
-	.appel__panneau .appel__rond { width: 20cqw; height: 20cqw; }
-	.appel__rond .icone, .appel__efface .icone { width: 13cqw; height: 13cqw; }
-	.appel__bas > i { width: 16cqw; height: 16cqw; }
-	.appel__bas > i .icone { width: 10cqw; height: 10cqw; }
-}
+.quotidien__photo > img, .cahier { --l: calc(max(100cqw, 100cqh * 1.5) * var(--pres, 1)); --haut: calc((100cqh - var(--l) / 1.5) * var(--cale, .5)); --gauche: calc((100cqw - var(--l)) * var(--cote, .5)); }
+.cahier { position: absolute; top: var(--haut); left: var(--gauche); width: var(--l); aspect-ratio: 1.5; }
 /* Le cahier : la feuille se pose, au degré près, sur celle de l'image (ses mesures : outils/cahier/refaire.py). --cases : ses carreaux, en largeur puis en hauteur ; --coin : son coin corné, en carreaux. Placé sans transformation : l'encre se mêle ainsi à la photo. */
 .cahier__feuille { --cases: 12 14; --coin: 1.35; position: absolute; top: 9.29%; left: 3%; width: 41.41%; height: 72.46%; rotate: -1.6deg; mix-blend-mode: multiply; touch-action: none; pointer-events: auto; }
 /* Le coin corné, découpé dans la même photo, et la table nue, qui ne se voit que sans la feuille. */
@@ -163,9 +62,6 @@
 	.quotidien { --bande: 120px; }
 	.quotidien__usages { flex-direction: row; height: 472px; max-height: none; }
 	.quotidien__photo { width: calc(min(var(--large), 100vw - 2 * var(--marge)) - 3 * var(--bande)); height: 100%; }
-	.viseur__zooms { display: flex; }
-	.tirage { left: 31%; }
-	.tirage + .tirage { left: 52%; }
 	.quotidien__bande { gap: 16px; margin: 16px 0 0; padding: 0; scroll-padding: 0; }
 	.quotidien__bande > * { width: calc((100% - 48px) / 4); }
 }

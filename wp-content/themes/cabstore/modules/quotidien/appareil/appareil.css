@@ -1,0 +1,32 @@
+/* Le socle des téléphones qu'on touche. La photo prend toute la hauteur du panneau ; il est moins large qu'elle, elle glisse pour garder l'appareil en vue. --ou : la place de l'appareil dans le panneau, en part de sa largeur.
+   L'écran est du vrai texte, posé dans l'espace là où le studio a mis la vitre : même recul, même place, mêmes angles (contenu/appareils.json). Son filet noir se fond dans le bord de la vitre : l'arête reste lisse. Un millimètre de l'appareil = --mm. */
+.appareil {
+	--forme: 2.2545; --l: calc(100cqh * var(--forme)); --ou: var(--centre);
+	--centre: var(--centre-1); --champ: var(--champ-1); --recul: var(--recul-1); --x: var(--x-1); --y: var(--y-1); --penche: var(--penche-1); --tourne: var(--tourne-1);
+	--avance: var(--avance-1); --large: var(--large-1); --haut: var(--haut-1); --coin: var(--coin-1); --tl: var(--tl-1); --th: var(--th-1); --tx: var(--tx-1); --ty: var(--ty-1); --vx: var(--vx-1); --vy: var(--vy-1); --vl: var(--vl-1); --vh: var(--vh-1);
+	position: absolute; top: 0; left: clamp(100cqw - var(--l), 100cqw * var(--ou) - var(--l) * var(--centre), 0px); width: var(--l); height: 100%; container-type: size;
+}
+.appareil__grande img, .appareil__verre img { position: absolute; max-width: none; }
+.appareil .quotidien__scene { --mm: calc(100cqh / var(--champ)); perspective: calc(var(--recul) * var(--mm)); }
+.appareil__ecran { position: absolute; top: calc(50% - var(--haut) * var(--mm) / 2); left: calc(50% - var(--large) * var(--mm) / 2); width: calc(var(--large) * var(--mm)); height: calc(var(--haut) * var(--mm)); border: 1px solid #000000; border-radius: calc(var(--coin) * var(--mm)); transform: translate(calc(var(--x) * var(--mm)), calc(var(--y) * var(--mm))) rotateX(var(--penche)) rotateY(var(--tourne)) translateZ(calc(var(--avance) * var(--mm))); container-type: size; color-scheme: light; line-height: 1; white-space: nowrap; overflow: hidden; pointer-events: auto; }
+.appareil__ecran button { touch-action: manipulation; }
+/* L'œil de la caméra perce l'écran, au-dessus de tout. */
+.appareil__ecran::after { content: ""; position: absolute; z-index: 9; top: calc((var(--ty) - var(--th) / 2) / var(--haut) * 100%); left: calc((var(--tx) - var(--tl) / 2) / var(--large) * 100%); width: calc(var(--tl) / var(--large) * 100%); height: calc(var(--th) / var(--haut) * 100%); border-radius: 99px; background: #000000; pointer-events: none; }
+/* Le verre : son reflet et l'éclat de l'objectif, pris par le même studio. Sa lumière s'ajoute à celle de l'écran. */
+.appareil__verre { mix-blend-mode: screen; }
+.appareil__verre img { top: var(--vy); left: var(--vx); width: var(--vl); height: var(--vh); }
+/* Les écrans étroits : l'appareil qui a une seconde prise s'y tient debout. */
+@media (max-width: 1199px) {
+	.appareil--double {
+		--centre: var(--centre-2); --champ: var(--champ-2); --recul: var(--recul-2); --x: var(--x-2); --y: var(--y-2); --penche: var(--penche-2); --tourne: var(--tourne-2);
+		--avance: var(--avance-2); --large: var(--large-2); --haut: var(--haut-2); --coin: var(--coin-2); --tl: var(--tl-2); --th: var(--th-2); --tx: var(--tx-2); --ty: var(--ty-2); --vx: var(--vx-2); --vy: var(--vy-2); --vl: var(--vl-2); --vh: var(--vh-2);
+	}
+}
+/* Au téléphone, un appareil debout demande de la hauteur : son panneau s'ouvre plus grand que les autres, ses touches tombent sous le doigt. */
+@media (max-width: 860px) {
+	.quotidien { --debout: min(132vw, 540px); }
+	.quotidien__usages { transition: height .5s var(--elan); }
+	.quotidien__usages:has([aria-pressed=true] + .quotidien__photo--appareil) { height: calc(3 * var(--bande) + var(--debout)); max-height: none; }
+	.quotidien__photo--appareil { height: var(--debout); }
+	.appareil { --ou: .5; }
+}

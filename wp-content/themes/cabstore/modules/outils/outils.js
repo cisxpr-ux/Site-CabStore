@@ -1,4 +1,4 @@
-/* Nos outils : un espace, un outil ouvert à la fois. Une réponse touchée, et tout suit : le détail, le prix, l'image, et l'adresse du bouton, qui emporte ce qu'on a déjà dit. */
+/* Nos applications : un bureau, une fenêtre ouverte à la fois. Une réponse touchée, et tout suit : le détail, le prix, l'image, et l'adresse du bouton, qui emporte ce qu'on a déjà dit. */
 const DONNEES = JSON.parse(document.getElementById('modeles').dataset.donnees);
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const versParcours = (outil, reponses) => {
@@ -57,17 +57,19 @@ const conseiller = (carte, mots, aller) => {
 	bouton.firstChild.textContent = mots ?? '';
 	bouton.onclick = aller ?? null;
 };
+/* La part du cadran, de 0 à 100. */
+const remplir = (carte, part) => carte.style.setProperty('--part', Math.max(0, Math.min(100, Math.round(part))));
 /* Ce que les outils savent l'un de l'autre : les tarifs d'un modèle chez le voisin, ouvrir le voisin sur ce modèle, et la reprise qu'on vient d'estimer. */
 const tarifsDe = (outil, nom) => DONNEES[outil].find((m) => m.nom === nom)?.prix ?? {};
 const ouvrirOutil = (carte, outil, nom, pannes) => {
-	const espace = carte.closest('.outils');
+	const espace = carte.closest('.bureau');
 	espace.querySelector(`[role=tab][aria-controls="outil-${outil}"]`).click();
 	espace.querySelector(`[data-outil=${outil}]`).dispatchEvent(new CustomEvent('cab:reprendre', { detail: { nom, pannes } }));
 };
 const cinq = (n) => Math.floor(n / 5) * 5;
 let estimee = null;
 
-/* Cote et Diag : un modèle, des réponses, un prix. */
+/* KOTA et ORYOS : un modèle, des réponses, un prix. */
 const poserModele = {};
 function chiffrer(carte, outil) {
 	const modeles = DONNEES[outil];
@@ -75,7 +77,7 @@ function chiffrer(carte, outil) {
 	const prix = carte.querySelector('[data-prix]');
 	const groupes = Object.fromEntries([...carte.querySelectorAll('.outil__touches')].map((g) => [g.dataset.cle, touches(g, () => calculer())]));
 	const mot = (cle) => groupes[cle].groupe.querySelector('[aria-pressed=true]')?.textContent.trim() ?? '';
-	let rang = 0, touche = false;
+	let rang = 0, touche = false, sante = 0;
 	/* L'estimation ne sert aux autres outils que si c'est bien l'appareil de la personne : elle a touché quelque chose. */
 	carte.addEventListener('click', () => { touche = true; }, true);
 
@@ -94,18 +96,19 @@ function chiffrer(carte, outil) {
 		const reparations = tarifsDe('reparation', m.nom), abimes = [['ecran', 'Écran'], ['dos', 'Vitre arrière']].filter(([cle, panne]) => Number(groupes[cle].lues()[0]) < 1 && reparations[panne.toLowerCase()]);
 		const neuf = abimes.reduce((n, [cle]) => n / groupes[cle].lues()[0], base * groupes.ecran.lues()[0] * groupes.dos.lues()[0]), gain = marche && abimes.length ? cinq(neuf) - reste - abimes.reduce((t, [, panne]) => t + reparations[panne.toLowerCase()], 0) : 0;
 		conseiller(carte, gain > 0 ? `Réparé d'abord : ${gain} € de plus` : null, () => ouvrirOutil(carte, 'reparation', m.nom, abimes.map(([, panne]) => panne)));
-		return { lignes, total: marche ? reste : 0, sans: marche ? 'À estimer' : 'À étudier', deja: { capacite } };
+		return { lignes, total: marche ? reste : 0, sans: marche ? 'À estimer' : 'À étudier', deja: { capacite }, part: marche && base ? reste / base * 100 : 0 };
 	}
 	function reparer(m) {
 		const pannes = groupes.pannes.lues(), montants = pannes.map((p) => m.prix[p.toLowerCase()]);
 		/* Ce qu'il vaut une fois réparé : de quoi décider. */
 		const vaut = Math.max(0, ...Object.values(tarifsDe('reprise', m.nom)));
 		conseiller(carte, vaut ? `Réparé, repris jusqu'à ${vaut} €` : null, () => ouvrirOutil(carte, 'reprise', m.nom));
-		return { lignes: pannes.map((p, n) => [p, montants[n] ? `${montants[n]} €` : 'Sur devis']), total: montants.every(Boolean) ? montants.reduce((s, n) => s + n, 0) : 0, sans: pannes.length ? 'Sur devis' : '—', deja: { reparations: pannes.join(',') } };
+		return { lignes: pannes.map((p, n) => [p, montants[n] ? `${montants[n]} €` : 'Sur devis']), total: montants.every(Boolean) ? montants.reduce((s, n) => s + n, 0) : 0, sans: pannes.length ? 'Sur devis' : '—', deja: { reparations: pannes.join(',') }, part: sante };
 	}
 	function calculer() {
 		const m = modeles[rang], r = outil === 'reprise' ? reprendre(m) : reparer(m);
 		dire(carte, m, r.lignes);
+		remplir(carte, r.part);
 		afficher(prix, r.total, r.sans);
 		if (outil === 'reprise' && touche) { estimee = r.total ? { nom: m.nom, total: r.total } : null; dispatchEvent(new Event('cab:estimee')); }
 		carte.querySelector('[data-suite]').href = versParcours(outil, { appareil: m.appareil, marque: m.marque, modele: m.nom, ...r.deja });
@@ -131,6 +134,29 @@ function chiffrer(carte, outil) {
 		const n = modeles.findIndex((m) => m.nom === nom);
 		if (n >= 0) montrer(n);
 	});
+	/* KOTA reconnaît le téléphone qu'on a en main : sûr, il le prend ; plusieurs possibles, il ouvre la liste sur eux. */
+	const bureau = carte.closest('.bureau'), doigt = matchMedia('(pointer: coarse)').matches;
+	const reconnu = carte.querySelector('[data-reconnaitre]');
+	if (reconnu && doigt && /iPhone|Android/.test(navigator.userAgent)) CabApporter(bureau.dataset.reconnaitre).then(() => CabReconnaitre()).then((noms) => {
+		if (!noms.length) return;
+		reconnu.hidden = false;
+		reconnu.addEventListener('click', () => { if (noms.length > 1 || !poserModele.reprise.map((poser) => poser(noms[0])).some(Boolean)) { champ.click(); dispatchEvent(new CustomEvent('cab:modeles', { detail: noms })); } });
+	});
+	/* ORYOS teste l'appareil : ce qui ne va pas se coche, et le prix suit ; tout va bien : KOTA dit ce qu'il vaut. */
+	const essayer = carte.querySelector('[data-essayer]');
+	if (essayer) {
+		essayer.querySelector('strong').textContent = doigt ? 'Tester ce téléphone' : 'Tester cet ordinateur';
+		essayer.hidden = false;
+		essayer.addEventListener('click', async () => {
+			await CabApporter(bureau.dataset.essais);
+			CabEssais(essayer.querySelector('.signe'), ({ pannes, bons, faits }) => {
+				sante = faits ? bons / faits * 100 : 0;
+				if (!pannes.length) { calculer(); bureau.querySelector('[aria-controls=outil-reprise]')?.click(); return; }
+				groupes.pannes.poser(pannes);
+				calculer();
+			});
+		});
+	}
 	/* L'outil s'ouvre déjà rempli : un appareil intact, une panne d'écran. */
 	if (outil === 'reprise') ['ecran', 'dos', 'marche'].forEach((cle) => groupes[cle].poser(['1'])); else groupes.pannes.poser(['Écran']);
 	montrer(0);
@@ -151,16 +177,17 @@ function guider(carte) {
 		const mots = document.createElement('div');
 		mots.innerHTML = `<dt>Version</dt><dd>${t.mots}</dd>`;
 		carte.querySelector('[data-lignes]').replaceChildren(mots);
-		/* La reprise estimée dans la Cote se déduit ; sinon, on propose de l'estimer. */
+		/* La reprise estimée dans KOTA se déduit ; sinon, on propose de l'estimer. */
 		if (estimee) for (const [quoi, combien] of [['Son prix', `${t.prix} €`], [`Votre ${estimee.nom}, repris`, `− ${estimee.total} €`]]) {
 			const ligne = document.createElement('div');
 			ligne.append(Object.assign(document.createElement('dt'), { textContent: quoi }), Object.assign(document.createElement('dd'), { textContent: combien }));
 			carte.querySelector('[data-lignes]').append(ligne);
 		}
+		remplir(carte, estimee ? estimee.total / t.prix * 100 : 0);
 		const reste = estimee ? Math.max(0, t.prix - estimee.total) : t.prix;
 		carte.querySelector('.outil__prix > span').textContent = estimee ? 'Reste à payer' : 'Notre conseil';
 		afficher(carte.querySelector('[data-prix]'), reste, '0 €');
-		conseiller(carte, estimee || !DONNEES.reprise.length ? null : 'Déduire mon ancien appareil', () => carte.closest('.outils').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
+		conseiller(carte, estimee || !DONNEES.reprise.length ? null : 'Déduire mon ancien appareil', () => carte.closest('.bureau').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
 		carte.querySelector('[data-suite]').href = t.lien;
 	}
 	function chercher() {
@@ -190,16 +217,34 @@ function guider(carte) {
 	chercher();
 }
 
-document.querySelectorAll('.outils').forEach((espace) => {
-	const onglets = [...espace.querySelectorAll('[role=tab]')];
-	const ouvrir = (choisi) => onglets.forEach((o) => {
-		const ici = o === choisi;
-		o.setAttribute('aria-selected', ici);
-		o.tabIndex = ici ? 0 : -1;
-		document.getElementById(o.getAttribute('aria-controls')).classList.toggle('est-ouvert', ici);
+document.querySelectorAll('.bureau').forEach((bureau) => {
+	const onglets = [...bureau.querySelectorAll('[role=tab]')], heure = bureau.querySelector('.bureau__heure');
+	const ouvrir = (choisi) => {
+		bureau.classList.remove('est-vide');
+		onglets.forEach((o) => {
+			const ici = o === choisi, fenetre = document.getElementById(o.getAttribute('aria-controls'));
+			o.setAttribute('aria-selected', ici);
+			o.tabIndex = ici ? 0 : -1;
+			fenetre.classList.toggle('est-ouvert', ici);
+			if (ici) bureau.style.setProperty('--appli', fenetre.style.getPropertyValue('--appli'));
+		});
+	};
+	const sauter = (o) => { const icone = o.querySelector('.signe'); icone.classList.remove('saute'); void icone.getBoundingClientRect(); icone.classList.add('saute'); };
+	/* Tout fermer : il reste le bureau et l'heure. */
+	const fermer = () => {
+		if (document.fullscreenElement) document.exitFullscreen();
+		const d = new Date();
+		heure.children[0].textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+		heure.children[1].textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+		bureau.classList.add('est-vide');
+		onglets.find((o) => o.tabIndex === 0).focus({ preventScroll: true });
+	};
+	bureau.addEventListener('click', (e) => {
+		if (e.target.closest('[data-fermer], [data-reduire]')) fermer();
+		if (e.target.closest('[data-agrandir]')) (document.fullscreenElement ? document.exitFullscreen() : bureau.requestFullscreen?.())?.catch(() => {});
 	});
 	onglets.forEach((o, n) => {
-		o.addEventListener('click', () => ouvrir(o));
+		o.addEventListener('click', () => { sauter(o); ouvrir(o); });
 		o.addEventListener('keydown', (e) => {
 			const pas = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
 			if (!pas) return;
@@ -209,7 +254,15 @@ document.querySelectorAll('.outils').forEach((espace) => {
 			suivant.focus();
 		});
 	});
-	espace.querySelectorAll('.outil').forEach((carte) => {
+	ouvrir(onglets[0]);
+	/* VIGI passe le code à la page du suivi par la mémoire de l'onglet, jamais par l'adresse. */
+	bureau.querySelector('[data-suivre]')?.addEventListener('submit', (e) => {
+		e.preventDefault();
+		const { code, contact } = e.target.elements;
+		try { sessionStorage.setItem('cab-suivi', JSON.stringify({ code: code.value, contact: contact.value })); } catch { /* navigation privée : la page redemandera */ }
+		location.assign(e.target.action);
+	});
+	bureau.querySelectorAll('.outil').forEach((carte) => {
 		const { outil } = carte.dataset;
 		if (DONNEES[outil]?.length) chiffrer(carte, outil);
 		if (outil === 'trouver' && DONNEES.telephones.length) guider(carte);
@@ -263,6 +316,15 @@ document.querySelectorAll('.outils').forEach((espace) => {
 		if (!nom || !poserModele[ouvert]?.map((poser) => poser(nom)).some(Boolean)) return;
 		e.preventDefault();
 		tiroir.close();
+	});
+	/* Les seuls modèles possibles : ceux que KOTA a reconnus. Écrire dans le champ rend toute la liste. */
+	addEventListener('cab:modeles', ({ detail: noms }) => {
+		corps.querySelectorAll('section').forEach((groupe) => {
+			const lignes = [...groupe.querySelectorAll('a')];
+			lignes.forEach((l) => { l.hidden = !noms.includes(l.firstChild.textContent); });
+			groupe.hidden = lignes.every((l) => l.hidden);
+		});
+		autre.hidden = false;
 	});
 	champ.addEventListener('input', () => { trier(); corps.scrollTop = 0; });
 	champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') corps.querySelector('section:not([hidden]) a:not([hidden])')?.click(); });

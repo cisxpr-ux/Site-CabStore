@@ -1,0 +1,90 @@
+/* L'appareil photo de l'iPhone. Couché (grand écran) : l'îlot et les réglages à gauche, le cadre 4:3, les modes, puis le déclencheur sous le pouce. Debout : de haut en bas, comme on le tient. */
+.viseur { background: #000000; color: #ffffff; font-size: 13px; }
+.viseur__cadre { position: absolute; background: #000000; overflow: hidden; touch-action: pan-y; }
+.viseur__vue { position: absolute; inset: 0; overflow: hidden; }
+.viseur__vue img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; }
+.viseur__vue .viseur__large, .viseur__vue .viseur__flou { width: 1536px; height: 1024px; }
+.viseur__vue .viseur__tele { width: 520px; height: 390px; }
+.viseur__vue .viseur__avant { width: 1000px; height: 667px; }
+.viseur__tele, .viseur__voile, .viseur__avant { opacity: 0; }
+/* Le portrait : tout se fond, sauf autour du point. */
+.viseur__voile { position: absolute; inset: 0; overflow: hidden; transition: opacity .35s; }
+.viseur[data-mode=portrait] .viseur__voile { opacity: 1; }
+.viseur.est-retourne .viseur__avant { opacity: 1; }
+.viseur__tiers { position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% / 3 - .5px), rgb(255 255 255 / .5) 0 calc(100% / 3 + .5px), transparent 0 calc(200% / 3 - .5px), rgb(255 255 255 / .5) 0 calc(200% / 3 + .5px), transparent 0), linear-gradient(transparent calc(100% / 3 - .5px), rgb(255 255 255 / .5) 0 calc(100% / 3 + .5px), transparent 0 calc(200% / 3 - .5px), rgb(255 255 255 / .5) 0 calc(200% / 3 + .5px), transparent 0); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.viseur:has([data-geste=tiers][aria-pressed=true]) .viseur__tiers { opacity: 1; }
+/* La mise au point : un petit cadre ouvert, un repère au milieu de chaque côté. */
+.viseur__point { --t: linear-gradient(var(--viseur-jaune) 0 0); position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 1px solid var(--viseur-jaune); background: var(--t) 50% 0 / 1px 6px, var(--t) 50% 100% / 1px 6px, var(--t) 0 50% / 6px 1px, var(--t) 100% 50% / 6px 1px; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
+.viseur__eclair { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.viseur__duree { position: absolute; top: 10px; left: 50%; padding: 4px 8px; border-radius: 4px; background: var(--viseur-rouge); font-variant-numeric: tabular-nums; translate: -50%; }
+/* Les zooms : glisser dessus règle au dixième ; celui qui sert grandit et dit sa valeur. */
+.viseur__zooms { position: absolute; display: flex; gap: 10px; }
+.viseur__zooms button { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: rgb(0 0 0 / .45); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.02em; transition: scale .3s var(--elan), color .2s; }
+.viseur__zooms [aria-pressed=true] { color: var(--viseur-jaune); scale: 1.24; }
+.viseur.est-retourne .viseur__zooms { visibility: hidden; }
+/* Les modes glissent : celui qui sert reste en face du déclencheur. */
+.viseur__modes { position: absolute; overflow: hidden; touch-action: pan-y; }
+.viseur__modes div { position: absolute; display: flex; transition: translate .4s var(--elan); }
+.viseur__modes button { display: grid; place-items: center; font-weight: 500; transition: color .2s; }
+.viseur__modes [aria-pressed=true] { color: var(--viseur-jaune); }
+.viseur__petit, .viseur__rond { display: grid; place-items: center; border-radius: 50%; }
+.viseur__petit { width: 32px; height: 32px; }
+.viseur__petit .icone { width: 18px; height: 18px; }
+.viseur__petit[aria-pressed=true] { color: var(--viseur-jaune); }
+.viseur__rond { width: 44px; height: 44px; background: rgb(255 255 255 / .14); }
+.viseur__rond .icone { width: 24px; height: 24px; }
+.viseur__reglages, .viseur__gestes { position: absolute; display: flex; align-items: center; justify-content: space-between; }
+.viseur__declic { position: relative; width: 60px; height: 60px; border: 3px solid #ffffff; border-radius: 50%; }
+.viseur__declic i { position: absolute; inset: 3px; border-radius: 24px; background: #ffffff; transition: inset .25s var(--elan), border-radius .25s var(--elan), background-color .2s, scale .15s; }
+.viseur__declic:active i { scale: .86; }
+.viseur[data-mode=video] .viseur__declic i { background: var(--viseur-rouge); }
+.viseur.est-filme .viseur__declic i { inset: 16px; border-radius: 5px; }
+.viseur.est-filme :is(.viseur__modes, .viseur__derniere, .viseur__rond) { opacity: 0; pointer-events: none; }
+.viseur :is(.viseur__modes, .viseur__derniere, .viseur__rond) { transition: opacity .2s; }
+.viseur__derniere { width: 44px; height: 44px; border-radius: 6px; background: rgb(255 255 255 / .14); overflow: hidden; }
+.viseur :is(.viseur__derniere, .pellicule) canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-clavier] .viseur__declic:focus-visible i { background-color: var(--viseur-jaune); }
+/* La photo qui vient d'être prise, en route vers sa vignette. */
+.viseur__file { position: absolute; z-index: 1; overflow: hidden; transform-origin: 0 0; pointer-events: none; }
+.viseur__file canvas { width: 100%; height: 100%; object-fit: cover; }
+/* La pellicule. */
+.pellicule { position: absolute; z-index: 2; inset: 0; background: #000000; transform-origin: 0 0; overflow: hidden; }
+.pellicule[hidden] { display: none; }
+.pellicule__haut p { display: grid; gap: 4px; }
+.pellicule__haut span { color: rgb(255 255 255 / .6); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pellicule__grande { position: absolute; overflow: hidden; touch-action: pan-y; }
+.pellicule__grande canvas { position: absolute; inset: 0; }
+.pellicule__bande { position: absolute; display: flex; gap: 3px; scrollbar-width: none; }
+.pellicule__bande button { flex: none; width: 32px; height: 32px; border-radius: 3px; opacity: .5; overflow: hidden; transition: opacity .2s; }
+.pellicule__bande [aria-current] { opacity: 1; }
+.pellicule__haut, .pellicule__bas { position: absolute; display: flex; align-items: center; }
+/* Couché : la hauteur de l'écran donne tout, en centièmes. */
+@container (orientation: landscape) {
+	.viseur__cadre, .pellicule__grande { top: 0; left: 19cqh; width: calc(100cqh * 4 / 3); height: 100%; }
+	.viseur__reglages { top: 12cqh; bottom: 12cqh; left: 3.4cqh; flex-direction: column; }
+	.viseur__zooms { top: 50%; right: 12px; flex-direction: column-reverse; translate: 0 -50%; touch-action: none; }
+	.viseur__modes { top: 0; bottom: 0; left: calc(19cqh + 100cqh * 4 / 3); width: 26cqh; mask: linear-gradient(transparent, #000000 24% 76%, transparent); }
+	.viseur__modes div { top: 50%; inset-inline: 0; flex-direction: column; margin-top: -20px; translate: 0 calc(var(--rang, 1) * -40px); }
+	.viseur__modes button { width: 100%; height: 40px; }
+	.viseur__gestes { top: 9cqh; bottom: 9cqh; right: 6cqh; flex-direction: column-reverse; }
+	.pellicule__haut { top: 9cqh; left: calc(23cqh + 100cqh * 4 / 3); gap: 8px; }
+	.pellicule__haut button { background: rgb(255 255 255 / .14); }
+	.pellicule__bande { top: 50%; left: calc(23cqh + 100cqh * 4 / 3); right: 5cqh; flex-wrap: wrap; align-content: center; max-height: 44cqh; translate: 0 -50%; overflow: hidden; }
+	.pellicule__bas { bottom: 9cqh; left: calc(23cqh + 100cqh * 4 / 3); gap: 12px; }
+}
+/* Debout : la largeur donne tout. */
+@container (orientation: portrait) {
+	.viseur__cadre { top: 15.5cqh; left: 0; width: 100%; height: calc(100cqw * 4 / 3); }
+	.viseur__reglages { top: 7.8cqh; inset-inline: 4cqw; }
+	.viseur__zooms { bottom: 10px; left: 50%; translate: -50%; touch-action: pan-y; }
+	.viseur__modes { top: calc(15.5cqh + 100cqw * 4 / 3); inset-inline: 0; height: 8cqh; mask: linear-gradient(90deg, transparent, #000000 24% 76%, transparent); }
+	.viseur__modes div { left: 50%; height: 100%; margin-left: -31px; translate: calc(var(--rang, 1) * -62px); }
+	.viseur__modes button { width: 62px; height: 100%; }
+	.viseur__gestes { bottom: 3.6cqh; inset-inline: 7cqw; }
+	.viseur__declic { width: 52px; height: 52px; }
+	.viseur__derniere, .viseur__rond { width: 38px; height: 38px; }
+	.pellicule__haut { top: 7.4cqh; inset-inline: 4cqw; gap: 6px; }
+	.pellicule__grande { top: 18cqh; left: 0; width: 100%; height: calc(100cqw * 4 / 3); }
+	.pellicule__bande { top: calc(20cqh + 100cqw * 4 / 3); inset-inline: 4cqw; overflow-x: auto; }
+	.pellicule__bas { bottom: 3cqh; inset-inline: 5cqw; justify-content: space-between; }
+}

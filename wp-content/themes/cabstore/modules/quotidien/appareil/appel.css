@@ -1,0 +1,79 @@
+/* L'écran du téléphone Android : la disposition et les couleurs des captures de Clément, en centièmes de l'écran (cqw, cqh ; une capture fait 1080 × 2400). Un mot ne descend jamais sous 9 px. */
+.appel { background: #fcfcfe; color: #000000; text-align: center; }
+.appel .icone { width: 7cqw; height: 7cqw; stroke-width: 2; }
+.appel :is(small, span) { font-size: max(4.8cqw, 9px); }
+.appel__composer, .appel__ligne { position: absolute; inset: 0; }
+/* La barre d'état : l'heure et la charge sont celles de l'appareil du visiteur. L'œil de la caméra passe au milieu. */
+.appel__barre { position: absolute; z-index: 1; top: 0; inset-inline: 7.5cqw; display: flex; align-items: center; gap: 1.4cqw; height: 5.1cqh; color: #3c3d42; font-size: max(4.8cqw, 9px); font-variant-numeric: tabular-nums; pointer-events: none; }
+.appel__barre time { margin-right: auto; }
+.appel .appel__barre span:first-of-type { font-size: max(3.4cqw, 7px); font-weight: 500; }
+.appel__barre .icone { width: 5cqw; height: 5cqw; }
+.appel__pile { position: relative; width: 2.8cqw; height: 4.9cqw; border-radius: .8cqw; background: linear-gradient(to top, currentColor calc(var(--charge, .86) * 100%), rgb(60 61 66 / .35) 0); }
+.appel__pile::before { content: ""; position: absolute; bottom: 100%; left: 30%; width: 40%; height: .5cqw; background: currentColor; }
+.appel__retour { position: absolute; bottom: 1.25cqh; inset-inline: 7.5cqw; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; color: #8d8e94; pointer-events: none; }
+.appel__retour .icone { width: 6cqw; height: 6cqw; }
+.appel__ligne:not([hidden]) + .appel__retour { color: rgb(255 255 255 / .8); }
+/* Ce que le téléphone reconnaît : la boutique, dès les premiers chiffres. La toucher finit le numéro. */
+.appel__fiche { position: absolute; top: 15cqh; inset-inline: 7.5cqw; display: grid; justify-items: center; align-content: center; gap: 1cqh; height: 11cqh; opacity: 0; translate: 0 1cqh; transition: opacity .25s, translate .35s var(--elan); }
+.appel__fiche strong { font-size: 6.4cqw; }
+.appel__fiche span { color: #6d6e74; font-variant-numeric: tabular-nums; }
+.appel__fiche.est-connue { opacity: 1; translate: 0; }
+.appel__fiche:not(.est-connue) { pointer-events: none; }
+/* Pendant un appel mis en attente : la bande verte qui y ramène. */
+.appel__reprendre { position: absolute; z-index: 1; top: 6cqh; inset-inline: 7.5cqw; display: flex; align-items: center; justify-content: center; gap: 2cqw; height: 6.4cqh; border-radius: 4cqw; background: var(--appel-oui); color: #ffffff; }
+.appel__reprendre[hidden] { display: none; }
+/* Le numéro, son curseur vert au bout. */
+.appel__numero { position: absolute; top: 34cqh; inset-inline: 0; display: flex; align-items: center; justify-content: center; height: 6cqh; translate: 0 -50%; }
+.appel .appel__numero span { font-size: 11.6cqw; letter-spacing: -.02em; }
+.appel__numero i { flex: none; width: max(.6cqw, 1.5px); height: 100%; margin-left: .5cqw; background: var(--appel-oui); }
+[aria-pressed=true] + .quotidien__photo .appel__numero i { animation: curseur 1.1s step-end infinite; }
+@keyframes curseur { 50% { opacity: 0; } }
+/* Les touches : trois colonnes, un écart entre elles ; celle qu'on touche se teinte. */
+.appel__touches, .appel__gestes, .appel__bas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.appel__touches button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5cqh; min-height: 0; border-radius: 6cqw; }
+.appel__touches b { font-size: 9.8cqw; font-weight: 400; }
+.appel__touches b .icone { width: 9.4cqw; height: 9.4cqw; stroke-width: 1.8; }
+.appel__touches small { display: grid; place-items: center; height: 1em; opacity: .55; }
+.appel__touches button:active { background: rgb(0 0 0 / .1); }
+.appel__composer .appel__touches { position: absolute; top: 40.4cqh; inset-inline: 7.5cqw; grid-auto-rows: 1fr; height: 36.6cqh; }
+.appel__bas { position: absolute; top: 81.7cqh; inset-inline: 7.5cqw; place-items: center; translate: 0 -50%; }
+.appel__bas .appel__rond { grid-column: 2; }
+.appel__efface { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 6cqw; color: #6d6d6d; transition: opacity .2s; }
+.appel__efface .icone { width: 9cqw; height: 9cqw; }
+.appel__efface path:first-child { fill: currentColor; }
+.appel__efface path + path { stroke: #ffffff; }
+.appel__rond { display: grid; place-items: center; width: 17.4cqw; height: 17.4cqw; border-radius: 50%; background-color: var(--appel-oui); color: #ffffff; transition: scale .2s var(--elan); }
+.appel__rond:active { scale: .92; }
+/* Au clavier, la teinte commune se perdrait sur le vert et le rouge : ils foncent franchement. */
+[data-clavier] .appel__rond:focus-visible { background-image: linear-gradient(rgb(0 0 0 / .36) 0 0); }
+.appel__rond .icone { width: 9.4cqw; height: 9.4cqw; }
+/* En ligne : le ciel, qui dérive, puis un panneau translucide. Le clavier ouvert, le ciel se voile et le panneau monte. */
+.appel__ligne { background: #f5f8ff; color: #232428; }
+.appel__ciel { position: absolute; inset: 0; background: var(--appel-ciel); background-size: 130% 122%; animation: ciel 18s ease-in-out infinite alternate; }
+.appel__ciel::after { content: ""; position: absolute; inset: 0; background: #000000; opacity: 0; transition: opacity .4s; }
+.appel[data-clavier-ouvert] .appel__ciel::after { opacity: .2; }
+/* La place du fond, pas une transformation : le texte posé dessus reste net dans la perspective. */
+@keyframes ciel { from { background-position: 0% 100%; } to { background-position: 100% 82%; } }
+.appel__temps { position: absolute; top: 7.6cqh; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 2cqw; font-variant-numeric: tabular-nums; translate: 0 -50%; }
+.appel .appel__temps span { font-size: max(5.4cqw, 10px); }
+.appel__temps .icone { width: 5.2cqw; height: 5.2cqw; }
+.appel:not([data-etat=ligne]) .appel__temps .icone { display: none; }
+.appel__qui { position: absolute; top: 15.4cqh; inset-inline: 0; display: grid; justify-items: center; gap: 1.5cqh; transition: opacity .2s; }
+.appel__qui strong { font-size: 9.6cqw; letter-spacing: -.01em; }
+.appel__qui span { font-variant-numeric: tabular-nums; }
+.appel__tapes { position: absolute; top: 15cqh; inset-inline: 7.5cqw; height: 1em; font-size: 8.6cqw; translate: 0 -50%; }
+.appel__panneau { position: absolute; top: 49cqh; bottom: 9.3cqh; inset-inline: 7.5cqw; display: grid; grid-template-rows: minmax(0, 1fr) 13cqh 14cqh; justify-items: center; align-items: center; border-radius: 7cqw; background: rgb(255 255 255 / .4); transition: top .4s var(--elan); }
+.appel__panneau > div { width: 100%; height: 100%; padding: 2px; }
+.appel__panneau .appel__touches { display: none; grid-auto-rows: 1fr; padding-top: 2cqh; }
+.appel[data-clavier-ouvert] .appel__panneau { top: 21.8cqh; }
+.appel[data-clavier-ouvert] .appel__touches { display: grid; animation: scene .35s ease-out; }
+.appel[data-clavier-ouvert] .appel__gestes:first-child { display: none; }
+.appel[data-clavier-ouvert] .appel__qui { opacity: 0; }
+.appel__gestes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqh; border-radius: 6cqw; transition: opacity .3s; }
+.appel__gestes .icone { width: 8.4cqw; height: 8.4cqw; }
+.appel__gestes :disabled { opacity: .4; }
+.appel__gestes :is([aria-pressed=true], [aria-expanded=true]) .icone { color: var(--appel-oui); }
+.appel__panneau .appel__rond { background-color: var(--appel-non); }
+.appel__panneau .appel__rond .icone { rotate: 135deg; }
+/* Raccroché : le panneau s'efface, le mot reste un instant. */
+.appel[data-etat=fini] .appel__panneau { opacity: .35; transition: opacity .3s; pointer-events: none; }
