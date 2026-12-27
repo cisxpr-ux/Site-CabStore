@@ -1,0 +1,24 @@
+/* Renoncer au contrat : une carte à la fois, au milieu, comme le suivi d'un appareil. */
+.renoncer { display: grid; gap: 24px; width: 100%; max-width: 760px; margin-inline: auto; scroll-margin-top: calc(var(--barre) + 24px); }
+.renoncer__carte { display: grid; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); animation: etage .5s var(--elan); }
+.renoncer__carte[hidden] { display: none; }
+.renoncer__carte:focus { background: var(--carte); outline: 0; }
+.renoncer fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.renoncer fieldset[hidden] { display: none; }
+.renoncer__liste { display: grid; gap: 8px; margin-top: 12px; }
+/* Un article à rendre : toute la ligne se touche, le quart de bulle dit qu'il est pris (modules/repere). */
+.renoncer__article { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 16px 8px 20px; border-radius: var(--rayon); background: var(--fond); text-align: left; }
+.renoncer__article img { width: 48px; height: 48px; object-fit: contain; }
+.renoncer__article span { display: grid; min-width: 0; line-height: 20px; }
+.renoncer__article strong { font: 500 15px/20px var(--titre); }
+.renoncer__article small { color: var(--doux); font-size: 13px; }
+.renoncer legend { padding: 0; }
+/* Le geste d'abord, sur toute la largeur au téléphone : son texte est imposé, il ne se coupe pas. */
+.renoncer__gestes { display: grid; gap: 8px; }
+.renoncer__gestes [hidden] { display: none; }
+.renoncer__erreur { color: var(--alerte); }
+.renoncer__erreur:empty { display: none; }
+.renoncer__autre a { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 861px) { .renoncer__carte { padding: 32px; } .renoncer__gestes { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+/* L'accusé s'imprime seul, pour qui n'a pas d'e-mail. */
+@media print { body:has(.renoncer) :is(.entete, .pied, .compagnon, .renoncer__intro, .renoncer__autre, .renoncer__gestes) { display: none; } }
