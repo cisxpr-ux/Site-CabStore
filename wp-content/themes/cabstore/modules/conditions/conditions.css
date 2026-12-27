@@ -2,6 +2,7 @@
 .conditions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .conditions header { display: grid; gap: 8px; }
 .conditions .suite { margin: 0; }
+.conditions header .bouton { margin-top: 8px; }
 .conditions__note { margin-top: 8px; padding: 16px; border-radius: var(--rayon); background: var(--carte); line-height: 20px; }
 .conditions__note a { text-decoration: underline; text-underline-offset: 4px; }
 .conditions__sommaire { padding-inline: 16px; border-radius: var(--rayon); background: var(--carte); }
@@ -19,6 +20,7 @@
 @media (min-width: 861px) {
 	.conditions { grid-template-columns: 248px minmax(0, 720px); gap: 40px 64px; }
 	.conditions header { grid-column: 1 / -1; }
+	.conditions--extrait { grid-template-columns: minmax(0, 720px); }
 	.conditions__sommaire { position: sticky; top: calc(var(--barre) + 24px); align-self: start; margin-top: -6px; padding: 0; background: none; }
 	.conditions__sommaire a { min-height: 36px; border: 0; color: var(--doux); }
 	:is(.conditions__encadre, .conditions__formulaire) { padding: 32px; }
