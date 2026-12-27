@@ -17,8 +17,8 @@
 .etagere-magasin__rang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
 .article { position: relative; display: grid; grid-template-rows: 176px 14px auto; text-align: left; background: linear-gradient(var(--carte) 0 0) 0 0 / 100% 176px no-repeat; }
 .article__objet { display: grid; align-items: end; justify-items: center; min-width: 0; padding: 20px 16px 0; }
-/* La photo a un peu de vide sous l'objet : elle descend d'autant, il touche la planche. */
-.article__objet img { max-width: 100%; height: 148px; margin-bottom: -6px; object-fit: contain; object-position: 50% 100%; }
+/* La photo descend du vide qu'elle a sous l'objet (--vide, mesuré par module.php) : il se pose sur la planche. */
+.article__objet img { width: min(100%, 148px); height: auto; transform: translateY(var(--vide)); }
 /* La planche : du chêne clair, sa tranche plus foncée. */
 .article__planche { background: linear-gradient(rgb(0 0 0 / .22) 0 0) 0 100% / 100% 4px no-repeat, url(../../assets/images/ecran/chene.webp) 0 0 / 512px; }
 .article:first-child .article__planche { border-radius: var(--rayon) 0 0 var(--rayon); }
@@ -67,7 +67,7 @@
 	.article__grand img { height: 208px; }
 	.article { grid-template-rows: 248px 16px auto; background-size: 100% 248px; }
 	.article__objet { padding-top: 32px; }
-	.article__objet img { height: 208px; margin-bottom: -8px; }
+	.article__objet img { width: min(100%, 208px); }
 	.article__etiquette { margin-inline: 8px; padding: 12px 12px 14px; }
 	.article__etiquette strong { font-size: 17px; }
 	.fenetre--garder .venue__modes { grid-auto-flow: row; }
