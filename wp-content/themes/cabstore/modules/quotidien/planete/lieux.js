@@ -82,7 +82,7 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 	/* La caméra va voir le jardin, d'où le cube vient, le temps qu'il s'y passe quelque chose. */
 	let visite = null;
 	const voirJardin = (temps) => { const J = LIEUX.jardin, v = marche.p.clone().addScaledVector(J, -marche.p.dot(J)).normalize(), p = J.clone().multiplyScalar(Math.cos(.36)).addScaledVector(v, Math.sin(.36)); visite = { p, cap: J.clone().sub(p), temps }; };
-	function prendre(l) { l.prise = 1; l.t = 0; l.de.copy(l.o.position); fete(l.p, 14, .8); marche.danser(); voirJardin(2.1 + holo.duree + (lettres.every((x) => x.prise) ? 1.2 : .9)); dire(lettres.map((x) => (x.prise ? x.nom : '_')).join('')); }
+	function prendre(l) { l.prise = 1; l.t = 0; l.de.copy(l.o.position); fete(l.p, 14, .8); marche.danser(); voirJardin(3); dire(lettres.map((x) => (x.prise ? x.nom : '_')).join('')); }
 
 	/* --- Le tambour : une caisse de laque, une peau crème, ses clous. --- */
 	const PEAU = .05, tambour = debout(LIEUX.tambour, LIEUX.jardin);
@@ -229,8 +229,8 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 		});
 		holo.vivre(dt, temps, marche.socle.position);
 		onduler(dt, temps, actif);
-		/* Le signe formé, le code part du jardin et couvre toute la planète, puis se retire. La dalle le rappelle. */
-		if (holo.signe && !dit) { dit = true; ecrire(true, 6.5); voirJardin(2.2); }
+		/* Les trois lettres là et le cube devenu la vague, le code part du jardin et couvre toute la planète, puis se retire. La dalle le rappelle. */
+		if (holo.signe && !dit) { dit = true; ecrire(true, 6.5); }
 		if (reste > 0 && (reste -= dt) <= 0) ecrit = false;
 		const front = CabEncre.matiere.commun.cabCode, but = ecrit ? 3.3 : 0;
 		if (front.value !== but) front.value = calme ? but : but > front.value ? Math.min(but, front.value + dt * 1.15) : Math.max(but, front.value - dt * 1.7);
@@ -259,5 +259,5 @@ window.CabLieux = ({ planete, marche, cube, camera, dire, question = '', calme =
 		if (refait) amasses.tas.instanceMatrix.needsUpdate = true;
 		if (vue && (vue.temps -= dt) < 0) vue = null;
 	}
-	return { vivre, arrive, fete, get cadrer() { return vue?.cap ?? null; }, get gloire() { return holo.recues === 3 && !holo.signe; }, get visite() { return visite; }, pret, holo, ecrire, get nom() { return lettres.filter((l) => l.prise).map((l) => l.nom).join(''); } };
+	return { vivre, arrive, fete, get cadrer() { return vue?.cap ?? null; }, get visite() { return visite; }, pret, holo, ecrire, get nom() { return lettres.filter((l) => l.prise).map((l) => l.nom).join(''); } };
 };

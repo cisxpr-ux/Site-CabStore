@@ -5,7 +5,7 @@
 .garanties__liste li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding-block: 12px; }
 .garanties__faits div { padding-block: 12px; }
 .garanties__faits div + div, .garanties__liste li + li { border-top: 1px solid var(--trait); }
-.garanties__faits dt { color: var(--doux); font-size: 13px; }
+.garanties__faits dt { font-size: 13px; }
 .garanties__faits dd { font-weight: 500; }
 .garanties__liste .icone { width: 16px; height: 16px; color: var(--doux); }
 /* Dans la barre d'achat, le fait qu'on peut toucher est souligné. */

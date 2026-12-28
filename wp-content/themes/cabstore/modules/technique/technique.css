@@ -11,7 +11,7 @@
 /* À l'étroit : une ligne par fait, le nom à gauche, la valeur à droite. */
 .technique__liste dl { display: grid; gap: 12px; }
 .technique__liste dl div { display: flex; justify-content: space-between; gap: 16px; }
-.technique__liste dt { flex: none; max-width: 55%; color: var(--doux); }
+.technique__liste dt { flex: none; max-width: 55%; }
 .technique__liste dd { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 /* La suite s'ouvre sous ce qu'on lisait : « Voir plus » descend avec elle. */
 .technique details { display: grid; gap: 16px; }

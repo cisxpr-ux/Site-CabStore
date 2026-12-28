@@ -30,8 +30,8 @@
 .conseil__tetes .prix-grade { --h: 20px; font-size: 12px; }
 .conseil__face dl { margin: 12px 0 0; }
 .conseil__face dl div { display: grid; grid-template-columns: repeat(var(--combien), minmax(0, 1fr)); gap: 0 8px; padding-top: 8px; }
-.conseil__face dt { grid-column: 1 / -1; color: var(--doux); font-size: 12px; line-height: 16px; }
-.conseil__face dd { position: relative; margin: 0; padding-bottom: 8px; color: var(--doux); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.conseil__face dt { grid-column: 1 / -1; font-size: 12px; line-height: 16px; }
+.conseil__face dd { position: relative; margin: 0; padding-bottom: 8px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .conseil__face dd::before, .conseil__face dd::after { content: ""; position: absolute; bottom: 0; left: 0; height: 2px; border-radius: 1px; }
 .conseil__face dd::before { width: 100%; background: var(--touche); }
 .conseil__face dd::after { width: var(--jauge, 0%); background: var(--pale); transition: width .5s var(--elan), background-color .2s; }

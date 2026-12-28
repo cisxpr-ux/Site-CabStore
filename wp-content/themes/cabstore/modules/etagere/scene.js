@@ -132,7 +132,7 @@ window.CabScene = (marques) => {
 		if (Math.abs(r.vers - r.x) < .0006 && Math.abs(r.v) < .004) { r.x = r.vers; r.v = 0; }
 		return true;
 	}
-	const zoom = ressort(1, 60);
+	const zoom = ressort(1, 60), onde = { temps: 0, passe: 0 };
 	function vivre(dt) {
 		let bouge = reveil;
 		reveil = false;
@@ -157,7 +157,10 @@ window.CabScene = (marques) => {
 		entrer();
 		/* Une machine qui peine dessine un peu plus gros pendant le mouvement ; à l'arrêt, la netteté revient. La toile se redessine aussitôt : changer sa taille l'efface. */
 		if (bouge) { lentes = Math.max(0, lentes + (dt > .028 ? 1 : -.5)); if (lentes > 10 && part > .7) { lentes = 0; part = Math.max(.7, part - .15); } } else if (part < 1) { part = 1; dessiner(); return false; }
-		if (bouge) dessiner();
+		/* Le fond d'écran d'un appareil ondule, trente fois par seconde, tant que l'écran des rayons est éveillé (etagere.js) : seul, il ne le réveille pas. */
+		const fond = !calme && (onde.passe += dt) > .03 && [...objets.values()].some((o) => o.la && o.fond);
+		if (fond) { onde.temps += onde.passe; onde.passe = 0; atelier.onduler(onde.temps); }
+		if (bouge || fond) dessiner();
 		return bouge || reveil;
 	}
 	function dessiner() {

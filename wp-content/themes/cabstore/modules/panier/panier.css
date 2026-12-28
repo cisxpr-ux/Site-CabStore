@@ -24,7 +24,6 @@ wc-order-attribution-inputs { display: none; }
 .rassure { margin-top: 12px; }
 .rassure div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
 .rassure div + div { border-top: 1px solid var(--trait); }
-.rassure dt { color: var(--doux); }
 .woocommerce-NoticeGroup .woocommerce-error { display: grid; justify-content: start; gap: 4px; margin: 0; background: var(--alerte-fond); }
 .promo .woocommerce-message { margin-bottom: 16px; }
 

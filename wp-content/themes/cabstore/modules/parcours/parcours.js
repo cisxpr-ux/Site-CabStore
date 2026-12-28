@@ -9,7 +9,7 @@ const simple = (mot) => mot.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(
 const serre = (mot) => simple(mot).replace(/\s+/g, '');
 
 document.querySelectorAll('[data-parcours]').forEach((page) => {
-	const { nom, route, parcours, modeles, tarifs, magasins, horaires, rayon, confidentialite, icones, autre, silhouette, appareils, vrais, signes, etats, pannes, objets, teintes, jeton, client, suivi, aides, jusqu_au, couleurs, film } = JSON.parse(page.dataset.parcours);
+	const { nom, route, parcours, modeles, tarifs, magasins, horaires, rayon, confidentialite, icones, autre, silhouette, appareils, vrais, signes, etats, pannes, objets, teintes, jeton, client, suivi, aides, ecrans, question: point, jusqu_au, couleurs, film } = JSON.parse(page.dataset.parcours);
 	const scene = page.querySelector('.parcours__scene');
 	const AUTRE = 'Autre marque', INCONNU = 'Je ne trouve pas', NSP = 'Je ne sais pas';
 	/* « depart » : ce qui n'est pas une question, parce qu'une seule réponse existe. */
@@ -63,18 +63,21 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		if (/^Galaxy (Tab|Watch)/.test(modele)) return modele.match(/^Galaxy (?:Tab|Watch)/)[0];
 		return modele.match(/^(?:iPhone|Galaxy|Pixel|Xiaomi|Redmi Note|Redmi) (?:SE|S?\d+)|^iPad(?: Pro| Air| mini)?|^MacBook (?:Air|Pro)|^Apple Watch (?:Ultra|Series|SE)|^PlayStation \d|^Xbox (?:Series|One)/)?.[0] ?? '';
 	}
-	/* Une longue liste se trie d'un toucher : une capsule par génération, « Tous » d'abord. Celles qui n'ont pas de génération restent dans « Tous ». */
+	/* Une longue liste se trie d'un toucher : une série par génération, « Tous » d'abord. Le mot commun à toutes (« iPhone ») se dit une fois, devant. Celles qui n'ont pas de génération restent dans « Tous ». */
 	function generations(boutons) {
 		const noms = [...new Set(boutons.map((b) => generation(b.dataset.modele)).filter(Boolean))];
 		if (boutons.length < 12 || noms.length < 3) return null;
-		const capsules = ['', ...noms].map((g) => bouton({ textContent: g || 'Tous', ariaPressed: String(!g) }));
+		const mots = noms.map((n) => n.split(' ')); let k = 0; while (mots.every((m) => m[k + 1] && m[k] === mots[0][k])) k += 1;
+		const capsules = ['', ...noms].map((g) => bouton({ textContent: g ? g.split(' ').slice(k).join(' ') : 'Tous', ariaLabel: g || 'Tous', ariaPressed: String(!g) }));
 		capsules.forEach((c, i) => c.addEventListener('click', () => {
 			capsules.forEach((x) => { x.ariaPressed = String(x === c); });
 			boutons.forEach((b) => { b.hidden = i > 0 && generation(b.dataset.modele) !== noms[i - 1]; });
 			document.querySelectorAll('.parcours__serie').forEach((g) => { g.hidden = [...g.querySelectorAll('.parcours__bouton')].every((b) => b.hidden); });
 			c.scrollIntoView({ block: 'nearest', inline: 'center' });
 		}));
-		return creer('div', { className: 'parcours__generations reperes', role: 'group', ariaLabel: 'Génération' }, ...capsules);
+		const rail = creer('div', { className: 'parcours__generations', role: 'group', ariaLabel: 'Génération' }, ...capsules);
+		rail.dataset.goutte = '';
+		return creer('div', { className: 'parcours__serie-choix' }, k > 0 && creer('strong', { textContent: mots[0].slice(0, k).join(' ') }), rail);
 	}
 
 	/* La suite : la première question sans réponse. Une réponse reprise ramène donc là où on en était. */
@@ -217,7 +220,8 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const tri = generations(boutons);
 		const perdu = bouton({ className: 'parcours__bouton parcours__perdu' }, creer('span', { className: 'parcours__nom' }, creer('strong', { textContent: 'Je ne le trouve pas' }), doux('On le trouve avec vous.')), icone('chevron'));
 		perdu.addEventListener('click', () => { repondre(e, INCONNU); suivre(); });
-		return [...chercheur(choix.map((c) => c.nom), (m) => { repondre(e, m); suivre(); }, [grille, tri].filter(Boolean)), tri, choix.length && grille, perdu];
+		const [champ, trouves] = chercheur(choix.map((c) => c.nom), (m) => { repondre(e, m); suivre(); }, [grille, tri].filter(Boolean));
+		return [creer('div', { className: 'parcours__filtre' }, champ, tri), trouves, choix.length && grille, perdu];
 	}
 	/* Les modèles, série par série : le nom de la série, puis ses modèles côte à côte. */
 	function series(boutons, rang) {
@@ -410,7 +414,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			const encore = bouton({ className: 'lien', textContent: parcours.encore ?? (nom === 'reprise' ? 'Vendre un autre appareil' : 'Réparer un autre appareil') });
 			encore.addEventListener('click', () => { dessiner(true); });
 			fin.append(
-				creer('section', { className: 'parcours__carte merci__billet' }, qr && dessin(qr, 'merci__qr'), creer('div', {}, creer('p', { className: 'doux', textContent: 'À montrer au comptoir' }), creer('p', { className: 'parcours__code', ariaLabel: `Votre code : ${code}`, textContent: code }), creer('div', { className: 'gestes parcours__gestes' }, suivre, copier))),
+				creer('section', { className: 'parcours__carte merci__billet' }, qr && dessin(qr, 'merci__qr'), creer('div', {}, creer('p', { textContent: 'À montrer au comptoir' }), creer('p', { className: 'parcours__code', ariaLabel: `Votre code : ${code}`, textContent: code }), creer('div', { className: 'gestes parcours__gestes' }, suivre, copier))),
 				creer('section', { className: 'parcours__carte merci__convenu' }, creer('dl', {}, ...lignes.map(([q, v]) => creer('div', {}, creer('dt', { className: 'doux petit', textContent: q }), creer('dd', { className: v.endsWith(' €') ? 'parcours__prix' : '', textContent: v }))))),
 				parcours.apporter && creer('section', { className: 'parcours__carte merci__apporter' }, creer('h3', { className: 'titre-3', textContent: 'À apporter' }), creer('ul', {}, ...parcours.apporter.map((a) => creer('li', {}, dessin(objets[a.dessin] ?? '', 'parcours__dessin'), creer('strong', { textContent: a.nom }), creer('span', { className: 'doux', textContent: a.dit }))))),
 				encore);
@@ -486,7 +490,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		formulaire.precision.lastChild.required = decrire;
 		return [formulaire.form];
 	}
-	const aider = (laquelle) => CabParcours.aide(aides[laquelle], { appareil: reponses.Appareil, marque: reponses.Marque }, icones);
+	const aider = (laquelle) => CabParcours.aide(aides[laquelle], { appareil: reponses.Appareil, marque: reponses.Marque }, icones, ecrans, point);
 	const offrir = () => [CabParcours.offre({ nom, parcours, etapes: visibles(), teinte: teintes[reponses.Couleur], dites: reponses, estimer, tarif, coef, icones, jusqu_au, image: etabli ? null : imageDite(), dessinPanne: (r) => pannes[r] ?? pannes[Object.keys(pannes).find((n) => r.toLowerCase().endsWith(n.toLowerCase()))] ?? '', vosReponses: dit, aider, choisir: (question, reponse) => { if (reponse) reponses[question] = reponse; else delete reponses[question]; noter(); garder(); } })];
 
 	/* Une estimation laissée en route se retrouve : l'appareil et ses réponses restent dans ce navigateur, sept jours, jamais un nom ni un numéro. */
@@ -510,7 +514,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const contenu = etape.formulaire ? finir() : etape.offre ? offrir() : etape.venue ? venir(etape) : etape.pourcent ? pourcent(etape) : etape.ecrire ? ecrit(etape) : etape.piece ? piece(etape) : question(etape);
 		const titre = etape.question && nom !== 'contact' && creer('h2', { className: premiere ? 'titre-2' : 'parcours__affiche parcours__question', textContent: etape.question });
 		const texte = etape.photos && reponses.Appareil !== 'Smartphone' ? `${etape.texte} Exemple sur un téléphone.` : etape.source === 'modeles' && listes.modeles().length > 1 ? `${listes.modeles().length} modèles, du plus récent au plus ancien.` : etape.texte;
-		const lien = etape.aide && aides[etape.aide].onglets.some((o) => o.pour.includes(reponses.Appareil)) && bouton({ className: 'lien parcours__aide' }, icone('aide'), aides[etape.aide].titre);
+		const lien = etape.aide && aides[etape.aide].onglets.some((o) => o.pour.includes(reponses.Appareil)) && bouton({ className: 'parcours__aide' }, aides[etape.aide].titre, creer('img', { src: point, width: 24, height: 24, alt: '' }));
 		if (lien) lien.addEventListener('click', () => aider(etape.aide));
 		const tete = titre && creer('div', { className: 'parcours__tete' }, etape.dessin && dessin(pannes[etape.dessin], 'parcours__signe'), titre, texte && creer('p', { className: 'doux' }, ...phrases(texte)), lien);
 		const zone = creer('section', { className: 'parcours__etape', tabIndex: -1 }, premiere && laissee(), tete, ...contenu);

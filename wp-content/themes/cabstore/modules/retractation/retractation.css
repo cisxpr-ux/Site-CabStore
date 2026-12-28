@@ -1,5 +1,5 @@
 /* Renoncer au contrat : une carte à la fois, au milieu, comme le suivi d'un appareil. */
-.renoncer { display: grid; gap: 24px; width: 100%; max-width: 760px; margin-inline: auto; scroll-margin-top: calc(var(--barre) + 24px); }
+.renoncer { display: grid; gap: 24px; width: 100%; max-width: 760px; scroll-margin-top: calc(var(--barre) + 24px); }
 .renoncer__carte { display: grid; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); animation: etage .5s var(--elan); }
 .renoncer__carte[hidden] { display: none; }
 .renoncer__carte:focus { background: var(--carte); outline: 0; }

@@ -1,35 +1,23 @@
 /* Les aides en image (aide.js) : l'appareil qui rejoue le chemin, puis la loupe qui compare les états. */
-.fenetre--parcours { width: min(720px, calc(100% - 32px)); }
+/* Le titre d'une aide : à la main, un petit point d'interrogation à sa droite (Clément, 28/12/2026, 11 h 33 et 11 h 38). */
+:is(.fenetre--parcours .aide__titre, .parcours__aide) { display: flex; align-items: center; gap: 4px; font: 400 20px/40px var(--main); letter-spacing: 0; }
+:is(.aide__titre, .parcours__aide) img { width: 24px; height: 24px; }
+.fenetre--parcours { width: min(760px, calc(100% - 32px)); }
 .fenetre--parcours .fenetre__tete h2 { font-size: 20px; }
-.aide__onglets { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+/* Deux colonnes de même hauteur : l'appareil au milieu de sa scène ; à droite, tout part du haut : les onglets sur toute la largeur, les gestes, puis « et sinon », posé en bas. */
+.aide { display: grid; gap: 16px; }
+.aide__scene { display: grid; place-items: center; padding: 24px 0; border-radius: var(--rayon); background: var(--touche); }
+.aide__mots { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .aide__onglets[hidden] { display: none; }
-:is(.aide__onglets, .loupe__etats, .loupe__zoom) button { flex: none; height: 40px; padding: 0 14px; border-radius: var(--rayon); background: var(--pose); font-weight: 500; white-space: nowrap; }
-.aide__scene { display: grid; gap: 16px; }
-.aide__gestes { display: grid; align-content: center; gap: 4px; }
-.aide__gestes button { display: grid; gap: 2px; width: 100%; padding: 10px 14px; border-radius: var(--rayon); text-align: left; transition: background-color .3s; }
-.aide__gestes strong { font: 500 17px/1.3 var(--titre); }
-.aide__gestes [aria-current] { background: var(--pose); }
-.aide__note { margin-top: 16px; }
-.fenetre--parcours .depliant { margin-top: 16px; }
+.aide__gestes { display: grid; }
+.aide__gestes button { display: grid; gap: 4px; width: 100%; padding: 12px 16px; border-radius: var(--rayon); text-align: left; transition: background-color .3s; }
+.aide__gestes strong { font: 500 17px/20px var(--titre); }
+.aide__gestes span { line-height: 20px; }
+.aide__gestes [aria-current] { background: var(--carte); }
+:is(.loupe__etats, .loupe__zoom) button { flex: none; height: 40px; padding: 0 14px; border-radius: var(--rayon); background: var(--pose); font-weight: 500; white-space: nowrap; }
+.aide__note { padding: 0 16px; }
+.aide__mots .depliant { margin-top: auto; }
 .phrase { display: block; }
-
-/* Un appareil générique, dessiné par nous. Sa bande d'écrans glisse d'un cran ; la bonne ligne s'allume. */
-.montreur { justify-self: center; width: 248px; padding: 8px; border-radius: 22px; background: var(--choix); }
-.montreur > div { border-radius: 15px; background: var(--fond); overflow: hidden; }
-.montreur__bande { display: flex; transition: translate .5s var(--elan); }
-.montreur__ecran { flex: none; width: 100%; min-height: 300px; padding: 28px 10px 16px; }
-.montreur__ecran > p { padding: 0 6px 10px; font: 500 20px/1.2 var(--titre); }
-.montreur ul { display: grid; gap: 1px; border-radius: 9px; overflow: hidden; }
-.montreur li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 0 12px; background: var(--carte); font-size: 13px; line-height: 1.2; }
-.montreur li b { color: var(--doux); font-weight: 400; text-align: right; }
-.montreur li i { width: 7px; height: 7px; border: solid var(--pale); border-width: 1.500px 1.500px 0 0; rotate: 45deg; }
-.est-vu .est-ici { animation: ici .4s .7s var(--elan) both; }
-.est-vu .est-ici b { animation: ici-valeur .4s .7s both; }
-@keyframes ici { to { background: var(--choix); color: var(--sur-action); } }
-@keyframes ici-valeur { to { color: var(--sur-action); } }
-.montreur--large { width: 100%; max-width: 380px; padding: 8px 8px 20px; border-radius: 12px; }
-.montreur--large > div { border-radius: var(--rayon); }
-.montreur--large .montreur__ecran { min-height: 200px; padding: 18px 16px; }
 
 /* Les cercles qui montrent un défaut : ils se tracent l'un après l'autre. */
 .cercles { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -45,11 +33,14 @@
 .loupe__pied { display: grid; gap: 16px; margin-top: 16px; }
 .loupe__dit { display: grid; gap: 2px; }
 .loupe__dit strong { font: 500 20px/1.2 var(--titre); }
+/* Au téléphone : les onglets, l'appareil, puis les mots. */
+@media (max-width: 860px) { .aide__mots { display: contents; } .aide__onglets { order: -1; } .aide__scene { padding: 16px 0; } }
 @media (min-width: 861px) {
 	.fenetre--parcours { padding: 32px; }
-	.aide__scene { grid-template-columns: 248px minmax(0, 1fr); gap: 32px; }
-	.aide__scene:has(.montreur--large) { grid-template-columns: 340px minmax(0, 1fr); }
+	.aide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+	.aide:has(.montreur--ipad, .montreur--mac, .montreur--windows) { grid-template-columns: 496px minmax(0, 1fr); }
+	.fenetre--parcours:has(.montreur--ipad, .montreur--mac, .montreur--windows) { width: min(920px, calc(100% - 32px)); }
 	.loupe__etats { display: flex; }
 	.loupe__pied { grid-template-columns: minmax(0, 1fr) 200px; align-items: center; }
 }
-@media (prefers-reduced-motion: reduce) { .montreur__bande, .loupe__vue img { transition: none; } .est-vu .est-ici, .est-vu .est-ici b, .cercles ellipse { animation-duration: 0s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .loupe__vue img { transition: none; } .cercles ellipse { animation-duration: 0s; animation-delay: 0s; } }

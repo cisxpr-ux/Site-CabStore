@@ -31,8 +31,8 @@
 .pied-plan .arbre { position: absolute; right: 0; bottom: 0; width: 184px; }
 /* Trois colonnes, et rien d'autre : les rayons sont dans le menu. */
 .pied__liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-top: 48px; }
-.pied__liens h2 { padding-bottom: 8px; color: var(--doux); font: 400 13px/20px var(--courant); letter-spacing: 0; }
-.pied__liens a { display: block; padding-block: 8px; line-height: 20px; white-space: nowrap; }
+.pied__liens h2 { padding-bottom: 8px; font: 500 14px/20px var(--titre); }
+.pied__liens a { display: block; color: var(--doux); padding-block: 8px; line-height: 20px; white-space: nowrap; }
 /* Chaque réseau dans sa vraie couleur ; le fantôme de Snapchat est blanc cerné de noir, comme le vrai. */
 /* Et chacun sa forme (17 h 47) : hexagone, cercle, carré, fleur, losange. Aux angles adoucis, dans un même carré de 44 px. */
 .pied__reseaux { display: flex; gap: 12px; margin-top: 40px; }

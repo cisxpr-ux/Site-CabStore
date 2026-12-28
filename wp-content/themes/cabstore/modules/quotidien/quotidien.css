@@ -76,10 +76,10 @@
 .est-appelant .usage i { animation: appelle 1s ease-in-out infinite; }
 [aria-pressed=true]:active .usage i { scale: .84; }
 @keyframes appelle { 0%, 100% { filter: brightness(.62); scale: .94; } 45%, 60% { filter: brightness(1.7) saturate(1.15); scale: 1.08; } }
-/* En jeu, il ne reste que lui : ni mot, ni façade (Clément, 28/12/2026, 3 h 39). */
-.est-en-jeu .usage--jeux { width: 60px; height: 60px; padding: 0; background: none; clip-path: none; }
-.est-en-jeu .usage.usage--jeux span { display: none; }
-.est-en-jeu .usage--jeux i { inset: 6px; width: auto; height: auto; }
+/* Les Jeux ouverts, il ne reste que le bouton rouge : ni mot, ni façade (Clément, 28/12/2026, 11 h 19). */
+[aria-pressed=true] .usage--jeux { width: 60px; height: 60px; padding: 0; background: none; clip-path: none; }
+[aria-pressed=true] .usage.usage--jeux span { display: none; }
+[aria-pressed=true] .usage--jeux i { inset: 6px; width: auto; height: auto; }
 /* Une capsule par usage (Clément, 16 h 48 : « faut une identité ») : une pellicule, une façade de console aux coins en pixels, une page arrachée d'un cahier, une étiquette
    de tissu crantée. La découpe fait la forme, la photo (--matiere) fait la matière. */
 .usage { position: absolute; z-index: 2; bottom: 8px; left: 8px; display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; background: var(--matiere, linear-gradient(var(--choix) 0 0)) 0 50% / cover; font: 500 17px/1 var(--titre); letter-spacing: -.02em; white-space: nowrap; }

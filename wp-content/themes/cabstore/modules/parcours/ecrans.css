@@ -1,0 +1,96 @@
+/* L'appareil où l'on navigue (ecrans.js). --l, --h : la taille du verre ; --bord : le tour ; --rond : l'arrondi du verre. Aucune photo, aucun signe de marque : un tour noir, un écran juste. */
+.montreur { --l: 240px; --h: 500px; --bord: 7px; --rond: 34px; --papier: #f1f0f7; --feuille: #ffffff; --lien: var(--ecran-lien); justify-self: center; padding: var(--bord); border-radius: calc(var(--rond) + var(--bord)); background: #14131a; color: #17161c; user-select: none; }
+.montreur__verre { position: relative; width: var(--l); height: var(--h); border-radius: var(--rond); background: var(--papier); overflow: hidden; }
+.montreur__ecran { position: absolute; inset: 0; background: var(--papier); transition: transform .5s var(--elan), opacity .35s; }
+.montreur__page { height: 100%; padding: 40px 12px 0; overflow: hidden; }
+/* L'écran suivant arrive de la droite, l'ancien recule un peu ; l'application, elle, s'ouvre depuis son icône. */
+.montreur__ecran.est-apres { transform: translateX(100%); }
+.montreur__ecran.est-avant:not(.montreur__accueil) { transform: translateX(-28%); }
+.montreur__accueil + .montreur__ecran.est-apres { transform: scale(.18); transform-origin: 86% 32%; opacity: 0; border-radius: 60px; }
+.montreur__ecran:not(.est-vu) { pointer-events: none; }
+
+.montreur__statut { position: absolute; top: 9px; right: 20px; display: flex; gap: 3px; color: #17161c; transition: color .3s; }
+.montreur__statut .icone { display: block; width: 14px; height: 14px; }
+.montreur__verre:has(.montreur__accueil.est-vu) .montreur__statut { color: #ffffff; }
+.montreur__verre::before { content: ""; position: absolute; z-index: 2; top: 8px; left: 50%; width: 72px; height: 20px; border-radius: 10px; background: #000000; translate: -50%; }
+.montreur__verre::after { content: ""; position: absolute; z-index: 2; bottom: 6px; left: 50%; width: 38%; height: 4px; border-radius: 2px; background: currentColor; translate: -50%; }
+
+.montreur__titre { position: relative; display: flex; align-items: center; min-height: 36px; padding: 0 4px 8px; font: 500 20px/28px var(--titre); }
+.montreur__retour { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 4px 0 -8px; color: var(--lien); }
+.montreur__retour .icone { display: block; width: 20px; height: 20px; }
+.montreur ul { display: grid; margin-bottom: 12px; border-radius: 12px; background: var(--feuille); overflow: hidden; }
+.montreur li > * { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 0 10px; font-size: 12px; line-height: 16px; text-align: left; }
+.montreur li + li > * { border-top: 1px solid #ecebf3; }
+.montreur li span { flex: 1; min-width: 0; }
+.montreur li b { color: #6f6d7a; font-weight: 400; text-align: right; }
+.montreur__icone { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--teinte); color: #ffffff; }
+.montreur__icone .icone { display: block; width: 14px; height: 14px; }
+.montreur__suite { flex: none; color: #b4b2c0; }
+.montreur__suite .icone { display: block; width: 12px; height: 12px; }
+.montreur__glisse { flex: none; width: 32px; height: 20px; padding: 2px; border-radius: 10px; background: #dddbe6; }
+.montreur__glisse::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 8px; background: #ffffff; }
+.montreur__glisse.est-oui { background: var(--ecran-oui); }
+.montreur__glisse.est-oui::before { margin-left: 12px; }
+.montreur .est-compte { min-height: 52px; }
+.est-compte .montreur__icone { width: 34px; height: 34px; border-radius: 17px; }
+.est-compte .montreur__icone .icone { width: 20px; height: 20px; }
+.est-compte span { display: grid; }
+.est-compte strong { font: 500 14px/18px var(--titre); }
+.est-compte small { color: #6f6d7a; font-size: 12px; line-height: 14px; }
+.montreur .est-rouge { justify-content: center; color: var(--ecran-alerte); text-align: center; }
+.montreur .est-ouverte { background: var(--lien); color: #ffffff; }
+
+/* La bonne ligne appelle, doucement, jusqu'à ce qu'on la touche. */
+.est-vu .est-ici::after { content: ""; position: absolute; inset: 0; background: var(--choix); opacity: 0; animation: montreur-ici 1.5s .5s ease-in-out infinite; pointer-events: none; }
+@keyframes montreur-ici { 0%, 100% { opacity: 0; } 45%, 60% { opacity: .2; } }
+
+/* L'accueil : un fond de vagues, huit applications. */
+.montreur__accueil { background: radial-gradient(120% 60% at 20% 108%, var(--ecran-eau) 0 40%, transparent 41%), radial-gradient(130% 60% at 90% 96%, var(--ecran-onde) 0 45%, transparent 46%), radial-gradient(140% 60% at 10% 78%, var(--ecran-dune) 0 48%, transparent 49%), linear-gradient(160deg, var(--ecran-aube), var(--ecran-nuit)); }
+.montreur__accueil > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 4px; padding: 56px 12px 0; }
+.montreur__accueil > div > * { position: relative; display: grid; justify-items: center; gap: 4px; color: #ffffff; font-size: 12px; line-height: 14px; white-space: nowrap; }
+.montreur__accueil i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: #ffffff; color: var(--teinte); }
+.montreur__accueil .est-ici i { background: linear-gradient(#a3a2ad, #6d6b78); color: #ffffff; animation: montreur-app 1.5s .5s ease-in-out infinite; }
+.montreur__accueil .icone { display: block; width: 24px; height: 24px; }
+.montreur__accueil .est-ici::after { content: none; }
+@keyframes montreur-app { 0%, 100% { scale: 1; } 50% { scale: 1.14; } }
+
+/* L'iPad : couché, deux colonnes. */
+.montreur--ipad { --l: min(440px, 100vw - 84px); --h: 330px; --bord: 12px; --rond: 12px; }
+.montreur--ipad .montreur__verre::before { content: none; }
+.montreur--ipad .montreur__ecran--deux { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 1px; background: #dddbe6; }
+.montreur--ipad .montreur__page { padding-top: 28px; background: var(--papier); }
+.montreur--ipad .montreur__page:first-child { padding-inline: 8px; background: #e9e8f1; }
+.montreur--ipad .montreur__ecran--deux ~ .montreur__ecran--deux.est-apres { transform: none; opacity: 0; }
+.montreur--ipad .montreur__ecran--deux.est-avant { transform: none; }
+.montreur--ipad .montreur__titre { font-size: 17px; }
+.montreur--ipad .montreur__accueil > div { grid-template-columns: repeat(4, 72px); justify-content: center; gap: 20px 24px; padding-top: 64px; }
+.montreur--ipad .montreur__accueil + .montreur__ecran.est-apres { transform-origin: 76% 48%; }
+
+/* Android : l'objectif dans un trou, des groupes plus ronds, des icônes rondes. */
+.montreur--android { --rond: 26px; --bord: 6px; --papier: #eeeef4; --lien: #17161c; }
+.montreur--android .montreur__verre::before { width: 12px; height: 12px; border-radius: 6px; }
+.montreur--android ul { margin-bottom: 8px; border-radius: 18px; }
+.montreur--android .montreur__icone { width: 24px; height: 24px; border-radius: 12px; }
+.montreur--android .montreur__accueil i { border-radius: 20px; }
+.montreur--android .montreur__titre { font-size: 17px; white-space: nowrap; }
+.montreur--android .montreur__accueil > div { gap: 16px 0; padding-inline: 8px; }
+.montreur--android li > :has(> b) { display: grid; align-content: center; gap: 0; min-height: 44px; }
+.montreur--android li b { text-align: left; }
+.montreur--android .montreur__glisse.est-oui { background: var(--choix); }
+
+/* Un ordinateur : la fenêtre des réglages. Une montre : le même chemin, en noir. */
+:is(.montreur--mac, .montreur--windows) { --l: min(400px, 100vw - 80px); --h: 270px; --rond: 8px; }
+.montreur--mac .montreur__verre::before, .montreur--mac .montreur__verre::after, .montreur--windows .montreur__verre::before, .montreur--windows .montreur__verre::after { content: none; }
+:is(.montreur--mac, .montreur--windows) .montreur__page { padding: 24px 24px 0; }
+:is(.montreur--mac, .montreur--windows) .montreur__accueil > div { grid-template-columns: repeat(4, 72px); justify-content: center; gap: 20px; padding-top: 52px; }
+.montreur--montre { --l: 184px; --h: 224px; --bord: 10px; --rond: 36px; --papier: #000000; --feuille: #24232c; --lien: #ffffff; color: #ffffff; }
+.montreur--montre .montreur__statut { display: none; }
+.montreur--montre .montreur__verre::before, .montreur--montre .montreur__verre::after { content: none; }
+.montreur--montre .montreur__page { padding-top: 20px; }
+.montreur--montre li + li > * { border-color: #3a3945; }
+.montreur--montre li b { color: #b9b7c6; }
+.montreur--montre .montreur__accueil > div { gap: 12px 0; padding: 28px 8px 0; }
+.montreur--montre .montreur__accueil i { width: 34px; height: 34px; border-radius: 17px; }
+.montreur--montre .montreur__accueil span { display: none; }
+@media (max-width: 860px) { .montreur--iphone, .montreur--android { --h: 440px; } }
+@media (prefers-reduced-motion: reduce) { .montreur__ecran { transition: none; } .est-vu .est-ici::after, .montreur__accueil .est-ici i { animation: none; } .est-vu .est-ici::after { opacity: .16; } }

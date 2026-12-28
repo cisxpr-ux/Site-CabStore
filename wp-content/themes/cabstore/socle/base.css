@@ -35,7 +35,8 @@ summary::-webkit-details-marker { display: none; }
 .titre-2 { font-size: 20px; white-space: nowrap; }
 .titre-3 { font: 500 17px/1.3 var(--titre); letter-spacing: -.01em; }
 .suite { margin-top: 4px; color: var(--doux); }
-.doux { color: var(--doux); }
+/* Deux textes l'un sous l'autre (Clément, 28/12/2026, 11 h 24) : le noir en haut, le violet doux en dessous, jamais l'inverse. Un titre et ce qui l'explique, un nom et sa valeur ; outils/regles.mjs le contrôle. */
+.doux, dd { color: var(--doux); }
 .petit { font-size: 13px; }
 .icone { width: 20px; height: 20px; flex: none; }
 /* La corbeille s'ouvre à l'appui. */
@@ -121,6 +122,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .prix-grade:has(.sceau) .prix-etiquette { padding-right: calc(var(--h) * .56); border-radius: 0; }
 .prix-grade__grade:empty { display: none; }
 .prix-grade__grade { position: relative; width: calc(var(--h) * 1.25); height: var(--h); margin-left: calc(var(--h) * -.25); border-radius: 0 var(--rayon) var(--rayon) 0; overflow: hidden; mask: url(vague-grade.svg) left / 100% 100% no-repeat; }
+.prix-grade__grade .sceau-bouton { width: 100%; height: 100%; }
 .prix-grade__grade .sceau { width: 100%; height: 100%; border-radius: 0; object-fit: cover; scale: 1.18; translate: 8% 0; }
 /* Par où part un colis : le logo du transporteur, à sa taille, ou le mot du retrait. */
 .voie { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.2; }
@@ -128,7 +130,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .voie .icone { width: 18px; height: 18px; }
 /* Le fil : où l'on est, et comment remonter. */
 .fil { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; line-height: 24px; white-space: nowrap; }
-.fil .icone { width: 12px; height: 12px; }
+.fil .icone { width: 12px; height: 12px; color: var(--doux); }
 /* Le retour, puis le fil. Au téléphone, le retour suffit. */
 .chemin { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
 .chemin .fil { margin: 0; }
@@ -137,7 +139,6 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 @media (max-width: 860px) { .retour ~ .fil { display: none; } }
 /* Une section loin de l'écran ne joue plus ses animations (socle.js, la veille). */
 [data-loin], [data-loin] *, [data-loin] *::before, [data-loin] *::after { animation-play-state: paused; }
-.fil [aria-current] { color: var(--texte); }
 .etiquette { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: var(--rayon); background: var(--touche); color: var(--texte); font-size: 12px; line-height: 1; white-space: nowrap; }
 
 /* Choisir entre quelques mots : un rail, et une pastille blanche qui glisse sous le mot choisi. */
@@ -160,9 +161,10 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .depliant summary .icone { width: 16px; height: 16px; margin-left: auto; color: var(--doux); transition: rotate .3s var(--elan); }
 .depliant[open] > summary .icone { rotate: 180deg; }
 .depliant__corps { padding: 2px 16px 18px; color: var(--doux); }
+.depliant__corps .lien { color: inherit; }
 
 .champ { display: grid; gap: 8px; }
-.champ > span, .form-row label { font-size: 13px; color: var(--doux); }
+.champ > span, .form-row label { font-size: 13px; }
 .saisie, .input-text, .ecran select, .woocommerce textarea { width: 100%; min-height: 44px; padding: 9px 16px; border: 0; border-radius: var(--rayon); background: var(--touche); color: var(--texte); font: 400 16px/1.5 var(--courant); }
 /* Une liste native : notre chevron, au même retrait que le texte. */
 .ecran select, select.saisie { appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1d20' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }

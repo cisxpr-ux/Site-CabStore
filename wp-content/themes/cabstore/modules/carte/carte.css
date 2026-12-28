@@ -23,7 +23,7 @@
 .produit__dit { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }
 .produit__dit > :empty { display: none; }
 .produit__dit > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.produit__dit > :not(:empty) ~ :not(:empty)::before { content: "·"; margin-inline: 4px; }
+.produit__dit > :not(:empty) ~ :not(:empty)::before { content: ", "; white-space: pre; }
 .produit__note { flex: none; display: flex; align-items: center; gap: 4px; color: var(--texte); font-variant-numeric: tabular-nums; }
 .produit__note .icone { width: 16px; height: 16px; fill: currentColor; stroke: none; }
 /* Le prix à gauche, dans son étiquette, ce que l'appareil coûte neuf à côté s'il y a la place ; l'ajout est au bout de la même ligne. */

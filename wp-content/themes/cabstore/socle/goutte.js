@@ -27,7 +27,7 @@ window.CabGoutte = (groupe) => {
 		peindre(); image = bouge ? requestAnimationFrame(pas) : 0;
 	}
 	function viser(anime = true) {
-		const tous = [...groupe.children].filter(est), e = tous.length === 1 ? tous[0] : null;
+		const tous = [...groupe.children].filter((x) => x !== goutte && est(x)), e = tous.length === 1 ? tous[0] : null;
 		goutte.hidden = !e; groupe.classList.toggle('a-goutte', Boolean(e));
 		if (!e || !e.offsetWidth) { posee = false; return; }
 		const vers = { gauche: e.offsetLeft, droite: e.offsetLeft + e.offsetWidth, haut: e.offsetTop, bas: e.offsetTop + e.offsetHeight }, sens = Math.sign(vers.gauche - b.gauche.vers), dessous = Math.sign(vers.haut - b.haut.vers);
@@ -38,7 +38,8 @@ window.CabGoutte = (groupe) => {
 		if (!image) { avant = performance.now(); image = requestAnimationFrame(pas); }
 		if (!anime) peindre();
 	}
-	groupe.prepend(goutte);
+	/* À la fin, jamais au début : qui compte les boutons par leur rang ne doit pas la compter (Clément, 28/12/2026, 11 h 53 : « De côté » allumait « De face »). */
+	groupe.append(goutte);
 	/* La même rangée vient d'être redessinée : la goutte part de son ancienne place. */
 	const hier = vues.get(nom), suite = hier?.touche && performance.now() - hier.touche < 900;
 	if (suite) { for (const n in b) { b[n].x = b[n].vers = hier.la[n]; } posee = true; }

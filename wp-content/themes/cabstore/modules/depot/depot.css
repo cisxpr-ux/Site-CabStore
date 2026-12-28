@@ -7,7 +7,7 @@
 .bon-signe + .bon-signe { border-top: 1px solid var(--trait); }
 .bon-signe dl { margin: 0 0 16px; }
 .bon-signe dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 6px; line-height: 20px; }
-.bon-signe dt { flex: none; max-width: 50%; color: var(--doux); }
+.bon-signe dt { flex: none; max-width: 50%; }
 .bon-signe dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
 .bon-signe img { display: block; width: min(100%, 320px); height: auto; margin-block: 8px; }
 .bon-signe__empreinte { padding-bottom: 8px; overflow-wrap: anywhere; }

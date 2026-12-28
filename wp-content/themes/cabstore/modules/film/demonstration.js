@@ -1,6 +1,7 @@
 /*
  * Le film, vu sur l'appareil : la pièce « film » d'un parcours (CabParcours.pieces, modules/parcours/commun.js). À gauche, l'appareil qu'on tourne ; à droite, les films.
- * Ce qu'on voit est ce que le film fait vraiment, calculé d'après l'angle : une fenêtre se reflète et glisse deux fois plus vite que l'appareil ne tourne ; le mat la disperse ; l'anti-espion laisse passer la lumière jusqu'à 12 degrés, plus rien à 34.
+ * Ce qu'on voit est ce que le film fait vraiment, calculé d'après l'angle : une fenêtre se reflète et glisse quand l'appareil tourne, sans jamais quitter la surface ; le mat la disperse ; l'anti-espion laisse passer la lumière jusqu'à 12 degrés, plus rien à 34.
+ * Chaque film a sa surface, qu'on reconnaît du premier coup (11 h 53) : le transparent renvoie la fenêtre, nette, et garde le contraste ; le mat n'a qu'une lueur large, un voile et un grain fin. Le même carré de matière est sur sa carte, à la teinte de l'appareil.
  * L'avant est dessiné aux vraies proportions du modèle (contenu/dos.json) ; le dos est sa vraie photo. demonstration.css pose les couches, d'après --a (l'angle), --noir, --ou (le reflet) et data-film.
  */
 (() => {
@@ -9,11 +10,14 @@
 	const borner = (x, a, b) => Math.min(b, Math.max(a, x));
 	const doucement = (x) => x * x * (3 - 2 * x);
 
+	/* Ce que la lumière fait sur la surface : l'ombre du studio, la fenêtre qui s'y reflète, la lueur que le mat disperse, son grain. */
+	const surface = () => ['ombre', 'reflet', 'lueur', 'grain'].map((n) => creer('i', { className: `tel__${n}` }));
+
 	/* L'avant : la tranche en feuilles empilées, la vitre, ce qu'elle affiche, et ce que le film y change. */
 	function avant({ appareil, modele, donnees }) {
 		const f = { l: .485, coin: .07, teinte: '', haut: 'trou', ...(FORMES[appareil] ?? donnees.avants[modele]) }, e = donnees.ecran;
-		const affiche = creer('div', { className: 'tel__affiche' }, creer('img', { src: donnees.fond, alt: '', width: 1080, height: 720 }), creer('p', {}, creer('span', { textContent: e.jour }), creer('strong', { textContent: e.heure })), ...e.messages.map(([qui, quoi]) => creer('div', {}, creer('b', { textContent: qui }), creer('span', { textContent: quoi }))));
-		const ecran = creer('div', { className: 'tel__ecran' }, affiche, creer('i', { className: 'tel__jaune' }), creer('i', { className: 'tel__noir' }), creer('i', { className: 'tel__haut' }), creer('i', { className: 'tel__reflet' }));
+		const affiche = creer('div', { className: 'tel__affiche' }, creer('img', { src: donnees.fond, alt: '', width: 1080, height: 720 }), ...e.messages.map(([qui, quoi]) => creer('div', {}, creer('b', { textContent: qui }), creer('span', { textContent: quoi }))));
+		const ecran = creer('div', { className: 'tel__ecran' }, affiche, creer('i', { className: 'tel__jaune' }), creer('i', { className: 'tel__noir' }), creer('i', { className: 'tel__haut' }), ...surface());
 		const tel = creer('div', { className: `tel tel--${f.haut}${f.l > 1 ? ' tel--couche' : ''}` }, ...Array.from({ length: 7 }, (_, n) => { const t = creer('i', { className: 'tel__tranche' }); t.style.setProperty('--n', n); return t; }), creer('div', { className: 'tel__vitre' }, ecran), creer('i', { className: 'tel__feuille' }));
 		tel.style.setProperty('--l', f.l);
 		tel.style.setProperty('--coin', f.coin);
@@ -21,10 +25,16 @@
 		return tel;
 	}
 	/* Le dos : la photo du modèle, son épaisseur, puis les mêmes effets, découpés à sa forme. Sans photo, un dos sans détail. */
-	function arriere({ photo }) {
+	/* Ce que le film du dos laisse libre : le plateau des objectifs, ou chaque objectif. En parts de la photo, carrée : l'appareil en prend 300 sur 320 (assets/images/modeles). */
+	function trou({ l = .5, yeux = [], eclair, plateau }) {
+		const X = (x) => (.5 + (x - l / 2) * .9375).toFixed(4), Y = (y) => (.03125 + y * .9375).toFixed(4), R = (r) => (r * .9375).toFixed(4);
+		const formes = plateau && plateau[0] > .001 ? `<rect x="${X(plateau[0])}" y="${Y(plateau[1])}" width="${R(plateau[2] - plateau[0])}" height="${R(plateau[3] - plateau[1])}" rx="${R(plateau[4] ?? .02)}"/>` : [...yeux, ...(eclair ? [[...eclair, .014]] : [])].map(([x, y, r]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${R(r + .008)}"/>`).join('');
+		return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${formes}</svg>`)}")`;
+	}
+	function arriere({ photo, modele, donnees }) {
 		const tel = creer('div', { className: `tel tel--dos${photo ? '' : ' tel--nu'}` });
-		if (photo) tel.style.setProperty('--photo', `url("${photo}")`);
-		tel.append(...Array.from({ length: 6 }, (_, n) => { const t = creer('i', { className: 'tel__epaisseur' }); t.style.setProperty('--n', n); return t; }), creer('i', { className: 'tel__photo' }), creer('div', { className: 'tel__decoupe' }, creer('i', { className: 'tel__couleur' }), creer('i', { className: 'tel__reflet' })), creer('i', { className: 'tel__feuille' }));
+		if (photo) { tel.style.setProperty('--photo', `url("${photo}")`); tel.style.setProperty('--trou', trou(donnees.avants[modele] ?? {})); }
+		tel.append(...Array.from({ length: 6 }, (_, n) => { const t = creer('i', { className: 'tel__epaisseur' }); t.style.setProperty('--n', n); return t; }), creer('i', { className: 'tel__photo' }), creer('div', { className: 'tel__decoupe' }, creer('i', { className: 'tel__couleur' }), ...surface()), creer('i', { className: 'tel__feuille' }));
 		return tel;
 	}
 
@@ -37,7 +47,7 @@
 		function peindre() {
 			const biais = Math.abs(angle);
 			tel.style.setProperty('--a', angle);
-			tel.style.setProperty('--ou', `${28 - angle * 2.1}%`);
+			tel.style.setProperty('--ou', `${28 - angle * .95}%`);
 			tel.style.setProperty('--noir', film() === 'anti-espion' ? .16 + .83 * doucement(borner((biais - 12) / 22, 0, 1)) : 0);
 			tour.ariaValueNow = Math.round(angle);
 			tour.ariaValueText = biais < 20 ? 'De face' : `De côté, ${Math.round(biais)} degrés`;
@@ -85,8 +95,10 @@
 		const touches = p.choix.map((c) => {
 			const prix = p.chiffre && p.prixDe(c);
 			const b = bouton({ className: 'parcours__bouton film__carte', role: 'radio', ariaChecked: String(c.nom === p.prise) },
+				creer('span', { className: `film__matiere tel tel--${p.face === 'Dos' ? 'dos' : 'face'}` }, creer('i', { className: 'tel__jaune' }), creer('i', { className: 'tel__couleur' }), creer('i', { className: 'tel__noir' }), ...surface()),
 				creer('span', { className: 'parcours__nom' }, creer('strong', { textContent: c.nom }), doux(c.texte)),
 				creer('span', { className: 'film__bout' }, c.eteint && creer('span', { className: 'film__eteint', textContent: 'Éteint' }), prix ? creer('span', { className: 'parcours__prix', textContent: euros(prix) }) : doux('Sur devis')));
+			Object.assign(b.firstChild.dataset, { film: c.film }); b.firstChild.style.setProperty('--teinte', p.donnees.avants[p.modele]?.teinte || '#8f93a3'); b.firstChild.style.setProperty('--fond', `url("${p.donnees.fond}")`);
 			b.addEventListener('click', () => {
 				p.prise = c.nom;
 				p.prendre(c);

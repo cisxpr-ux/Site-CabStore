@@ -64,8 +64,9 @@
 .osc__marque { height: 1.4em; color: var(--clair); font-size: var(--courant-ici); line-height: 1.4; }
 .osc__nom { font-size: clamp(20px, 4.8cqh, 28px); line-height: 1.2; white-space: nowrap; }
 .osc__fiche dl { display: flex; gap: clamp(14px, 2cqw, 24px); min-height: 2.8em; margin-top: 10px; font-size: var(--courant-ici); line-height: 1.4; }
-.osc__fiche dt { color: var(--clair); }
-.osc__fiche dd { font-weight: 500; white-space: nowrap; }
+/* Sur le fond sombre, la règle est la même : le nom clair en haut, sa valeur plus douce en dessous. */
+.osc__fiche dt { color: inherit; font-weight: 500; }
+.osc__fiche dd { color: var(--clair); white-space: nowrap; }
 .osc__gestes { position: absolute; right: var(--air); bottom: var(--air); display: flex; align-items: center; gap: 8px; }
 .osc__gestes .bouton { background: #fff; color: var(--choix-encre, #1c1d20); }
 .osc__gestes .coeur { color: inherit; }

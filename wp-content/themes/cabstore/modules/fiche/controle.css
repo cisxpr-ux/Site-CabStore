@@ -32,6 +32,8 @@
 	.controle__noms button { height: 48px; padding-inline: 14px; }
 	.controle__dits { order: 2; align-content: center; padding: 32px; }
 	.controle__photo img { height: 400px; }
-	.controle__photo .icone { width: 160px; height: 160px; }
+	/* Peu de points à contrôler (un casque, une montre) : la section prend leur hauteur, sans vide au-dessus ni en dessous des noms. */
+	.controle--court .ko { --ko-haut: 304px; }
+	.controle--court .controle__photo img { height: 248px; }
 }
 @media (prefers-reduced-motion: reduce) { .controle__photo, .est-la li, .est-la path { transition: none; animation: none; } }

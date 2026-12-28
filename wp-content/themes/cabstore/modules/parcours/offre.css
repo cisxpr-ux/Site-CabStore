@@ -21,7 +21,7 @@
 .avenir dl { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
 .avenir dl > :nth-child(2) { text-align: center; }
 .avenir dl > :nth-child(3) { text-align: right; }
-.avenir dt { color: var(--doux); font-size: 13px; }
+.avenir dt { font-size: 13px; }
 .avenir dd { font-size: 20px; }
 .offre__voir ul { margin-block: 8px 12px; }
 .offre__voir li { display: grid; padding-block: 10px; border-top: 1px solid var(--trait); }

@@ -38,7 +38,7 @@ CabScenes.planete = async (zone, { calme = false } = {}) => {
 	/* --- La mise en scène. --- */
 	function lancer() { if (etape !== 'terre') return; etape = 'nait'; clearTimeout(minuteur); s.lancer(); }
 	function jouer() {
-		etape = 'joue'; croix.hidden = false; panneau.classList.add('est-en-jeu'); touche.ariaLabel = 'Sauter';
+		etape = 'joue'; croix.hidden = false; touche.ariaLabel = 'Sauter';
 		if (panneau.contains(document.activeElement) || document.activeElement === document.body) bouton.focus({ preventScroll: true });
 		/* La croix s'enfonce toute seule, une fois, de chaque côté : elle se touche. */
 		if (!calme) [[0, 1], [1, 0], [0, -1], [-1, 0], [0, 0]].forEach((v, i) => { setTimeout(() => { if (demo === i) { demo = i + 1; peser(...v); } }, 800 + i * 150); });
@@ -57,7 +57,7 @@ CabScenes.planete = async (zone, { calme = false } = {}) => {
 	zone.addEventListener('cab:toucher', () => { if (etape === 'joue') s.saluer(); else agir(); });
 	function ranger() {
 		etape = 'terre'; presse = false; demo = 0; clearTimeout(minuteur); touches.clear(); pouce = [0, 0]; geste = null;
-		panneau.classList.remove('est-appelant'); croix.hidden = true; panneau.classList.remove('est-en-jeu'); touche.ariaLabel = null; peser(0, 0); s.ranger();
+		panneau.classList.remove('est-appelant'); croix.hidden = true; touche.ariaLabel = null; peser(0, 0); s.ranger();
 	}
 
 	/* --- Conduire. pouce : ce que veut la croix ; touches : le clavier. Les deux s'ajoutent. --- */

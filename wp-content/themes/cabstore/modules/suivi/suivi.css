@@ -1,5 +1,5 @@
 /* Suivre un appareil : l'entrée, puis le dossier. L'encre dit l'étape en cours ; le vert, le prix. */
-.suivi__entree { display: grid; gap: 24px; max-width: 760px; margin-inline: auto; }
+.suivi__entree { display: grid; gap: 24px; max-width: 760px; }
 .suivi__form { display: grid; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
 .suivi__code { letter-spacing: .04em; text-transform: uppercase; }
 .suivi__erreur { color: var(--alerte); }

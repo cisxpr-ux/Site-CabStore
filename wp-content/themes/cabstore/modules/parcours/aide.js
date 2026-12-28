@@ -1,45 +1,30 @@
 /**
- * Les aides en image. Un appareil dessiné par nous rejoue le chemin, écran après écran : la bonne ligne s'allume, on la touche, l'écran suivant glisse. À côté, les mêmes gestes en mots.
- *   CabParcours.aide(fiche, { appareil, marque }, icones)      fiche : contenu/parcours/aides.json
+ * Les aides en image. Un appareil (ecrans.js) rejoue le chemin, écran après écran ; on peut aussi y naviguer soi-même. À côté, les mêmes gestes en mots.
+ *   CabParcours.aide(fiche, { appareil, marque }, icones, ecrans, question)      fiche : contenu/parcours/aides.json ; question : l'image du point d'interrogation
  *   CabParcours.comparer({ etape, choix, images, depart, croix, prendre })      les états d'un écran ou d'un dos, de près, à la même place
  */
 {
 	const { creer, bouton, phrases, calme, fenetre } = CabParcours;
 
-	/** L'appareil qui montre. Rend { racine, aller(n), jouer(), arreter() } ; dit : appelé à chaque écran. */
-	function montreur({ ecrans, large }, dit) {
-		const bande = creer('div', { className: 'montreur__bande' }, ...ecrans.map((e) => creer('div', { className: 'montreur__ecran' }, creer('p', { textContent: e.titre }), creer('ul', {}, ...e.lignes.map((l, i) => {
-			const [nom, valeur] = [l].flat();
-			return creer('li', { className: i === e.ici ? 'est-ici' : '' }, creer('span', { textContent: nom }), valeur ? creer('b', { textContent: valeur }) : creer('i'));
-		})))));
-		const racine = creer('div', { className: `montreur${large ? ' montreur--large' : ''}`, ariaHidden: 'true' }, creer('div', {}, bande));
-		let ici = 0, suite = 0;
-		const aller = (n) => {
-			ici = n;
-			bande.style.translate = `${-100 * n}% 0`;
-			[...bande.children].forEach((e, i) => { e.classList.remove('est-vu'); if (i === n) { void e.offsetWidth; e.classList.add('est-vu'); } });
-			dit(n);
-		};
-		const arreter = () => clearTimeout(suite);
-		const jouer = () => { arreter(); suite = setTimeout(() => { if (!racine.isConnected) return; aller((ici + 1) % ecrans.length); jouer(); }, ici === ecrans.length - 1 ? 4200 : 2200); };
-		return { racine, aller, jouer, arreter };
-	}
-
-	CabParcours.aide = (fiche, { appareil, marque }, { fermer: croix, bas }) => {
+	CabParcours.aide = (fiche, { appareil, marque }, { fermer: croix, bas }, ecrans, question) => {
 		const possibles = fiche.onglets.filter((o) => o.pour.includes(appareil)), autres = possibles.length ? possibles : fiche.onglets;
 		const premier = autres.find((o) => Boolean(o.apple) === (marque === 'Apple')) ?? autres[0];
-		const scene = creer('div', { className: 'aide__scene' });
-		const onglets = creer('div', { className: 'aide__onglets reperes', role: 'group', ariaLabel: 'Quel appareil ?', hidden: autres.length < 2 }, ...autres.map((o) => { const b = bouton({ textContent: o.nom }); b.addEventListener('click', () => poser(o)); return b; }));
+		const scene = creer('div', { className: 'aide__scene' }), gestesDits = creer('div', {});
+		const onglets = creer('div', { className: 'rail aide__onglets', role: 'group', ariaLabel: 'Quel appareil ?', hidden: autres.length < 2 }, ...autres.map((o) => { const b = bouton({ textContent: o.nom }); b.addEventListener('click', () => poser(o)); return b; }));
 		function poser(o) {
 			[...onglets.children].forEach((b, i) => { b.ariaPressed = String(autres[i] === o); });
-			const gestes = o.ecrans.map((e, n) => { const [nom, valeur] = [e.lignes[e.ici]].flat(); return n === 0 ? [`Ouvrez ${e.titre}`, `Touchez « ${nom} ».`] : valeur ? [`Lisez « ${nom} »`, `Ici : ${valeur}.`] : [`Touchez « ${nom} »`, `Dans ${e.titre}.`]; });
+			/* Les gestes : ouvrir l'application, puis une ligne par écran ; la dernière se lit, ou se touche. */
+			const gestes = [[`Ouvrez ${o.app}`, o.sorte === 'mac' && o.app.startsWith('le') ? 'En haut à gauche de l\'écran.' : 'Depuis l\'écran d\'accueil.'], ...o.ecrans.map((e) => { const valeur = CabParcours.ligne(e, e.ici)[1]; return typeof valeur === 'string' && e === o.ecrans.at(-1) ? [`Lisez « ${e.ici} »`, `Ici : ${valeur}.`] : [`Touchez « ${e.ici} »`, `Dans ${e.titre}.`]; })];
 			const liste = creer('ol', { className: 'aide__gestes' }, ...gestes.map(([haut, bas], n) => { const b = bouton({}, creer('strong', { textContent: haut }), creer('span', { className: 'doux', textContent: bas })); b.addEventListener('click', () => { m.arreter(); m.aller(n); }); return creer('li', {}, b); }));
-			const m = montreur(o, (n) => [...liste.children].forEach((l, i) => l.firstChild.toggleAttribute('aria-current', i === n)));
-			scene.replaceChildren(m.racine, liste);
-			m.aller(calme() ? o.ecrans.length - 1 : 0);
+			const m = CabParcours.montreur(o, ecrans, (n) => [...liste.children].forEach((l, i) => l.firstChild.toggleAttribute('aria-current', i === n)));
+			scene.replaceChildren(m.racine); gestesDits.replaceChildren(liste);
+			m.aller(calme() ? o.ecrans.length : 0);
 			if (!calme()) m.jouer();
 		}
-		const f = fenetre(fiche.titre, croix, onglets, scene, fiche.note && creer('p', { className: 'aide__note' }, ...phrases(fiche.note)), fiche.sinon && creer('details', { className: 'depliant' }, creer('summary', {}, fiche.sinon.titre, CabParcours.dessin(bas, 'depliant__fleche')), creer('div', { className: 'depliant__corps' }, ...phrases(fiche.sinon.dit))));
+		const sinon = fiche.sinon && creer('details', { className: 'depliant' }, creer('summary', {}, fiche.sinon.titre, CabParcours.dessin(bas, 'depliant__fleche')), creer('div', { className: 'depliant__corps' }, ...phrases(fiche.sinon.dit)));
+		const f = fenetre(fiche.titre, croix, creer('div', { className: 'aide' }, scene, creer('div', { className: 'aide__mots' }, onglets, gestesDits, fiche.note && creer('p', { className: 'aide__note' }, ...phrases(fiche.note)), sinon)));
+		f.querySelector('h2').classList.add('aide__titre');
+		f.querySelector('h2').append(creer('img', { src: question, width: 24, height: 24, alt: '' }));
 		poser(premier);
 		return f;
 	};

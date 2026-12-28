@@ -1,7 +1,7 @@
-/* Une seule mise en page : le titre, sa phrase grise, puis le contenu, au même bord. Une page se lit dans une colonne de 760 ; une page d'outil (bloc--pleine) prend toute la largeur. */
+/* Une seule mise en page : le titre, sa phrase grise, puis le contenu, au même bord. */
 .bloc { padding-top: 48px; }
+/* Toutes les pages partent du même bord que le logo, et vont aussi loin que lui : jamais une colonne étroite au milieu (Clément, 28/12/2026, 11 h 38). */
 .bloc > .cadre { display: grid; gap: 24px; }
-.bloc:not(.bloc--pleine) > .cadre { max-width: calc(760px + 2 * var(--marge)); }
 .bloc > .cadre > * { min-width: 0; }
 /* L'air entre deux sections est celui de tout le site ; le pied a déjà le sien. */
 .bloc--pleine { padding-top: var(--entre); }
@@ -85,8 +85,7 @@
 .bloc--appel > .cadre > div { display: grid; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
 
 /* Une page écrite dans WordPress (mentions, conditions…) se lit dans la même colonne. */
-.est-lecture main > .ecran { max-width: calc(760px + 2 * var(--marge)); }
-.est-lecture .texte { max-width: none; }
+.est-lecture .texte { max-width: 760px; }
 @media (min-width: 861px) {
 	.bloc:not(.bloc--pleine) { padding-top: 64px; }
 	.bloc.bloc--hero { padding-top: 48px; }

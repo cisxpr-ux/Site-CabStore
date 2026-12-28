@@ -118,27 +118,39 @@ window.CabObjets = (nettete, marques = {}) => {
 				ecran: face(rond(l - 2 * bord, h - 2 * bord, r - bord)).translate(0, 0, e / 2 + .0028), plein: face(avant).translate(0, 0, e / 2 + .0028), envers: face(avant).rotateY(Math.PI).translate(0, 0, dos - .0022), vitre: face(avant).translate(0, 0, e / 2 + .0032),
 			};
 		});
-		const coque = matiere({ roughness: .3, metalness: .82 }), dos = matiere({ roughness: .3, metalness: .16 }), verre = new THREE.MeshBasicMaterial({ toneMapped: false });
+		const coque = matiere({ roughness: .3, metalness: .82 }), dos = matiere({ roughness: .3, metalness: .16 }), verre = vivant(new THREE.MeshBasicMaterial({ toneMapped: false }));
 		const oeil = une('oeil', () => new THREE.MeshBasicMaterial({ map: lentille(), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
 		const signe = vues.dos ? null : logo(marque, nom.split('-')[0], l, h, -e / 2 - .0046), photo = vues.dos && matiere({ map: vues.dos, roughness: .42, metalness: .2 });
 		if (vues.ecran) verre.map = vues.ecran;
 		const un = () => groupe(mesh(f.coque, coque), mesh(f.dos, dos), mesh(f.noir, M.noir), ...(f.oeil ? [mesh(f.bagues, coque), mesh(f.oeil, oeil)] : []), ...(photo ? [mesh(f.envers, photo)] : []), mesh(vues.ecran ? f.plein : f.ecran, verre), mesh(f.vitre, M.vitre), ...(f.eclair ? [mesh(f.eclair, M.eclat)] : []), ...(signe ? [signe.mesh()] : []));
 		return {
-			tout: un(), jumeau: un(), l, h, p: e, penche: .1,
+			tout: un(), jumeau: un(), fond: true, l, h, p: e, penche: .1,
 			teindre(hex) { teinter(coque, hex, .1); teinter(dos, hex, .04); signe?.teindre(hex); if (!vues.ecran) verre.map = ecran(nom, points[0], points[1], hex, points[2]); verre.needsUpdate = true; },
 			allumer(k) { verre.color.setScalar(k); },
 		};
 	}
-	/* L'écran verrouillé d'un téléphone : le même partout (extension/scene/fond.js). */
-	const veille = (p, l, h) => KoVeille(p, l, h);
-	const heure = (taille, y) => (p, l, h) => { p.font = titre(taille); p.fillText('10:24', l / 2, h * y); };
+	/* L'onde des fonds d'écran, la même que sur les photos (modules/fonds) : de haut en bas seulement, éteinte sous l'encoche et sur la barre. Immobile tant qu'atelier.onduler() ne donne pas l'heure : le photographe, lui, prend le fond droit. */
+	const onde = { temps: { value: 0 }, force: { value: 0 } };
+	const vivant = (m) => {
+		m.onBeforeCompile = (s) => {
+			Object.assign(s.uniforms, { cabTemps: onde.temps, cabForce: onde.force });
+			s.fragmentShader = `uniform float cabTemps, cabForce;\n${s.fragmentShader}`.replace('#include <map_fragment>', `
+				vec2 cabV = vMapUv; float cabLibre = smoothstep(.05, .2, cabV.y) * (1. - smoothstep(.76, .93, cabV.y)) * cabForce;
+				cabV.y += (sin(cabV.x * 5.2 + cabTemps * .9) * .5 + sin(cabV.x * 2.4 - cabTemps * .62 - cabV.y * 5.) * .8 + sin(cabV.x * 8.1 + cabTemps * 1.3 + cabV.y * 9.) * .22) * .034 * cabLibre;
+				diffuseColor *= texture2D(map, cabV);`);
+		};
+		m.customProgramCacheKey = () => 'cab-onde';
+		return m;
+	};
+	/* L'écran allumé d'un téléphone, sans heure : le même partout (extension/scene/fond.js). */
+	const veille = KoVeille;
 	const camera = (p, l, r, y) => { p.fillStyle = '#050608'; p.beginPath(); p.arc(l / 2, y, r, 0, 7); p.fill(); };
 
 	const chiffres = (p, l, h) => { p.font = titre(150); p.fillText('10', l / 2, h / 2 - 14); p.fillText('24', l / 2, h / 2 + 128); };
 	/* Ce que montre l'écran d'un modèle repris, et sa taille en pixels. L'encoche : 26,8 mm sur les 64,6 de l'écran. */
 	const ECRANS = {
 		telephone: [540, 1168, (p, l, h) => { veille(p, l, h); p.fillStyle = '#050608'; p.beginPath(); p.roundRect(l * .293, -40, l * .414, 88, 24); p.fill(); }],
-		tablette: [800, 1150, heure(120, .17)], montre: [480, 588, chiffres], ordinateur: [1200, 780, () => {}],
+		tablette: [800, 1150, () => {}], montre: [480, 588, chiffres], ordinateur: [1200, 780, () => {}],
 	};
 
 	/* L'écran d'un modèle repris, selon le nom de sa matière (outils/modeles.mjs) : « ecran » porte notre encoche ; « ecran-nu », rien : le modèle a la sienne ; « ecran-ile », l'îlot de l'iPhone 15. */
@@ -155,7 +167,7 @@ window.CabObjets = (nettete, marques = {}) => {
 		},
 		tablette({ variante, marque, vues }) {
 			/* iPad Air M1 : 178,5 x 247,6 x 6,1 mm ; Galaxy Tab S8 : 165,3 x 253,8 x 6,3. */
-			const o = plaque(`tablette-${variante}${vues?.dos ? '-vues' : ''}`, variante === 'longue' ? { l: .7, h: 1.075, e: .03, r: .045, bord: .035, bloc: vues?.dos ? 'lisse' : 'duo', marque, vues, points: [700, 1116, heure(110, .17)] } : { l: .757, h: 1.05, e: .03, r: .074, bord: .044, bloc: 'seul', marque, vues, points: [800, 1150, heure(120, .17)] });
+			const o = plaque(`tablette-${variante}${vues?.dos ? '-vues' : ''}`, variante === 'longue' ? { l: .7, h: 1.075, e: .03, r: .045, bord: .035, bloc: vues?.dos ? 'lisse' : 'duo', marque, vues, points: [700, 1116, () => {}] } : { l: .757, h: 1.05, e: .03, r: .074, bord: .044, bloc: 'seul', marque, vues, points: [800, 1150, () => {}] });
 			return { ...o, ecart: { x: .25, z: .06 }, cap: 0, pied: .46 };
 		},
 		ordinateur() {
@@ -391,7 +403,7 @@ window.CabObjets = (nettete, marques = {}) => {
 			m.geometry.computeBoundingBox();
 			const b = m.geometry.boundingBox;
 			for (let i = 0; i < 8; i += 1) { coin.set(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z).applyMatrix4(m.matrixWorld); bas.min(coin); haut.max(coin); }
-			if (m.material.name in DESSUS) m.material = verres[m.material.name] ??= new THREE.MeshBasicMaterial({ name: m.material.name, toneMapped: false });
+			if (m.material.name in DESSUS) m.material = verres[m.material.name] ??= vivant(new THREE.MeshBasicMaterial({ name: m.material.name, toneMapped: false }));
 			matieres.add(m.material);
 		});
 		const taille = haut.clone().sub(bas), k = Math.min(place[0] / taille.x, place[1] / taille.y), milieu = haut.clone().add(bas).multiplyScalar(-.5 * k);
@@ -401,7 +413,7 @@ window.CabObjets = (nettete, marques = {}) => {
 		const signe = pose.ecart && ![...matieres].some((m) => m.name.toLowerCase() === 'logo') ? logo(marque, forme, taille.x * k, taille.y * k, -taille.z * k / 2 - .002) : null;
 		if (signe) { tout.add(signe.mesh()); jumeau.add(signe.mesh()); }
 		return {
-			...pose, tout, jumeau, l: taille.x * k, h: taille.y * k, p: taille.z * k,
+			...pose, tout, jumeau, fond: Object.keys(verres).length > 0, l: taille.x * k, h: taille.y * k, p: taille.z * k,
 			teindre(hex) {
 				signe?.teindre(hex);
 				de('teinte').forEach((m) => teinter(m, hex, .05)); de('bracelet').forEach((m) => teinter(m, hex, .02));
@@ -413,6 +425,8 @@ window.CabObjets = (nettete, marques = {}) => {
 
 	return {
 		image, matiere, unir, une,
+		/** L'heure, en secondes : les fonds d'écran ondulent. */
+		onduler(t) { onde.temps.value = t % 1000; onde.force.value = 1; },
 		async creer(o) {
 			/* Un modèle illisible ne casse rien : notre objet dessiné reste. */
 			const vues = Object.fromEntries((await Promise.all(Object.entries(o.vues ?? {}).map(async ([nom, adresse]) => [nom, await texture(adresse).catch(() => null)]))).filter(([, t]) => t));
