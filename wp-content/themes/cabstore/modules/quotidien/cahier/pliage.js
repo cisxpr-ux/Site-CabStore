@@ -2,6 +2,7 @@
  * Le moteur de pliage : une seule feuille, des plis donnés en données (origamis.js), et la feuille à tout instant, exacte. Rien n'est animé à la main, le papier ne s'étire jamais.
  *   const p = CabPliage(modele, { contour, coin })     contour : celui de la feuille à plat, sinon celui du modèle ; coin : la droite de son coin corné, s'il y en a un
  *   p.plier(k)                              k de 0 (à plat) à 1 (l'objet fini) ; écrit p.points, p.normales, p.papier (la place sur la feuille, dans ses unités), p.bords (la distance à chaque pli), p.nombre
+ *   p.contours                              les faces telles qu'elles sont à cet instant, chacune par ses coins [x, y, z] : les vrais bords du papier, et rien d'autre
  *   p.vue ; p.centre                        comment le tourner et où est son milieu, à cet instant ; p.plis : tous les plis, à plat, [x, y, x, y, bord] ; p.duree, en secondes
  * Une face garde sa place dans la feuille, sa place une fois pliée (x, y) et son rang dans l'épaisseur (z) : ce qui est devant est positif. Un pli coupe les faces le long d'une droite et tourne ce qui est à sa gauche ;
  * à mi-chemin il est dans l'espace, fini il est de nouveau à plat, un rang au-dessus. Les couches se croisent donc seulement là où un vrai papier le ferait : jamais.
@@ -124,10 +125,11 @@ window.CabPliage = (modele, { contour: papier = modele.papier, coin } = {}) => {
 		let i = bornes.findIndex(([, b]) => k < b);
 		if (i < 0) i = etapes.length;
 		const t = i === etapes.length ? 0 : borner((k - bornes[i][0]) / (bornes[i][1] - bornes[i][0])), faces = (t || !i) && i < etapes.length ? faire(etats[i], etapes[i], t) : etats[i];
-		p.vue = t ? melange(vues[i], vues[i + 1], doux(t)) : vues[i]; p.centre = t ? melange(centres[i], centres[i + 1], doux(t)) : centres[i]; p.faces = faces;
+		p.vue = t ? melange(vues[i], vues[i + 1], doux(t)) : vues[i]; p.centre = t ? melange(centres[i], centres[i + 1], doux(t)) : centres[i]; p.faces = faces; p.contours = [];
 		let n = 0;
 		for (const f of faces) {
 			const q = f.q, o = agir(f.m, [0, 0, 0]), v = moins(agir(f.m, [0, 0, f.s]), o), pts = q.map((x) => agir(f.m, [x[0], x[1], f.z * FIN])), dist = (a) => q.map((b, j) => { const c = q[(j + 1) % q.length]; return Math.abs(cote(a, [b, c])) / (long([c[0] - b[0], c[1] - b[1]]) || 1); }), ds = q.map(dist);
+			p.contours.push(pts);
 			for (let j = 2; j < q.length && n < MAX; j += 1, n += 1) [0, j - 1, j].forEach((w, m) => {
 				const a = (n * 3 + m) * 3; points.set(pts[w], a); normales.set(v, a); surPapier.set([q[w][2], q[w][3]], (n * 3 + m) * 2);
 				for (let e = 0; e < 8; e += 1) (e < 4 ? bords : bords2)[(n * 3 + m) * 4 + e % 4] = e < q.length ? ds[w][e] : 9;

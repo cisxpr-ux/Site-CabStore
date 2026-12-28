@@ -67,15 +67,17 @@ window.CabCube = (cote) => {
 	ombre.castShadow = true;
 	corps.add(peau, ombre);
 	/* ailleurs : où ils vont, quand ils ne sont plus un cube. Chacun part à son tour, passe au large, et se pose. */
-	let ailleurs = null;
+	let ailleurs = null, ecart = 0;
 	const brin = new THREE.Object3D(), lisse = (x) => x * x * (3 - 2 * x);
 	const ecrire = () => blocs.forEach((b, i) => {
-		if (!ailleurs) { b.updateMatrix(); matrices[i].copy(b.matrix); return; }
+		if (!ailleurs) { if (ecart) { brin.position.copy(b.position).multiplyScalar(1 + ecart); brin.quaternion.copy(b.quaternion); brin.scale.copy(b.scale); brin.updateMatrix(); matrices[i].copy(brin.matrix); return; } b.updateMatrix(); matrices[i].copy(b.matrix); return; }
 		const { p, q, e } = ailleurs.places[i], k = lisse(Math.max(0, Math.min(1, ailleurs.k * 1.6 - i / 25 * .6))), large = Math.sin(k * Math.PI) * cote * .7, a = i * 2.4;
 		brin.position.copy(b.position).lerp(p, k); brin.position.x += Math.cos(a) * large; brin.position.z += Math.sin(a) * large;
 		brin.quaternion.copy(b.quaternion).slerp(q, k); brin.scale.setScalar(b.scale.x + (e - b.scale.x) * k); brin.updateMatrix(); matrices[i].copy(brin.matrix);
 	});
 	function deplier(k, places) { if (!k && !ailleurs) return; ailleurs = k ? { k, places } : null; ombre.scale.setScalar(Math.max(1e-3, 1 - k * 1.5)); ecrire(); }
+	/* En l'air, ses petits cubes s'écartent les uns des autres, puis se rassemblent. k : de combien, 0 pour un cube entier. */
+	function ecarter(k) { if (k === ecart) return; ecart = k; ecrire(); }
 	/* faits : les quarts de tour qui l'ont mélangé ; les défaire, à rebours, le résout. */
 	const h = hasard(19), faits = [], file = [], AXES = [new V(1, 0, 0), new V(0, 1, 0), new V(0, 0, 1)], q = Q();
 	let geste = null;
@@ -122,5 +124,5 @@ window.CabCube = (cote) => {
 		ombre.scale.setScalar(Math.max(1e-3, k)); ecrire();
 	}
 	ecrire();
-	return { corps, blocs, deplier, tourner, couronne, resoudre, melanger, vivre, naitre, get occupe() { return !!geste || file.length > 0; }, get reste() { return (file.length + (geste ? 1 : 0)) * DUREE.vif; }, get mele() { return faits.length; }, hasard: h };
+	return { corps, blocs, deplier, ecarter, tourner, couronne, resoudre, melanger, vivre, naitre, get occupe() { return !!geste || file.length > 0; }, get reste() { return (file.length + (geste ? 1 : 0)) * DUREE.vif; }, get mele() { return faits.length; }, hasard: h };
 };

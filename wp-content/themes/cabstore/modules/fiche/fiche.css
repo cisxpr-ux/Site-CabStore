@@ -57,7 +57,7 @@
 .t-creux { fill: color-mix(in oklab, var(--carte) 16%, var(--texte)); }
 .t-filet { fill: none; stroke: var(--carte); stroke-width: 2.500; stroke-linecap: round; stroke-linejoin: round; }
 .t-cote { fill: none; stroke: var(--texte); stroke-width: 1.500; }
-.t-fantome { fill: none; stroke: var(--violet); stroke-width: 1.500; stroke-dasharray: 5 5; }
+.t-diagonale { fill: none; stroke: var(--carte); stroke-width: 1.500; }
 .t-mot { fill: var(--texte); font-family: var(--courant); font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 .t-mot--clair { fill: var(--carte); }
 /* Une touche qui change se retourne quand on arrive sur son clavier, de gauche à droite. */

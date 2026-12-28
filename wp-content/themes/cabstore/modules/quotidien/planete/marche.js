@@ -147,16 +147,41 @@ window.CabMarche = (cube, cote) => {
 		}
 		return ici.p;
 	}
-	function elancer(f, loin, haut, temps, seul = false, sur = null) {
+	function elancer(f, loin, haut, temps, seul = false, sur = null, fait = null) {
 		const la = sur ?? (loin ? retomber(f, loin, haut) : ici.p), q = la.plus ? la.p : la, plus = la.plus ?? (q === ici.p ? ici.plus : 0), d = q.distanceTo(ici.p), reste = f ? viser(d > .01 ? tangent(q.clone().sub(ici.p), ici.p) : f) : 0;
 		route = null;
-		pas = { a: ici, b: d > .01 ? cadre(q, tangent(ici.f, q), plus) : ici, reste, d, haut, temps, tours: d > .01 ? Math.max(1, Math.round(temps / .75)) : 0, vrille: d > .01 ? 0 : Math.max(1, Math.round(temps / .7)), seul };
+		pas = { a: ici, b: d > .01 ? cadre(q, tangent(ici.f, q), plus) : ici, reste, d, haut, temps, figure: fait ?? { axe: d > .01 ? Z : BIAIS, tours: -Math.max(1, Math.round(temps / .75)) }, seul };
 		etat = 'saute'; t = 0;
+	}
+	const BIAIS = new V(.35, .8, .45).normalize();
+	/*
+	 * Ses figures : jamais deux fois de suite la même (Clément, 28/12/2026, 3 h 39). axe : autour de quoi il tourne ; tours : combien, et dans quel sens ; toupie : des tours sur lui-même ; ecart : ses petits cubes s'écartent et se rassemblent en l'air ; plus : il monte d'autant.
+	 */
+	const FIGURES = [
+		{ axe: Z, tours: -1 }, { axe: Z, tours: 1 }, { axe: X, tours: 1 }, { axe: X, tours: -1 },
+		{ axe: Y, tours: 2, plus: 1.15 }, { axe: Y, tours: 1, ecart: 1, plus: 1.3 }, { axe: BIAIS, tours: -1 }, { axe: new V(-.6, .5, .6).normalize(), tours: 1 },
+		{ axe: Z, tours: -2, plus: 1.4 }, { axe: X, tours: 1, toupie: 1, plus: 1.25 }, { axe: Z, tours: -1, ecart: .7, plus: 1.25 },
+	];
+	let faite = -1;
+	const figure = () => { let n; do { n = Math.floor(cube.hasard() * FIGURES.length); } while (n === faite); faite = n; return FIGURES[n]; };
+	/* Un saut demandé. On le conduit : il part dans ce cap. Sinon il choisit : sur place, ou un bond d'un côté, puis d'un autre. */
+	let sens = 0;
+	function sauter(vers) {
+		const f = figure(), h = f.plus ?? 1;
+		if (vers) { elancer(vers, cote * 2.7, .15 * h, .56 * Math.sqrt(h), false, null, f); return; }
+		sens += 1 + Math.floor(cube.hasard() * 3);
+		const ou = sens % 4 ? tourne(ici.f, ici.p, sens * Q + (cube.hasard() - .5) * .8) : null;
+		elancer(ou ?? ici.f, ou ? cote * 1.7 : 0, .18 * h, .68 * Math.sqrt(h), false, null, f);
+	}
+	/* Le double saut : on rappuie en l'air, il rebondit sur rien, d'où il est, et enchaîne un tour de plus. */
+	function redoubler(vers) {
+		const { k, la, q, tourne: deja } = pas.vol, f = pas.figure, but = vers ? retomber(vers, cote * 1.6, .15) : null, d = but && but !== ici.p ? cadre(but.p ?? but, tangent(ici.f, but.p ?? but), but.plus ?? 0) : pas.b;
+		pas = { ...pas, a: { ...pas.a, p: m.p.clone(), o: la, q }, b: d, d: d.p.distanceTo(m.p), h0: m.air, haut: .15, temps: .62, double: true, seul: true, reste: 0, depuis: deja, figure: { ...f, tours: f.tours + Math.sign(f.tours), toupie: (f.toupie ?? 0) + 1, ecart: 0 } };
+		t = 0; s = -.24; vs = 6; cube.ecarter(0);
 	}
 	/* Le prendre d'où il est, même au milieu d'un geste. */
 	const finir = () => { if (etat === 'gigote' || etat === 'danse' || etat === 'bute') { etat = 'repos'; t = 0; pas = null; } };
 
-	const BIAIS = new V(.35, .8, .45).normalize();
 	/* Ce qu'il fait quand on l'oublie. k : de 0 à 1. */
 	const MANIES = [
 		/* Il passe d'une fesse sur l'autre. */
@@ -187,11 +212,12 @@ window.CabMarche = (cube, cote) => {
 			if (onde.part && onde.t === 0) { etat = 'repos'; t = lasse = 0; m.air = 0; tasser(4); quoi = 'touche'; ecrire(ici.o, ici.q, 0); }
 			return quoi;
 		}
-		if (saut && etat !== 'saute' && etat !== 'roule') { finir(); const f = vers ?? ici.f; elancer(f, vers ? cote * 2.7 : 0, vers ? .15 : .19, vers ? .56 : .74); quoi = 'part'; }
+		if (saut && etat !== 'saute' && etat !== 'roule') { finir(); sauter(vers); quoi = 'part'; }
+		else if (saut && etat === 'saute' && !pas.double && pas.vol && pas.vol.k < .85) { redoubler(vers); quoi = 'part'; }
 		else if (saut && etat === 'roule') m.garde = vers ?? 'place';
 		if (vers && (etat === 'gigote' || (etat === 'danse' && t > .7))) finir();
 		if (etat === 'repos') {
-			if (m.garde) { const f = m.garde === 'place' ? null : m.garde; m.garde = null; elancer(f ?? ici.f, f ? cote * 2.7 : 0, f ? .15 : .19, f ? .56 : .74); quoi = 'part'; }
+			if (m.garde) { const f = m.garde === 'place' ? null : m.garde; m.garde = null; sauter(f); quoi = 'part'; }
 			else if (m.joie) { m.joie = false; m.danser(); }
 			else if (vers) { lasse = 0; quoi = partir(vers) || quoi; }
 			else { elan = 0; if (!m.sage && (lasse += dt) > prochaine) { manie = MANIES[rang % MANIES.length]; rang += 1 + Math.floor(cube.hasard() * 2); etat = 'gigote'; t = lasse = 0; prochaine = .9 + cube.hasard() * 1.8; if (rang % 5 === 0) quoi = 'reve'; } }
@@ -210,16 +236,20 @@ window.CabMarche = (cube, cote) => {
 			return quoi;
 		}
 		if (etat === 'saute') {
-			const { a, b, reste, haut, temps, tours, vrille, seul } = pas, APPEL = seul ? .02 : .09;
+			const { a, b, reste, haut, temps, figure: g, seul, h0 = 0, depuis = 0 } = pas, APPEL = seul ? .02 : .09;
 			if (t < APPEL) { if (!seul) s = -.3 * lisse(t / APPEL); ecrire(a.o, a.q, 0, { lacet: reste }); return quoi; }
 			/* Une montée vive, un temps suspendu, une chute. */
-			const k = Math.min(1, (t - APPEL) / temps), haute = (1 - Math.abs(2 * k - 1) ** 2.2) * haut, e = lisse(borner((k - .04) / .9));
+			const k = Math.min(1, (t - APPEL) / temps), haute = (1 - Math.abs(2 * k - 1) ** 2.2) * haut + h0 * (1 - k * k), e = lisse(borner((k - .04) / .9));
 			if (k < .5 && !seul) s = Math.max(s, .16 * (1 - k * 2));
 			q2.copy(a.q).slerp(b.q, k);
 			const o = a.o.clone().lerp(b.o, k).normalize().multiplyScalar(a.o.length() + (b.o.length() - a.o.length()) * k);
-			ecrire(o, q2, -tours * 4 * Q * e, { lacet: reste * (1 - lisse(Math.min(1, k * 2))), lever: haute, vrille: vrille ? q1.setFromAxisAngle(BIAIS, -vrille * 4 * Q * e).clone() : null });
+			/* L'angle repart de celui où il était : deux sauts enchaînés font un seul mouvement. */
+			const angle = depuis + (g.tours * 4 * Q - depuis) * e, tour = q1.setFromAxisAngle(g.axe, angle).clone(); if (g.toupie) tour.premultiply(q1.setFromAxisAngle(Y, g.toupie * 4 * Q * e));
+			if (g.ecart) cube.ecarter(g.ecart * Math.sin(Math.PI * k) ** 2);
+			pas.vol = { k, la: o, q: q2.clone(), tourne: angle };
+			ecrire(o, q2, 0, { lacet: reste * (1 - lisse(Math.min(1, k * 2))), lever: haute, vrille: tour });
 			m.p.copy(a.p).lerp(b.p, k).normalize(); m.cap.copy(ici.f); m.sol = o.length(); m.air = haute;
-			if (k === 1) { ici = b; etat = 'repos'; t = 0; pas = null; m.air = 0; s = -.06; vs = 0; tasser(5 + haut * 6); lasse = 0; prochaine = 1.2; quoi = 'touche'; ecrire(ici.o, ici.q, 0); }
+			if (k === 1) { cube.ecarter(0); ici = b; etat = 'repos'; t = 0; pas = null; m.air = 0; s = -.06; vs = 0; tasser(5 + haut * 6); lasse = 0; prochaine = 1.2; quoi = 'touche'; ecrire(ici.o, ici.q, 0); }
 			return quoi;
 		}
 		if (etat === 'bute') {

@@ -6,9 +6,9 @@
 .conseil__reponses button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; min-width: 0; min-height: 68px; padding: 10px 20px; border-radius: var(--rayon); background: var(--fond); text-align: left; }
 .conseil__reponses button:not(:has(.icone)) { grid-template-columns: minmax(0, 1fr); padding-left: 24px; }
 .conseil__reponses .icone { width: 28px; height: 28px; color: var(--appli); }
-.conseil__reponses button > span { display: grid; }
+.conseil__reponses button > span { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
 .conseil__reponses strong { font: 500 17px/24px var(--titre); }
-.conseil__reponses .doux { font-size: 14px; line-height: 20px; }
+.conseil__reponses .doux { flex-basis: 100%; font-size: 14px; line-height: 20px; }
 [data-corps=budget] { display: grid; gap: 20px; }
 .conseil__sommes { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 .conseil__sommes button { height: 56px; padding: 0 8px; border-radius: var(--rayon); background: var(--fond); font: 500 15px/20px Chiffres, var(--titre); white-space: nowrap; }
@@ -40,8 +40,8 @@
 .outil__raison { margin: -8px 0 0; font-size: 14px; line-height: 20px; }
 
 @container (min-width: 620px) {
-	.conseil__reponses[data-cle=usage] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.conseil__reponses button { min-height: 84px; }
+	/* La place y est : ce que ça veut dire se lit au bout de la ligne. */
+	.conseil__reponses .doux { flex-basis: auto; line-height: 24px; }
 	.conseil__face { --noms: 136px; }
 	.conseil__tetes { grid-template-columns: var(--noms) repeat(var(--combien), minmax(0, 1fr)); }
 	.conseil__tout { grid-column: auto; order: 0; display: grid; align-content: center; gap: 2px; }

@@ -17,15 +17,15 @@
 		for (let n = 0; n < 8; n += 1) {
 			const heures = jours[JOURS[(ici.getDay() + n) % 7].toLowerCase()] ?? [];
 			for (let i = 0; i + 1 < heures.length; i += 2) {
-				if (n === 0 && maintenant >= minutes(heures[i]) && maintenant < minutes(heures[i + 1])) return { ouvert: true, phrase: `Ouvert jusqu'à ${heure(heures[i + 1])}` };
-				if (n > 0 || maintenant < minutes(heures[i])) return { ouvert: false, phrase: `Fermé, ouvre ${n === 0 ? '' : n === 1 ? 'demain ' : `${JOURS[(ici.getDay() + n) % 7]} `}à ${heure(heures[i])}` };
+				if (n === 0 && maintenant >= minutes(heures[i]) && maintenant < minutes(heures[i + 1])) return { ouvert: true, phrase: 'Ouvert', suite: `Jusqu'à ${heure(heures[i + 1])}` };
+				if (n > 0 || maintenant < minutes(heures[i])) return { ouvert: false, phrase: 'Fermé', suite: `Ouvre ${n === 0 ? '' : n === 1 ? 'demain ' : `${JOURS[(ici.getDay() + n) % 7]} `}à ${heure(heures[i])}` };
 			}
 		}
-		return { ouvert: false, phrase: 'Fermé' };
+		return { ouvert: false, phrase: 'Fermé', suite: '' };
 	}
 	document.querySelectorAll('[data-horaires]').forEach((ligne) => {
-		const { ouvert, phrase } = etat(ligne.dataset.horaires);
-		ligne.textContent = phrase;
+		const { ouvert, phrase, suite } = etat(ligne.dataset.horaires);
+		ligne.replaceChildren(...[phrase, suite].filter(Boolean).map((mots) => Object.assign(document.createElement('span'), { textContent: mots })));
 		ligne.classList.toggle('est-ouvert', ouvert);
 	});
 

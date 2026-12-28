@@ -14,7 +14,7 @@
 	const attente = fenetre.querySelector('template');
 	const retour = fenetre.querySelector('.apercu__retour');
 	/* Ce que la fiche demande à WooCommerce, et la fiche elle-même : pris sur la page du produit, chacun une seule fois. */
-	const UTILES = /^(jquery-core|jquery-migrate|wc-jquery-blockui|underscore|wp-util|wc-single-product|wc-add-to-cart-variation|cab-galerie|cab-livraison|cab-fiche)-js/;
+	const UTILES = /^(jquery-core|jquery-migrate|wc-jquery-blockui|underscore|wp-util|wc-single-product|wc-add-to-cart-variation|cab-galerie|cab-livraison|cab-fiche|ko-tunnel|ko|cab-controle)-js$/;
 	const pages = new Map();
 	/* Les fiches déjà montées, par adresse : une fois chargée, une fiche reste, avec ce qu'on y avait choisi ; la rouvrir ne charge plus rien (Clément, 23 h 11). */
 	const montees = new Map(), SQUELETTE = 450;
@@ -51,7 +51,7 @@
 	}
 	async function equiper(doc) {
 		const manque = [...doc.querySelectorAll('link[rel=stylesheet][id], script[id]')].filter((e) => !document.getElementById(e.id)
-			&& (e.localName === 'link' || e.type === 'text/template' || UTILES.test(e.id)));
+			&& (e.localName === 'link' || e.type === 'text/template' || e.id === 'ko-donnees' || UTILES.test(e.id)));
 		await Promise.all(manque.map(poser));
 		/* Les scripts qui attendent la page (WooCommerce) finissent avant nous. */
 		await new Promise((pret) => { jQuery(pret); });
@@ -94,6 +94,7 @@
 
 	async function suivre(page) {
 		for (const e of [...page.querySelectorAll('[data-plus-tard]')]) { await souffler(); delete e.dataset.plusTard; }
+		page.querySelectorAll('[data-controle]').forEach(CabControle);
 		page.classList.remove('est-neuve');
 	}
 

@@ -1,5 +1,6 @@
 /*
- * Les Jeux, dans l'ordre (Clément, 27/12/2026, 1 h 58) : la Terre ; SEA vient au coin et écrit la commande « rubix » ; à la dernière lettre le cube s'assemble ; le bouton rouge clignote ; on l'appuie, le cube saute ; alors la croix entre, et on joue.
+ * Les Jeux, dans l'ordre : la Terre ; le cube s'assemble ; le bouton rouge clignote ; on l'appuie, le cube saute ; alors la croix entre, et on joue.
+ * SEA n'est pas là au début (Clément, 28/12/2026, 3 h 39) : elle ne parle que quand le cube va sur ce qui est à elle, puis elle repart. En jeu, il ne reste que le bouton rouge, sans mot ; rappuyer en l'air fait le double saut.
  * etape : 'terre' · 'nait' · 'pret' (le bouton appelle) · 'saut' · 'joue'. Qui n'attend pas appuie plus tôt : tout s'enchaîne sans lui redemander.
  * En jeu : la croix, les flèches ou ZQSD conduisent ; le bouton rouge, un appui sur la planète, Espace ou Entrée font sauter ; glisser tourne autour du cube. Le clavier n'est pris que si l'on est dans le panneau : ailleurs, il fait défiler la page.
  * Une image seulement quand on la voit ; si l'appareil peine, elle se dessine un peu plus gros, puis retente une fois sa pleine finesse.
@@ -8,7 +9,7 @@ window.CabScenes = window.CabScenes || {};
 CabScenes.planete = async (zone, { calme = false } = {}) => {
 	const s = await CabPlanete({ calme, question: zone.dataset.question }), bouton = zone.querySelector('.planete');
 	if (!s) return null;
-	const panneau = zone.closest('.quotidien__panneau'), touche = panneau.firstElementChild, verbe = touche.querySelector('.usage span + span'), croix = zone.querySelector('.croix-jeu'), { commande, saute } = zone.dataset, joue = verbe.textContent;
+	const panneau = zone.closest('.quotidien__panneau'), touche = panneau.firstElementChild, croix = zone.querySelector('.croix-jeu');
 	let vit = false, image = 0, avant = 0, lentes = 0, vives = 0, essais = 1, perdu = false, geste = null, glisse = false, etape = 'terre', presse = false, minuteur = 0, silence = 0, demo = 0;
 	function mesurer() { if (bouton.clientWidth) { s.cadrer(bouton.clientWidth, bouton.clientHeight); s.vivre(0); } }
 	bouton.append(s.toile);
@@ -32,12 +33,12 @@ CabScenes.planete = async (zone, { calme = false } = {}) => {
 
 	/* --- SEA : elle vient au coin de l'hôte, écrit, se tait. --- */
 	const poste = (mot, plus = {}) => { clearTimeout(silence); dispatchEvent(new CustomEvent('cab:poste', mot === null ? {} : { detail: { hote: zone, mot, ...plus } })); };
-	const dire = (mot) => { poste(mot); silence = setTimeout(() => { if (vit) poste(''); }, 3200); };
+	const dire = (mot) => { poste(mot); silence = setTimeout(() => { if (vit) poste(null); }, 3200); };
 
 	/* --- La mise en scène. --- */
 	function lancer() { if (etape !== 'terre') return; etape = 'nait'; clearTimeout(minuteur); s.lancer(); }
 	function jouer() {
-		etape = 'joue'; croix.hidden = false; verbe.textContent = saute;
+		etape = 'joue'; croix.hidden = false; panneau.classList.add('est-en-jeu'); touche.ariaLabel = 'Sauter';
 		if (panneau.contains(document.activeElement) || document.activeElement === document.body) bouton.focus({ preventScroll: true });
 		/* La croix s'enfonce toute seule, une fois, de chaque côté : elle se touche. */
 		if (!calme) [[0, 1], [1, 0], [0, -1], [-1, 0], [0, 0]].forEach((v, i) => { setTimeout(() => { if (demo === i) { demo = i + 1; peser(...v); } }, 800 + i * 150); });
@@ -49,15 +50,14 @@ CabScenes.planete = async (zone, { calme = false } = {}) => {
 		presse = true; lancer();
 	}
 	s.signaler = (quoi, mot) => {
-		if (quoi === 'ne') { poste(''); etape = 'pret'; if (presse || calme) agir(); else panneau.classList.add('est-appelant'); }
+		if (quoi === 'ne') { etape = 'pret'; if (presse || calme) agir(); else panneau.classList.add('est-appelant'); }
 		if (quoi === 'touche' && etape === 'saut') jouer();
 		if (quoi === 'mot') dire(mot);
 	};
-	zone.addEventListener('cab:ecrit', lancer);
 	zone.addEventListener('cab:toucher', () => { if (etape === 'joue') s.saluer(); else agir(); });
 	function ranger() {
 		etape = 'terre'; presse = false; demo = 0; clearTimeout(minuteur); touches.clear(); pouce = [0, 0]; geste = null;
-		panneau.classList.remove('est-appelant'); croix.hidden = true; verbe.textContent = joue; peser(0, 0); s.ranger();
+		panneau.classList.remove('est-appelant'); croix.hidden = true; panneau.classList.remove('est-en-jeu'); touche.ariaLabel = null; peser(0, 0); s.ranger();
 	}
 
 	/* --- Conduire. pouce : ce que veut la croix ; touches : le clavier. Les deux s'ajoutent. --- */
@@ -101,15 +101,13 @@ CabScenes.planete = async (zone, { calme = false } = {}) => {
 	for (const quoi of ['pointerup', 'pointercancel']) bouton.addEventListener(quoi, lacher);
 	bouton.addEventListener('click', (e) => { if (glisse && e.detail) { glisse = false; return; } agir(); });
 
-	/* SEA se pose quand le panneau a fini de s'ouvrir : avant, son coin bouge encore. */
+	/* Le cube naît quand le panneau a fini de s'ouvrir. */
 	const ouvrir = () => Promise.allSettled(zone.closest('.quotidien__usages').getAnimations({ subtree: true }).filter((a) => a.transitionProperty === 'flex-grow').map((a) => a.finished));
 	let postee = false, ferme = 0;
 	function accueillir() {
 		if (!vit) return;
-		if (etape !== 'terre' || calme) { poste(''); return; }
-		poste(commande, { commande: true });
-		/* Si elle n'est pas là (pas encore descendue de l'ordinateur du haut), la commande part sans elle. */
-		clearTimeout(minuteur); minuteur = setTimeout(() => { if (vit) lancer(); }, 5000);
+		if (etape !== 'terre' || calme) return;
+		clearTimeout(minuteur); minuteur = setTimeout(() => { if (vit) lancer(); }, 1100);
 	}
 	return {
 		agir() { if (servi) { servi = false; return; } agir(); },

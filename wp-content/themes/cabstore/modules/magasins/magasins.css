@@ -10,35 +10,34 @@
 .magasin h3 { font-size: 20px; line-height: 1.2; }
 .magasin address { margin-top: 8px; font-style: normal; line-height: 1.45; }
 .magasin address span { display: block; }
-.magasin__ouvert { margin-top: 12px; font-weight: 500; }
-.magasin__ouvert::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--pale); }
+.magasin__ouvert { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 500; line-height: 24px; }
+.magasin__ouvert span + span { color: var(--doux); font-weight: 400; }
+.magasin__ouvert::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pale); }
 .magasin__ouvert.est-ouvert::before { background: var(--prix); }
 .magasin__liens { display: flex; gap: var(--ecart); margin-top: 20px; }
 
-/* La semaine : sept colonnes ; la barre se lit de haut en bas, du matin au soir. */
-.semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; border-top: 1px solid var(--trait); list-style: none; }
-.semaine li { display: grid; grid-template-rows: auto 72px auto; justify-items: center; align-content: start; gap: 10px; padding: 14px 2px 16px; text-align: center; }
-.semaine li + li { border-left: 1px solid var(--trait); }
+/* La semaine : un jour par ligne. La barre va du matin au soir ; les heures ont leurs colonnes, les mêmes tous les jours. */
+.semaine { display: grid; align-content: center; margin: 0; padding: 12px 8px; border-top: 1px solid var(--trait); list-style: none; }
+.semaine li { display: grid; grid-template-columns: 78px repeat(var(--plages), minmax(0, 1fr)); align-items: center; gap: 0 8px; height: 40px; padding: 0 8px; border-radius: var(--rayon); }
 .semaine strong { font: 500 14px/20px var(--titre); }
-.semaine strong span { display: none; }
-.semaine i { position: relative; width: 10px; border-radius: 5px; background: var(--touche); }
-.semaine b { position: absolute; inset: var(--de) 0 var(--a); border-radius: 4px; background: var(--texte); }
-.semaine__heures { display: grid; gap: 1px; color: var(--doux); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.semaine__heures span:nth-child(2n + 3) { margin-top: 6px; }
-.semaine .est-ce-jour { background: var(--texte); color: var(--carte); }
-.semaine .est-ce-jour .semaine__heures { color: inherit; }
-.semaine .est-ce-jour i { background: color-mix(in oklab, var(--carte) 22%, transparent); }
-.semaine .est-ce-jour b { background: var(--jaune); }
+.semaine i { display: none; }
+.semaine b { position: absolute; inset: 0 var(--a) 0 var(--de); border-radius: 4px; background: var(--action); }
+.semaine span { color: var(--doux); font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.semaine .est-ce-jour { background: var(--action); color: var(--sur-action); }
+.semaine .est-ce-jour span { color: inherit; }
+.semaine .est-ce-jour b { background: var(--sur-action); }
+.semaine .est-ce-jour i { background: color-mix(in oklab, var(--sur-action) 24%, transparent); }
 
-/* La livraison : le logo et son délai dessous, le prix au bout. */
+/* La livraison : qui ; dessous, sur une même ligne, quand et combien. */
 .livre { padding: 20px 16px 8px; border-top: 1px solid var(--trait); }
 .livre ul { margin: 8px 0 0; }
-.livre li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 0; }
+.livre li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; align-content: center; gap: 4px 16px; padding: 14px 0; }
 .livre li + li { border-top: 1px solid var(--trait); }
 .livre img { width: auto; max-width: 140px; height: 22px; object-fit: contain; object-position: 0 50%; }
-.livre b { font-weight: 500; line-height: 20px; }
-.livre li > span { grid-row: 2; line-height: 18px; }
-.livre strong { grid-area: 1 / 2 / 3; font-size: 17px; font-variant-numeric: tabular-nums; }
+.livre li > :first-child { grid-column: 1 / -1; }
+.livre b { font-weight: 500; line-height: 22px; }
+.livre li > :nth-child(n + 2) { line-height: 20px; }
+.livre strong { font-family: Chiffres, var(--titre); font-size: 17px; font-variant-numeric: tabular-nums; }
 .page-magasins { display: grid; gap: 16px; margin-top: 24px; }
 .chercher-magasin { display: grid; gap: var(--ecart); }
 .magasins { display: grid; gap: 16px; }
@@ -46,7 +45,7 @@
 @media (min-width: 861px) {
 	/* L'adresse se pose sur le plan, à gauche, là où il n'y a que des champs. */
 	.magasin__photo, .magasin__bas { grid-area: 1 / 1; }
-	.magasin__photo { height: auto; min-height: 440px; }
+	.magasin__photo { height: auto; min-height: 340px; }
 	.magasin__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--plan-sol) 22%, transparent 52%); }
 	.magasin__photo:not(:has(.plan-vrai))::after { background: linear-gradient(90deg, var(--carte) 22%, transparent 52%); }
 	.magasin__bas { position: relative; align-self: start; padding: 32px; }
@@ -55,14 +54,10 @@
 	.magasin__ouvert { font-size: 17px; }
 	.magasin__liens { margin-top: 24px; }
 	.magasin__liens .bouton--doux { background: var(--carte); }
-	.semaine { grid-area: 2 / 1; }
-	.semaine li { grid-template-rows: auto 10px auto; justify-items: stretch; gap: 12px; padding: 16px; text-align: left; }
-	.semaine strong span { display: inline; }
-	.semaine i { width: auto; }
-	.semaine b { inset: 0 var(--a) 0 var(--de); }
-	.semaine__heures { grid-template-columns: auto 1fr; gap: 2px 6px; font-size: 13px; line-height: 18px; }
-	.semaine__heures span:nth-child(2n + 3) { margin-top: 0; }
-	.semaine__heures span:nth-child(2n)::before { content: "à "; }
+	.semaine { grid-area: 2 / 1; padding: 16px 20px; }
+	.semaine li { grid-template-columns: 96px minmax(0, 1fr) repeat(var(--plages), 128px); gap: 0 16px; padding: 0 12px; }
+	.semaine i { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--touche); }
+	.semaine span { font-size: 14px; text-align: right; }
 	.magasin--large { grid-template-columns: minmax(0, 1fr) 340px; }
 	.livre { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; padding: 32px 32px 12px; border: 0; border-left: 1px solid var(--trait); }
 	.livre ul { flex: 1; display: grid; grid-auto-rows: 1fr; }

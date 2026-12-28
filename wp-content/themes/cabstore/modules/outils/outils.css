@@ -79,4 +79,8 @@
 .modeles-tete input::-webkit-search-cancel-button { display: none; }
 #modeles .tiroir__corps { padding-inline: 12px; }
 .modele-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; background: var(--pose); white-space: nowrap; }
+/* Sa photo devant son nom ; sans photo, le nom garde la même place. */
+.modele-ligne { padding-left: 64px; position: relative; }
+.modele-ligne img { position: absolute; left: 12px; width: 40px; height: 40px; object-fit: contain; }
+.colle:not(:has(img)) .modele-ligne { padding-left: 16px; }
 .modele-ligne .est-prix { color: var(--prix); font-weight: 500; }

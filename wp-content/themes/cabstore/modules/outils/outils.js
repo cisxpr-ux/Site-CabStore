@@ -38,15 +38,16 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 /* Le tiroir des modèles : tout est là dès l'ouverture, le champ ne fait que trier. */
 (() => {
 	const tiroir = document.getElementById('modeles');
-	const { modeles, tarifs } = DONNEES;
+	const { modeles, tarifs, photos, signes } = DONNEES;
 	const champ = tiroir.querySelector('input');
 	const corps = tiroir.querySelector('[data-liste]');
 	const DIRE = { reprise: [(n) => `Jusqu'à ${n} €`, () => 'À estimer'], reparation: [() => 'Voir les prix', () => 'Sur devis'] };
 	const creer = (balise, reglages, ...enfants) => { const e = Object.assign(document.createElement(balise), reglages); e.append(...enfants); return e; };
 	const ligne = (outil, nom, choix = {}) => {
 		const prix = tarifs[outil][nom.toLowerCase()];
-		return creer('a', { className: 'modele-ligne', href: versParcours(outil, choix) }, creer('strong', { textContent: nom }), creer('span', { className: prix ? (outil === 'reprise' ? 'est-prix' : '') : 'doux petit', textContent: DIRE[outil][prix ? 0 : 1](prix) }));
+		return creer('a', { className: 'modele-ligne', href: versParcours(outil, choix) }, creer('strong', { textContent: nom }), ...(photos[nom] ? [creer('img', { src: photos[nom], width: 40, height: 40, alt: '', loading: 'lazy' })] : []), creer('span', { className: prix ? (outil === 'reprise' ? 'est-prix' : '') : 'doux petit', textContent: DIRE[outil][prix ? 0 : 1](prix) }));
 	};
+	const signe = (marque) => { if (!signes[marque] || signes[marque][1] > 3) return ''; const i = creer('i', { className: 'signe-marque' }); i.style.setProperty('--signe', `url("${signes[marque][0]}")`); return i; };
 	let autre, ouvert;
 
 	function trier() {
@@ -65,7 +66,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		ouvert = outil;
 		autre = creer('div', { className: 'colle' }, ligne(outil, 'Un autre appareil'));
 		corps.replaceChildren(...Object.entries(modeles).flatMap(([appareil, marques]) => Object.entries(marques).filter(([, liste]) => liste.length).map(([marque, liste]) => {
-			const groupe = creer('section', {}, creer('h3', { className: 'apercu__titre', textContent: `${marque}, ${appareil}` }), creer('div', { className: 'colle' }, ...liste.map((modele) => ligne(outil, modele, { appareil, marque, modele }))));
+			const groupe = creer('section', {}, creer('h3', { className: 'apercu__titre' }, signe(marque), `${marque}, ${appareil}`), creer('div', { className: 'colle' }, ...liste.map((modele) => ligne(outil, modele, { appareil, marque, modele }))));
 			groupe.dataset.marque = `${marque} ${appareil}`;
 			return groupe;
 		})), autre);

@@ -63,17 +63,31 @@ window.CabPoste = ({ matieres, scene, rendu, jour, pomme, loin }) => {
 	const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace', ORDRE = ['grue', 'bateau', 'etoile', 'papillon', 'baleine', 'avion'], modeles = CabOrigamis;
 	let etat = 'ferme', vers = 0, ouvert = 0, elan = 0, cible = 0, soir = 0, t = 0, horloge = 0, rang = -1, nom = ORDRE[0], mot = '', ecrit = 0, prochaine = 0, venue = 0, dernier = 0, bouge = true, tourSea = 0;
 	const o = { petit: false, trajet: 0, reperes: { cle: new V(), haut: new V(), bas: new V(), liste: [new V(), new V()], holo: new V(), rayon: .8, sea: new V(), grand: .3 } }, plans = {};
-	const plan = (n) => (plans[n] ??= CabPliage(modeles[n]).plis), LIGNE = 80, LISTE = 96, aFaire = () => ORDRE.filter((n) => !papiers.has(n));
+	/* L'origami fini, tel qu'il sera : ce que l'écran annonce avant qu'on le lance. */
+	const plan = (n) => (plans[n] ??= (() => { const P = CabPliage(modeles[n]); P.plier(1); return P; })()), LIGNE = 80, LISTE = 96, aFaire = () => ORDRE.filter((n) => !papiers.has(n));
+
+	/* Une figure de papier, à plat sur l'écran : tournée comme le pliage la montre, du fond vers le devant. */
+	const tourneur = new THREE.Object3D(), coin = new V(), rayons = new Map(), mesurer = (P) => { if (!rayons.has(P)) { const Z0 = CabPliage(modeles[nom]); Z0.plier(1); rayons.set(P, Math.max(...Z0.contours.flat().map((c) => Math.hypot(...c.map((x, i) => x - Z0.centre[i]))))); } return rayons.get(P); };
+	function figure(P, x, y, k, force, vit) {
+		tourneur.rotation.set(...P.vue.map((v) => v * PI / 180)); tourneur.updateMatrix();
+		const faces = P.contours.map((c) => { const q = c.map((pt) => { coin.set(...pt.map((v, i) => v - P.centre[i])).applyQuaternion(tourneur.quaternion); return [x + coin.x * k, y - coin.y * k, coin.z]; }); return { q, z: q.reduce((n, v) => n + v[2], 0) / q.length }; }).sort((a, b) => a.z - b.z);
+		for (const { q } of faces) {
+			e.beginPath(); q.forEach(([a, b], i) => (i ? e.lineTo(a, b) : e.moveTo(a, b))); e.closePath();
+			e.globalAlpha = force * (vit ? .16 : .05); e.fillStyle = '#7fb2ff'; e.fill();
+			e.globalAlpha = force * (vit ? 1 : .3); e.strokeStyle = vit ? '#ffffff' : '#9fc4ff'; e.lineWidth = vit ? 4 : 3; e.stroke();
+		}
+		e.globalAlpha = force;
+	}
 
 	function dessiner(dt) {
 		const p = o.petit, allume = doux(ouvert, .55, .8);
 		e.setTransform(1, 0, 0, 1, 0, 0); e.globalAlpha = 1; e.fillStyle = '#07090f'; e.fillRect(0, 0, LE, HE);
 		if (!allume) { image.needsUpdate = true; return; }
 		const fond = e.createLinearGradient(0, 0, LE, HE); fond.addColorStop(0, '#141a2e'); fond.addColorStop(1, '#1d1433'); e.globalAlpha = allume; e.fillStyle = fond; e.fillRect(0, 0, LE, HE);
-		/* Le plan des plis de l'origami demandé : il se trace pendant que l'hologramme se trace. */
-		const M = p ? 90 : 84, cote = p ? 500 : 470, trace = etat === 'genere' ? borner(t / 1.5) : ['tourne', 'pose'].includes(etat) ? 1 : 0, lignes = nom ? plan(nom) : [], m = Math.max(...lignes.flatMap((l) => l.slice(0, 4).map(Math.abs)), 1), X = (x) => M + (x / m * .5 + .5) * cote, Y = (y) => 74 + (.5 - y / m * .5) * cote;
-		e.lineCap = 'round';
-		if (nom) lignes.forEach(([a, b, x, y, bord], i) => { const k = borner(trace * (lignes.length + 8) / 8 - i / 8); e.globalAlpha = allume * .2; e.strokeStyle = '#9fc4ff'; e.lineWidth = bord ? 5 : 3; e.beginPath(); e.moveTo(X(a), Y(b)); e.lineTo(X(x), Y(y)); e.stroke(); if (!k) return; e.globalAlpha = allume; e.strokeStyle = bord ? '#ffffff' : '#7fb2ff'; e.beginPath(); e.moveTo(X(a), Y(b)); e.lineTo(X(melange(a, x, k)), Y(melange(b, y, k))); e.stroke(); });
+		/* La figure qui se construit, la même que l'hologramme, au même instant : ses faces et leurs bords. Avant de la lancer, celle qu'on aura, à peine tracée. */
+		const M = p ? 90 : 84, cote = p ? 500 : 470;
+		e.lineCap = e.lineJoin = 'round';
+		if (nom) { const vit = holo && ['genere', 'tourne', 'pose'].includes(etat), P = vit ? holo.P : plan(nom); figure(P, M + cote / 2, 74 + cote / 2, cote / 2 * .96 * (vit ? holo.pivot.scale.x * (holo.r / .95) : 1) / mesurer(P), allume, vit); }
 		/* La liste : ce qui est fait a sa couleur, celui qu'on prend est en blanc. Petit écran : deux grandes flèches à la place. */
 		e.textBaseline = 'alphabetic'; e.textAlign = 'left'; e.globalAlpha = allume;
 		if (p && ['ecrit', 'pret', 'tourne'].includes(etat) && aFaire().length > 1) for (const [sens, y] of [[1, 150], [-1, 390]]) { const c = M + cote + 330; e.fillStyle = 'rgb(159 196 255 / .16)'; e.beginPath(); e.roundRect(c - 105, y - 105, 210, 210, 34); e.fill(); e.strokeStyle = '#ffffff'; e.lineWidth = 20; e.lineJoin = 'round'; e.beginPath(); e.moveTo(c - 46, y + 24 * sens); e.lineTo(c, y - 24 * sens); e.lineTo(c + 46, y + 24 * sens); e.stroke(); }
@@ -106,13 +120,26 @@ window.CabPoste = ({ matieres, scene, rendu, jour, pomme, loin }) => {
 	let holo = null, souffle = null;
 	const mesure = (P, q) => { const c = new V(); let r = 0, bas = 0; P.plier(1); for (let i = 0; i < P.nombre; i += 1) { c.set(...[0, 1, 2].map((j) => P.points[i * 3 + j] - P.centre[j])).applyQuaternion(q); r = Math.max(r, c.length()); bas = Math.min(bas, c.z); } return { r, bas }; };
 	function lever() {
-		const modele = modeles[nom], P = CabPliage(modele), droit = CabPosture(modele), { r } = mesure(P, Q()), { bas } = mesure(P, droit), lumiere = matieres.fantome(P), pivot = new THREE.Group();
+		const modele = modeles[nom], P = CabPliage(modele), droit = CabPosture(modele), { r } = mesure(P, Q()), { bas } = mesure(P, droit), lumiere = matieres.fantome(P, { suit: 1 }), pivot = new THREE.Group();
 		P.plier(0); lumiere.suivre(); pivot.add(lumiere); scene.add(pivot);
 		holo = { nom, modele, P, droit, bas, r, lumiere, pivot, tour: 0, elan: 0, grand: .95 / r, large: .86 / Math.max(...modele.papier.flat().map(Math.abs)), papier: null };
 	}
 	function eteindre(h) { if (!h) return; h.lumiere.jeter(); h.pivot.removeFromParent(); }
+	/* Où la hauteur y coupe la figure, dans le monde : son bord de gauche et son bord de droite. Au-dessus ou au-dessous d'elle, sa pointe la plus proche. */
+	const pa = new V(), pb = new V();
+	function couper(h, y) {
+		let g = null, d = null, pres = null, loin = 1e9;
+		for (const c of h.P.contours) c.forEach((pt, i) => {
+			pa.set(...pt).applyMatrix4(h.lumiere.matrixWorld); pb.set(...c[(i + 1) % c.length]).applyMatrix4(h.lumiere.matrixWorld);
+			if (Math.abs(pa.y - y) < loin) { loin = Math.abs(pa.y - y); pres = [pa.x, pa.y, pa.z]; }
+			if ((pa.y - y) * (pb.y - y) > 0 || pa.y === pb.y) return;
+			const k = (y - pa.y) / (pb.y - pa.y), x = [melange(pa.x, pb.x, k), y, melange(pa.z, pb.z, k)];
+			if (!g || x[0] < g[0]) g = x; if (!d || x[0] > d[0]) d = x;
+		});
+		return g ? [g, d] : [pres, pres];
+	}
 	function projeter(dt) {
-		const h = holo, P = h.P, TRACE = 1.5, plie = P.duree * .9, k = etat === 'genere' ? borner((t - TRACE - .5) / plie) : 1, u = h.lumiere.u;
+		const h = holo, P = h.P, TRACE = 1, plie = P.duree * 1.15, k = etat === 'genere' ? borner((t - TRACE - .3) / plie) : 1, u = h.lumiere.u;
 		u.trace.value = etat === 'genere' ? borner(t / TRACE) : 1; u.plein.value = etat === 'genere' ? borner((t - TRACE * .7) / .9) : 1;
 		P.plier(k); h.lumiere.suivre();
 		if (etat === 'genere' && k === 1) { etat = 'tourne'; t = 0; }
@@ -121,10 +148,11 @@ window.CabPoste = ({ matieres, scene, rendu, jour, pomme, loin }) => {
 		h.pivot.position.copy(HOLO); h.pivot.position.y += flotte; h.pivot.scale.setScalar(s);
 		h.pivot.rotation.set(-.3, a + .22, 0);
 		h.lumiere.rotation.set(...P.vue.map((x) => x * PI / 180)); h.lumiere.position.set(...P.centre).negate().applyQuaternion(h.lumiere.quaternion);
-		const haut = etat === 'genere' ? 1.0 : .8; u.hauteurs.value.set(HOLO.y - haut, HOLO.y + haut); u.balai.value = etat === 'genere' ? (t < TRACE ? -1 : (t * .7) % 1.3 - .1) : (horloge * .32) % 1.6 - .1; u.force.value = .001 + borner(t * 6 + (etat === 'genere' ? 0 : 1));
-		/* Le faisceau écrit le trait, puis il s'amincit et veille. */
-		const y = etat === 'genere' ? HOLO.y + haut * (t < TRACE ? .95 * Math.cos(t / TRACE * PI) : Math.sin(horloge * 2.2) * .8) : HOLO.y + haut * (u.balai.value * 2 - 1) * .9, large = .8 * (etat === 'genere' ? 1 : .7);
-		faisceau.viser([PLACE[0], 2.04, PLACE[2] - 1.62], [HOLO.x - large, y, HOLO.z], [HOLO.x + large, y, HOLO.z]);
+		const haut = etat === 'genere' ? 1.0 : .8; u.hauteurs.value.set(HOLO.y - haut, HOLO.y + haut); u.balai.value = etat === 'genere' ? -1 : (horloge * .32) % 1.6 - .1; u.force.value = .001 + borner(t * 6 + (etat === 'genere' ? 0 : 1));
+		/* Le faisceau suit la forme elle-même : à la hauteur qu'il éclaire, il va d'un bord du papier à l'autre, jamais plus loin. */
+		h.pivot.updateMatrixWorld(true);
+		const y = etat === 'genere' ? HOLO.y + haut * (t < TRACE ? .95 * Math.cos(t / TRACE * PI) : Math.sin(horloge * 2.2) * .8) : HOLO.y + haut * (u.balai.value * 2 - 1) * .9;
+		const [g, d] = couper(h, y); faisceau.viser([PLACE[0], 2.04, PLACE[2] - 1.62], g, d);
 		const f = etat === 'genere' ? 1 : .32; faisceau.u.force.value += (f - faisceau.u.force.value) * Math.min(1, dt * 5); rond.u.force.value += (f * .7 + .3 - rond.u.force.value) * Math.min(1, dt * 5);
 	}
 	/* De la lumière au papier : une ligne monte, dessous c'est de la matière ; puis il va se poser à sa place. */

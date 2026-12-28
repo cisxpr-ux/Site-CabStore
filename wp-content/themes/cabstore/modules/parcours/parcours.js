@@ -9,7 +9,7 @@ const simple = (mot) => mot.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(
 const serre = (mot) => simple(mot).replace(/\s+/g, '');
 
 document.querySelectorAll('[data-parcours]').forEach((page) => {
-	const { nom, route, parcours, modeles, tarifs, magasins, horaires, rayon, confidentialite, icones, autre, silhouette, appareils, vrais, etats, pannes, objets, teintes, jeton, client, suivi, aides, jusqu_au, couleurs, film } = JSON.parse(page.dataset.parcours);
+	const { nom, route, parcours, modeles, tarifs, magasins, horaires, rayon, confidentialite, icones, autre, silhouette, appareils, vrais, signes, etats, pannes, objets, teintes, jeton, client, suivi, aides, jusqu_au, couleurs, film } = JSON.parse(page.dataset.parcours);
 	const scene = page.querySelector('.parcours__scene');
 	const AUTRE = 'Autre marque', INCONNU = 'Je ne trouve pas', NSP = 'Je ne sais pas';
 	/* « depart » : ce qui n'est pas une question, parce qu'une seule réponse existe. */
@@ -139,8 +139,10 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		form.addEventListener('submit', (ev) => { ev.preventDefault(); trouves.querySelector('button')?.click(); });
 		return [form, trouves];
 	}
+	/* Une marque porte son signe devant son nom ; un signe qui est déjà son nom écrit le remplace. */
+	const nommer = (nom) => { if (!signes[nom]) return [nom]; const [image, ratio] = signes[nom], i = creer('i', { className: 'signe-marque' }); i.style.setProperty('--signe', `url("${image}")`); i.style.setProperty('--ratio', ratio); return [i, creer('span', { className: ratio > 3 ? 'cache' : '', textContent: nom })]; };
 	function touche(titre, { sous, suite, clic, role, classe = '' }) {
-		const b = bouton({ className: `parcours__bouton ${classe}` }, creer('span', { className: 'parcours__nom' }, creer('strong', { textContent: titre }), sous), suite);
+		const b = bouton({ className: `parcours__bouton ${classe}` }, creer('span', { className: 'parcours__nom' }, creer('strong', {}, ...nommer(titre)), sous), suite);
 		if (role) b.setAttribute('role', role);
 		b.addEventListener('click', clic);
 		return b;

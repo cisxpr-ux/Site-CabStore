@@ -60,19 +60,20 @@ window.CabPapier = (jour) => {
 			'varying vec2 vSol; void main() { gl_FragColor = vec4(.02, .05, .035, mix(.045, .125, clarte(vSol)) * (1. - .35 * soir)); }', {}, { transparent: true, depthFunc: 2 });
 	});
 
-	const HOLO = `varying vec2 vPapier; varying vec4 vBords, vBords2; varying vec3 vMonde, vSens; uniform sampler2D plis; uniform float trace, plein, balai, etendue, dessus, force, encre, fin; uniform vec3 haut; uniform vec2 hauteurs; ${BORD}
+	const HOLO = `varying vec2 vPapier; varying vec4 vBords, vBords2; varying vec3 vMonde, vSens; uniform sampler2D plis; uniform float trace, plein, balai, etendue, dessus, force, encre, fin, suit; uniform vec3 haut; uniform vec2 hauteurs; ${BORD}
 		void main() {
 			/* Trois temps : les plis se tracent d'un coin à l'autre, les faces se remplissent, un balayage passe. */
 			float y = dot(vMonde, haut); if (y < dessus) discard;
 			vec3 vue = normalize(cameraPosition - vMonde), sens = normalize(vSens); float front = (vPapier.x * .8 + vPapier.y) / (etendue * 1.8) * .5 + .5;
-			float ligne = texture2D(plis, vPapier / etendue * .5 + .5).r, d = bord(), px = fwidth(d), arete = 1. - smoothstep(px * .35, px * 1.35, d);
+			/* suit : seulement les bords du papier tel qu'il est à cet instant, jamais les plis à venir. Un pli paraît quand il se fait (Clément, 28/12/2026, 3 h 42 : « qu'il suive vraiment tous les traits de la construction »). */
+			float ligne = texture2D(plis, vPapier / etendue * .5 + .5).r * (1. - suit), d = bord(), px = fwidth(d), arete = 1. - smoothstep(px * mix(.35, .6, suit), px * mix(1.35, 1.75, suit), d);
 			float vu = smoothstep(0., .02, trace * 1.04 - front), pointe = vu * (1. - smoothstep(0., .1, trace * 1.04 - front)) * step(trace, .999), rempli = smoothstep(0., .12, plein * 1.15 - front);
 			float h = clamp((y - hauteurs.x) / (hauteurs.y - hauteurs.x), 0., 1.), onde = 1. - smoothstep(0., .07, abs(h - balai)), rayure = .82 + .18 * sin((y - hauteurs.x) * 150. * fin - temps * 5.);
 			float rase = 1. - abs(dot(vue, sens)), jour2 = encre > .5 ? .45 + .55 * pow(abs(dot(sens, normalize(vue + haut * .5))), 2.) : .5 + .5 * dot(gl_FrontFacing ? sens : -sens, normalize(vec3(.5, .8, .5)));
 			vec3 froid = mix(vec3(.22, .62, 1.), vec3(.66, .42, 1.), smoothstep(0., 1., h * .75 + jour2 * .35));
 			vec3 c = froid * rempli * (.10 + .30 * jour2 * jour2 + .28 * rase * rase) * rayure;
-			c += mix(froid, vec3(.8, .95, 1.), .55) * vu * (ligne * mix(.95, .2, plein) + arete * .62 * plein) + vec3(.9, 1., 1.) * pointe * (ligne * 1.2 + .12) + froid * onde * rempli * .55;
-			float a = rempli * (.24 + .1 * rase) + .3 * vu * ligne;
+			c += mix(froid, vec3(.8, .95, 1.), .55) * vu * (ligne * mix(.95, .2, plein) + arete * mix(.62 * plein, 1.15, suit)) + vec3(.9, 1., 1.) * pointe * (ligne * 1.2 + .12) + froid * onde * rempli * .55;
+			float a = rempli * (.24 + .1 * rase) + .3 * vu * ligne + .55 * vu * arete * suit;
 			/* Sur le papier clair : un corps de nuit derrière la lumière, et le trait, avant lui, à l'encre bleue. */
 			if (encre > .5) { float t = vu * min(1., ligne * mix(1., .3, plein) + arete * .8 * plein); c = c * rempli * 1.9 + vec3(.05, .02, .2) * rempli + (1. - rempli) * (vec3(.2, .16, .86) * t + vec3(.1, .45, .95) * pointe * (ligne + .12)); a = clamp(rempli * .9 + (1. - rempli) * (t + pointe * .3), 0., 1.); }
 			gl_FragColor = vec4(c, a) * force * (.965 + .035 * sin(temps * 43.) * sin(temps * 17.));
@@ -103,8 +104,8 @@ window.CabPapier = (jour) => {
 			const o = groupe(forme(p), [...ombres, m], 1);
 			o.matiere = m; return o;
 		},
-		fantome(p, { encre = 0, haut = new THREE.Vector3(0, 1, 0), fin = 1 } = {}) {
-			const { image, etendue } = dessinerPlis(p), u = { encre: { value: encre }, haut: { value: haut }, fin: { value: fin }, plis: { value: image }, etendue: { value: etendue }, trace: { value: 0 }, plein: { value: 0 }, balai: { value: -1 }, dessus: { value: -99 }, force: { value: 1 }, hauteurs: { value: new THREE.Vector2(0, 1) } };
+		fantome(p, { encre = 0, haut = new THREE.Vector3(0, 1, 0), fin = 1, suit = 0 } = {}) {
+			const { image, etendue } = dessinerPlis(p), u = { encre: { value: encre }, haut: { value: haut }, fin: { value: fin }, suit: { value: suit }, plis: { value: image }, etendue: { value: etendue }, trace: { value: 0 }, plein: { value: 0 }, balai: { value: -1 }, dessus: { value: -99 }, force: { value: 1 }, hauteurs: { value: new THREE.Vector2(0, 1) } };
 			const o = groupe(forme(p), [faire('holo', SOMMET, HOLO, u, { transparent: true, premultipliedAlpha: true, depthWrite: false })], 40);
 			o.u = u; o.jeter = () => { image.dispose(); o.forme.dispose(); }; return o;
 		},

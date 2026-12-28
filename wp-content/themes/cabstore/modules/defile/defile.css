@@ -1,5 +1,5 @@
 /* Les rayons, puis le rail de leurs modèles. Sans script : les cartes, puis une bande de produits ; defile.js pose « est-pret » et prend la main. */
-.defile { padding-top: calc(var(--entre) + var(--courbe)); overflow: hidden; }
+.defile { padding-top: calc(var(--entre) + var(--courbe) + 20px); overflow: hidden; }
 /* Les cartes des rayons : une rangée sur ordinateur, trois par ligne au téléphone (18 h 53 : un nom ne frôle jamais le bord de sa carte), les deux dernières se partagent la leur. */
 .defile__rayons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .defile__rayons .vue { align-content: end; }

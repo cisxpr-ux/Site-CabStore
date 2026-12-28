@@ -60,14 +60,14 @@ window.CabTrace = {
 	/* La photo peut changer de cadrage avec la largeur de la page (cab_image_double) : on prend les écrans de celle qui est montrée. */
 	function mesurer(tuile) {
 		const { photo } = tuile, nom = Object.keys(tuile.photos).find((n) => photo.currentSrc.includes(`/${n}.webp`));
-		if (!photo.complete || !photo.naturalWidth || !nom) return;
+		if (!photo.complete || !photo.naturalWidth || !photo.offsetWidth || !nom) return;
 		if (nom !== tuile.nom) {
 			tuile.ecrans.forEach((e) => e.toile.remove());
 			tuile.nom = nom;
 			tuile.ecrans = tuile.photos[nom].map((e) => {
 				const toile = document.createElement('canvas'), { fixe, monter } = CabScenes[e.scene];
 				toile.setAttribute('aria-hidden', 'true');
-				tuile.element.querySelector('h3').before(toile);
+				tuile.element.querySelector('h3, strong').before(toile);
 				/* L'écran s'allume. */
 				if (!calme.matches) toile.animate({ opacity: [0, 1] }, { duration: 700, easing: 'ease-out' });
 				return { ...e, toile, c: toile.getContext('2d'), fixe, peindre: monter(), temps: 0 };

@@ -2,11 +2,11 @@
  * « Contrôlé en magasin » : le téléphone s'ouvre, la pièce dont on parle sort du rang, et l'on lit ce qu'on y vérifie. Ça avance tout seul tant que personne n'y touche ; un doigt dessus, et c'est lui qui mène.
  * Le téléphone est celui de nos outils (extension/scene/reparation.js), au modèle et à la couleur de la fiche ; un appareil sans modèle 3D garde ses photos.
  */
-document.querySelectorAll('[data-controle]').forEach((ici) => {
+window.CabControle = (ici) => {
 	const onglets = [...ici.querySelectorAll('[role=tab]')], dits = [...ici.querySelectorAll('[role=tabpanel]')], photos = [...ici.querySelectorAll('.controle__photo')], bande = ici.querySelector('.controle__noms'), scene = ici.querySelector('.ko');
 	const calme = matchMedia('(prefers-reduced-motion: reduce)'), connu = window.KoMoteur?.donnees.modeles.find((m) => m.nom === ici.dataset.controle), suivis = [];
 	/* Le téléphone prend la couleur choisie sur la fiche. */
-	const teintes = JSON.parse(ici.dataset.teintes), couleur = document.querySelector('[name=attribute_pa_couleur]'), teindre = () => { const teinte = teintes[couleur?.value]; return connu && (teinte ? { ...connu, allure: { ...connu.allure, teinte } } : connu); };
+	const teintes = JSON.parse(ici.dataset.teintes), couleur = ici.closest('.fiche-page, main').querySelector('[name=attribute_pa_couleur]'), teindre = () => { const teinte = teintes[couleur?.value]; return connu && (teinte ? { ...connu, allure: { ...connu.allure, teinte } } : connu); };
 	let modele = teindre();
 	const etat = (n) => { const piece = onglets[n].dataset.piece; return { modele, pieces: piece ? [piece] : [], ouvert: Boolean(piece), essais: {} }; };
 	let i = 0, minuteur = 0, vu = false, mene = false, leve = false;
@@ -31,4 +31,6 @@ document.querySelectorAll('[data-controle]').forEach((ici) => {
 		try { o.choix = etat(i); await KoMoteur(); KoSceneReparation(o); if (scene.querySelector('canvas')) ici.classList.add('est-3d'); } catch (rate) { console.warn('Contrôle : sans 3D.', rate); }
 	}
 	new IntersectionObserver((l) => { vu = l.at(-1).isIntersecting; if (vu) { lever(); montrer(i); } else clearTimeout(minuteur); }, { threshold: .35 }).observe(ici);
-});
+};
+/* La page d'un produit ; la fiche ouverte par-dessus un rayon les appelle elle-même (modules/apercu). */
+document.querySelectorAll('[data-controle]').forEach(CabControle);

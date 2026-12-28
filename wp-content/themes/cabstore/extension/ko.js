@@ -106,7 +106,9 @@
 				if (quoi.modele && !autre && quoi.modele !== avant.modele) return false;
 				const garde = autre && avant.modele ? { ...avant, ...(nom === 'reprise' && !(avant.capacite in autre.reprise) ? { capacite: Object.keys(autre.reprise)[0] } : {}) } : autre ? outil.depart(autre) : avant;
 				o.choix = { ...garde, ...quoi };
-				champ.firstElementChild.textContent = o.choix.modele;
+				champ.querySelector('strong').textContent = o.choix.modele;
+				/* La photo du modèle, quand la boutique en donne une. */
+				if (autre) { const vue = champ.querySelector('img'); vue.hidden = !autre.photo; if (autre.photo) vue.src = autre.photo; }
 				const r = compter(o.choix, avant); afficher(total, r.prix, r.mot); etiquette.textContent = r.titre || dite; o.tunnel?.regler(); remettre.hidden = !outil.questions.some((q) => o.dits.has(q));
 				if (base !== '#') { const a = new URL(base, location.href); for (const [k, v] of Object.entries({ appareil: 'Smartphone', marque: o.modele.marque, modele: o.modele.nom, ...r.suite })) if (v) a.searchParams.set(k, v); suite.href = a; }
 				suiveurs.forEach((f) => f(o.choix, avant, qui));
@@ -129,7 +131,7 @@
 		champ.addEventListener('click', () => choisir(o, outil.modeles, outil.modeles.filter((m) => m.marque === o.modele.marque).map((m) => m.nom)));
 		/* La marque d'abord : elle réduit la liste des modèles, et l'ouvre. */
 		const marques = racine.querySelector('.ko__marques'), dire = () => { for (const b of marques.children) b.setAttribute('aria-pressed', b.value === o.modele.marque); };
-		marques.append(...[...new Set(outil.modeles.map((m) => m.marque))].map((nomme) => { const b = faire('button', { type: 'button', value: nomme, textContent: nomme }); b.addEventListener('click', () => { if (o.modele.marque !== nomme) o.changer({ modele: outil.modeles.find((m) => m.marque === nomme).nom }, 'marque'); champ.click(); }); return b; }));
+		marques.append(...[...new Set(outil.modeles.map((m) => m.marque))].map((nomme) => { const b = faire('button', { type: 'button', value: nomme }), s = D.signes?.[nomme]; if (s) { const i = faire('i'); i.style.setProperty('--signe', `url("${s[0]}")`); i.style.setProperty('--ratio', s[1]); b.append(i); } if (s?.[1] > 3) b.ariaLabel = nomme; else b.append(nomme); b.addEventListener('click', () => { if (o.modele.marque !== nomme) o.changer({ modele: outil.modeles.find((m) => m.marque === nomme).nom }, 'marque'); champ.click(); }); return b; }));
 		dire(); o.sur(dire);
 		conseil.addEventListener('click', () => {
 			const { outil: autre, ...choix } = conseil.vers;
