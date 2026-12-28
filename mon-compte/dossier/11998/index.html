@@ -5,15 +5,29 @@
 <script src="https://cisxpr-ux.github.io/Site-CabStore/vitrine.js"></script>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Donner mon avis · Cab Store</title>
+	<title>Mon compte | Cab Store</title>
+<link rel="canonical" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cab Store">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Mon compte | Cab Store">
+<meta property="og:url" content="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/">
+<meta property="og:image" content="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/assets/images/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel='stylesheet' id='cab-jetons-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/socle/jetons.css?ver=1798454920' media='all' />
-<link rel='stylesheet' id='cab-base-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/socle/base.css?ver=1798454920' media='all' />
+<link rel='stylesheet' id='cab-base-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/socle/base.css?ver=1798457800' media='all' />
 <link rel='stylesheet' id='cab-goutte-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/socle/goutte.css?ver=1798422181' media='all' />
 <link rel='stylesheet' id='cab-arbre-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/arbre/arbre.css?ver=1798299545' media='all' />
 <link rel='stylesheet' id='cab-avis-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/avis/avis.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-carte-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/carte/carte.css?ver=1798454920' media='all' />
+<link rel='stylesheet' id='cab-suivi-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/suivi/suivi.css?ver=1798454920' media='all' />
+<link rel='stylesheet' id='cab-connexion-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/connexion/connexion.css?ver=1798288893' media='all' />
+<link rel='stylesheet' id='cab-compte-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/compte/compte.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-cookies-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/cookies/cookies.css?ver=1798288893' media='all' />
 <link rel='stylesheet' id='cab-demarche-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/demarche/demarche.css?ver=1798380103' media='all' />
+<link rel='stylesheet' id='cab-depot-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/depot/depot.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-emballage-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/emballage/emballage.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-energie-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/energie/energie.css?ver=1798328952' media='all' />
 <link rel='stylesheet' id='cab-entete-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/entete/entete.css?ver=1798454920' media='all' />
@@ -27,6 +41,7 @@
 <link rel='stylesheet' id='cab-magasins-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/magasins/magasins.css?ver=1798426651' media='all' />
 <link rel='stylesheet' id='cab-menu-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/menu/menu.css?ver=1798426651' media='all' />
 <link rel='stylesheet' id='cab-outils-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/outils/outils.css?ver=1798426651' media='all' />
+<link rel='stylesheet' id='cab-panier-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/panier/panier.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-partage-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/partage/partage.css?ver=1798288893' media='all' />
 <link rel='stylesheet' id='cab-passage-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/passage/passage.css?ver=1798353028' media='all' />
 <link rel='stylesheet' id='cab-pied-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/pied/pied.css?ver=1798454920' media='all' />
@@ -38,18 +53,19 @@
 <link rel='stylesheet' id='cab-technique-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/technique/technique.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-tiroir-panier-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.css?ver=1798328247' media='all' />
 <link rel='stylesheet' id='cab-tuiles-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/tuiles/tuiles.css?ver=1798315551' media='all' />
+<link rel='stylesheet' id='cab-venue-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/venue/venue.css?ver=1798418257' media='all' />
 <link rel='stylesheet' id='cab-vus-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/vus/vus.css?ver=1798288893' media='all' />
 <link rel='stylesheet' id='cab-compagnon-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/compagnon/compagnon.css?ver=1798339693' media='all' />
 <link rel='stylesheet' id='cab-conseil-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/outils/conseil.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-lieu-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/outils/lieu.css?ver=1798413034' media='all' />
 <link rel='stylesheet' id='cab-fiche-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/fiche/fiche.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-apercu-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/apercu/apercu.css?ver=1798351452' media='all' />
-<link rel='stylesheet' id='cab-donner-css' href='https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/avis/donner.css?ver=1798288893' media='all' />
 <noscript><style>.woocommerce-product-gallery{ opacity: 1 !important; }</style></noscript>
-	<meta name="robots" content="noindex">
+	<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"OnlineStore","@id":"https://cisxpr-ux.github.io/Site-CabStore/#boutique","name":"Cab Store","url":"https://cisxpr-ux.github.io/Site-CabStore/","sameAs":["https://www.tiktok.com/","https://www.facebook.com/","https://www.snapchat.com/"],"hasMerchantReturnPolicy":{"@id":"https://cisxpr-ux.github.io/Site-CabStore/#retours"}},{"@type":"MerchantReturnPolicy","@id":"https://cisxpr-ux.github.io/Site-CabStore/#retours","applicableCountry":"FR","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}]}</script>
+<meta name="robots" content="noindex">
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/Site-CabStore/*"},{"not":{"href_matches":"/Site-CabStore/produit/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
-<body class="blog logged-in wp-theme-cabstore theme-cabstore woocommerce-no-js">
+<body class="wp-singular page-template-default page page-id-8 logged-in wp-theme-cabstore theme-cabstore woocommerce-account woocommerce-page woocommerce-dossier woocommerce-no-js">
 <a class="cache" href="#contenu">Aller au contenu</a>
 	<header class="barre">
 		<div class="cadre barre__rang">
@@ -129,31 +145,29 @@
 		<template data-poche-modele><li class="ligne "><a href="#" class="ligne__photo" tabindex="-1" aria-hidden="true"></a><div class="ligne__dit"><a href="#" class="ligne__nom"></a><span class="doux petit ligne__details"></span></div><div class="ligne__nombre"><div class="pas"><button type="button" data-pas="-1" aria-label="Un de moins"  disabled='disabled'><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><span data-combien></span><button type="button" data-pas="1" aria-label="Un de plus" ><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><strong class="ligne__prix est-prix"></strong><div class="ligne__retirer product-remove"><button type="button" class="corbeille" data-retirer aria-label="Retirer du panier"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="couvercle"><path d="M4.500 7h15M9 7l.500-1.700a1 1 0 0 1 1-.800h3a1 1 0 0 1 1 .800L15 7"/></g><path d="M6.400 7l.800 11a2.200 2.200 0 0 0 2.200 2h5.200a2.200 2.200 0 0 0 2.200-2l.800-11M10.300 11.200v4.600M13.700 11.200v4.600"/></svg></button></div></li></template>
 	</dialog>
 	<main id="contenu">
-<div class="cadre ecran">	<div class="donner" data-envoi="https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/avis" data-cle="11994" data-jeton="d3e2b68d89" data-photos="4">
-		<h1 class="titre-1" >Votre avis</h1>
-			<form class="donner__carte" method="post" data-ligne="528" >
-		<div class="donner__article"><span class="donner__image"><img width="600" height="600" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-600x600.webp" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" alt="iPhone 13, Rouge" decoding="async" fetchpriority="high" srcset="https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-600x600.webp 600w, https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-300x300.webp 300w, https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-1024x1024.webp 1024w, https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-150x150.webp 150w, https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-768x768.webp 768w, https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge-100x100.webp 100w, https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/iphone-13-rouge.webp 1200w" sizes="(max-width: 860px) 45vw, 260px" /></span><div><h2 class="titre-3">iPhone 13</h2><p class="doux petit">128 Go, Rouge</p></div><img class="sceau" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/assets/images/grades/c.webp" width="96" height="96" alt="Grade C, Vécu"></div>
-		<fieldset class="donner__note">
-			<legend class="cache">Votre note</legend>
-			<div class="donner__etoiles"><label><input type="radio" name="note" value="1" data-mot="Décevant" required><i class="etoile"></i><span class="cache">1 sur 5, Décevant</span></label><label><input type="radio" name="note" value="2" data-mot="Moyen" required><i class="etoile"></i><span class="cache">2 sur 5, Moyen</span></label><label><input type="radio" name="note" value="3" data-mot="Correct" required><i class="etoile"></i><span class="cache">3 sur 5, Correct</span></label><label><input type="radio" name="note" value="4" data-mot="Très bien" required><i class="etoile"></i><span class="cache">4 sur 5, Très bien</span></label><label><input type="radio" name="note" value="5" data-mot="Parfait" required><i class="etoile"></i><span class="cache">5 sur 5, Parfait</span></label></div>
-			<p class="donner__mot" aria-live="polite">Votre note</p>
-		</fieldset>
-		<div class="donner__suite" hidden>
-						<fieldset class="donner__critere"><legend>État</legend><div><label><input type="radio" name="criteres[etat]" value="1"><span>Décevant</span></label><label><input type="radio" name="criteres[etat]" value="2"><span>Bien</span></label><label><input type="radio" name="criteres[etat]" value="3"><span>Parfait</span></label></div></fieldset>
-						<fieldset class="donner__critere"><legend>Batterie</legend><div><label><input type="radio" name="criteres[batterie]" value="1"><span>Décevant</span></label><label><input type="radio" name="criteres[batterie]" value="2"><span>Bien</span></label><label><input type="radio" name="criteres[batterie]" value="3"><span>Parfait</span></label></div></fieldset>
-						<fieldset class="donner__critere"><legend>Fidèle à la fiche</legend><div><label><input type="radio" name="criteres[fiche]" value="1"><span>Décevant</span></label><label><input type="radio" name="criteres[fiche]" value="2"><span>Bien</span></label><label><input type="radio" name="criteres[fiche]" value="3"><span>Parfait</span></label></div></fieldset>
-						<label class="champ"><span class="cache">Votre avis, facultatif</span><textarea class="saisie" name="texte" maxlength="2000" rows="3" placeholder="Racontez, si vous voulez"></textarea></label>
-			<div class="donner__photos"><label class="donner__ajout"><input class="cache" type="file" accept="image/jpeg,image/png,image/webp" multiple><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span>Photos</span></label></div>
-			<p class="donner__erreur" role="alert" hidden></p>
-			<button class="bouton bouton--plein">Envoyer mon avis</button>
-			<p class="doux petit donner__signe"><span>Signé Léa D.</span><button type="button" class="croix" data-ouvre="avis-controle" aria-label="Comment on contrôle les avis"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.200c-.8.4-1.100.9-1.100 1.800M12 16.500v.01"/></svg></button></p>
+	<div class="cadre ecran">
+		<h1 class="titre-1 ecran__titre">Mon dossier</h1>		<div class=""><div class="woocommerce"><nav class="rubriques" aria-label="Mon compte"><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/">Accueil<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 11L12 4.500l7.500 6.500M6.500 9.500v10h11v-10"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/orders/">Commandes<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 8L12 4l7.500 4v8L12 20l-7.500-4zM4.500 8l7.500 4 7.500-4M12 12v8"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/notifications/">Notifications<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 1.500H5zM10 20.500h4"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/reparations/" aria-current="page">Réparations<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 1 5-1.500l-2.600 2.600 1.500 1.500L21 6.500a4 4 0 0 1-5.500 5L8 19a2.100 2.100 0 0 1-3-3l7.500-7.500a4 4 0 0 1 2-2z"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/reprises/">Reprises<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-3-3M20 15H6l3 3"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/garanties/">Garanties<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.600-2.900 8-7 10-4.100-2-7-5.400-7-10V6z"/><path d="M9 12l2.200 2.200L15 10"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/favoris/">Favoris<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.700C6.800 15.800 4 12.900 4 9.600A4.100 4.100 0 0 1 8.100 5.400c1.700 0 3.100.9 3.900 2.300.8-1.400 2.200-2.300 3.900-2.300A4.100 4.100 0 0 1 20 9.600c0 3.300-2.800 6.200-8 10.100z"/></svg></a><a class="" href="https://cisxpr-ux.github.io/Site-CabStore/mon-compte/edit-account/">Profil<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.400 2.200 7 6"/></svg></a><a class="rubriques__fin" href="https://cisxpr-ux.github.io/Site-CabStore/questions/">Aide<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.200c-.8.4-1.100.9-1.100 1.800M12 16.500v.01"/></svg></a><a class="rubriques__fin" href="https://cisxpr-ux.github.io/Site-CabStore/">Déconnexion<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4.500H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2.500M10 12h9.500M16 8l4 4-4 4"/></svg></a></nav>
+<div class="woocommerce-MyAccount-content">
+	<div class="woocommerce-notices-wrapper"></div><div class="suivi" data-suivi="https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/suivi" data-jeton="64b1ae1690" data-dossier="11998"><div data-dossier-ouvert><div class="dossier"><section class="suivi__carte dossier__tete"><div class="dossier__qui"><span class="appareil-image"><img fetchpriority="high" decoding="async" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/uploads/2026/12/galaxy-s23-noir-600x600.webp" width="400" height="400" alt=""></span><div><p class="petit">Réparation, <span class="texte-code">CAB-JECB-BK3K</span></p><h2 class="titre-2">Galaxy S23</h2><p class="dossier__phrase">Il est prêt, passez le chercher.</p></div></div><ol class="etapes"><li class="est-faite"><i><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><span>Reçue</span></li><li class="est-faite"><i><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><span>Diagnostic</span></li><li class="est-faite"><i><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><span>Devis à valider</span></li><li class="est-faite"><i><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><span>En réparation</span></li><li class="est-la" aria-current="step"><i></i><span>Prêt</span></li><li class=""><i></i><span>Rendu</span></li></ol><blockquote class="dossier__mot"><p>Réparé et testé. Vous pouvez passer.</p><footer class="doux petit">Cab Store, 28 Décembre</footer></blockquote></section><div class="dossier__gauche"><div data-place-magasin></div></div><div class="dossier__droite"><section class="suivi__carte"><h2 class="titre-3">Historique</h2><ol class="histoire"><li><strong>Prêt</strong><time class="doux petit" datetime="2026-12-28T12:39:40+01:00">28 Déc, 12:39</time></li><li><strong>En réparation</strong><time class="doux petit" datetime="2026-12-28T12:39:40+01:00">28 Déc, 12:39</time></li><li><strong>Devis à valider</strong><time class="doux petit" datetime="2026-12-28T12:39:40+01:00">28 Déc, 12:39</time></li><li><strong>Diagnostic</strong><time class="doux petit" datetime="2026-12-28T12:39:40+01:00">28 Déc, 12:39</time></li><li><strong>Reçue</strong><time class="doux petit" datetime="2026-12-28T12:39:40+01:00">28 Déc, 12:39</time></li></ol></section><div class="gestes suivi__joindre"><a class="bouton bouton--doux" href="https://cisxpr-ux.github.io/Site-CabStore/contact/"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg>Écrire</a></div></div></div></div><div data-magasin-pret hidden>	<article class="magasin" data-ville="Wambrechies" data-texte="hd mobile wambrechies 467 rue de quesnoy, 59118 wambrechies wambrechies">
+		<div class="magasin__photo"><img decoding="async" class="plan-vrai" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/assets/images/plans/467-rue-de-quesnoy-59118-wambrechies.webp?ver=1798404201" width="2600" height="1300" alt="" loading="lazy"><a class="plan-source" href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap</a></div>
+		<div class="magasin__bas">
+			<h3>HD Mobile</h3>
+			<p class="magasin__ouvert" data-horaires="lundi : fermé
+mardi : 10:00-12:00, 14:00-19:00
+mercredi : 10:00-11:30, 14:00-19:00
+jeudi : 10:00-11:30, 14:00-19:00
+vendredi : 10:00-11:30, 14:00-19:00
+samedi : 10:00-11:30, 14:00-19:00
+dimanche : 10:00-13:00"></p>			<address><span>467 rue de Quesnoy</span><span>59118 Wambrechies</span><span class="doux">En face du supermarché Match</span></address>
+			<div class="magasin__liens">
+				<a class="bouton" href="https://www.google.com/maps/dir/?api=1&#038;destination=467%20rue%20de%20Quesnoy%2C%2059118%20Wambrechies" rel="noopener">Itinéraire</a>				<a class="bouton bouton--doux" href="tel:0661299985">Appeler</a>			</div>
 		</div>
-	</form>
-			<div class="donner__fin" tabindex="-1" hidden><h2 class="titre-1">Merci Léa.</h2><p class="doux">Votre avis paraît sous 7 jours, après lecture.</p><a class="bouton" href="https://cisxpr-ux.github.io/Site-CabStore/boutique/">Voir la boutique</a></div>
-		<template><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="couvercle"><path d="M4.500 7h15M9 7l.500-1.700a1 1 0 0 1 1-.800h3a1 1 0 0 1 1 .800L15 7"/></g><path d="M6.400 7l.800 11a2.200 2.200 0 0 0 2.200 2h5.200a2.200 2.200 0 0 0 2.200-2l.800-11M10.300 11.200v4.600M13.700 11.200v4.600"/></svg></template>
-		<noscript>Activez JavaScript pour donner votre avis.</noscript>
+		<ol class="semaine" style="--plages:2" aria-label="Horaires"><li data-jour="lundi"><strong>Lundi</strong><i></i><span>Fermé</span></li><li data-jour="mardi"><strong>Mardi</strong><i><b style="--de:9.1%;--a:72.7%"></b><b style="--de:45.5%;--a:9.1%"></b></i><span>10 h à 12 h</span><span>14 h à 19 h</span></li><li data-jour="mercredi"><strong>Mercredi</strong><i><b style="--de:9.1%;--a:77.3%"></b><b style="--de:45.5%;--a:9.1%"></b></i><span>10 h à 11 h 30</span><span>14 h à 19 h</span></li><li data-jour="jeudi"><strong>Jeudi</strong><i><b style="--de:9.1%;--a:77.3%"></b><b style="--de:45.5%;--a:9.1%"></b></i><span>10 h à 11 h 30</span><span>14 h à 19 h</span></li><li data-jour="vendredi"><strong>Vendredi</strong><i><b style="--de:9.1%;--a:77.3%"></b><b style="--de:45.5%;--a:9.1%"></b></i><span>10 h à 11 h 30</span><span>14 h à 19 h</span></li><li data-jour="samedi"><strong>Samedi</strong><i><b style="--de:9.1%;--a:77.3%"></b><b style="--de:45.5%;--a:9.1%"></b></i><span>10 h à 11 h 30</span><span>14 h à 19 h</span></li><li data-jour="dimanche"><strong>Dimanche</strong><i><b style="--de:9.1%;--a:63.6%"></b></i><span>10 h à 13 h</span></li></ol>			</article>
+	</div></div></div>
+</div>
+</div>
 	</div>
-	<dialog class="fenetre " id="avis-controle" aria-label="Contrôle des avis"><div class="fenetre__tete"><h2>Contrôle des avis</h2><button type="button" class="croix" data-ferme aria-label="Fermer"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><dl class="avis-controle"><div><dt>Qui écrit</dt><dd>Seulement une personne qui a acheté l&#039;article ici et l&#039;a reçu. L&#039;achat est vérifié dans nos commandes.</dd></div><div><dt>Les dates</dt><dd>Chaque avis porte sa date de publication et celle de l&#039;achat.</dd></div><div><dt>L&#039;ordre</dt><dd>Du plus récent au plus ancien, sauf si vous choisissez un autre tri.</dd></div><div><dt>La publication</dt><dd>Chaque avis est lu, puis publié sous 7 jours, bon ou mauvais. Il est gardé 5 ans.</dd></div><div><dt>Les refus</dt><dd>Propos injurieux ou contraires à la loi. Hors sujet. Donnée personnelle. L&#039;auteur en reçoit la raison et peut réécrire.</dd></div><div><dt>En échange</dt><dd>Rien : aucun avis n&#039;est payé ni récompensé.</dd></div><div><dt>Après l&#039;envoi</dt><dd>Un avis ne se modifie pas. Son auteur peut le faire retirer, et nous pouvons le contacter à l&#039;adresse de sa commande.</dd></div></dl><p><a class="lien" href="https://cisxpr-ux.github.io/Site-CabStore/contact/">Signaler un avis douteux<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></p></dialog></div></main>
+	</main>
 	<footer class="pied">
 		<div class="pied__bande">
 			<form class="lettre" data-lettre="https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/demandes">
@@ -209,7 +223,7 @@
 				<label class="langue notranslate"><span class="cache">Langue</span><select data-langue><option value="fr" selected>Français</option><option value="en">English</option></select><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
 			</div>
 					</div>
-		<p class="cadre doux petit" style="padding-bottom:16px">Version 0.56.0, mise en ligne le 28 décembre à 12 h 29</p><div class="signature" aria-hidden="true"><p class="notranslate" style="--signes:9">Cab Store</p></div>
+		<p class="cadre doux petit" style="padding-bottom:16px">Version 0.56.1, mise en ligne le 28 décembre à 12 h 39</p><div class="signature" aria-hidden="true"><p class="notranslate" style="--signes:9">Cab Store</p></div>
 	</footer>
 		<dialog class="apercu" id="apercu">
 		<div class="apercu__scene"></div>
@@ -239,12 +253,19 @@
 <script id="cab-arbre-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/arbre/arbre.js?ver=1798304949"></script>
 <script id="cab-avis-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/avis/avis.js?ver=1798377047"></script>
 <script id="cab-carte-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/carte/carte.js?ver=1798328952"></script>
+<script id="cab-suivi-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/suivi/suivi.js?ver=1798399629"></script>
+<script id="cab-connexion-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/connexion/connexion.js?ver=1798283932"></script>
+<script id="cab-compte-js-extra">
+var CAB_COMPTE = {"gestes":"https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/compte/","jeton":"64b1ae1690"};
+//# sourceURL=cab-compte-js-extra
+</script>
+<script id="cab-compte-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/compte/compte.js?ver=1798283932"></script>
 <script id="cab-cookies-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/cookies/cookies.js?ver=1798283932"></script>
 <script id="cab-emballage-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/emballage/emballage.js?ver=1798457046"></script>
 <script id="cab-energie-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/energie/energie.js?ver=1798328952"></script>
 <script id="cab-entete-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/entete/entete.js?ver=1798377047"></script>
 <script id="cab-favoris-js-extra">
-var CAB_FAVORIS = {"compte":"1","ids":[11973,11971,11969,11967],"adresse":"https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/favoris","jeton":"d3e2b68d89","max":"60"};
+var CAB_FAVORIS = {"compte":"1","ids":[11973,11971,11969,11967],"adresse":"https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/favoris","jeton":"64b1ae1690","max":"60"};
 //# sourceURL=cab-favoris-js-extra
 </script>
 <script id="cab-favoris-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/favoris/favoris.js?ver=1798339225"></script>
@@ -257,6 +278,7 @@ window.CabFonds = {"galaxy-s23-noir":[0.4375,0.0512,0.4288,0.8962],"galaxy-tab-s
 <script id="cab-magasins-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/magasins/magasins.js?ver=1798426651"></script>
 <script id="cab-menu-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/menu/menu.js?ver=1798353028"></script>
 <script id="cab-outils-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/outils/outils.js?ver=1798426651"></script>
+<script id="cab-panier-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/panier/panier.js?ver=1798288893"></script>
 <script id="cab-partage-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/partage/partage.js?ver=1798283932"></script>
 <script id="cab-passage-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/passage/passage.js?ver=1798353028"></script>
 <script id="cab-pied-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/pied/pied.js?ver=1798299545"></script>
@@ -272,6 +294,7 @@ var CAB_PANIER = {"route":"/?wc-ajax=cab_panier","etat":{"lignes":[],"nombre":0,
 </script>
 <script id="cab-tiroir-panier-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.js?ver=1798332268"></script>
 <script id="cab-tuiles-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/tuiles/tuiles.js?ver=1798426651"></script>
+<script id="cab-venue-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/venue/venue.js?ver=1798400091"></script>
 <script id="cab-vus-js-extra">
 var CAB_VUS = {"max":"8","base":"https://cisxpr-ux.github.io/Site-CabStore/produit/","adresse":"https://cisxpr-ux.github.io/Site-CabStore/wp-json/cab/v1/vus"};
 //# sourceURL=cab-vus-js-extra
@@ -288,6 +311,5 @@ var CAB_APERCU = {"base":"https://cisxpr-ux.github.io/Site-CabStore/produit/"};
 //# sourceURL=cab-apercu-js-extra
 </script>
 <script id="cab-apercu-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/apercu/apercu.js?ver=1798426651"></script>
-<script id="cab-donner-js" src="https://cisxpr-ux.github.io/Site-CabStore/wp-content/themes/cabstore/modules/avis/donner.js?ver=1798283932"></script>
 </body>
 </html>

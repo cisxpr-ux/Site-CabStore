@@ -122,7 +122,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .prix-grade:has(.sceau) .prix-etiquette { padding-right: calc(var(--h) * .56); border-radius: 0; }
 .prix-grade__grade:empty { display: none; }
 .prix-grade__grade { position: relative; width: calc(var(--h) * 1.25); height: var(--h); margin-left: calc(var(--h) * -.25); border-radius: 0 var(--rayon) var(--rayon) 0; overflow: hidden; mask: url(vague-grade.svg) left / 100% 100% no-repeat; }
-.prix-grade__grade .sceau-bouton { width: 100%; height: 100%; }
+.prix-grade__grade .sceau-bouton { grid-template: 100% / 100%; width: 100%; height: 100%; }
 .prix-grade__grade .sceau { width: 100%; height: 100%; border-radius: 0; object-fit: cover; scale: 1.18; translate: 8% 0; }
 /* Par où part un colis : le logo du transporteur, à sa taille, ou le mot du retrait. */
 .voie { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.2; }

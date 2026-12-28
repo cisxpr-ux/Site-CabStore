@@ -10,7 +10,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=wp-img-auto-sizes-contain-inline-css */
 </style>
 <link rel='stylesheet' id='cab-jetons-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/jetons.css?ver=1798454920' media='all' />
-<link rel='stylesheet' id='cab-base-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/base.css?ver=1798454920' media='all' />
+<link rel='stylesheet' id='cab-base-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/base.css?ver=1798457800' media='all' />
 <link rel='stylesheet' id='cab-goutte-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/goutte.css?ver=1798422181' media='all' />
 <style id="wp-emoji-styles-inline-css">
 
