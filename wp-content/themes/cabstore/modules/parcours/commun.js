@@ -21,5 +21,9 @@ window.CabParcours = (() => {
 		f.showModal();
 		return f;
 	}
-	return { creer, dessin, bouton, doux, calme, phrases, fenetre };
+	/* Une étape qui a sa pièce à elle (« piece » dans contenu/parcours) : pieces[nom]({ choix, prise, prendre, … }) rend ses éléments. */
+	const pieces = {};
+	/** « 19 € », « 19,90 € » : un prix se dit exact. */
+	const euros = (n) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+	return { creer, dessin, bouton, doux, calme, phrases, fenetre, pieces, euros };
 })();

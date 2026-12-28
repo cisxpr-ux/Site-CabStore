@@ -4,33 +4,37 @@
  * Chaque étape est un cran de l'historique : le retour du navigateur et le rechargement ne perdent aucune réponse. Une réponse vit sous « cle », sinon sous « id ».
  */
 {
-const { creer, dessin, bouton, doux, calme, phrases, fenetre } = CabParcours;
+const { creer, dessin, bouton, doux, calme, phrases, fenetre, euros } = CabParcours;
 const simple = (mot) => mot.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const serre = (mot) => simple(mot).replace(/\s+/g, '');
 
 document.querySelectorAll('[data-parcours]').forEach((page) => {
-	const { nom, route, parcours, modeles, tarifs, magasins, horaires, rayon, confidentialite, icones, autre, silhouette, appareils, vrais, etats, pannes, objets, teintes, jeton, client, suivi, aides, jusqu_au } = JSON.parse(page.dataset.parcours);
+	const { nom, route, parcours, modeles, tarifs, magasins, horaires, rayon, confidentialite, icones, autre, silhouette, appareils, vrais, etats, pannes, objets, teintes, jeton, client, suivi, aides, jusqu_au, couleurs, film } = JSON.parse(page.dataset.parcours);
 	const scene = page.querySelector('.parcours__scene');
 	const AUTRE = 'Autre marque', INCONNU = 'Je ne trouve pas', NSP = 'Je ne sais pas';
-	let reponses = {};
+	/* « depart » : ce qui n'est pas une question, parce qu'une seule réponse existe. */
+	const depart = () => ({ ...parcours.depart });
+	let reponses = depart();
 	let etape = parcours.etapes[0];
 
 	const icone = (n) => dessin(icones[n], 'parcours__icone');
 	const visibles = () => parcours.etapes.filter((e) => {
 		if (e.venue && !horaires) return false;
+		if (e.selon && !Object.entries(e.selon).every(([q, bonnes]) => bonnes.includes(reponses[q]))) return false;
 		if (e.si) return reponses.Appareil ? e.si.includes(reponses.Appareil) : !e.si.includes('Autre');
 		return reponses.Appareil !== 'Autre' || e.source === 'types' || e.offre || e.venue || e.formulaire;
 	});
 	const listes = {
-		types: () => Object.keys(modeles),
+		/* Quand certaines familles sont éteintes, celui qui tient la boutique les voit toutes, et lesquelles (modules/film). */
+		types: () => { const noms = Object.keys(modeles).filter((n) => !parcours.sans?.includes(n)), eteints = noms.filter((n) => parcours.eteints?.includes(n)); return noms.map((n) => ({ nom: n, eteint: eteints.includes(n), texte: eteints.length ? 'Allumé' : '' })); },
 		marques: () => [...Object.keys(modeles[reponses.Appareil] ?? {}), AUTRE],
 		modeles: () => modeles[reponses.Appareil]?.[reponses.Marque] ?? [],
 	};
-	/* Dès qu'un choix dit pour quels appareils il est (« pour »), les autres sont ceux d'un téléphone, d'une tablette ou d'une montre. */
+	/* Dès qu'un choix dit pour quels appareils il est (« Console », ou « Console/Nintendo » pour une seule marque), les autres sont ceux d'un téléphone, d'une tablette ou d'une montre. */
 	const PORTES = ['Smartphone', 'Tablette', 'Montre'];
 	const choixDe = (e) => {
 		const choix = (e.source ? listes[e.source]() : e.choix).map((c) => (typeof c === 'string' ? { nom: c } : c));
-		const convient = choix.some((c) => c.pour) && reponses.Appareil ? choix.filter((c) => (c.pour ?? PORTES).includes(reponses.Appareil)) : choix;
+		const convient = choix.some((c) => c.pour) && reponses.Appareil ? choix.filter((c) => (c.pour ?? PORTES).some((p) => p === reponses.Appareil || p === `${reponses.Appareil}/${reponses.Marque}`)) : choix;
 		/* Avec des dessins, « Aucun » et « Je ne sais pas » ferment la grille. */
 		return e.dessins ? [...convient.filter((c) => !c.seul), ...convient.filter((c) => c.seul)] : convient;
 	};
@@ -50,7 +54,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	}
 	/* Le modèle lui-même, vu de dos, dès qu'on l'a en photo (contenu/parcours/photos.json) ; sinon l'appareil de sa marque. */
 	const photo = (modele) => (vrais[modele] ? creer('span', { className: 'parcours__appareil' }, creer('img', { src: vrais[modele], width: 320, height: 320, alt: '', loading: 'lazy' })) : null);
-	const imageDite = () => (reponses.Genre ? dessin(objets[reponses.Genre], 'parcours__appareil') : photo(reponses['Modèle']) ?? image(reponses.Appareil, reponses.Marque, reponses.Couleur));
+	const imageDite = () => (reponses.Appareil === 'Smartphone' && teintes[reponses.Couleur] ? couleur(reponses.Couleur) : reponses.Genre ? dessin(objets[reponses.Genre], 'parcours__appareil') : photo(reponses['Modèle']) ?? image(reponses.Appareil, reponses.Marque, reponses.Couleur) ?? (objets[reponses.Appareil] ? dessin(objets[reponses.Appareil], 'parcours__appareil') : null));
 
 	/* La génération d'un modèle, lue dans son nom : « iPhone 13 Pro » est un iPhone 13, « Galaxy A55 » un Galaxy A. */
 	function generation(modele) {
@@ -96,9 +100,11 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	}
 	/* Un autre appareil remet tout à zéro ; une autre marque, seulement le modèle. */
 	function repondre(e, valeur) {
-		if (reponses[cle(e)] !== valeur && e.source === 'types') reponses = {};
+		if (reponses[cle(e)] !== valeur && e.source === 'types') reponses = depart();
 		if (reponses[cle(e)] !== valeur && e.source === 'marques') delete reponses['Modèle'];
 		reponses[cle(e)] = valeur;
+		/* Une question qui ne se pose plus oublie sa réponse. */
+		parcours.etapes.filter((x) => x.selon && !visibles().includes(x)).forEach((x) => { delete reponses[cle(x)]; });
 	}
 
 	/* Touché, le champ souffle un exemple, lettre par lettre, l'efface, puis reste vide : à vous d'écrire. La première frappe l'arrête. */
@@ -140,6 +146,11 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		return b;
 	}
 
+	/* L'établi (etabli.js) montre l'appareil à côté de la question. « gestes » : les réponses affichées, pour qu'il les touche. */
+	let gestes = new Map();
+	const etabli = couleurs ? CabParcours.etabli({ couleurs, etapes: parcours.etapes, teintes, icones, toucher: (n) => gestes.get(n)?.click() }) : null;
+	const montrer = () => etabli?.poser({ etape, reponses, image: imageDite(), choix: etape.choix ? choixDe(etape) : [] });
+
 	/* Une seule réponse : on avance au toucher, sauf devant des photos, qui se comparent. */
 	function question(e) {
 		const choix = choixDe(e);
@@ -148,7 +159,9 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		/* Les modèles se montrent en photo quand on a celle du premier et de la moitié des autres : une page ne s'ouvre jamais sur des dos vides. Sinon la liste reste une liste. */
 		const enPhotos = e.source === 'modeles' && vrais[choix[0]?.nom] && choix.filter((c) => vrais[c.nom]).length * 2 > choix.length;
 		const suiteDe = (c) => {
-			if (e.source === 'types') return image(c.nom);
+			if (e.source === 'types') return image(c.nom) ?? (objets[c.nom] ? dessin(objets[c.nom], 'parcours__objet') : null);
+			/* Une marque se reconnaît au dos de son dernier modèle photographié. */
+			if (e.source === 'marques') return photo((modeles[reponses.Appareil]?.[c.nom] ?? []).find((m) => vrais[m]));
 			if (enPhotos) return photo(c.nom) ?? dessin(silhouette, 'parcours__appareil');
 			if (e.photos) return creer('span', { className: 'parcours__photo' }, creer('img', { src: etats[c.image], width: 1200, height: 900, alt: '' }), c.defauts?.length && CabParcours.cercles(c.defauts));
 			if (e.objets && objets[c.nom]) return dessin(objets[c.nom], 'parcours__objet');
@@ -157,8 +170,8 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			return null;
 		};
 		const sousDe = (c) => {
-			if (e.tarifs) { const prix = tarif(reponses['Modèle'], c.tarif ?? c.nom); return prix ? creer('span', { className: 'parcours__prix', textContent: `${prix} €` }) : doux('Sur devis'); }
-			return c.texte && doux(c.texte);
+			if (e.tarifs) { const prix = tarif(reponses['Modèle'], c.tarif ?? c.nom); return prix ? creer('span', { className: 'parcours__prix', textContent: euros(prix) }) : doux('Sur devis'); }
+			return c.eteint ? doux('Éteint') : c.texte && doux(c.texte);
 		};
 		const boutons = choix.map((c) => touche(c.nom, {
 			sous: sousDe(c), suite: suiteDe(c), role: e.plusieurs ? 'checkbox' : 'radio',
@@ -173,13 +186,14 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 				caisse();
 			},
 		}));
+		gestes = new Map(boutons.map((b, i) => [choix[i].nom, b]));
 		const regler = () => boutons.forEach((b, i) => b.setAttribute('aria-checked', pris(e, choix[i])));
 		if (e.source === 'modeles') boutons.forEach((b, i) => { b.dataset.modele = choix[i].nom; });
 		regler();
 		const rang = (classes, liste) => {
 			const g = creer('div', { className: `parcours__choix reperes ${classes}` }, ...liste);
 			const n = liste.length + (e.source === 'types' && parcours.autre ? 1 : 0);
-			g.style.setProperty('--nombre', n <= 5 ? n : e.dessins ? (n % 5 ? 4 : 5) : e.source === 'marques' ? 5 : ['types', 'vrais'].includes(forme) && !enPhotos ? n : n % 4 === 0 ? 4 : 3);
+			g.style.setProperty('--nombre', n <= 5 ? n : e.dessins ? (n % 5 ? 4 : 5) : e.source === 'marques' ? 3 : forme === 'types' ? n : n % 4 === 0 ? 4 : 3);
 			return g;
 		};
 		/* Les pannes : les courantes d'abord, en grand ; les autres ensuite ; « Aucun » et « Je ne sais pas » ferment. */
@@ -187,7 +201,10 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const courants = boutons.filter((b, i) => choix[i].courante);
 		const autres = boutons.filter((b) => !seuls.includes(b) && !courants.includes(b));
 		const titre = (mot) => creer('h3', { className: 'titre-3', textContent: mot });
-		const grille = seuls.length || courants.length
+		/* Les marques : celles qu'on sait montrer d'abord, en photo ; les autres dessous, par leur nom. */
+		const montrees = e.source === 'marques' ? boutons.filter((b) => b.querySelector('img')) : [];
+		const grille = montrees.length > 1 ? creer('div', { className: 'parcours__rangs' }, rang('parcours__choix--vrais', montrees), rang('parcours__choix--marques', boutons.filter((b) => !montrees.includes(b))))
+			: seuls.length || courants.length
 			? creer('div', { className: 'parcours__rangs' }, ...(courants.length ? [titre('Les plus courantes'), rang('parcours__choix--pannes parcours__choix--courantes', courants), titre('Les autres')] : []), rang('parcours__choix--pannes', autres), seuls.length && rang('parcours__choix--reponses', seuls))
 			: enPhotos ? series(boutons, rang)
 			: e.photos ? aLaLoupe(e, choix, boutons, regler)
@@ -210,7 +227,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	/* Chaque photo a sa loupe : la fenêtre compare les quatre états, de près, à la même place. */
 	function aLaLoupe(e, choix, boutons, regler) {
 		const g = creer('div', { className: 'parcours__choix parcours__choix--photos' }, ...boutons.map((b, i) => {
-			const l = bouton({ className: `parcours__loupe${e.coin === 'gauche' ? ' est-a-gauche' : ''}`, ariaLabel: `Voir « ${choix[i].nom} » de près`, innerHTML: icones.loupe });
+			const l = bouton({ className: 'parcours__loupe', ariaLabel: `Voir « ${choix[i].nom} » de près`, innerHTML: icones.loupe });
 			l.addEventListener('click', () => CabParcours.comparer({ etape: e, choix, images: etats, depart: choix[i], croix: icones.fermer, prendre: (c) => { repondre(e, c.nom); regler(); noter(); caisse(); } }));
 			return creer('div', { className: 'reperes' }, b, l);
 		}));
@@ -258,6 +275,10 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		lire();
 		return [form, ignorer(e)];
 	}
+	/* Une étape qui a sa pièce à elle. Le prix : celui de David pour cet appareil, cette face, ce choix. */
+	function piece(e) {
+		return CabParcours.pieces[e.piece]({ choix: choixDe(e), face: e.face, prise: dites(e)[0], prixDe: (c) => tarif(reponses.Appareil, e.face, c.nom), chiffre: connu(), appareil: reponses.Appareil, modele: reponses['Modèle'], photo: vrais[reponses['Modèle']], donnees: film, prendre: (c) => { repondre(e, c.nom); noter(); caisse(); } });
+	}
 	/* Quand venir (modules/venue). L'heure part à côté des réponses : le serveur la vérifie. */
 	function venir(e) {
 		return [CabVenue({ horaires, quand: reponses._quand ?? '', rappel: true, change: (valeur, mots) => {
@@ -268,7 +289,12 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	}
 
 	/* Reprise : prix de l'appareil intact, multiplié par chaque réponse déjà donnée. Un coefficient nul demande une étude. Sans tarif : zéro, « Sur devis ». */
+	const connu = () => (modeles[reponses.Appareil]?.[reponses.Marque] ?? []).includes(reponses['Modèle']);
 	function estimer() {
+		if (nom === 'film') {
+			const lignes = visibles().filter((e) => e.piece && dites(e).length).map((e) => [`Film ${dites(e)[0].toLowerCase()}, ${e.face.toLowerCase()}`, connu() ? tarif(reponses.Appareil, e.face, dites(e)[0]) : 0]);
+			return { total: lignes.every(([, prix]) => prix) ? lignes.reduce((s, [, prix]) => s + prix, 0) : 0, lignes };
+		}
 		if (nom === 'reparation') {
 			const possibles = choixDe(parcours.etapes.find((e) => e.id === 'Réparations'));
 			const lignes = (reponses['Réparations'] ?? []).map((r) => [r, tarif(reponses['Modèle'], possibles.find((c) => c.nom === r)?.tarif ?? r)]);
@@ -288,7 +314,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const pas = (t) => {
 			if (affiche !== total) return;
 			const part = duree ? Math.min(1, (t - debut) / duree) : 1;
-			ou.textContent = `${Math.round(depart + (total - depart) * (1 - (1 - part) ** 3))} €`;
+			ou.textContent = euros(part < 1 ? Math.round(depart + (total - depart) * (1 - (1 - part) ** 3)) : total);
 			if (part < 1) requestAnimationFrame(pas);
 		};
 		pas(debut);
@@ -325,21 +351,28 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	const prix = creer('span');
 	const rappel = bouton({ className: 'parcours__rappel', ariaHasPopup: 'dialog' });
 	rappel.addEventListener('click', () => { const f = fenetre('Vos réponses', icones.fermer, dit(() => f.close())); });
-	const objet = creer('div', { className: 'parcours__tarif' }, parcours.tarif && doux(parcours.tarif), creer('span', { ariaLive: 'polite' }, prix));
+	const etiquette = doux(parcours.tarif ?? '');
+	const objet = creer('div', { className: 'parcours__tarif' }, etiquette, creer('span', { ariaLive: 'polite' }, prix));
 	const suite = bouton({ className: 'bouton parcours__continuer', textContent: 'Continuer' });
 	const retour = bouton({ className: 'bouton bouton--doux bouton--carre parcours__retour', ariaLabel: 'Question précédente' }, icone('gauche'));
 	const barre = creer('aside', { className: 'parcours__caisse', ariaLabel: 'Votre demande' }, creer('div', {}, rappel, objet, creer('div', { className: 'gestes' }, retour, suite)));
 	suite.addEventListener('click', () => { if (etape.formulaire) formulaire.form.requestSubmit(); else suivre(); });
 	retour.addEventListener('click', revenir);
 	function caisse() {
+		montrer();
 		const faites = visibles().filter((e) => seDemande(e) && dites(e).length), modele = [INCONNU, NSP].includes(reponses['Modèle']) ? '' : reponses['Modèle'];
 		const nomme = modele || reponses.Genre || (reponses.Appareil === 'Autre' ? 'Votre produit' : reponses.Appareil) || 'Vos réponses';
 		const suiteDite = reponses.Appareil ? [reponses.Capacité, reponses.Couleur, !modele && reponses.Marque].filter((x) => x && x !== NSP && x !== 'Autre couleur').join(', ') : dites(faites.at(-1) ?? {}).join(', ');
 		rappel.replaceChildren(...[imageDite(), creer('span', {}, creer('strong', { textContent: nomme }), doux(suiteDite || `${faites.length} réponse${faites.length > 1 ? 's' : ''}`)), icone('haut')].filter(Boolean));
 		rappel.hidden = !faites.length;
 		/* Le prix n'apparaît que lorsqu'il y a quelque chose à chiffrer : une panne cochée, ou un appareil dont on connaît la reprise. Devant l'offre, il est déjà en grand. */
-		const { total } = parcours.tarif ? estimer() : { total: 0 };
-		objet.hidden = etape.offre || (!total && !(nom === 'reparation' && reponses['Réparations']?.length));
+		const { total: compte, lignes } = parcours.tarif ? estimer() : { total: 0, lignes: [] };
+		/* Sa capacité pas encore dite : le mieux payé des siens. */
+		const plafond = nom === 'reprise' && !reponses.Capacité && modele ? Math.max(0, ...Object.entries(tarifs).filter(([c]) => c.startsWith(`${modele.toLowerCase()}|`)).map(([, v]) => v)) : 0;
+		const total = compte || plafond;
+		objet.hidden = etape.offre || (!total && !lignes.length);
+		/* Tant qu'une réponse peut encore le baisser, le prix est un plafond, et le dit. */
+		etiquette.textContent = nom === 'reprise' && visibles().some((e) => e.choix && !dites(e).length && choixDe(e).some((c) => c.coef < 1)) ? 'Jusqu\'à' : parcours.tarif;
 		if (!objet.hidden) compter(prix, total);
 		suite.textContent = etape.formulaire ? parcours.envoi : etape.offre ? (horaires ? 'Choisir quand venir' : 'Continuer') : 'Continuer';
 		suite.disabled = seDemande(etape) && !dites(etape).length;
@@ -371,8 +404,8 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			});
 			const suivre = creer('a', { className: 'bouton', href: suivi, textContent: 'Suivre' });
 			suivre.addEventListener('click', () => { try { sessionStorage.setItem('cab-suivi', JSON.stringify({ code, contact })); } catch { /* il tapera son code */ } });
-			const { total } = estimer(), lignes = [['Appareil', [reponses['Modèle'] === INCONNU ? reponses.Marque : reponses['Modèle'] ?? reponses.Genre ?? reponses.Appareil, reponses.Capacité !== NSP && reponses.Capacité].filter(Boolean).join(', ')], [parcours.tarif, total ? `${total} €` : 'Sur devis'], ['Venue', reponses.Venue], ['Magasin', magasins[0]]].filter(([, v]) => v);
-			const encore = bouton({ className: 'lien', textContent: nom === 'reprise' ? 'Vendre un autre appareil' : 'Réparer un autre appareil' });
+			const { total } = estimer(), lignes = [['Appareil', [reponses['Modèle'] === INCONNU ? reponses.Marque : reponses['Modèle'] ?? reponses.Genre ?? reponses.Appareil, reponses.Capacité !== NSP && reponses.Capacité].filter(Boolean).join(', ')], [parcours.tarif, total ? euros(total) : 'Sur devis'], ['Venue', reponses.Venue], ['Paiement', reponses.Paiement], ['Magasin', magasins[0]]].filter(([, v]) => v);
+			const encore = bouton({ className: 'lien', textContent: parcours.encore ?? (nom === 'reprise' ? 'Vendre un autre appareil' : 'Réparer un autre appareil') });
 			encore.addEventListener('click', () => { dessiner(true); });
 			fin.append(
 				creer('section', { className: 'parcours__carte merci__billet' }, qr && dessin(qr, 'merci__qr'), creer('div', {}, creer('p', { className: 'doux', textContent: 'À montrer au comptoir' }), creer('p', { className: 'parcours__code', ariaLabel: `Votre code : ${code}`, textContent: code }), creer('div', { className: 'gestes parcours__gestes' }, suivre, copier))),
@@ -381,13 +414,16 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 				encore);
 		}
 		scene.replaceChildren(fin);
+		/* C'est fini : le code et ce qui est convenu prennent toute la largeur. */
+		etabli?.boite.remove();
+		page.classList.remove('a-l-etabli');
 		barre.remove();
 		avance.remove();
 		page.classList.remove('est-debut');
 		/* Envoyée, la demande ne se rejoue pas : la page repart de zéro. */
 		oublier();
 		formulaire = null;
-		reponses = {};
+		reponses = depart();
 		[etape] = parcours.etapes;
 		noter();
 	}
@@ -449,14 +485,14 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		return [formulaire.form];
 	}
 	const aider = (laquelle) => CabParcours.aide(aides[laquelle], { appareil: reponses.Appareil, marque: reponses.Marque }, icones);
-	const offrir = () => [CabParcours.offre({ nom, parcours, etapes: visibles(), teinte: teintes[reponses.Couleur], dites: reponses, estimer, tarif, coef, icones, jusqu_au, image: imageDite(), dessinPanne: (r) => pannes[r] ?? '', vosReponses: dit, aider })];
+	const offrir = () => [CabParcours.offre({ nom, parcours, etapes: visibles(), teinte: teintes[reponses.Couleur], dites: reponses, estimer, tarif, coef, icones, jusqu_au, image: etabli ? null : imageDite(), dessinPanne: (r) => pannes[r] ?? pannes[Object.keys(pannes).find((n) => r.toLowerCase().endsWith(n.toLowerCase()))] ?? '', vosReponses: dit, aider, choisir: (question, reponse) => { if (reponse) reponses[question] = reponse; else delete reponses[question]; noter(); garder(); } })];
 
 	/* Une estimation laissée en route se retrouve : l'appareil et ses réponses restent dans ce navigateur, sept jours, jamais un nom ni un numéro. */
 	const GARDE = `cab-parcours-${nom}`;
 	const garder = () => { try { if (reponses.Appareil) localStorage.setItem(GARDE, JSON.stringify({ quand: Date.now(), etape: etape.id, reponses })); } catch { /* navigation privée */ } };
 	const oublier = () => { try { localStorage.removeItem(GARDE); } catch { /* idem */ } };
 	function gardee() {
-		try { const g = JSON.parse(localStorage.getItem(GARDE)); return g && Date.now() - g.quand < 6048e5 && g.reponses['Modèle'] && parcours.etapes.some((e) => e.id === g.etape) ? g : null; } catch { return null; }
+		try { const g = JSON.parse(localStorage.getItem(GARDE)); return g && Date.now() - g.quand < 6048e5 && g.reponses['Modèle'] && parcours.etapes.some((e) => e.id === g.etape) && parcours.etapes.every((e) => !e.piece || !g.reponses[e.id] || e.choix.some((c) => c.nom === g.reponses[e.id])) ? g : null; } catch { return null; }
 	}
 	function laissee() {
 		const g = gardee();
@@ -469,7 +505,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	function dessiner(avant) {
 		const premiere = etape === parcours.etapes[0];
 		page.classList.toggle('est-debut', premiere);
-		const contenu = etape.formulaire ? finir() : etape.offre ? offrir() : etape.venue ? venir(etape) : etape.pourcent ? pourcent(etape) : etape.ecrire ? ecrit(etape) : question(etape);
+		const contenu = etape.formulaire ? finir() : etape.offre ? offrir() : etape.venue ? venir(etape) : etape.pourcent ? pourcent(etape) : etape.ecrire ? ecrit(etape) : etape.piece ? piece(etape) : question(etape);
 		const titre = etape.question && nom !== 'contact' && creer('h2', { className: premiere ? 'titre-2' : 'parcours__affiche parcours__question', textContent: etape.question });
 		const texte = etape.photos && reponses.Appareil !== 'Smartphone' ? `${etape.texte} Exemple sur un téléphone.` : etape.source === 'modeles' && listes.modeles().length > 1 ? `${listes.modeles().length} modèles, du plus récent au plus ancien.` : etape.texte;
 		const lien = etape.aide && aides[etape.aide].onglets.some((o) => o.pour.includes(reponses.Appareil)) && bouton({ className: 'lien parcours__aide' }, icone('aide'), aides[etape.aide].titre);
@@ -477,7 +513,10 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const tete = titre && creer('div', { className: 'parcours__tete' }, etape.dessin && dessin(pannes[etape.dessin], 'parcours__signe'), titre, texte && creer('p', { className: 'doux' }, ...phrases(texte)), lien);
 		const zone = creer('section', { className: 'parcours__etape', tabIndex: -1 }, premiere && laissee(), tete, ...contenu);
 		scene.replaceChildren(zone);
-		if (premiere || nom === 'contact') { barre.remove(); avance.remove(); } else { scene.before(avance); page.append(barre); avancer(); caisse(); garder(); }
+		const pose = etabli && !premiere;
+		page.classList.toggle('a-l-etabli', Boolean(pose));
+		if (pose) { if (!etabli.boite.isConnected) scene.before(etabli.boite); } else etabli?.boite.remove();
+		if (premiere || nom === 'contact') { barre.remove(); avance.remove(); } else { (pose ? etabli.boite : scene).before(avance); page.append(barre); avancer(); caisse(); garder(); }
 		if (avant) { zone.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); }
 	}
 

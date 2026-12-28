@@ -18,15 +18,29 @@
 
 /* Une case tient à son dessin : c'est lui qui se pose au croisement. Son mot part toujours du même bord. */
 .osc__case { --cote: clamp(28px, 8cqh, 54px); position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: auto; white-space: nowrap; }
-.osc__dessin { position: absolute; top: calc(var(--cote) / -2); left: calc(var(--cote) / -2); display: grid; place-items: center; width: var(--cote); height: var(--cote); scale: var(--taille, 1); }
+.osc__dessin { position: absolute; top: calc(var(--cote) / -2); left: calc(var(--cote) / -2); display: grid; place-items: center; width: var(--cote); height: var(--cote); scale: var(--taille, 1); opacity: var(--trait, 1); }
 .osc__dessin > img { width: 118%; max-width: none; height: 118%; object-fit: contain; }
-.osc__mot { position: absolute; font: 500 var(--grand)/1.25 var(--titre); letter-spacing: -.01em; }
+.osc__mot { position: absolute; opacity: var(--dit, 1); font: 500 var(--grand)/1.25 var(--titre); letter-spacing: -.01em; }
 .osc__mot small { position: absolute; top: 100%; left: 0; color: var(--clair); font: 400 var(--courant-ici)/1.4 var(--courant); letter-spacing: 0; opacity: var(--choix, 0); }
 .osc__colonne .osc__mot { top: 0; left: calc(var(--cote) / 2 + clamp(10px, 1.8cqw, 20px)); padding-block: calc(var(--cote) * .22); translate: 0 -50%; scale: var(--taille, 1); transform-origin: 0 50%; }
 .osc__colonne .osc__mot small { top: calc(100% - var(--cote) * .22); }
-.osc__travers .osc__mot { top: calc(var(--cote) / 2 + clamp(3px, 1cqh, 8px)); left: 0; font-size: clamp(13px, 2.7cqh, 17px); opacity: var(--choix, 0); translate: -50% 0; }
+.osc__travers .osc__mot { top: calc(var(--cote) / 2 + clamp(3px, 1cqh, 8px)); left: 0; font-size: clamp(13px, 2.7cqh, 17px); opacity: calc(var(--choix, 0) * var(--dit, 1)); translate: -50% 0; }
+/* On peut entrer : un chevron après le nom choisi. Son milieu est celui des petites lettres, et il ne bouge pas : il respire. */
+.osc__entre { display: inline-block; width: .4em; height: .64em; margin-left: .5em; vertical-align: calc(.208em - .32em); opacity: var(--choix, 0); }
+.osc__entre svg { display: block; width: 100%; height: 100%; animation: osc-entre 2.4s ease-in-out infinite; }
+@keyframes osc-entre { 50% { opacity: .45; } }
+/* Ce que font les touches, en bas à droite : celles du clavier, ou celles de la manette branchée. Jamais au doigt. */
+.osc__touches { position: absolute; right: var(--air); bottom: clamp(8px, 2.4cqh, 20px); display: flex; align-items: center; gap: clamp(12px, 1.8cqw, 22px); color: var(--clair); font: 400 var(--courant-ici)/1 var(--courant); white-space: nowrap; transition: opacity .3s; }
+.osc__touches span { display: flex; align-items: center; gap: 8px; }
+.osc__touches .dessin { width: 22px; height: 22px; }
+.osc:is([data-etat=eveil], [data-etat=objet]) .osc__touches, .osc[data-etat=menu] .osc__touches [data-touche=revenir] { display: none; }
+.est-debout .osc__touches { display: none; }
+@media (pointer: coarse) { .osc:not(.a-une-manette) .osc__touches { display: none; } }
+/* Une manette vient d'être branchée : OSC le dit, comme une console. */
+.osc__avis { position: absolute; top: calc(clamp(4px, 1.6cqh, 12px) + 52px); right: var(--air); display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 14px; border-radius: var(--rayon); background: rgb(12 11 20 / .82); font: 500 var(--courant-ici)/1.3 var(--courant); white-space: nowrap; }
+.osc__avis .dessin { width: 28px; height: 28px; }
 /* Une réponse des réglages : la seule capsule de la croix, donc la seule à porter le quart de bulle. */
-.osc__capsule { --arc: #fff; --pris: rgb(255 255 255 / .3); display: grid; place-items: center; width: 100%; height: 100%; padding: 20%; border-radius: var(--rayon); background: rgb(255 255 255 / .14); }
+.osc__capsule { --arc: #fff; --arc-cote: clamp(7px, 1.5cqh, 10px); --pris: rgb(255 255 255 / .3); display: grid; place-items: center; width: 100%; height: 100%; padding: 20%; border-radius: var(--rayon); background: rgb(255 255 255 / .14); }
 .osc__capsule.est-teinte { --pris: var(--teinte-point); background: var(--teinte-point); }
 
 /* La colonne au doigt : un vrai défilement, transparent, posé sur elle ; à son bout, la page prend la suite. À la souris, il n'existe pas : la molette reste à la page. */
@@ -83,6 +97,7 @@
 
 /* Téléphone couché : la dalle est basse, chaque ligne ne garde que son nom, et l'objet en main a le haut pour lui. */
 @container (max-height: 299px) {
+	.osc__touches { display: none; }
 	.osc__mot { font-size: 15px; }
 	:is(.osc__colonne .osc__mot small, .osc__fiche dl) { display: none; }
 }

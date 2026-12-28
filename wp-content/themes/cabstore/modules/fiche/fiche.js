@@ -155,7 +155,7 @@ window.CabFiche = (page) => {
 			dessins.forEach((v) => { v.hidden = v !== vue; });
 			tous('[data-recap-photo]').forEach((e) => { e.innerHTML = vue.innerHTML; });
 		}
-		tous('[data-choisi]').forEach((e) => { e.textContent = enRang.map(pris).filter(Boolean).join(' · '); });
+		tous('[data-choisi]').forEach((e) => { e.textContent = enRang.map(pris).filter(Boolean).join(', '); });
 		if (version) recapituler();
 		montrer();
 	}
@@ -190,7 +190,7 @@ window.CabFiche = (page) => {
 		const v = proche(voulu, nom);
 		if (!v) return;
 		const reponses = valeurs(v, voulu), mot = (g, r) => g.querySelector(`[data-valeur="${CSS.escape(r)}"]`)?.dataset.nom.replaceAll(' ', '\u00a0');
-		ramene = { groupe, mots: `Va avec ${groupes.map((g, i) => (g !== groupe && reponses[i] !== avant.get(g) ? mot(g, reponses[i]) : '')).filter(Boolean).join(' · ')}.` };
+		ramene = { groupe, mots: `Va avec ${groupes.map((g, i) => (g !== groupe && reponses[i] !== avant.get(g) ? mot(g, reponses[i]) : '')).filter(Boolean).join(', ')}.` };
 		groupes.forEach((g) => $(menu(g)).val(''));
 		$(menu(groupe)).trigger('change');
 		groupes.forEach((g, i) => $(menu(g)).val(reponses[i]).trigger('change'));

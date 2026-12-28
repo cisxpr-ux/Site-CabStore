@@ -1,6 +1,7 @@
 /*
  * Une manette de jeu, branchée ou en Bluetooth : elle conduit OSC comme un clavier. Interrogée seulement quand elle est là et que l'écran se voit.
- *   const m = CabManette({ aller(dx, dy), entrer(), revenir(), menu(), suivant(pas), tourner(x, y, dt), pres(), branchee(oui) });
+ *   const m = CabManette({ aller(dx, dy), entrer(), revenir(), menu(), suivant(pas), tourner(x, y, dt), pres(), branchee(oui, sorte) });
+ *     sorte : croix (PlayStation), lettres (Xbox et les autres) ou inverse (Nintendo), pour écrire la bonne touche
  *   m.la ; m.lire(maintenant, dt)     à chaque image ; vrai si un geste vient de partir
  * Croix ou manche gauche : aller, puis il se répète. En bas : ouvrir ; à droite : revenir ; en haut ou Start : le menu ; à gauche : de près ; gâchettes : l'appareil suivant ; manche droit : tourner.
  */
@@ -8,7 +9,8 @@ window.CabManette = (gestes) => {
 	const JEU = { 0: 'entrer', 1: 'revenir', 2: 'pres', 3: 'menu', 9: 'menu' }, avant = new Set();
 	let sens = '', redit = 0;
 	const prise = () => [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected && g.buttons.length > 9);
-	const dire = () => gestes.branchee(Boolean(prise()));
+	const sorte = (id = '') => (/054c|sony|dualsense|dualshock|playstation/i.test(id) ? 'croix' : /057e|nintendo|joy-con|pro controller/i.test(id) ? 'inverse' : 'lettres');
+	const dire = () => { const g = prise(); gestes.branchee(Boolean(g), sorte(g?.id)); };
 	addEventListener('gamepadconnected', dire);
 	addEventListener('gamepaddisconnected', dire);
 	return {

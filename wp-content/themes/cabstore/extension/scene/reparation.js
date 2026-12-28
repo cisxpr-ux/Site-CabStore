@@ -41,7 +41,7 @@ window.KoSceneReparation = (o) => {
 		for (const [n, b] of noms) { const [x, y] = p.pixel(tel.appui(n, v)), g = traits.get(n), [bx, by] = bords.get(n), coude = Math.max(x + 6, bx - 14 - Math.abs(by - y) * .6); g.children[0].setAttribute('d', `M${x} ${y}L${coude} ${y}L${bx - 12} ${by}L${bx - 4} ${by}`); g.children[1].setAttribute('cx', x); g.children[1].setAttribute('cy', y); g.setAttribute('class', b.getAttribute('aria-pressed') === 'true' ? 'est-pris' : ''); }
 	}
 	p.surVue = (vu) => { if (!vu || montre) return; montre = true; pose.vers = 1; setTimeout(() => { k.vers = 1; p.reveiller(); }, p.calme ? 0 : 420); p.reveiller(); };
-	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(large * .5, large * A * (A > 1.05 ? .46 : .51)); X = -large * A * (A > 1.05 ? .02 : .18); Y = (A > 1.05 ? -.015 : -.02) * large; [sort, tour] = A > 1.05 ? [1, .7] : [.3, .15]; bords = null; };
+	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(large * .5, large * A * (A > 1.05 ? .46 : .51)); X = noms.size ? -large * A * (A > 1.05 ? .02 : .18) : large * A * .14; Y = (A > 1.05 ? -.015 : -.02) * large; [sort, tour] = A > 1.05 ? [1, .7] : [.3, .15]; bords = null; };
 	p.vivre = (dt) => {
 		if (!tel) return false; let b = false; for (const r of [k, pose, tourne, ...penche, ...Object.values(sorties)]) b = r.pas(dt, p.calme) || b;
 		for (const n in sorties) { const q = tel.pieces[n], s = sorties[n].x * Math.min(1, Math.max(0, k.x * 1.6 - .6)) * sort; q.dx = SORTIE[n][0] * s; q.dy = SORTIE[n][1] * s; }

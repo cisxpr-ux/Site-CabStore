@@ -1,0 +1,27 @@
+/* L'établi (etabli.js) : à gauche l'appareil, sur la couleur profonde du parcours ; à droite la question. Sa scène est celle de nos outils (extension/ko.css). */
+.etabli { --ko-haut: 232px; margin-bottom: 24px; border-radius: 10px; }
+.etabli:not(.est-connu) { display: none; }
+.etabli__vue { display: contents; }
+.etabli__vue[hidden] { display: none; }
+/* Étroit : une seule ligne sous le nom, le geste à faire quand il y en a un. */
+.etabli .ko__mots p { white-space: nowrap; }
+@media (max-width: 860px) { .etabli .ko__mots p:has(+ .etabli__aide:not([hidden])) { display: none; } }
+.etabli .ko__pieces button:disabled { opacity: .4; }
+.etabli__photo { position: absolute; z-index: -1; inset: 72px 24px 24px; display: grid; place-items: center; }
+.etabli__photo[hidden] { display: none; }
+.etabli__photo > * { width: min(300px, 70%); height: min(300px, 100%); }
+@media (min-width: 861px) {
+	/* La même hauteur que la question se donne : de sous l'avancement jusqu'à la caisse. */
+	.a-l-etabli .parcours__corps { --colonnes: 2; --series: 4; --modeles: 2; --cadre: 16 / 9; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr); gap: 0 40px; padding-block: 32px 40px; }
+	/* Seule sur sa ligne, une réponse la prend toute : jamais un trou. */
+	.a-l-etabli :is(.parcours__choix--pannes, .parcours__choix--reponses) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+	/* L'offre : l'appareil est déjà là, le prix se lit à côté de lui, en grand. */
+	.a-l-etabli .offre { grid-template-columns: minmax(0, 1fr); }
+	.a-l-etabli .offre__somme { gap: 32px; }
+	.a-l-etabli .parcours__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.a-l-etabli .offre__dit .parcours__dit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.a-l-etabli .parcours__avance { grid-column: 1 / -1; margin-bottom: 32px; }
+	.etabli, .etabli:not(.est-connu) { --ko-haut: clamp(420px, 100svh - var(--barre) - 236px, 680px); display: grid; align-self: start; position: sticky; top: calc(var(--barre) + 24px); margin-bottom: 0; }
+	.etabli .ko__scene { padding: 28px; }
+	.etabli .etabli__aide { position: absolute; right: 28px; bottom: 38px; }
+}

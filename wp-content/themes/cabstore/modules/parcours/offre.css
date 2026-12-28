@@ -38,6 +38,14 @@
 .offre__questions > .titre-3 { margin-bottom: 12px; }
 .offre__questions .depliant { background: var(--carte); }
 
+/* Comment être payé : une ligne par moyen, son dessin au bout ; ce que vaut le bon, s'il vaut plus. */
+.offre__moyens { display: grid; gap: var(--ecart); margin-top: 12px; }
+.offre__moyen { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 16px; border-radius: var(--rayon); background: var(--fond); text-align: left; }
+.offre__moyen > :first-child { display: grid; }
+.offre__moyen strong { font-weight: 500; }
+.offre__moyen .parcours__prix { font-size: 20px; }
+.offre__moyen > :last-child { grid-column: 3; }
+
 /* C'est envoyé. */
 .parcours__merci { display: grid; gap: var(--ecart); animation: etape .5s var(--elan); }
 .parcours__merci > .lien { justify-self: start; margin-top: 16px; }

@@ -1,0 +1,136 @@
+/* Réparer ma console : les consoles en cases, puis l'outil d'une seule pièce : l'objet à gauche, les signes à droite, la panne et son prix dessous. */
+.consoles { padding-top: 24px; }
+.consoles__choix { display: grid; justify-items: start; gap: var(--ecart); margin-top: 24px; }
+.consoles__choix > * { width: 100%; }
+.consoles__choix > .lien { width: auto; }
+.consoles__cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ecart); }
+/* L'objet, une vague, son nom : la case des rayons. */
+.consoles__case { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 128px; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+.consoles__case > span { min-height: 0; padding: 14px 8px 10px; }
+.consoles__case svg { width: 100%; height: 100%; }
+.consoles__case strong { padding: 14px 4px 8px; background: var(--touche); font: 500 15px/20px var(--titre); white-space: nowrap; mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; }
+
+.consoles__outil { display: grid; gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
+.consoles__outil > div { min-width: 0; padding: 16px; background: var(--carte); }
+.consoles__outil > .consoles__objet { background: var(--dessin-case); }
+.consoles__objet { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+.consoles__scene { align-self: center; }
+.consoles__modeles { --pris: color-mix(in srgb, var(--rail) 60%, var(--carte)); display: flex; gap: 8px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
+.consoles__modeles button { flex: none; height: 40px; padding: 0 14px; border-radius: var(--rayon); background: var(--carte); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.consoles__vue { position: relative; display: none; width: 100%; max-width: 440px; margin-inline: auto; }
+.consoles__vue.est-la { display: block; }
+.consoles__vue svg { width: 100%; height: auto; }
+.consoles__puce { position: absolute; translate: 0 -50%; height: 36px; padding: 0 10px; border-radius: var(--rayon); background: var(--carte); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.consoles__puce::before { content: ""; position: absolute; inset: -4px; }
+.consoles__puce.est-g { left: 0; }
+.consoles__puce.est-d { right: 0; }
+.consoles__puce.est-allumee { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.consoles__fil { fill: none; stroke: var(--rail); stroke-width: 1.500; }
+.consoles__point { fill: var(--rail); }
+.consoles__fil.est-allumee { stroke: var(--choix); stroke-width: 2; }
+.consoles__point.est-allumee { display: none; }
+
+/* Les matières du dessin. Une pièce touchée passe au point chaud, comme dans les dessins de pannes. */
+.k-corps, .k-plaque { fill: #ffffff; }
+/* Sur la carte blanche d'une case, le blanc de l'objet se fonce un peu : on voit son bord sans trait. */
+.consoles__case :is(.k-corps, .k-plaque) { fill: #dfe0e7; }
+.consoles__cotes { background: var(--carte); }
+.k-encre { fill: #2b2c32; }
+.k-noir { fill: #1a1b1f; }
+.k-lustre { fill: #3a3b42; }
+.k-pied { fill: #8d8e94; }
+.k-acier { fill: var(--dessin-acier); }
+.k-ecran { fill: var(--dessin-clair); }
+.k-fente { fill: #6b6d76; }
+.k-anneau { fill: none; stroke: #6b6d76; stroke-width: 4; stroke-dasharray: 3 5; }
+.k-trou { fill: #55575f; }
+.k-prise { fill: #c9cad1; }
+.k-broche { fill: #2b2c32; }
+.k-voyant { fill: #f1f1f4; }
+.k-puce { fill: #787b86; }
+.k-puits { fill: #2b2c32; }
+.k-stick { fill: #4b4d56; }
+.k-creux { fill: #3a3b42; }
+.k-touche { fill: #b4b6bf; }
+.k-pave { fill: #e3e4ea; }
+.est-allumee :is(.k-prise, .k-fente, .k-voyant, .k-puce, .k-ecran, .k-puits, .k-touche, .k-stick) { fill: var(--dessin-chaud); }
+.est-allumee .k-anneau { stroke: var(--dessin-chaud); }
+[data-zone].est-allumee { animation: piece .5s var(--elan); }
+@keyframes piece { from { opacity: 0; } }
+
+/* Ce qu'on voit : des réponses courtes, deux par ligne. */
+.consoles__voir { display: grid; align-content: start; gap: 12px; }
+.consoles__signes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
+.consoles__signe { min-height: 52px; padding: 8px 12px 8px 16px; border-radius: var(--rayon); background: var(--touche); font-weight: 500; line-height: 1.25; text-align: left; }
+.consoles__signe:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Le résultat : la panne, quoi essayer, le prix et la suite. */
+.consoles__verdict { display: grid; gap: 16px; scroll-margin: 16px; }
+.consoles__panne { display: flex; align-items: center; gap: 16px; }
+.consoles__panne > div, .consoles__fait, .consoles__prix { display: grid; justify-items: start; }
+.consoles__panne strong { font: 500 20px/1.2 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
+.consoles__dessin { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--rayon); background: var(--dessin-case); }
+.consoles__dessin .dessin { width: 44px; height: 44px; }
+.consoles__faits { display: grid; gap: 12px; }
+.consoles__suite { display: grid; gap: 12px; justify-items: start; }
+.consoles__suite .bouton { width: 100%; }
+.consoles__prix { align-content: center; gap: 2px; min-height: 48px; }
+.consoles__prix > strong:not(.prix-etiquette) { font: 500 17px/28px var(--titre); }
+
+/* Le test de manette. */
+.consoles-test { display: grid; gap: var(--filet); scroll-margin-top: calc(var(--colle, 0px) + 24px); }
+.consoles-test > div { padding: 16px; background: var(--carte); }
+.consoles-test__dit { display: grid; justify-items: start; gap: 12px; }
+.consoles-test .phrase { display: block; }
+.consoles-test ul { margin-top: 8px; }
+.consoles-test li { padding-block: 6px; color: var(--doux); }
+.consoles-test > div:first-child { border-radius: var(--rayon) var(--rayon) 0 0; }
+.consoles-test > div:last-child { border-radius: 0 0 var(--rayon) var(--rayon); }
+/* L'écran du test reprend celui des essais du téléphone (extension/ko.css) ; seules ses pièces de manette sont ici. */
+.essais--manette .essais__scene { gap: 20px; overflow: hidden; }
+.essais--manette .essais__scene h2 { font-size: clamp(20px, 5.4vw, 40px); }
+.essais--manette .essais__scene h2 + p { margin-top: -12px; }
+.essais__manette { width: min(86vw, 52vh, 480px); }
+.essais__manette svg { width: 100%; height: auto; }
+.essais__manette [data-zone=batterie] { display: none; }
+.essais__manette .est-vu { fill: var(--ko-bon); }
+.essais__manette .est-appuye { fill: var(--ko-force); }
+.essais__cadrans { display: flex; justify-content: center; gap: 24px; }
+.essais__cadran, .essais__jauge { display: grid; gap: 12px; width: min(38vw, 30vh, 220px); }
+.essais__cadran > div { container-type: inline-size; position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #1a1a20 91%, transparent 92%), var(--tour, #3a3a44); }
+.essais__cadran i { width: 14px; height: 14px; border-radius: 50%; background: var(--ko-force); }
+.essais--manette figcaption { display: flex; justify-content: space-between; color: #a9a9b6; }
+.essais--manette figcaption b { color: white; font-variant-numeric: tabular-nums; }
+.essais__jauge > div { display: grid; align-items: end; height: min(30vh, 220px); border-radius: 5px; background: #1a1a20; overflow: hidden; }
+.essais__jauge i { height: calc(var(--part, 0) * 100%); background: var(--ko-force); }
+.essais__touches { display: grid; grid-template-columns: repeat(6, 44px); gap: 8px; }
+.essais__touches i { display: grid; place-items: center; height: 44px; border-radius: 5px; background: #2a2a33; }
+.essais__touches .est-vu { background: var(--ko-bon); color: #0e0e12; }
+.essais--manette :is(.essais__fil, .essais__bilan) .est-moyen { color: var(--jaune); }
+.essais--manette .essais__fil .est-moyen { background: var(--jaune); }
+
+@media (min-width: 861px) {
+	.consoles { padding-top: 48px; }
+	.consoles__cases { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+	.consoles__case { height: 168px; }
+	.consoles__case > span { padding: 20px 16px 14px; }
+	.consoles__case strong { padding-block: 16px 10px; font-size: 17px; }
+	.consoles__outil { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+	.consoles__outil > div { padding: 24px; }
+	.consoles__modeles { flex-wrap: wrap; margin: 0; padding: 0; }
+	/* Les deux côtés ensemble : plus de choix à faire. */
+	.consoles__scene { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+	.consoles__scene.est-seule { grid-template-columns: minmax(0, 1fr); }
+	.consoles__scene .consoles__vue { display: block; }
+	.consoles__scene.est-seule .consoles__vue { max-width: 480px; }
+	.consoles__cotes { display: none; }
+	.consoles__signes { grid-template-columns: minmax(0, 1fr); gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
+	.consoles__signe { min-height: 40px; padding: 6px 16px; border-radius: 0; }
+	.consoles__verdict { grid-column: 1 / -1; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 112px; }
+	.consoles__faits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+	.consoles__suite { grid-auto-flow: column; align-items: center; gap: 24px; }
+	.consoles-test { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+	.consoles-test > div { padding: 32px; }
+	.consoles-test > div:first-child { border-radius: var(--rayon) 0 0 var(--rayon); }
+	.consoles-test > div:last-child { border-radius: 0 var(--rayon) var(--rayon) 0; }
+}

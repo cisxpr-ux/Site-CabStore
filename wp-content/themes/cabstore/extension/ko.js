@@ -1,6 +1,7 @@
 /*
  * Reprise et Réparation : le prix, les choix, la liste des modèles. Tout marche sans la 3D ; quand elle arrive (scene/reprise.js, scene/reparation.js), elle dit la même chose et suit les mêmes choix.
  * Un outil (« ko ») : { racine, donnees, choix, modele, changer( { … } ), sur( f ) }. changer pose des choix, recompte, et prévient tout le monde ; f( choix, avant, qui ).
+ *   direct       sans la petite démonstration du début ; permis( face ) : la face qu'on peut abîmer
  *   La reprise   choix : modele, capacite, ecran et dos (0 à 3), marche
  *   La réparation  choix : modele, pieces (clés), essais ( pièce => vrai ou faux )
  * Pour la page qui l'emploie : « ko:poser » (sur la racine, detail : des choix) règle l'outil ; « ko:liste » (annulable) : la page montre sa liste de modèles à la place de la nôtre ; « ko:conseil » : l'autre outil est demandé ; « ko:montrer » (sur la page) : une fenêtre qui le cachait vient de s'ouvrir ; « ko:prix » : le prix a changé ; touche : par la personne, pas par la démonstration.
@@ -13,6 +14,8 @@
 	/* Une pièce de code, une seule fois ; la page peut prêter son chargeur. */
 	const posees = new Map(), apporter = window.CabApporter ?? ((src) => { if (!posees.has(src)) posees.set(src, new Promise((bon, rate) => { document.head.append(faire('script', { src, onload: bon, onerror: rate })); })); return posees.get(src); });
 	const apporterTout = async (liste) => { for (const src of liste) await apporter(src); };
+	/* Le moteur et ses scènes, pour qui veut poser notre téléphone ailleurs dans la page : KoMoteur(), puis KoSceneReprise ou KoSceneReparation. */
+	window.KoMoteur = Object.assign(async () => { await apporterTout(D.moteur); await document.fonts?.ready; }, { donnees: D });
 
 	/* Vu, vraiment : dans la fenêtre du navigateur, et pas dans une fenêtre cachée de la page, qui prévient par « ko:montrer » quand elle s'ouvre. */
 	window.KoVue = (boite, f, reglages) => { let la = false, avant = null; const voir = () => { const vu = la && getComputedStyle(boite).visibility !== 'hidden'; if (vu !== avant) { avant = vu; f(vu); } }; new IntersectionObserver((l) => { la = l.at(-1).isIntersecting; voir(); }, reglages).observe(boite); addEventListener('ko:montrer', voir); };
@@ -124,7 +127,7 @@
 		/* La 3D vient quand l'outil approche de l'écran. */
 		KoVue(racine, async (vu) => {
 			if (!vu || o.demande3d) return; o.demande3d = true;
-			try { await apporterTout(D.moteur); await document.fonts?.ready; ({ reprise: KoSceneReprise, reparation: KoSceneReparation })[nom](o); } catch (rate) { console.warn('Outils téléphone : sans 3D.', rate); }
+			try { await KoMoteur(); ({ reprise: KoSceneReprise, reparation: KoSceneReparation })[nom](o); } catch (rate) { console.warn('Outils téléphone : sans 3D.', rate); }
 		}, { rootMargin: '240px' });
 	}
 

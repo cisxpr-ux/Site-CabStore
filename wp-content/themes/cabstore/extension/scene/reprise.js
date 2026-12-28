@@ -42,7 +42,7 @@ window.KoSceneReprise = (o) => {
 	/* Ce que le verre dit de lui : le pire l'emporte. */
 	const lire = (v) => (v.chocs ? 3 : v.rayures > .45 ? 2 : v.rayures > .02 ? 1 : 0);
 	const tourner = (vers) => { dos = vers; tour.vers = POSE.tour + (dos ? Math.PI : 0) + Math.round((tour.x - POSE.tour - (dos ? Math.PI : 0)) / (2 * Math.PI)) * 2 * Math.PI; p.reveiller(); };
-	const dire = () => { remettre.hidden = !(o.choix.ecran || o.choix.dos || !o.choix.marche); };
+	const dire = () => { if (remettre) remettre.hidden = !(o.choix.ecran || o.choix.dos || !o.choix.marche); };
 
 	o.sur((c, avant, qui) => {
 		if (avant.modele !== c.modele) { construire(o.modele); tour.v += 9; }
@@ -51,13 +51,15 @@ window.KoSceneReprise = (o) => {
 		allume.vers = c.marche ? 1 : 0; dire(); p.reveiller();
 	});
 	retourner.addEventListener('click', () => { arreter(); tourner(!dos); });
-	remettre.addEventListener('click', () => o.changer({ ecran: 0, dos: 0, marche: true }, 'remettre'));
+	remettre?.addEventListener('click', () => o.changer({ ecran: 0, dos: 0, marche: true }, 'remettre'));
 
 	/* --- Le doigt. --- */
 	/* Où il touche le téléphone : la face, la place (0 à 1), ou la touche de droite. */
 	function sous(e) {
 		const { o: a, d } = p.rayon(e, tel.tout), devant = d.z < 0, k = ((devant ? tel.avant : tel.arriere) - a.z) / d.z, x = a.x + d.x * k, y = a.y + d.y * k;
-		if (devant && x > tel.l / 2 - .006 && x < tel.l / 2 + .06 && Math.abs(y - .17) < .09) return { touche: true };
+		/* Une page peut n'ouvrir qu'une face à la fois ; l'autre ne fait que tourner. */
+		if (o.permis && !o.permis(devant ? 'ecran' : 'dos')) return null;
+		if (devant && !o.permis && x > tel.l / 2 - .006 && x < tel.l / 2 + .06 && Math.abs(y - .17) < .09) return { touche: true };
 		if (Math.abs(x) > tel.l / 2 + .01 || Math.abs(y) > tel.h / 2 + .01) return null;
 		return { face: devant ? 'ecran' : 'dos', u: x / tel.LE + .5, w: .5 - y / tel.HE, x, y, cote: devant ? 1 : -1 };
 	}
@@ -83,7 +85,7 @@ window.KoSceneReprise = (o) => {
 	/* Un geste l'arrête, et le téléphone redevient tel qu'il était : ce que la démonstration a cassé ne compte jamais pour la personne. D'où l'écoute avant tout le monde. */
 	const arreter = () => { if (!demo) return; demo.forEach(clearTimeout); demo = null; aide.classList.add('est-dit'); if (casse) { casse = false; o.changer({ ecran: 0 }, 'demo'); } };
 	for (const quoi of ['click', 'ko:poser']) o.racine.addEventListener(quoi, arreter, true);
-	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour; if (p.calme) { demo = null; return; } demo = [setTimeout(() => { casse = true; o.changer({ ecran: 3 }, 'demo'); }, 1500), setTimeout(() => { casse = false; o.changer({ ecran: 0 }, 'demo'); demo = []; }, 3900)]; };
+	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour; if (p.calme || o.direct) { demo = null; return; } demo = [setTimeout(() => { casse = true; o.changer({ ecran: 3 }, 'demo'); }, 1500), setTimeout(() => { casse = false; o.changer({ ecran: 0 }, 'demo'); demo = []; }, 3900)]; };
 
 	/* --- La place, et chaque image. --- */
 	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(.86 * large, .74 * large * A / .49 * .62); X = A > 1.05 ? large * A * .12 : 0; };

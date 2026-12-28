@@ -216,13 +216,6 @@ body:has(main .achat) { padding-bottom: 101px; }
 .modele__nom { padding: 16px 0; }
 .modele__ligne { display: grid; align-content: start; padding: 8px 0; line-height: 20px; }
 .modele .bouton, .modele__ici { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; padding: 0 12px; }
-.comparer { display: grid; gap: 24px 16px; }
-.comparer li { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; align-content: start; gap: 0 16px; }
-.comparer .sceau { grid-area: 2 / 2 / 4; width: 32px; height: 32px; align-self: start; }
-.comparer .petit { line-height: 20px; }
-.comparer__dessin { grid-column: 1 / -1; margin-bottom: 12px; border-radius: var(--rayon); overflow: hidden; }
-.comparer__dessin img { width: 100%; height: auto; }
-.comparer__note { margin-top: 16px; }
 
 /* Les larges sections, cartes blanches sur le fond. */
 .fiche__suite { --piece: var(--carte); padding-bottom: var(--entre);}
@@ -325,7 +318,6 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.recap__faits { width: auto; gap: 24px; }
 	:is(.woocommerce-variation-add-to-cart, .caisse__geste) { flex: 0 0 240px; }
 	.carac div { padding-inline: 24px; }
-	.comparer { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 	.modeles { grid-auto-columns: minmax(0, 1fr); }
 	.modele { padding: 24px; }
 	.modele__photo { height: 168px; }

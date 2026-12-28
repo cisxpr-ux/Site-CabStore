@@ -1,9 +1,9 @@
 /*
  * La croix d'OSC : une ligne en travers, une colonne, et le point fixe où elles se croisent. Ce qui est choisi grandit au croisement ; le reste s'éloigne, plus petit et plus pâle.
- * Deux croix, l'une derrière l'autre : 0, catégories et lignes ; 1, lignes et feuilles. On entre dans l'une en traversant l'autre.
+ * Deux croix : 0, catégories et lignes ; 1, lignes et feuilles. On entre par la ligne choisie : son dessin monte au croisement et devient le titre, son contenu se déroule dessous, case après case. On ressort par le même chemin.
  *   const c = CabCroix(hote);
  *   c.cadrer(l, h)                       la taille de la dalle : couchée, ou debout au téléphone
- *   c.poser(n, travers, colonne, sens)   travers et colonne : { cle, rang, cases: [{ nom, mot, icone (svg), photo, teinte, pris }] } ; une autre cle : elle arrive du côté du sens
+ *   c.poser(n, travers, colonne, sens)   travers et colonne : { cle, rang, cases: [{ nom, mot, icone (svg), photo, teinte, pris, entre (elle contient quelque chose : un chevron le dit) }] } ; une autre cle : elle arrive du côté du sens
  *   c.montrer(n)                         la croix qu'on voit ; -1 : aucune
  *   c.glisser(axe, px) ; c.lacher()      « x » ou « y », sous le doigt ; rend le rang au croisement. c.elan(axe) : le rang où son élan le mène
  *   c.caler(y)                           la colonne suit le défilement du doigt, au rang près (etagere.js)
@@ -17,9 +17,9 @@ window.CabCroix = (hote) => {
 		const tout = creer('div', 'osc__croix'), travers = creer('div', 'osc__travers');
 		tout.append(travers);
 		hote.append(tout);
-		return { n, tout, travers, colonne: null, h: { cle: null, cases: [] }, v: { cle: null, cases: [] }, x: ressort(0, 170), y: ressort(0, 170), la: ressort(0, 120) };
+		return { n, tout, travers, colonne: null, h: { cle: null, cases: [] }, v: { cle: null, cases: [] }, x: ressort(0, 170), y: ressort(0, 170), la: ressort(0, 90) };
 	});
-	let L = 1, H = 1, debout = false, vue = -1, saisi = null, calme = false, reveil = true, G = {};
+	let L = 1, H = 1, debout = false, vue = -1, porte = false, saisi = null, calme = false, reveil = true, G = {};
 
 	function cadrer(l, h) {
 		L = l; H = h; debout = h > l; reveil = true;
@@ -39,6 +39,7 @@ window.CabCroix = (hote) => {
 				dessin.classList.add('reperes'); dessin.append(capsule);
 			}
 			nom.append(c.nom);
+			if (c.entre) nom.append(Object.assign(creer('i', 'osc__entre'), { innerHTML: '<svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg>' }));
 			if (c.mot) nom.append(Object.assign(creer('small', ''), { textContent: c.mot }));
 			b.append(dessin, nom);
 			return b;
@@ -64,9 +65,11 @@ window.CabCroix = (hote) => {
 		c.x.vers = h.rang; c.y.vers = v.rang;
 		reveil = true;
 	}
-	function montrer(n) { vue = n; croix.forEach((c) => { c.la.vers = c.n === n ? 1 : 0; c.tout.inert = c.n !== n; }); saisi = null; reveil = true; }
+	/* Du menu à une liste, et retour : on passe la porte. Vers l'appareil en main, ou au démarrage : un simple fondu. */
+	function montrer(n) { porte = vue >= 0 && n >= 0 && vue !== n; vue = n; croix.forEach((c) => { c.la.vers = c.n === n ? 1 : 0; c.tout.inert = c.n !== n; }); saisi = null; reveil = true; }
 
 	/* Où se tient une case à d crans du croisement, et ce qu'il en reste : [x, y, taille, présence]. */
+	const doux = (t) => { const k = borner(t, 0, 1); return k * k * (3 - 2 * k); };
 	const adoucir = (d) => Math.max(0, 1 - Math.abs(d)), entre = (a, b, k) => a + (b - a) * k;
 	function enTravers(d) {
 		const pres = adoucir(d), m = -d;
@@ -101,16 +104,28 @@ window.CabCroix = (hote) => {
 	}
 	function dessiner() {
 		for (const c of croix) {
-			const la = borner(c.la.x, 0, 1);
+			const la = borner(c.la.x, 0, 1), tard = borner(la * 2.1 - 1.1, 0, 1);
 			/* L'une s'éteint avant que l'autre paraisse : leurs mots ne se mêlent pas. */
-			c.tout.style.opacity = borner(la * 2.1 - 1.1, 0, 1).toFixed(3);
+			c.tout.style.opacity = porte ? 1 : tard.toFixed(3);
 			c.tout.style.visibility = la < .01 ? 'hidden' : 'visible';
-			/* On entre en avançant : la première croix passe derrière nous, la seconde vient du fond. */
-			c.tout.style.scale = (c.n ? .88 + .12 * la : 1.16 - .16 * la).toFixed(4);
+			c.tout.style.scale = porte ? 1 : (c.n ? .88 + .12 * la : 1.16 - .16 * la).toFixed(4);
 			c.tout.style.transformOrigin = `${G.ax}px ${G.y0}px`;
 			if (la < .01) continue;
-			const placer = (boite, x, ou) => [...boite?.children ?? []].forEach((b, k) => {
-				const [px, py, taille, vu] = ou(k - x);
+			/* La porte. Dans la seconde croix, le dessin choisi part de sa ligne et monte ; ses voisins arrivent ensuite, puis son contenu, un par un. Dans la première, tout s'écarte, et la ligne choisie s'efface sous le dessin qui monte. */
+			const passer = (d, axe, [x, y, taille, vu]) => {
+				if (!porte || la === 1) return [x, y, taille, vu, 1, 1];
+				const choisi = Math.abs(d) < .5;
+				if (c.n) {
+					if (axe === 'x') return choisi ? [x, entre(G.y0, y, doux(la)), taille, vu, 1, tard] : [x + Math.sign(d) * (1 - la) * .05 * L, y, taille, vu * tard, 1, 1];
+					const q = doux((la - .38 - .06 * Math.max(0, d)) / .4);
+					return [x, y - (1 - q) * G.rang * .7, taille, vu * q, 1, 1];
+				}
+				if (axe === 'x') return [x, y - (1 - la) * .1 * H, taille, vu * tard, 1, 1];
+				return choisi ? [x, y, taille, vu, 0, tard] : [x - (1 - la) * .03 * L, y, taille, vu * tard, 1, 1];
+			};
+			const placer = (boite, x, ou, axe) => [...boite?.children ?? []].forEach((b, k) => {
+				const [px, py, taille, vu, trait, dit] = passer(k - x, axe, ou(k - x));
+				b.style.setProperty('--trait', trait); b.style.setProperty('--dit', dit.toFixed(3));
 				b.style.transform = `translate(${px.toFixed(2)}px, ${py.toFixed(2)}px)`;
 				/* Le dessin grandit autour de son milieu, le mot depuis son bord gauche : les mots restent alignés. */
 				b.style.setProperty('--taille', taille.toFixed(4));
@@ -118,8 +133,8 @@ window.CabCroix = (hote) => {
 				b.style.visibility = vu < .03 ? 'hidden' : 'visible';
 				b.style.setProperty('--choix', adoucir((k - x) * 1.6).toFixed(3));
 			});
-			placer(c.travers, c.x.x, enTravers);
-			placer(c.colonne, c.y.x, enColonne);
+			placer(c.travers, c.x.x, enTravers, 'x');
+			placer(c.colonne, c.y.x, enColonne, 'y');
 		}
 	}
 	return {

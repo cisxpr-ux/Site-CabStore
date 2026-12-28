@@ -33,7 +33,8 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		const revient = place.lu && performance.getEntriesByType('navigation')[0]?.type !== 'reload';
 		osc.rendre(place.lu);
 		if (!revient && !calme()) { ouverture = CabEveil(eveil, { nom: etagere.dataset.nom, decor: etagere.dataset.decor, ouvre: () => { vagues?.lever(1); osc.eveiller(); } }); await ouverture?.charge; }
-		manette = CabManette({ aller: (dx, dy) => { if (osc.etat === 'objet' && dy) approcher(dy < 0); else aller(dx, dy); }, entrer: () => (osc.etat === 'objet' ? voir.click() : agir('entrer')), revenir: () => agir('revenir'), menu: () => agir('menu'), suivant: (pas) => { if (osc.etat === 'objet') aller(pas, 0); else if (osc.etat === 'liste') aller(0, pas); }, pres: () => { if (osc.etat === 'objet') approcher(); }, tourner: scene.pousser, branchee: (oui) => { $('manette').hidden = !oui; reveiller(); } });
+		manette = CabManette({ aller: (dx, dy) => { if (osc.etat === 'objet' && dy) approcher(dy < 0); else aller(dx, dy); }, entrer: () => (osc.etat === 'objet' ? voir.click() : agir('entrer')), revenir: () => agir('revenir'), menu: () => agir('menu'), suivant: (pas) => { if (osc.etat === 'objet') aller(pas, 0); else if (osc.etat === 'liste') aller(0, pas); }, pres: () => { if (osc.etat === 'objet') approcher(); }, tourner: scene.pousser, branchee: (oui, sorte) => { const neuve = oui && $('manette').hidden; $('manette').hidden = !oui; poste.classList.toggle('a-une-manette', oui); touches(oui ? sorte : 'clavier'); if (neuve) annoncer(); reveiller(); } });
+		touches('clavier');
 		scene.toile.addEventListener('webglcontextlost', demonter);
 		boite.prepend(ecran.toile);
 		poste.hidden = false; liste.hidden = true;
@@ -92,10 +93,10 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	document.addEventListener('close', () => { if (scene) garnir(); }, true);
 
 	/* --- Montrer --- */
-	const compte = (l) => lire('compte')[l.feuilles.length > 1 ? 1 : 0].replace('%d', l.feuilles.length), objetsDe = (l) => (l.feuilles?.[0]?.objet === undefined ? [] : l.feuilles.map((f) => f.objet));
+	const objetsDe = (l) => (l.feuilles?.[0]?.objet === undefined ? [] : l.feuilles.map((f) => f.objet));
 	const telephones = () => objets.map((o, i) => [o, i]).filter(([o], n, t) => o.forme === 'telephone' && t.findIndex(([x]) => x.forme === 'telephone' && x.marque === o.marque) === n).map(([, i]) => i);
-	/* L'atelier se montre avec de vrais appareils : l'un ouvert, l'autre de dos, trois au choix. */
-	const ATELIER = { ouvert: () => ['cote', ['eclate'], { tour: -.86, pique: .3 }, 1], referme: () => ['cote', ['eclate'], { tour: -.6, pique: .16 }, .3], seul: () => ['cote', [rang((o) => o.forme === 'telephone')], { tour: 2.62, pique: .08 }], rang: () => ['rang', telephones(), {}] };
+	/* L'atelier se montre avec de vrais appareils : l'un ouvert, l'autre de dos, un autre de face, trois au choix. */
+	const ATELIER = { ouvert: () => ['cote', ['eclate'], { tour: -.86, pique: .3 }, 1], referme: () => ['cote', ['eclate'], { tour: -.6, pique: .16 }, .3], seul: () => ['cote', [rang((o) => o.forme === 'telephone')], { tour: 2.62, pique: .08 }], face: () => ['cote', [rang((o) => o.forme === 'telephone')], { tour: -.5, pique: .08 }], rang: () => ['rang', telephones(), {}] };
 	function vueDe(l, etat) {
 		if (l.montre) { const v = ATELIER[l.montre](); return v[1].length && v[1][0] !== -1 ? v : [null, []]; }
 		const o = objetsDe(l), n = osc.rangDe(l);
@@ -103,8 +104,9 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	}
 	function suivre({ avant: d, etat, dx, dy }) {
 		const { cat, ligne } = osc, cats = osc.cats, sens = [dx, dy];
-		const mot = (l) => (l.choix ? l.choix.find((o) => pris(l, o.id))?.nom : objetsDe(l).length ? compte(l) : '');
-		croix.poser(0, { cle: cats.map((c) => c.id).join(), rang: cats.indexOf(cat), cases: cats }, { cle: `${cat.id}:${cat.lignes.map((l) => l.id).join()}`, rang: cat.lignes.indexOf(ligne), cases: cat.lignes.map((l) => ({ nom: l.nom, icone: l.icone, mot: mot(l) })) }, sens);
+		/* Un réglage dit sa réponse. Un rayon ne compte pas ses appareils : on y entre, et on les voit. */
+		const mot = (l) => l.choix?.find((o) => pris(l, o.id))?.nom ?? '';
+		croix.poser(0, { cle: cats.map((c) => c.id).join(), rang: cats.indexOf(cat), cases: cats }, { cle: `${cat.id}:${cat.lignes.map((l) => l.id).join()}`, rang: cat.lignes.indexOf(ligne), cases: cat.lignes.map((l) => ({ nom: l.nom, icone: l.icone, mot: mot(l), entre: true })) }, sens);
 		if (ligne.feuilles) croix.poser(1, { cle: `${cat.id}:${osc.voisines.map((l) => l.id).join()}`, rang: osc.voisines.indexOf(ligne), cases: osc.voisines }, { cle: `${cat.id}/${ligne.id}:${objetsDe(ligne).join()}`, rang: osc.rang, cases: ligne.feuilles.map((f) => (f.choix ? { nom: f.nom, icone: f.icone, teinte: f.teinte, pris: pris(ligne, f.choix) } : { nom: objets[f.objet].nom, photo: objets[f.objet].vignette })) }, sens);
 		if (d !== etat || etat === 'eveil') croix.montrer({ menu: 0, liste: 1 }[etat] ?? -1);
 		const [vue, cles, pose, ouvre] = vueDe(ligne, etat);
@@ -122,6 +124,18 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		if (poste.contains(document.activeElement) && document.activeElement !== poste && !document.activeElement.checkVisibility({ visibilityProperty: true })) poste.focus({ preventScroll: true });
 		teindre(); caler();
 		if (etat !== 'eveil') place.lu = osc.garder();
+	}
+	/* Les touches qui servent ici, dessinées comme elles sont sous la main. */
+	const TOUCHES = { clavier: ['<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 9v3.500H8.500m2-2-2 2 2 2"/>', '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12H8.500m2.500-2.500L8.500 12l2.500 2.500"/>'], croix: ['<circle cx="12" cy="12" r="10"/><path d="m8.500 8.500 7 7m0-7-7 7"/>', '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.500"/>'], A: '<circle cx="12" cy="12" r="10"/><path d="m8.500 16 3.500-8.500L15.500 16m-6-2.500h5"/>', B: '<circle cx="12" cy="12" r="10"/><path d="M9.500 7.500h3a2.100 2.100 0 0 1 0 4.200h-3zm0 4.200h3.500a2.200 2.200 0 0 1 0 4.300H9.500z"/>' };
+	TOUCHES.lettres = [TOUCHES.A, TOUCHES.B]; TOUCHES.inverse = [TOUCHES.B, TOUCHES.A];
+	function touches(sorte) {
+		const une = (geste, mot, trait) => { const s = document.createElement('span'); s.dataset.touche = geste; s.innerHTML = `<svg class="dessin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round">${trait}</svg>`; s.append(mot); return s; };
+		$('touches').replaceChildren(une('revenir', 'Retour', TOUCHES[sorte][1]), une('entrer', 'Entrer', TOUCHES[sorte][0]));
+	}
+	function annoncer() {
+		const a = $('avis');
+		a.hidden = false; bruits.jouer('choisir'); dit.textContent = 'Manette connectée';
+		a.animate(calme() ? [{ opacity: 1 }, { opacity: 1 }] : [{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0', offset: .09 }, { opacity: 1, translate: '0 0', offset: .93 }, { opacity: 0, translate: '0 0' }], { duration: 3600, easing: 'ease-out' }).finished.then(() => { a.hidden = true; }, () => {});
 	}
 	/* Un modèle après l'autre : ce qu'on regarde d'abord, puis les voisins, une fois qu'on a touché l'écran. */
 	let file = [], charge = false;

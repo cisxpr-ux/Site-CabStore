@@ -1,0 +1,23 @@
+/* Trois cartes au plus : ce qu'on reprend, comment on paie, quoi apporter. Une ligne par fait, le mot à gauche, le dessin au bout. */
+.rachat { display: grid; gap: var(--ecart); }
+.rachat__carte { padding: 16px 16px 4px; border-radius: var(--rayon); background: var(--carte); }
+.rachat__carte li { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; gap: 16px; min-height: 64px; border-top: 1px solid var(--trait); }
+.rachat__carte li:first-child { border-top: 0; }
+.rachat__carte li > span { display: grid; }
+.rachat__carte strong { font-weight: 500; }
+.rachat__carte :is(.dessin, .icone) { justify-self: center; }
+.rachat__carte .dessin { width: 32px; height: 32px; }
+.rachat__carte .icone { width: 24px; height: 24px; }
+
+/* Nos prix, repliés par marque : le modèle, puis un prix par capacité, chacun sous son nom. */
+.rachat-prix .depliant__corps { padding-block: 0 4px; }
+.rachat-prix li { border-top: 1px solid var(--trait); }
+.rachat-prix a { display: grid; color: var(--texte); gap: 4px 16px; padding-block: 12px; }
+.rachat-prix strong { font-weight: 500; }
+.rachat-prix dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px 8px; }
+@media (min-width: 861px) {
+	.rachat { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
+	.rachat__carte { padding: 24px 24px 8px; }
+	.rachat-prix a { grid-template-columns: 240px minmax(0, 1fr); align-items: center; }
+	.rachat-prix dl { grid-template-columns: repeat(auto-fill, 104px); }
+}

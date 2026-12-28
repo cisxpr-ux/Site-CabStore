@@ -60,11 +60,13 @@
 :is(.parcours__choix--types, .parcours__choix--photos, .parcours__choix--vrais) .parcours__nom { mask: url(../../socle/vague-haut.svg) 0 0 / 60px 8px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 7.500px) no-repeat; }
 /* Quel modèle ? Chacun de dos : son bloc d'appareils photo le fait reconnaître. */
 .parcours__choix--vrais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.parcours__choix--vrais .parcours__bouton { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0; height: 168px; padding: 0; overflow: hidden; text-align: center; }
+.parcours__choix--vrais .parcours__bouton { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); align-items: stretch; gap: 0; height: 168px; padding: 0; overflow: hidden; text-align: center; }
 .parcours__choix--vrais .parcours__bouton[hidden] { display: none; }
 .parcours__choix--vrais .parcours__appareil { order: -1; min-height: 0; padding: 10px; }
 .parcours__choix--vrais .parcours__nom { align-content: center; height: 52px; padding: 6px 8px 0; background: var(--touche); transition: background-color .2s, color .2s; }
 .parcours__choix--vrais .parcours__nom strong { font-size: 13px; line-height: 16px; }
+/* Quatre marques en photo, sur une seule ligne même à l'étroit. */
+@media (max-width: 860px) { .parcours__choix--vrais:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .parcours__choix--vrais:has(> :nth-child(4):last-child) .parcours__bouton { height: 136px; } }
 /* Une capsule par génération ; celle qu'on touche porte sa bulle (modules/repere).  */
 .parcours__generations { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scrollbar-width: none; }
 .parcours__generations button { flex: none; background: var(--carte); height: 40px; padding: 0 14px; border-radius: var(--rayon); font-weight: 500; white-space: nowrap; transition: background-color .2s, color .2s; }
@@ -98,6 +100,8 @@
 .parcours__reprendre .icone { width: 20px; height: 20px; color: var(--doux); }
 /* Quel appareil ? L'objet au milieu, son nom sur le même axe : comme les rayons de l'accueil. */
 .parcours__choix--types .parcours__bouton { grid-template-rows: minmax(0, 1fr) auto; height: 168px; text-align: center; }
+/* Un nombre impair, deux par deux : la dernière prend sa rangée. */
+@media (max-width: 860px) { .parcours__choix--types .parcours__bouton:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .parcours__choix--modeles .icone { width: 16px; height: 16px; color: var(--doux); }
 .parcours__choix--types :is(.parcours__appareil, .parcours__objet) { order: -1; display: grid; align-items: center; min-height: 0; padding-block: 20px; }
 .parcours__objet .dessin { width: 72px; height: 72px; margin-inline: auto; }
@@ -112,11 +116,13 @@
 .parcours__choix--photos .parcours__bouton { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
 .parcours__choix--photos .parcours__nom { align-content: start; padding: 12px 16px 16px; }
 .parcours__choix--photos > div { position: relative; display: grid; min-width: 0; }
-/* Dans le coin que l'appareil laisse vide : à droite de l'écran, à gauche du dos. */
+/* Choisie : la bulle se pose sur la photo, cerclée pour se voir sur toutes, et la bande du nom se fonce. */
+.parcours__choix--photos [aria-checked=true] .parcours__nom { background: var(--choisi); }
+.parcours__choix--photos [aria-checked=true] .parcours__photo::after { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; background: radial-gradient(farthest-side at 0 0, var(--choix) 80%, var(--carte) 82% 97%, transparent); animation: etape .3s var(--elan); }
+/* La loupe, dans l'angle que l'appareil laisse vide. */
 .parcours__loupe { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rayon); background: var(--carte); }
-.parcours__loupe.est-a-gauche { right: auto; left: 8px; }
 .parcours__loupe .icone { width: 18px; height: 18px; }
-.parcours__photo { position: relative; order: -1; aspect-ratio: 4 / 3; background: var(--touche); }
+.parcours__photo { position: relative; order: -1; aspect-ratio: var(--cadre, 4 / 3); background: var(--touche); }
 .parcours__photo img { width: 100%; height: 100%; object-fit: cover; }
 .parcours__choix--pannes { grid-template-columns: 1fr; }
 .parcours__choix--pannes .parcours__bouton { padding-block: 8px; }
@@ -174,9 +180,9 @@
 	.parcours__avance li:not(.est-la) span { display: inline; color: var(--doux); }
 	.parcours__avance li:not(:last-child) { flex: 1 0 auto; }
 	.parcours__avance li:not(:last-child)::after { margin-inline: 12px; }
-	.parcours__series { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px var(--ecart); }
-	.parcours__serie { grid-column: span min(var(--long), 6); }
-	.parcours__serie > .parcours__choix--vrais { grid-template-columns: repeat(min(var(--long), 6), minmax(0, 1fr)); }
+	.parcours__series { grid-template-columns: repeat(var(--series, 6), minmax(0, 1fr)); gap: 32px var(--ecart); }
+	.parcours__serie { grid-column: span min(var(--long), var(--series, 6)); }
+	.parcours__serie > .parcours__choix--vrais { grid-template-columns: repeat(min(var(--long), var(--series, 6)), minmax(0, 1fr)); }
 	.parcours__perdu { min-height: 72px; }
 	.parcours__ecrit { width: 440px; }
 	.parcours__pourcent { grid-template-columns: 210px 200px auto; align-items: center; gap: 24px; }
@@ -186,11 +192,12 @@
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
 	.parcours__entree--photo { padding: 48px; }
 	.parcours__chercher { width: 440px; }
-	.parcours__choix { grid-template-columns: repeat(var(--nombre, 3), minmax(0, 1fr)); }
-	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
+	/* --colonnes : à côté de l'établi, jamais plus de deux. */
+	.parcours__choix { grid-template-columns: repeat(min(var(--nombre, 3), var(--colonnes, 9)), minmax(0, 1fr)); }
+	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(min(var(--nombre), var(--colonnes, 9)), minmax(0, 1fr)); }
 	.parcours__bouton { min-height: 96px; padding: 24px; }
 	.parcours__nom strong { font-size: 20px; }
-	.parcours__choix--types { grid-template-columns: repeat(min(var(--nombre, 6), 6), minmax(0, 1fr)); }
+	.parcours__choix--types { grid-template-columns: repeat(min(var(--nombre, 6), var(--series, 7)), minmax(0, 1fr)); }
 	.parcours__objet .dessin { width: 88px; height: 88px; }
 	.parcours__choix--types .parcours__bouton { height: 216px; }
 	.parcours__choix--types .parcours__nom strong { font-size: 17px; }
@@ -198,15 +205,18 @@
 	.parcours__choix--types .parcours__appareil > * { width: 112px; }
 	.parcours__choix--types .parcours__nom { padding: 16px 12px; }
 	.parcours__loupe { width: 40px; height: 40px; }
-	.parcours__choix--vrais { grid-template-columns: repeat(var(--nombre, 6), minmax(0, 1fr)); }
+	.parcours__choix--vrais { grid-template-columns: repeat(min(var(--nombre, 6), var(--series, 6)), minmax(0, 1fr)); }
+	.parcours__choix--marques .parcours__bouton { min-height: 72px; padding-block: 16px; }
+	.parcours__choix--marques .parcours__nom strong { font-size: 17px; }
+	.a-l-etabli .parcours__choix--marques { --colonnes: 3; }
 	.parcours__choix--vrais .parcours__bouton { height: 224px; min-height: 0; padding: 0; }
 	.parcours__choix--vrais .parcours__appareil { padding: 16px; }
 	.parcours__choix--vrais .parcours__nom strong { font-size: 15px; line-height: 20px; }
 	.parcours__generations { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
-	.parcours__choix--modeles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.parcours__choix--modeles { grid-template-columns: repeat(var(--modeles, 4), minmax(0, 1fr)); }
 	.parcours__choix--modeles .parcours__bouton { padding-inline: 24px; }
 	.parcours__choix--photos .parcours__nom { padding: 16px 24px 24px; }
-	.parcours__choix--pannes { grid-template-columns: repeat(var(--nombre), minmax(0, 1fr)); }
+	.parcours__choix--pannes { grid-template-columns: repeat(min(var(--nombre), var(--colonnes, 9)), minmax(0, 1fr)); }
 	.parcours__choix--pannes .parcours__bouton { min-height: 104px; padding: 16px 16px 16px 24px; }
 	.parcours__dessin { width: 56px; height: 56px; }
 	.parcours__dessin .dessin { width: 40px; height: 40px; }
@@ -219,6 +229,7 @@
 	.parcours__rappel[hidden] ~ * { margin-block: 22px; }
 	.parcours__caisse .gestes { flex: none; margin-left: auto; }
 	.parcours__tarif { margin-left: auto; }
+	.parcours__tarif .parcours__prix { font-size: 28px; line-height: 32px; }
 	.parcours__tarif:not([hidden]) + .gestes { margin-left: 0; }
 	.parcours__continuer { min-width: 200px; }
 

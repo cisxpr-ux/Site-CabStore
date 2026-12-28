@@ -7,7 +7,7 @@
 .ko { display: grid; min-width: 0; border-radius: 12px; overflow: clip; }
 
 /* La scène. */
-.ko__scene { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 460px; padding: 20px 16px 16px; background: var(--ko-fond); color: white; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.ko__scene { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: var(--ko-haut, 460px); padding: 20px 16px 16px; background: var(--ko-fond); color: white; isolation: isolate; user-select: none; -webkit-user-select: none; }
 .ko:not(.est-3d) .ko__scene { height: auto; gap: 16px; }
 /* La vague, derrière le téléphone. */
 .ko__scene::before { content: ""; position: absolute; z-index: -2; inset: 62% 0 0; background: color-mix(in oklab, var(--ko-vif) 26%, var(--ko-fond)); mask: url(vague.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; }

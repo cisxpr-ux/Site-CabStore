@@ -35,14 +35,6 @@
 .bloc__faits { display: grid; gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
 .bloc__faits li { padding: 16px; background: var(--carte); }
 
-/* Les grades : une carte par état, sa photo d'abord. */
-.niveaux { display: grid; gap: var(--ecart); }
-.niveaux li { border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
-.niveaux__photo img { width: 100%; height: auto; }
-.niveaux li > div { padding: 16px; }
-.niveaux h3 { margin-bottom: 4px; }
-.niveaux .sceau { float: right; width: 40px; height: 40px; margin-left: 16px; }
-
 /* Une page en carte : son nom et sa phrase à gauche, son icône au bout. */
 .cartes { display: grid; gap: var(--ecart); }
 .carte-page { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: start; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }
@@ -106,8 +98,6 @@
 	.lignes--liens a { grid-template-columns: 184px 1fr 16px; }
 	.bloc__faits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.bloc__faits li { padding: 24px; }
-	.niveaux { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.niveaux li > div { padding: 16px 24px 24px; }
 	.carte-page { padding: 24px; }
 	.case { min-height: 80px; padding: 8px 12px 8px 24px; }
 	.case i { width: 56px; height: 56px; }

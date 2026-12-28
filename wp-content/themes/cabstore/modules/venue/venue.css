@@ -34,7 +34,7 @@
 	.venue__jours button { min-height: 72px; }
 	.venue__heures .reperes { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 	.carte-venue .gestes > [data-venue-changer] { flex: 1; }
-	.suivi__carte .venue__modes { grid-auto-flow: row; }
-	.suivi__carte .venue__jours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.suivi__carte .venue__heures .reperes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	:is(.suivi__carte, .a-l-etabli) .venue__modes { grid-auto-flow: row; }
+	:is(.suivi__carte, .a-l-etabli) .venue__jours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	:is(.suivi__carte, .a-l-etabli) .venue__heures .reperes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

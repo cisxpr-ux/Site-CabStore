@@ -65,7 +65,7 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		ouvert = outil;
 		autre = creer('div', { className: 'colle' }, ligne(outil, 'Un autre appareil'));
 		corps.replaceChildren(...Object.entries(modeles).flatMap(([appareil, marques]) => Object.entries(marques).filter(([, liste]) => liste.length).map(([marque, liste]) => {
-			const groupe = creer('section', {}, creer('h3', { className: 'apercu__titre', textContent: `${marque} · ${appareil}` }), creer('div', { className: 'colle' }, ...liste.map((modele) => ligne(outil, modele, { appareil, marque, modele }))));
+			const groupe = creer('section', {}, creer('h3', { className: 'apercu__titre', textContent: `${marque}, ${appareil}` }), creer('div', { className: 'colle' }, ...liste.map((modele) => ligne(outil, modele, { appareil, marque, modele }))));
 			groupe.dataset.marque = `${marque} ${appareil}`;
 			return groupe;
 		})), autre);

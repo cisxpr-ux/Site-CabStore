@@ -6,7 +6,7 @@
 {
 	const { creer, dessin, bouton, doux, phrases } = CabParcours, INCERTAIN = 'Je ne sais pas';
 	const carte = (titre, classe, ...corps) => creer('section', { className: `parcours__carte ${classe}` }, titre && creer('h3', { className: 'titre-3', textContent: titre }), ...corps);
-	const euros = (n) => creer('span', { className: 'parcours__prix', textContent: `${n} €` });
+	const euros = (n) => creer('span', { className: 'parcours__prix', textContent: CabParcours.euros(n) });
 
 	/** « iPhone 15 » puis « iPhone 14 » puis « iPhone 13 » : leurs prix d'aujourd'hui, dans le même état. */
 	function avenir({ dites, tarif, coef }) {
@@ -29,7 +29,7 @@
 		const pastille = p.teinte && creer('i');
 		if (pastille) pastille.style.background = p.teinte;
 		const tete = creer('div', { className: 'offre__tete' }, creer('div', {}, creer('h2', { className: 'titre-2', textContent: appareil }), details && creer('p', { className: 'doux offre__details' }, pastille, details)), p.image);
-		const somme = creer('strong', { className: `parcours__somme${total ? ' parcours__prix' : ''}`, textContent: total ? `${total} €` : 'Sur devis' });
+		const somme = creer('strong', { className: `parcours__somme${total ? ' parcours__prix' : ''}`, textContent: total ? CabParcours.euros(total) : 'Sur devis' });
 		const dessous = creer('p', { className: 'doux' }, ...phrases(total ? parcours.note : parcours.sans_tarif), total > 0 && reprise && p.jusqu_au && creer('span', { className: 'phrase', textContent: `Valable jusqu'au ${p.jusqu_au}.` }));
 
 		/* La réparation se lit comme un ticket : une ligne par geste, puis le total. La reprise, comme un prix. */
@@ -40,7 +40,17 @@
 		const points = reprise && total ? avenir(p) : null;
 		const flous = reprise ? p.etapes.filter((e) => [dites[e.cle ?? e.id] ?? []].flat().includes(INCERTAIN)).map((e) => e.court ?? e.id) : [];
 		const compte = dites.Compte && dites.Compte !== 'Retiré';
+		/* Comment être payé : les seuls moyens que David a allumés (modules/rachat). Au-delà de la limite de la loi, pas d'espèces. Un choix unique ne se demande pas, il se lit. */
+		const moyens = reprise ? parcours.moyens.liste.filter((m) => m.cle !== 'especes' || total <= parcours.moyens.especes) : [];
+		if (dites.Paiement && !moyens.some((m) => m.nom === dites.Paiement)) p.choisir('Paiement', '');
+		const payer = moyens.length > 0 && (() => {
+			const lignes = moyens.map((m) => creer(moyens.length > 1 ? 'button' : 'div', { className: 'offre__moyen', ...(moyens.length > 1 && { type: 'button', role: 'radio', ariaChecked: String(dites.Paiement === m.nom) }) }, creer('span', {}, creer('strong', { textContent: m.bonus ? `${m.nom} + ${m.bonus} %` : m.nom }), doux(m.dit)), total > 0 && m.bonus > 0 && euros(Math.round(total * (1 + m.bonus / 100))), dessin(m.dessin, 'parcours__dessin')));
+			if (moyens.length > 1) lignes.forEach((l, i) => l.addEventListener('click', () => { p.choisir('Paiement', moyens[i].nom); lignes.forEach((x) => { x.ariaChecked = String(x === l); }); }));
+			const liste = creer('div', { className: 'offre__moyens reperes', ...(moyens.length > 1 && { role: 'radiogroup', ariaLabel: 'Comment être payé' }) }, ...lignes);
+			return carte('Comment être payé ?', 'offre__payer', liste);
+		})();
 		const cotes = [
+			payer,
 			points && carte('Et si vous attendez ?', 'offre__avenir', courbe(points), creer('p', { className: 'doux petit' }, ...phrases(`Nos prix du jour pour l'${points[1].modele} et l'${points[2].modele}.`.replace(/l'(?![AEIOUi])/g, 'le ')))),
 			(flous.length > 0 || compte) && carte('À voir ensemble', 'offre__voir', creer('ul', {}, ...flous.filter((x) => x !== 'Compte').map((x) => creer('li', {}, creer('span', { textContent: x }), doux('On vérifie avec vous.'))), compte && creer('li', {}, creer('span', { textContent: 'Votre compte' }), doux(dites.Compte === 'Pas encore' ? 'À retirer avant de venir.' : 'On le retire avec vous.'))), compte && (() => { const b = bouton({ className: 'bouton bouton--doux', textContent: 'Voir comment' }); b.addEventListener('click', () => p.aider('compte')); return b; })()),
 			parcours.confiance && carte('', 'offre__confiance', ...parcours.confiance.map((c) => creer('div', {}, dessin(p.icones[c.icone], 'offre__signe'), creer('strong', { textContent: c.nom }), creer('span', { className: 'doux', textContent: c.dit })))),

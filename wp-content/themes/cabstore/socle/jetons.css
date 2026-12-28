@@ -1,4 +1,4 @@
-/* Les valeurs du design. Une palette : blanc, gris très clair, encre. Changer l'identité de la boutique = changer ce fichier. */
+/* Les valeurs du design. Une palette : blanc, un gris qui tire sur le violet, l'encre pour les mots, et le violet de la maison pour tout ce qui agit ou qui est choisi (Clément, 28/12/2026, 1 h 21 : « faut mettre de la couleur, rendre le site vivant »). Il vient de l'écran du héros et d'OSC. Changer l'identité de la boutique = changer ce fichier. */
 @font-face { font-family: "Funnel Display"; src: url(../assets/polices/funnel-display-latin.woff2) format("woff2"); font-weight: 300 800; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
 @font-face { font-family: "Funnel Display"; src: url(../assets/polices/funnel-display-latin-ext.woff2) format("woff2"); font-weight: 300 800; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
 /* Pacifico, ramenée à la hauteur des capitales de Geist : sa ligne reste celle du texte. Un seul dessin, donc jamais grossi par le navigateur. */
@@ -12,28 +12,30 @@
    elle ressort sans ombre ni bordure. La seconde valeur, anthracite, sert aux deux barres posées par-dessus la page (cookies, achat au téléphone). */
 :root {
 	color-scheme: light;
-	--fond: light-dark(#f5f5f7, #17181a);
-	--carte: light-dark(#ffffff, #1f2023);
+	--fond: light-dark(#f5f3fb, #1b1233);
+	--carte: light-dark(#ffffff, #241943);
 	/* Ce qui flotte (tiroir, fenêtre), puis ce qu'on y pose. */
-	--flottant: light-dark(#f5f5f7, #1f2023);
-	--pose: light-dark(#ffffff, #27282c);
-	/* Ce qui se touche. Puis ce qui est choisi : l'encre pleine ; la pièce passe en sombre (color-scheme: dark), et son texte, ses prix, ses icônes suivent seuls.
+	--flottant: light-dark(#f5f3fb, #241943);
+	--pose: light-dark(#ffffff, #2f2255);
+	/* Ce qui se touche. Puis ce qui est choisi : le violet plein ; la pièce passe en sombre (color-scheme: dark), et son texte, ses prix, ses icônes suivent seuls.
 	   --choisi : le gris d'un champ où l'on écrit, et d'une pièce choisie qui porte une photo. */
-	--touche: light-dark(#ebebee, #34353a);
-	--choix: #1c1d20;
-	--choisi: light-dark(#e0e0e5, #45464c);
+	--touche: light-dark(#ebe8f5, #6f4cd8);
+	--choix: #5b34cf;
+	--choisi: light-dark(#dfd7f7, #7d5de2);
 	/* Le rail d'un interrupteur éteint : il doit se voir sur le blanc comme sur le gris. */
-	--rail: light-dark(#b9bac2, #5b5c63);
+	--rail: light-dark(#b9b3cf, #8b6fe6);
 	/* Le fond des photos. */
 	--visuel: light-dark(#ffffff, #35363b);
-	/* Le violet de la maison : l'écran du héros. Jamais un choix. */
-	--violet: light-dark(#6e40c9, #c4a7f9);
+	/* Le même violet, quand c'est un mot ou un trait. */
+	--violet: light-dark(#5b34cf, #cdb9fb);
 	/* Les dessins de pannes et de la boîte : l'écran clair, l'acier, le point chaud. */
 	--dessin-clair: #cfd4de;
 	--dessin-acier: #8790a2;
 	--dessin-chaud: #f0603f;
+	/* Ce que l'anti-lumière bleue fait au blanc d'un écran (modules/film). */
+	--film-chaud: #ffd9a0;
 	/* La case d'un dessin. */
-	--dessin-case: #e6e6ec;
+	--dessin-case: #e9e5f6;
 	/* Les deux languettes du catalogue et l'étiquette des cartes : le carton, le mot imprimé dessus, le rouge des promotions. */
 	--carton: #8a5c31;
 	--sur-carton: #3b2410;
@@ -85,6 +87,7 @@
 	--tache-paiement: #6b5700; --tache-paiement-fond: #ffecab;
 	--tache-reparation: #a33a0a; --tache-reparation-fond: #ffdcc4;
 	--tache-reprise: #466200; --tache-reprise-fond: #e0f0bb;
+	--tache-film: #00625a; --tache-film-fond: #c8efe9;
 	--tache-stock: #46536e; --tache-stock-fond: #e1e5ee;
 	--tache-avis: #4a4b52; --tache-avis-fond: #ebebee;
 	/* Les cinq outils de gestion (modules/gestion), mêmes règles. */
@@ -99,20 +102,20 @@
 	--jaune: #fedd02;
 	/* Les essais plein écran de la réparation (réussi, raté, la force du son et la case peinte). */
 	--essai-bon: #3ddc84; --essai-mauvais: #ff8b7a; --essai-force: #dd4430; --essai-ombre: #2a1512;
-	--trait: light-dark(#e0e0e2, #2d2e32);
+	--trait: light-dark(#e2deee, #7657dc);
 	--texte: light-dark(#1c1d20, #f5f5f3);
-	--doux: light-dark(#5e5f65, #a5a6ab);
-	--pale: light-dark(#8d8e94, #75767c);
-	--action: light-dark(#1f2023, #f5f5f3);
-	--sur-action: light-dark(#ffffff, #17181a);
-	--alerte: light-dark(#b3261e, #ffaba3);
+	--doux: light-dark(#5e5f65, #d9cffa);
+	--pale: light-dark(#8d8e94, #b6a4ee);
+	--action: light-dark(#5b34cf, #ffffff);
+	--sur-action: light-dark(#ffffff, #35208a);
+	--alerte: light-dark(#b3261e, #ffc4be);
 	--alerte-fond: light-dark(#fbe6e3, #4a2320);
 	/* Un seul arrondi, partout (Clément, 26 décembre 2026, 12 h 43). */
 	--rayon: 5px;
 	/* Le vert des prix, seulement pour eux. */
 	--prix: light-dark(#0a6b40, #7fe3ad);
 	--prix-fond: light-dark(#c6efd6, #17442f);
-	--focus: light-dark(rgb(28 29 32 / .1), rgb(245 245 243 / .14));
+	--focus: light-dark(rgb(91 52 207 / .14), rgb(245 245 243 / .18));
 	--marge: 20px;
 	/* Le contenu suit l'écran : large sur un grand, sans jamais s'étirer (Clément, 27/12/2026). */
 	--large: clamp(1160px, 78vw, 1400px);
