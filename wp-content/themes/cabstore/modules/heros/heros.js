@@ -38,7 +38,7 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	const PLIER = .6, OUVRIR = .7, TOMBER = .62, MONTER = .8, SUITE = .26;
 	/* DEHORS : la part de sa route où une sphère attend. BAS : l'air sous les cartes, au bas de la fenêtre ; AIR : celui au-dessus. */
 	const DEHORS = .4, BAS = 16, AIR = 32;
-	const ouverture = heros.parentNode, suite = cartes[0].closest('.defile'), rangee = cartes[0].closest('.defile__rayons'), fond = heros.querySelector('.heros__fond'), dit = heros.querySelector('.heros__dit');
+	const ouverture = heros.parentNode, suite = cartes[0].closest('.defile'), rangee = cartes[0].closest('.defile__rayons'), fond = heros.querySelector('.heros__fond'), dit = heros.querySelector('.heros__dit'), jouer = heros.querySelector('[data-jouer]');
 	let debut = 0, place = { y: 0, e: 1, blanc: 0, large: true }, mesure = '';
 	const etat = { a: 0, entre: 0, haut: 0, ferme: false, monte: false };
 	objets.forEach((o) => Object.assign(o, { aimant: 0, u: 0, p: 0, q: 0 }));
@@ -138,6 +138,9 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		geste.monter(place.y * monte, meler(1, place.e, monte));
 		/* Le titre s'efface quand la scène commence : les cartes prendront sa place. */
 		dit.style.opacity = 1 - parti; dit.style.transform = `translateY(${(-24 * parti).toFixed(1)}px)`; dit.style.visibility = parti === 1 ? 'hidden' : '';
+		/* Le play part avec le titre, et revient avec lui. */
+		jouer.style.opacity = 1 - parti; jouer.style.visibility = parti === 1 ? 'hidden' : '';
+		if (!parti && etat.monte) jouer.classList.remove('est-parti');
 		objets.forEach((o) => {
 			const c = lieu(o, bas), dehors = doux(borner(o.u / DEHORS)), ouvre = doux(borner(o.q / .62)), rayon = meler(...o.r, dehors) * (1 + .2 * Math.sin(Math.PI * borner(o.u / DEHORS)));
 			boules.set([c.x, c.y, rayon, o.aimant], 4 * o.i);
@@ -204,6 +207,9 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 	}
 
 	addEventListener('scroll', () => { retenir(); reveiller(); }, { passive: true });
+	/* Le play : comme un grand coup de molette, la page va à la fin de l'ouverture et y attend que tout se pose. Remonter la page rejoue le geste à l'envers, et rend le bouton. */
+	jouer.hidden = false;
+	jouer.addEventListener('click', () => { if (!mesure) return; jouer.classList.add('est-parti'); touche = performance.now(); scrollTo({ top: debut + course, behavior: 'instant' }); });
 	/* Les images des cartes sont prêtes avant l'arrivée. */
 	cartes.slice(0, n).forEach((c) => c.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }));
 	/* À l'image suivante : mesurer change la hauteur de la page, que ceci observe. */

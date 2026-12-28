@@ -12,9 +12,13 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
 .heros__lettres { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .heros:not(.est-en-lettres)::before { content: ""; position: absolute; inset: 0; background: var(--decor-haut) 50% 0 / 100% auto no-repeat; }
 /* --l : la largeur de l'ordinateur. Tout le reste s'en déduit. --vitre : les coins de sa vitre, en part de lui (outils/ordinateur/places.py). Au téléphone il se pose au-dessus du titre : le décor a le haut pour lui, et ne le touche jamais. */
-.heros__ordinateur { --vitre: 31.83 8.62 89.94 11.27 86.59 64.41 29.45 56.84; --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc(var(--h) - 150px - var(--l) / 2.640); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
+.heros__ordinateur, .heros__jouer { --vitre: 31.83 8.62 89.94 11.27 86.59 64.41 29.45 56.84; --l: min(100vw, (var(--h) - 100px) * 1.300, 560px); position: absolute; z-index: 1; top: calc(var(--h) - 150px - var(--l) / 2.640); left: 50%; width: var(--l); aspect-ratio: 1.320; translate: -50% -50%; pointer-events: none; }
 /* La toile montre les poses du geste, exactement à la place de l'image. */
 .heros__ordinateur > :is(img:first-child, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Le play, au milieu de la vitre ; mais tout l'ordinateur se touche. Un voile sombre, taillé sur la vitre, le détache des objets, comme l'affiche d'un film. */
+.heros__jouer { --grand: max(76px, var(--l) * .150); padding: 0; border: 0; background: none; color: white; pointer-events: auto; }
+.heros__jouer::before { content: ""; position: absolute; inset: 0; background: #08070d; opacity: .5; clip-path: polygon(31.830% 8.620%, 89.940% 11.270%, 86.590% 64.410%, 29.450% 56.840%); }
+.heros__jouer .play { top: 35.300%; left: 59.450%; }
 /* La vitrine de l'écran : huit cases pareilles. --x, --y : le centre de la case, en part de l'ordinateur ; --e : la taille de l'objet ; --coins : ceux de sa carte (outils/ordinateur/places.py).
    Rien ne se touche : un objet prend les trois quarts de sa case. Il est dessiné grand et montré petit : il reste net quand il vient vers nous. */
 .heros__objets { position: absolute; inset: 0; }
@@ -33,7 +37,7 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
 /* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 12,4 fois son corps). */
 .heros__dit { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
 .heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 12.600); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
-.heros__dit p { margin-top: 12px; line-height: 20px; }
+.heros__dit p { margin-top: 12px; line-height: 20px; text-wrap: balance; }
 .heros__dit a { flex: none; pointer-events: auto; }
 /* Le papier d'une carte (pli.js) : son milieu suit celui de l'objet. */
 .heros__objets canvas { position: absolute; will-change: transform; }
@@ -43,7 +47,7 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
 
 @media (min-width: 861px) {
 	.heros:not(.est-en-lettres)::before { background: var(--decor-gauche) 0 0 / auto 84% no-repeat, var(--decor-droite) 100% 0 / auto 84% no-repeat; }
-	.heros__ordinateur { --l: min(56vw, (var(--h) - 130px) * 1.250, 960px); top: calc((var(--h) - 96px) / 2); left: 50%; }
+	.heros__ordinateur, .heros__jouer { --l: min(56vw, (var(--h) - 130px) * 1.250, 960px); top: calc((var(--h) - 96px) / 2); left: 50%; }
 	.heros__dit { flex-direction: row; align-items: end; justify-content: space-between; padding-bottom: 40px; }
 	.heros__dit h1 { font-size: clamp(48px, min(5vw, var(--h) * .1), 88px); }
 	.heros__dit p { margin-top: 16px; font-size: 17px; }

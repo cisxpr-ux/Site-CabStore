@@ -5,11 +5,11 @@
  *   e.montrer(t) → vrai tant qu'elle dure   t : l'heure, en ms. Avant le départ, elle dure sans fin
  *   e.partir() ; e.parti                    on a touché l'écran. e.eclat : combien de secondes après, la lumière passe
  *   e.finir()                               tout est rendu, la carte graphique aussi
- * Au repos : la matière du héros, écrite en lettres, monte des bords et du bas de l'écran, et respire ; au milieu, un play tout rond. Touchée, elle se rassemble et écrit OSC ; une lumière passe, les lettres deviennent le ruban de satin de l'image ; il redevient lettres, qui filent vers nous, et le menu est là.
+ * Au repos : la matière du héros, écrite en lettres, monte des bords et du bas de l'écran, et respire ; au milieu, le play (cab_play, socle/icones.php), que PHP pose dans la case. Touchée, elle se rassemble et écrit OSC ; une lumière passe, les lettres deviennent le ruban de satin de l'image ; il redevient lettres, qui filent vers nous, et le menu est là.
  * Les lettres viennent des images : leur couleur, leur épaisseur. La même planche que SEA (modules/heros/glyphes.js).
  */
 window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
-	const TEMPS = { forme: 1.25, eclat: 1.25, passe: .85, defait: 2.7, part: 2.85, fin: 3.75 }, toile = document.createElement('canvas'), image = new Image(), decor = new Image(), play = Object.assign(document.createElement('i'), { className: 'osc__play' });
+	const TEMPS = { forme: 1.25, eclat: 1.25, passe: .85, defait: 2.7, part: 2.85, fin: 3.75 }, toile = document.createElement('canvas'), image = new Image(), decor = new Image(), play = boite.querySelector('.play');
 	const l = CabGlyphes(toile, `
 		attribute vec2 place, repos, sort; attribute vec3 encre, teint; attribute float reste, pleine;
 		uniform vec2 taille; uniform vec4 nom; uniform vec3 doigt; uniform float t, ne, forme, eclat, satin, part, ppp, corps, grain;
@@ -40,12 +40,7 @@ window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
 		}`, ['taille', 'nom', 'doigt', 't', 'ne', 'forme', 'eclat', 'satin', 'part', 'ppp', 'corps', 'grain'], [['place', 2], ['repos', 2], ['sort', 2], ['encre', 3], ['teint', 3], ['reste', 1], ['pleine', 1]]);
 	if (!l) return null;
 	const { g, u } = l, borner = (k) => Math.min(1, Math.max(0, k)), doux = (k) => { const b = borner(k); return b * b * (3 - 2 * b); }, entre = (s, a, b) => borner((s - a) / (b - a)), tirer = (k) => (Math.imul(k ^ 0x9e3779b9, 0x85ebca6b) >>> 0) / 4294967296;
-	/* Le play : un triangle dont les trois coins sont bien ronds, autour de zéro. grand : la moitié de sa hauteur, à peu près. */
-	const COINS = [[-.58, -.86], [.98, 0], [-.58, .86]], ROND = .62, chemin = (cx, cy, grand) => COINS.map((b, n) => {
-		const [a, c] = [COINS[(n + 2) % 3], COINS[(n + 1) % 3]], vers = (q) => { const v = Math.hypot(q[0] - b[0], q[1] - b[1]); return [b[0] + (q[0] - b[0]) / v * ROND, b[1] + (q[1] - b[1]) / v * ROND]; }, px = ([x, y]) => `${(cx + x * grand).toFixed(2)} ${(cy + y * grand).toFixed(2)}`;
-		return `${n ? 'L' : 'M'}${px(vers(a))}Q${px(b)} ${px(vers(c))}`;
-	}).join('') + 'Z';
-	let large = 0, haut = 0, nom = [], debut = 0, depart = 0, petit = 0, ouvert = false;
+	let large = 0, haut = 0, nom = [], debut = 0, depart = 0, ouvert = false;
 	const doigt = CabDoigt(() => toile.getBoundingClientRect());
 	/* Une image réduite à une case par lettre, puis relue. */
 	const relire = (l, h, poser) => { const m = Object.assign(document.createElement('canvas'), { width: l, height: h }).getContext('2d', { willReadFrequently: true }); m.imageSmoothingQuality = 'high'; poser(m); return m.getImageData(0, 0, l, h).data; };
@@ -54,7 +49,7 @@ window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
 	function placer() {
 		large = boite.clientWidth; haut = boite.clientHeight;
 		const debout = haut > large, w = Math.min(large * (debout ? .8 : .56), 760), h = w * image.naturalHeight / image.naturalWidth, x = (large - w) / 2, y = (haut - h) / 2, ppp = Math.min(devicePixelRatio, 2);
-		nom = [x, y, w, h]; petit = Math.min(large, haut) * (debout ? .13 : .1); image.style.cssText = `left: ${x}px; top: ${y}px; width: ${w}px`;
+		nom = [x, y, w, h]; play.style.setProperty('--grand', `${Math.min(large, haut) * (debout ? .26 : .2)}px`); image.style.cssText = `left: ${x}px; top: ${y}px; width: ${w}px`;
 		/* Le nom : la clarté dit l'épaisseur du signe, la couleur celle de l'encre. Les creux restent d'un violet sombre, pour qu'il se lise d'un bloc. */
 		const cl = Math.max(2.7, w / 132), ch = cl * 1.36, nc = Math.floor(w / cl), nl = Math.floor(h / ch), px = relire(nc, nl, (m) => m.drawImage(image, 0, 0, nc, nl)), places = [];
 		for (let k = 0; k < nc * nl; k += 1) if (px[k * 4 + 3] >= 110) { const c = [0, 1, 2].map((i) => px[k * 4 + i] / 255), clair = c[0] * .3 + c[1] * .59 + c[2] * .11, vif = Math.min(1.35, 1 / Math.max(...c, .01)); places.push({ x: x + (k % nc + .5) * cl, y: y + (Math.floor(k / nc) + .5) * ch, encre: c.map((v, i) => Math.max([.3, .1, .58][i], v * vif)), pleine: Math.min(1, .2 + clair ** .7 * .95) }); }
@@ -73,7 +68,7 @@ window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
 	}
 	const moi = {
 		eclat: TEMPS.eclat, get parti() { return depart > 0; },
-		partir() { depart ||= performance.now(); },
+		partir() { depart ||= performance.now(); boite.classList.add('est-parti'); },
 		montrer(t) {
 			if (boite.clientWidth !== large || boite.clientHeight !== haut) placer();
 			debut ||= t;
@@ -82,9 +77,7 @@ window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
 			for (const [n, v] of Object.entries({ t: (t - debut) / 1000, ne: entre(t - debut, 0, 1500), forme: s / TEMPS.forme, eclat, satin: defait, part })) g.uniform1f(u[n], v);
 			l.dessiner();
 			image.style.maskImage = `linear-gradient(105deg, #000 ${ou(.1)}, transparent ${ou(0)})`; image.style.opacity = 1 - defait; image.style.scale = 1 + .02 * Math.sin(Math.PI * entre(s, TEMPS.eclat, TEMPS.defait));
-			/* Le play respire ; touché, il se gonfle et disparaît, comme dans un dessin animé. */
-			const vit = 1 + .05 * Math.sin((t - debut) / 420), la = doux(entre(t - debut, 700, 1200)), grand = depart ? (s < .12 ? 1 + s * 2.2 : 1.26 * (1 - doux((s - .12) / .16))) : vit * (.6 + .4 * la);
-			play.style.clipPath = `path("${chemin(large / 2, haut / 2, petit * Math.max(.001, grand))}")`; play.style.opacity = la;
+			play.style.opacity = doux(entre(t - debut, 700, 1200));
 			/* Le noir s'en va avec les lettres : le menu est derrière. */
 			if (part) { if (!ouvert) { ouvert = true; ouvre(); } boite.style.backgroundColor = `rgb(8 7 13 / ${(1 - doux(part * 1.25)).toFixed(3)})`; }
 			return s < TEMPS.fin;
@@ -92,6 +85,6 @@ window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
 		finir() { g.getExtension('WEBGL_lose_context')?.loseContext(); boite.remove(); },
 	};
 	image.alt = decor.alt = ''; image.src = adresse; decor.src = fond;
-	moi.charge = Promise.all([image.decode(), decor.decode()]).then(() => boite.prepend(toile, image, play));
+	moi.charge = Promise.all([image.decode(), decor.decode()]).then(() => boite.prepend(toile, image));
 	return moi;
 };

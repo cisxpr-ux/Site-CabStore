@@ -17,7 +17,6 @@
 :is(.loupe__etats, .loupe__zoom) button { flex: none; height: 40px; padding: 0 14px; border-radius: var(--rayon); background: var(--pose); font-weight: 500; white-space: nowrap; }
 .aide__note { padding: 0 16px; }
 .aide__mots .depliant { margin-top: auto; }
-.phrase { display: block; }
 
 /* Les cercles qui montrent un défaut : ils se tracent l'un après l'autre. */
 .cercles { position: absolute; inset: 0; width: 100%; height: 100%; }

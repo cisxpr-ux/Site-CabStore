@@ -27,7 +27,8 @@ export default function () {
 
 	function sorte(e) {
 		if (e.matches('h1, h2, h3, h4')) return 'Titre';
-		if (e.matches('button, [role=button], [role=tab]')) return 'Bouton';
+		/* Sans mots ni fond, c'est un signe qu'on touche (le play de l'accueil) : personne ne l'appelle un bouton. */
+		if (e.matches('button, [role=button], [role=tab]')) return net(e.innerText) || fondDe(e) ? 'Bouton' : 'Dessin';
 		if (e.matches('input, select, textarea')) return 'Champ';
 		if (e.matches('canvas, video')) return 'Animation';
 		if (e.matches('img, svg')) return Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height) < 40 ? 'Dessin' : 'Image';

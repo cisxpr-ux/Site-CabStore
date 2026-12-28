@@ -38,6 +38,8 @@ summary::-webkit-details-marker { display: none; }
 /* Deux textes l'un sous l'autre (Clément, 28/12/2026, 11 h 24) : le noir en haut, le violet doux en dessous, jamais l'inverse. Un titre et ce qui l'explique, un nom et sa valeur ; outils/regles.mjs le contrôle. */
 .doux, dd { color: var(--doux); }
 .petit { font-size: 13px; }
+/* Une phrase d'un texte coupé à ses points : chacune à la ligne. */
+.phrase { display: block; }
 .icone { width: 20px; height: 20px; flex: none; }
 /* La corbeille s'ouvre à l'appui. */
 .couvercle { transform-origin: 19.500px 7px; transition: transform .3s var(--elan); }
@@ -161,7 +163,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .depliant summary .icone { width: 16px; height: 16px; margin-left: auto; color: var(--doux); transition: rotate .3s var(--elan); }
 .depliant[open] > summary .icone { rotate: 180deg; }
 .depliant__corps { padding: 2px 16px 18px; color: var(--doux); }
-.depliant__corps .lien { color: inherit; }
+.depliant__corps .lien { color: var(--texte); }
 
 .champ { display: grid; gap: 8px; }
 .champ > span, .form-row label { font-size: 13px; }
@@ -196,6 +198,11 @@ dialog { background: var(--flottant); color: var(--texte); border: 0; outline: 0
 dialog::backdrop { background: rgb(10 10 11 / .6); animation: voile .3s; }
 @keyframes etage { from { opacity: 0; transform: translateY(8px); } }
 @keyframes voile { from { opacity: 0; } }
+/* Le play (cab_play) : au milieu de sa case, il respire ; touché, il se gonfle et disparaît, comme dans un dessin animé. --grand : son côté ; --souffles : combien de fois il respire, puis il se tient : une page au repos ne dessine rien. */
+.play { position: absolute; top: 50%; left: 50%; width: var(--grand); height: var(--grand); margin: calc(var(--grand) / -2) 0 0 calc(var(--grand) / -2); color: white; overflow: visible; animation: souffle 2.640s ease-in-out var(--souffles, 7); }
+.est-parti > .play { animation: eclore .28s ease-out forwards; }
+@keyframes souffle { 50% { scale: 1.080; } }
+@keyframes eclore { 43% { scale: 1.260; } to { scale: 0; } }
 html:has(dialog[open]) { overflow: hidden; }
 .fenetre { width: min(520px, calc(100% - 32px)); max-height: 86dvh; margin: auto; padding: 20px; border-radius: var(--rayon); overflow-y: auto; scrollbar-width: none; }
 .fenetre__tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }

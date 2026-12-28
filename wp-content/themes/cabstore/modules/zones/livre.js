@@ -196,8 +196,10 @@ export default async function (porte) {
 	}
 
 	etat.suivre(async () => { regler(); await appliquer(); const z = prise; cadrer(); if (z) { const encore = parCle(z.cle); if (!encore) lister(); else if (!corps.contains(document.activeElement)) ouvrir(encore); } else if (vue === 0 && !cherche.value && corps.querySelector('.zones-pile')) lister(); });
-	document.body.append(toile, livre, poignee);
+	/* Le livre n'entre dans la page qu'une fois prêt : posé avant, il se montrait vide le temps que les sections arrivent. */
+	document.body.append(toile);
 	await appliquer(); cadrer(); regler();
+	document.body.append(livre, poignee);
 	/* Les pages bougent d'elles-mêmes (images, tiroirs, défilé) : les cadres les suivent. */
 	setInterval(encadrer, 250); addEventListener('scroll', encadrer, { passive: true }); addEventListener('resize', encadrer);
 	montrer(true); lister();

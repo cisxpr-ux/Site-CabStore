@@ -73,7 +73,6 @@
 .couches__mots text { fill: var(--texte); stroke: none; font: 400 28px/1 var(--courant); }
 .couches__tout { transform: translateX(-70px); }
 .couches__mots path { stroke: var(--pale); }
-.depliant__corps .lien { color: var(--texte); }
 /* Le repli : sous la chose à faire, une ligne par sujet. Fermé, la page s'arrête là. */
 .repli > .depliant { background: var(--carte); }
 .repli > .depliant > summary { min-height: 64px; font: 500 17px/24px var(--titre); }

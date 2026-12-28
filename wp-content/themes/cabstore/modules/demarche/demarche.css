@@ -11,7 +11,6 @@
 .demarche p { margin-top: 2px; color: var(--doux); }
 @container (min-width: 560px) { .demarche ol { grid-template-columns: repeat(var(--moyen), minmax(0, 1fr)); } }
 @container (min-width: 800px) { .demarche ol { grid-template-columns: repeat(var(--grand), minmax(0, 1fr)); } }
-.phrase { display: block; }
 /* Elles arrivent l'une après l'autre, le fil se tire vers la suivante, quand la fenêtre s'ouvre. */
 @media (prefers-reduced-motion: no-preference) {
 	dialog[open] .demarche li { animation: etape-vient .4s var(--elan) calc(var(--n) * 90ms + 80ms) both; }

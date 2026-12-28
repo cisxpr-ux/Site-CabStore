@@ -86,10 +86,10 @@
 .est-debout .osc__couleurs { position: absolute; right: -10px; bottom: 100%; }
 
 /* L'ouverture : la matière en lettres, le nom, et le play qu'on touche. eveil.js dit où, et quand. */
-.osc__eveil { position: absolute; z-index: 3; inset: 0; background: #08070d; }
-.osc__eveil > :is(canvas, i) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.osc__eveil { --souffles: infinite; position: absolute; z-index: 3; inset: 0; background: #08070d; }
+.osc__eveil > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .osc__eveil img { position: absolute; max-width: none; }
-.osc__play { background: white; opacity: 0; }
+.osc__eveil .play { opacity: 0; }
 .osc:not([data-etat=eveil]) .osc__eveil { pointer-events: none; }
 .osc[data-etat=eveil] :is(.osc__etat, .osc__objets) { opacity: 0; }
 .osc.est-pres :is(.osc__etat, .osc__fiche) { opacity: 0; }
