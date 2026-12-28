@@ -1,5 +1,5 @@
 /*
- * Le fond de Cabine : de larges rubans de satin qui se tordent lentement, dans la couleur du rayon et la lumière de l'heure. Une seule petite image, calculée par la carte graphique.
+ * Le fond d'OSC : de larges rubans de satin qui se tordent lentement, dans la couleur du rayon et la lumière de l'heure. Une seule petite image, calculée par la carte graphique.
  *   const v = CabVagues();          v.toile à poser ; null sans WebGL
  *   v.teindre(couleur, net)         elle glisse vers la nouvelle couleur ; net : tout de suite
  *   v.lever(k)                      de 0 à 1 : au démarrage, les rubans s'ouvrent d'un seul fil de lumière
@@ -7,7 +7,7 @@
  *   CabVagues.heure(couleur, h)     la même couleur à cette heure : plus chaude au matin, rose au soir, profonde la nuit
  */
 window.CabVagues = () => {
-	const toile = Object.assign(document.createElement('canvas'), { className: 'cabine__vagues' }), gl = toile.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+	const toile = Object.assign(document.createElement('canvas'), { className: 'osc__vagues' }), gl = toile.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
 	if (!gl) return null;
 	const piece = (type, texte) => { const s = gl.createShader(type); gl.shaderSource(s, texte); gl.compileShader(s); return s; }, p = gl.createProgram();
 	gl.attachShader(p, piece(gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 u; void main() { u = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }'));

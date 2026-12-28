@@ -1,0 +1,40 @@
+/* Le conseil : les questions, serrées, puis le face à face. Une réponse : son dessin au-dessus, son nom, et dessous ce qu'il veut dire. */
+.conseil { display: grid; gap: 20px; }
+.conseil__question { display: grid; align-content: start; gap: 8px; min-width: 0; line-height: 20px; }
+.conseil__reponses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.conseil__question--systeme .conseil__reponses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.conseil__reponses button { display: grid; align-content: center; justify-items: start; min-width: 0; min-height: 56px; padding: 8px 12px 8px 20px; border-radius: var(--rayon); background: var(--fond); text-align: left; white-space: nowrap; }
+.conseil__reponses .icone { width: 20px; height: 20px; margin-bottom: 8px; }
+.conseil__reponses strong { font: 500 14px/20px var(--titre); }
+.conseil__reponses .doux { font-size: 12px; line-height: 16px; }
+.conseil__question--usage button { padding-block: 12px; }
+
+.conseil__tetes { display: grid; grid-template-columns: repeat(var(--combien), minmax(0, 1fr)); gap: 8px; }
+.conseil__tetes button { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 12px 8px; border-radius: var(--rayon); background: var(--fond); white-space: nowrap; }
+.conseil__tetes img { width: 48px; height: 56px; object-fit: contain; }
+.conseil__tetes strong { font: 500 14px/20px var(--titre); }
+.conseil__tetes .prix-grade { --h: 20px; font-size: 12px; }
+.conseil__face dl { margin: 12px 0 0; }
+.conseil__face dl div { display: grid; grid-template-columns: repeat(var(--combien), minmax(0, 1fr)); gap: 0 8px; padding-top: 8px; }
+.conseil__face dt { grid-column: 1 / -1; color: var(--doux); font-size: 12px; line-height: 16px; }
+.conseil__face dd { position: relative; margin: 0; padding-bottom: 8px; color: var(--doux); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.conseil__face dd::before, .conseil__face dd::after { content: ""; position: absolute; bottom: 0; left: 0; height: 2px; border-radius: 1px; }
+.conseil__face dd::before { width: 100%; background: var(--touche); }
+.conseil__face dd::after { width: var(--jauge, 0%); background: var(--pale); transition: width .5s var(--elan), background-color .2s; }
+.conseil__face dd.est-lui { color: var(--texte); font-weight: 500; }
+.conseil__face dd.est-lui::after { background: var(--appli); }
+.outil__raison { margin: -8px 0 0; font-size: 14px; line-height: 20px; }
+
+@container (min-width: 620px) {
+	.conseil { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 16px; }
+	.conseil > :is(.conseil__question--usage, .outil__budget, .conseil__face) { grid-column: 1 / -1; }
+	.conseil__question--usage .conseil__reponses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.conseil__question--systeme button { justify-items: center; padding-inline: 12px; }
+	.conseil__face { --noms: 136px; }
+	.conseil__tetes { padding-left: calc(var(--noms) + 8px); }
+	.conseil__tetes button { grid-template: "image nom" auto "image prix" auto / 40px minmax(0, 1fr); justify-items: start; align-items: center; gap: 2px 12px; padding: 8px 8px 8px 20px; }
+	.conseil__tetes img { grid-area: image; width: 40px; }
+	.conseil__tetes .prix-grade { --h: 26px; font-size: 14px; }
+	.conseil__face dl div { grid-template-columns: var(--noms) repeat(var(--combien), minmax(0, 1fr)); align-items: center; }
+	.conseil__face dt { grid-column: auto; padding-bottom: 8px; font-size: 13px; line-height: 20px; }
+}

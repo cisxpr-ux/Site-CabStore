@@ -1,5 +1,5 @@
 /*
- * Une manette de jeu, branchée ou en Bluetooth : elle conduit Cabine comme un clavier. Interrogée seulement quand elle est là et que l'écran se voit.
+ * Une manette de jeu, branchée ou en Bluetooth : elle conduit OSC comme un clavier. Interrogée seulement quand elle est là et que l'écran se voit.
  *   const m = CabManette({ aller(dx, dy), entrer(), revenir(), menu(), suivant(pas), tourner(x, y, dt), pres(), branchee(oui) });
  *   m.la ; m.lire(maintenant, dt)     à chaque image ; vrai si un geste vient de partir
  * Croix ou manche gauche : aller, puis il se répète. En bas : ouvrir ; à droite : revenir ; en haut ou Start : le menu ; à gauche : de près ; gâchettes : l'appareil suivant ; manche droit : tourner.

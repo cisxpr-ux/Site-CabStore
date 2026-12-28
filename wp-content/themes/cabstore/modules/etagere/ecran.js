@@ -1,6 +1,6 @@
 /*
  * L'écran posé sur son plateau de chêne : un Dell UltraSharp U2724D et son pied, aux cotes des photos officielles (Clément, 26/12/2026, 22 h 03). Au téléphone, il pivote debout, comme le vrai.
- * Rien n'y bouge : il se dessine une fois par taille, dans une image à lui. Ce qu'il montre (Cabine) est posé dessus, au pixel près.
+ * Rien n'y bouge : il se dessine une fois par taille, dans une image à lui. Ce qu'il montre (OSC) est posé dessus, au pixel près.
  *   const e = CabEcran(rendu, lumiere, { chene, cou });   rendu, lumiere : ceux de scene.js ; chene : l'image du plateau ; cou : celle du pied
  *   e.toile
  *   e.cadrer(l, h, debout, marge)    le plus grand écran qui tienne tout entier, bordures, pied et air compris ; rend la dalle { x, y, l, h }, en pixels

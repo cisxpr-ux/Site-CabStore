@@ -4,14 +4,8 @@
  */
 window.CabLivraison = (zone) => {
 	zone.querySelectorAll('.rail').forEach((rail) => rail.addEventListener('click', (e) => { const mot = e.target.closest('button'); if (mot) CabRail(rail, mot); }));
-	const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), cle = (d) => `${d.getMonth() + 1}-${d.getDate()}`;
-	/* Pâques, par le calcul de Meeus : les trois lundis et jeudis fériés en dépendent. */
-	function paques(an) {
-		const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - c % 4) % 7, m = Math.floor((a + 11 * d + 22 * e) / 451), n = d + e - 7 * m + 114;
-		return new Date(an, Math.floor(n / 31) - 1, n % 31 + 1);
-	}
-	const FERIES = ['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25'];
-	const ouvre = (d) => d.getDay() % 6 !== 0 && !FERIES.includes(cle(d)) && ![1, 39, 50].some((n) => +plus(paques(d.getFullYear()), n) === +d);
+	const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+	const ouvre = (d) => d.getDay() % 6 !== 0 && !CabFerie(d);
 	const apres = (d, n) => { let j = d; for (let r = n; r > 0;) { j = plus(j, 1); if (ouvre(j)) r -= 1; } return j; };
 	const maintenant = new Date(), jour = plus(maintenant, 0), dire = (d) => CabDate(d, { day: 'numeric', month: 'long' });
 	const cartes = [...zone.querySelectorAll('[data-de]')].map((el) => ({ el, de: apres(jour, Number(el.dataset.de)), a: apres(jour, Number(el.dataset.a)) }));

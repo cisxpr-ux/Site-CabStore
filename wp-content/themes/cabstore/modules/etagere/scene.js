@@ -14,7 +14,7 @@
  * Tout est un ressort amorti : on l'interrompt à tout moment, il repart d'où il est. Le même objet passe d'une vue à l'autre sans jamais quitter l'écran.
  */
 window.CabScene = (marques) => {
-	const toile = Object.assign(document.createElement('canvas'), { className: 'cabine__objets' }), gl = toile.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+	const toile = Object.assign(document.createElement('canvas'), { className: 'osc__objets' }), gl = toile.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
 	if (!gl) return null;
 	const rendu = new THREE.WebGLRenderer({ canvas: toile, context: gl, alpha: true });
 	rendu.toneMapping = THREE.NeutralToneMapping;

@@ -1,6 +1,6 @@
 /*
- * Cabine, le système de l'écran : où l'on est, et ce que chaque geste y change. Rien d'affiché ici : croix.js, scene.js et etagere.js écoutent.
- *   const c = CabCabine(categories, { changer(quoi), partir(lien), regler(ligne, feuille) });
+ * OSC, le système de l'écran : où l'on est, et ce que chaque geste y change. Rien d'affiché ici : croix.js, scene.js et etagere.js écoutent.
+ *   const c = CabOsc(categories, { changer(quoi), partir(lien), regler(ligne, feuille) });
  *   categories : [{ id, nom, lignes: [{ id, nom, lien } ou { id, nom, feuilles: [{ objet } ou { choix }] }] }]
  * Quatre états, jamais un autre : « eveil » (il démarre) → « menu » (catégories et lignes) → « liste » (les lignes en travers, leurs feuilles en colonne) → « objet » (un appareil, seul).
  * Le menu est là, ou à un geste : menu() y ramène de partout, revenir() remonte d'un cran, et une ligne vidée sous nos pieds y ramène aussi.
@@ -11,7 +11,7 @@
  *   c.garder() ; c.rendre(garde)   la place, à retrouver en revenant sur la page
  * changer reçoit { avant, etat, dx, dy } : d'où l'on vient, et le sens du geste.
  */
-window.CabCabine = (categories, { changer = () => {}, partir = () => {}, regler = () => {} } = {}) => {
+window.CabOsc = (categories, { changer = () => {}, partir = () => {}, regler = () => {} } = {}) => {
 	const borner = (v, n) => Math.max(0, Math.min(n - 1, v));
 	const garnir = (liste) => liste.filter((l) => l.lien || l.feuilles?.length);
 	const toutes = categories.map((c) => ({ ...c, lignes: garnir(c.lignes), rang: 0 }));

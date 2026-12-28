@@ -34,6 +34,8 @@
 .appareil-compte { grid-template-columns: 56px minmax(0, 1fr); row-gap: 12px; }
 .appareil-compte .gestes { grid-column: 1 / -1; }
 
+.suivi-compte { padding-bottom: 24px; }
+.suivi-compte .etapes { margin-top: 8px; }
 .rattacher form { display: grid; gap: 16px; }
 .compte-vide > div, .compte-pages { display: flex; justify-content: center; gap: var(--ecart); }
 .commande__etat { display: flex; justify-content: space-between; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }

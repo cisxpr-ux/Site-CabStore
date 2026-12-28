@@ -1,4 +1,4 @@
-/* L'écran sur son plateau de chêne, et Cabine, le système qu'il montre. Avant la 3D, et sans elle : les mêmes rayons dans un cadre noir, avec les photos. */
+/* L'écran sur son plateau de chêne, et OSC, le système qu'il montre. Avant la 3D, et sans elle : les mêmes rayons dans un cadre noir, avec les photos. */
 .etagere { position: relative; }
 /* L'écran entier se voit d'un coup sous l'en-tête, titre compris : sa hauteur est celle de la fenêtre, moins eux ; jamais plus que ce que sa largeur demande. Fenêtre basse : le titre défile, l'écran garde toute la place.
    svh : rien ne saute quand la barre du navigateur se replie. */
@@ -8,79 +8,83 @@
 .etagere__monture { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* La dalle : etagere.js la pose au pixel près, d'une bordure à l'autre. Tout ce qui suit se mesure sur elle. */
-.cabine { --grand: clamp(16px, 3.6cqh, 24px); --courant-ici: clamp(12px, 2.4cqh, 15px); --air: clamp(10px, 2.4cqw, 28px); --clair: rgb(255 255 255 / .74); position: absolute; container-type: size; overflow: hidden; background: #000; color: #fff; outline: 0; touch-action: pan-y; }
+.osc { --grand: clamp(16px, 3.6cqh, 24px); --courant-ici: clamp(12px, 2.4cqh, 15px); --air: clamp(10px, 2.4cqw, 28px); --clair: rgb(255 255 255 / .74); position: absolute; container-type: size; overflow: hidden; background: #000; color: #fff; outline: 0; touch-action: pan-y; }
 /* Debout, au téléphone : le nom le plus long tient à droite du croisement. */
-.cabine.est-debout { --grand: clamp(16px, 5.4cqw, 22px); }
-[data-clavier] .cabine:focus-visible { background-image: none; text-decoration: none; }
-.cabine .dessin { display: block; width: 100%; height: 100%; }
-.cabine__vagues, .cabine__objets { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cabine__croisees, .cabine__croix { position: absolute; inset: 0; pointer-events: none; }
+.osc.est-debout { --grand: clamp(16px, 5.4cqw, 22px); }
+[data-clavier] .osc:focus-visible { background-image: none; text-decoration: none; }
+.osc .dessin { display: block; width: 100%; height: 100%; }
+.osc__vagues, .osc__objets { position: absolute; inset: 0; width: 100%; height: 100%; }
+.osc__croisees, .osc__croix { position: absolute; inset: 0; pointer-events: none; }
 
 /* Une case tient à son dessin : c'est lui qui se pose au croisement. Son mot part toujours du même bord. */
-.cabine__case { --cote: clamp(28px, 8cqh, 54px); position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: auto; white-space: nowrap; }
-.cabine__dessin { position: absolute; top: calc(var(--cote) / -2); left: calc(var(--cote) / -2); display: grid; place-items: center; width: var(--cote); height: var(--cote); scale: var(--taille, 1); }
-.cabine__dessin > img { width: 118%; max-width: none; height: 118%; object-fit: contain; }
-.cabine__mot { position: absolute; font: 500 var(--grand)/1.25 var(--titre); letter-spacing: -.01em; }
-.cabine__mot small { position: absolute; top: 100%; left: 0; color: var(--clair); font: 400 var(--courant-ici)/1.4 var(--courant); letter-spacing: 0; opacity: var(--choix, 0); }
-.cabine__colonne .cabine__mot { top: 0; left: calc(var(--cote) / 2 + clamp(10px, 1.8cqw, 20px)); padding-block: calc(var(--cote) * .22); translate: 0 -50%; scale: var(--taille, 1); transform-origin: 0 50%; }
-.cabine__colonne .cabine__mot small { top: calc(100% - var(--cote) * .22); }
-.cabine__travers .cabine__mot { top: calc(var(--cote) / 2 + clamp(3px, 1cqh, 8px)); left: 0; font-size: clamp(13px, 2.7cqh, 17px); opacity: var(--choix, 0); translate: -50% 0; }
+.osc__case { --cote: clamp(28px, 8cqh, 54px); position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: auto; white-space: nowrap; }
+.osc__dessin { position: absolute; top: calc(var(--cote) / -2); left: calc(var(--cote) / -2); display: grid; place-items: center; width: var(--cote); height: var(--cote); scale: var(--taille, 1); }
+.osc__dessin > img { width: 118%; max-width: none; height: 118%; object-fit: contain; }
+.osc__mot { position: absolute; font: 500 var(--grand)/1.25 var(--titre); letter-spacing: -.01em; }
+.osc__mot small { position: absolute; top: 100%; left: 0; color: var(--clair); font: 400 var(--courant-ici)/1.4 var(--courant); letter-spacing: 0; opacity: var(--choix, 0); }
+.osc__colonne .osc__mot { top: 0; left: calc(var(--cote) / 2 + clamp(10px, 1.8cqw, 20px)); padding-block: calc(var(--cote) * .22); translate: 0 -50%; scale: var(--taille, 1); transform-origin: 0 50%; }
+.osc__colonne .osc__mot small { top: calc(100% - var(--cote) * .22); }
+.osc__travers .osc__mot { top: calc(var(--cote) / 2 + clamp(3px, 1cqh, 8px)); left: 0; font-size: clamp(13px, 2.7cqh, 17px); opacity: var(--choix, 0); translate: -50% 0; }
 /* Une réponse des réglages : la seule capsule de la croix, donc la seule à porter le quart de bulle. */
-.cabine__capsule { --arc: #fff; --pris: rgb(255 255 255 / .3); display: grid; place-items: center; width: 100%; height: 100%; padding: 20%; border-radius: var(--rayon); background: rgb(255 255 255 / .14); }
-.cabine__capsule.est-teinte { --pris: var(--teinte-point); background: var(--teinte-point); }
+.osc__capsule { --arc: #fff; --pris: rgb(255 255 255 / .3); display: grid; place-items: center; width: 100%; height: 100%; padding: 20%; border-radius: var(--rayon); background: rgb(255 255 255 / .14); }
+.osc__capsule.est-teinte { --pris: var(--teinte-point); background: var(--teinte-point); }
 
 /* La colonne au doigt : un vrai défilement, transparent, posé sur elle ; à son bout, la page prend la suite. À la souris, il n'existe pas : la molette reste à la page. */
-.cabine__defile { display: none; position: absolute; inset: 28cqh 50cqw 0 14cqw; overflow: hidden auto; scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y; }
-.est-debout .cabine__defile { inset: 21cqh 0 40cqh; }
-.cabine__defile > i { display: block; height: calc(100% + var(--n) * var(--rang)); background: linear-gradient(transparent, transparent); }
-@media (pointer: coarse) { .cabine__defile { display: block; } }
+.osc__defile { display: none; position: absolute; inset: 28cqh 50cqw 0 14cqw; overflow: hidden auto; scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y; }
+.est-debout .osc__defile { inset: 21cqh 0 40cqh; }
+.osc__defile > i { display: block; height: calc(100% + var(--n) * var(--rang)); background: linear-gradient(transparent, transparent); }
+@media (pointer: coarse) { .osc__defile { display: block; } }
 
-.cabine__menu { position: absolute; top: clamp(4px, 1.6cqh, 12px); left: calc(var(--air) - 8px); display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px; font: 500 var(--courant-ici)/1 var(--courant); }
-.cabine__menu .dessin { width: 20px; height: 20px; }
-.cabine__etat { position: absolute; top: clamp(4px, 1.6cqh, 12px); right: var(--air); display: flex; align-items: center; gap: clamp(8px, 1.2cqw, 14px); height: 44px; font: 400 var(--courant-ici)/1 var(--courant); white-space: nowrap; }
-.cabine__etat .dessin { width: 18px; height: 18px; }
-.cabine__etat time { font-weight: 500; font-variant-numeric: tabular-nums; }
-.cabine__son .dessin:last-child, .cabine__son[data-muet] .dessin:first-child { display: none; }
-.cabine__son[data-muet] .dessin:last-child { display: block; }
+.osc__menu { position: absolute; top: clamp(4px, 1.6cqh, 12px); left: calc(var(--air) - 8px); display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px; font: 500 var(--courant-ici)/1 var(--courant); }
+.osc__menu .dessin { width: 20px; height: 20px; }
+.osc__etat { position: absolute; top: clamp(4px, 1.6cqh, 12px); right: var(--air); display: flex; align-items: center; gap: clamp(8px, 1.2cqw, 14px); height: 44px; font: 400 var(--courant-ici)/1 var(--courant); white-space: nowrap; }
+.osc__etat .dessin { width: 18px; height: 18px; }
+.osc__etat time { font-weight: 500; font-variant-numeric: tabular-nums; }
+.osc__son .dessin:last-child, .osc__son[data-muet] .dessin:first-child { display: none; }
+.osc__son[data-muet] .dessin:last-child { display: block; }
 
 /* En main : l'objet seul, sa fiche courte à gauche, ses gestes à droite, sur la même ligne de base. */
-.cabine__objet { position: absolute; inset: 0; pointer-events: none; }
-.cabine__objet :is(button, a) { pointer-events: auto; }
-.cabine__fiche { position: absolute; bottom: var(--air); left: var(--air); }
-.cabine__marque { height: 1.4em; color: var(--clair); font-size: var(--courant-ici); line-height: 1.4; }
-.cabine__nom { font-size: clamp(20px, 4.8cqh, 28px); line-height: 1.2; white-space: nowrap; }
-.cabine__fiche dl { display: flex; gap: clamp(14px, 2cqw, 24px); min-height: 2.8em; margin-top: 10px; font-size: var(--courant-ici); line-height: 1.4; }
-.cabine__fiche dt { color: var(--clair); }
-.cabine__fiche dd { font-weight: 500; white-space: nowrap; }
-.cabine__gestes { position: absolute; right: var(--air); bottom: var(--air); display: flex; align-items: center; gap: 8px; }
-.cabine__gestes .bouton { background: #fff; color: var(--choix-encre, #1c1d20); }
-.cabine__gestes .coeur { color: inherit; }
-.cabine__pres { display: grid; place-items: center; width: 44px; height: 44px; }
-.cabine__pres .dessin { width: 24px; height: 24px; }
-.cabine__pres[aria-pressed=true] .dessin path:last-child { d: path("M14.500 20.500h12"); }
-.cabine__couleurs { display: flex; gap: 4px; }
-.cabine__couleurs button { display: grid; place-items: center; width: 40px; height: 44px; }
-.cabine__couleurs button::before { content: ""; width: 20px; height: 20px; border-radius: var(--rayon); background: var(--teinte-point); transition: scale .3s var(--elan); }
-.cabine__couleurs [aria-pressed=true]::before { scale: 1.5; }
-.cabine__fleche { position: absolute; top: calc(50% - 32px); left: calc(var(--air) - 12px); display: grid; place-items: center; width: 44px; height: 64px; }
-.cabine__fleche + .cabine__fleche { right: calc(var(--air) - 12px); left: auto; }
-.cabine__fleche .icone { width: 28px; height: 28px; }
-.est-debout .cabine__fiche { bottom: calc(var(--air) + 56px); }
-.est-debout .cabine__gestes { left: var(--air); }
-.est-debout .cabine__gestes .bouton { flex: 1; min-width: 0; padding-inline: 8px; }
-.est-debout .cabine__couleurs { position: absolute; right: -10px; bottom: 100%; }
+.osc__objet { position: absolute; inset: 0; pointer-events: none; }
+.osc__objet :is(button, a) { pointer-events: auto; }
+.osc__fiche { position: absolute; bottom: var(--air); left: var(--air); }
+.osc__marque { height: 1.4em; color: var(--clair); font-size: var(--courant-ici); line-height: 1.4; }
+.osc__nom { font-size: clamp(20px, 4.8cqh, 28px); line-height: 1.2; white-space: nowrap; }
+.osc__fiche dl { display: flex; gap: clamp(14px, 2cqw, 24px); min-height: 2.8em; margin-top: 10px; font-size: var(--courant-ici); line-height: 1.4; }
+.osc__fiche dt { color: var(--clair); }
+.osc__fiche dd { font-weight: 500; white-space: nowrap; }
+.osc__gestes { position: absolute; right: var(--air); bottom: var(--air); display: flex; align-items: center; gap: 8px; }
+.osc__gestes .bouton { background: #fff; color: var(--choix-encre, #1c1d20); }
+.osc__gestes .coeur { color: inherit; }
+.osc__pres { display: grid; place-items: center; width: 44px; height: 44px; }
+.osc__pres .dessin { width: 24px; height: 24px; }
+.osc__pres[aria-pressed=true] .dessin path:last-child { d: path("M14.500 20.500h12"); }
+.osc__couleurs { display: flex; gap: 4px; }
+.osc__couleurs button { display: grid; place-items: center; width: 40px; height: 44px; }
+.osc__couleurs button::before { content: ""; width: 20px; height: 20px; border-radius: var(--rayon); background: var(--teinte-point); transition: scale .3s var(--elan); }
+.osc__couleurs [aria-pressed=true]::before { scale: 1.5; }
+.osc__fleche { position: absolute; top: calc(50% - 32px); left: calc(var(--air) - 12px); display: grid; place-items: center; width: 44px; height: 64px; }
+.osc__fleche + .osc__fleche { right: calc(var(--air) - 12px); left: auto; }
+.osc__fleche .icone { width: 28px; height: 28px; }
+.est-debout .osc__fiche { bottom: calc(var(--air) + 56px); }
+.est-debout .osc__gestes { left: var(--air); }
+.est-debout .osc__gestes .bouton { flex: 1; min-width: 0; padding-inline: 8px; }
+.est-debout .osc__couleurs { position: absolute; right: -10px; bottom: 100%; }
 
-/* Le démarrage : le nom, seul, sur le noir qui s'ouvre. */
-.cabine__eveil { position: absolute; inset: 0; display: grid; place-items: center; font: 300 clamp(28px, 9cqh, 64px)/1 var(--titre); letter-spacing: .2em; text-indent: .2em; opacity: 0; }
-.cabine[data-etat=eveil] :is(.cabine__etat, .cabine__objets) { opacity: 0; }
-.cabine.est-pres :is(.cabine__etat, .cabine__fiche) { opacity: 0; }
-.cabine :is(.cabine__etat, .cabine__objets, .cabine__fiche) { transition: opacity .3s; }
-[data-calme] .cabine * { transition: none; animation: none; }
+/* L'ouverture : la matière en lettres, le nom, et le play qu'on touche. eveil.js dit où, et quand. */
+.osc__eveil { position: absolute; z-index: 3; inset: 0; background: #08070d; }
+.osc__eveil > :is(canvas, i) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.osc__eveil img { position: absolute; max-width: none; }
+.osc__play { background: white; opacity: 0; }
+.osc:not([data-etat=eveil]) .osc__eveil { pointer-events: none; }
+.osc[data-etat=eveil] :is(.osc__etat, .osc__objets) { opacity: 0; }
+.osc.est-pres :is(.osc__etat, .osc__fiche) { opacity: 0; }
+.osc :is(.osc__etat, .osc__objets, .osc__fiche) { transition: opacity .3s; }
+[data-calme] .osc * { transition: none; animation: none; }
 
 /* Téléphone couché : la dalle est basse, chaque ligne ne garde que son nom, et l'objet en main a le haut pour lui. */
 @container (max-height: 299px) {
-	.cabine__mot { font-size: 15px; }
-	:is(.cabine__colonne .cabine__mot small, .cabine__fiche dl) { display: none; }
+	.osc__mot { font-size: 15px; }
+	:is(.osc__colonne .osc__mot small, .osc__fiche dl) { display: none; }
 }
 
 /* Sans la 3D : une planche par rayon. */

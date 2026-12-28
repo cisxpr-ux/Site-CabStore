@@ -1,5 +1,5 @@
 /*
- * La croix de Cabine : une ligne en travers, une colonne, et le point fixe où elles se croisent. Ce qui est choisi grandit au croisement ; le reste s'éloigne, plus petit et plus pâle.
+ * La croix d'OSC : une ligne en travers, une colonne, et le point fixe où elles se croisent. Ce qui est choisi grandit au croisement ; le reste s'éloigne, plus petit et plus pâle.
  * Deux croix, l'une derrière l'autre : 0, catégories et lignes ; 1, lignes et feuilles. On entre dans l'une en traversant l'autre.
  *   const c = CabCroix(hote);
  *   c.cadrer(l, h)                       la taille de la dalle : couchée, ou debout au téléphone
@@ -14,7 +14,7 @@ window.CabCroix = (hote) => {
 	const creer = (balise, classe) => Object.assign(document.createElement(balise), { className: classe });
 	const ressort = (x, raideur) => ({ x, v: 0, vers: x, raideur }), borner = (v, a, b) => Math.min(b, Math.max(a, v));
 	const croix = [0, 1].map((n) => {
-		const tout = creer('div', 'cabine__croix'), travers = creer('div', 'cabine__travers');
+		const tout = creer('div', 'osc__croix'), travers = creer('div', 'osc__travers');
 		tout.append(travers);
 		hote.append(tout);
 		return { n, tout, travers, colonne: null, h: { cle: null, cases: [] }, v: { cle: null, cases: [] }, x: ressort(0, 170), y: ressort(0, 170), la: ressort(0, 120) };
@@ -28,12 +28,12 @@ window.CabCroix = (hote) => {
 	}
 	function remplir(boite, liste, axe) {
 		boite.replaceChildren(...liste.cases.map((c, k) => {
-			const b = Object.assign(creer('button', 'cabine__case'), { type: 'button', tabIndex: -1 }), dessin = creer('span', 'cabine__dessin'), nom = creer('span', 'cabine__mot');
+			const b = Object.assign(creer('button', 'osc__case'), { type: 'button', tabIndex: -1 }), dessin = creer('span', 'osc__dessin'), nom = creer('span', 'osc__mot');
 			b.dataset.axe = axe; b.dataset.rang = k;
 			if (c.photo) dessin.append(Object.assign(new Image(), { src: c.photo, alt: '', decoding: 'async' })); else dessin.innerHTML = c.icone ?? '';
 			/* Une réponse des réglages est une capsule : celle qui est prise porte le quart de bulle (modules/repere). */
 			if (c.pris !== undefined) {
-				const capsule = creer('span', 'cabine__capsule');
+				const capsule = creer('span', 'osc__capsule');
 				if (c.teinte) capsule.style.setProperty('--teinte-point', c.teinte);
 				capsule.append(...dessin.childNodes); capsule.classList.toggle('est-teinte', Boolean(c.teinte)); capsule.classList.toggle('est-pris', c.pris);
 				dessin.classList.add('reperes'); dessin.append(capsule);
@@ -50,7 +50,7 @@ window.CabCroix = (hote) => {
 		if (c.h.cle !== h.cle || signe(c.h) !== signe(h)) { remplir(c.travers, h, 'x'); if (c.h.cle !== h.cle) c.x.x = h.rang; }
 		if (c.v.cle !== v.cle) {
 			const avant = c.colonne, bouge = !calme && avant && vue === n;
-			c.colonne = creer('div', 'cabine__colonne'); remplir(c.colonne, v, 'y'); c.tout.append(c.colonne);
+			c.colonne = creer('div', 'osc__colonne'); remplir(c.colonne, v, 'y'); c.tout.append(c.colonne);
 			c.y.x = v.rang; c.y.v = 0;
 			if (!bouge) avant?.remove();
 			else {

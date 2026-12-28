@@ -93,7 +93,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 /* Large : côte à côte. La requête lit la place du bloc qui porte l'outil. */
 @container ko-place (min-width: 700px) {
 	.ko { grid-template-columns: minmax(0, 1fr) 336px; }
-	.ko__scene { height: 588px; padding: 28px 32px; }
+	.ko__scene { height: auto; min-height: 588px; padding: 28px 32px; }
 	.ko__fiche { gap: 16px; padding: 28px 32px 32px; }
 	.ko__prix { order: 0; display: grid; gap: 0; margin-top: auto; }
 	.ko__pieces { gap: 10px; }

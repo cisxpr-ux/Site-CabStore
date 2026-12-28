@@ -1,124 +1,13 @@
-/* Nos outils : une fenêtre, un onglet ouvert à la fois. Une réponse touchée, et tout suit : le détail, le prix, l'image, et l'adresse du bouton, qui emporte ce qu'on a déjà dit. */
+/* Nos outils : une fenêtre, un onglet ouvert à la fois. Chaque outil vit dans son fichier : reprise et réparation (extension/), conseil.js, lieu.js. Ici, les onglets et le tiroir des modèles. */
 const DONNEES = JSON.parse(document.getElementById('modeles').dataset.donnees);
-const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const versParcours = (outil, reponses) => {
 	const adresse = new URL(DONNEES.pages[outil]);
 	Object.entries(reponses).forEach(([cle, valeur]) => { if (valeur) adresse.searchParams.set(cle, valeur); });
 	return adresse;
 };
 
-/* Un prix qui change compte jusqu'au nouveau ; sans prix connu, un mot le remplace. */
-function afficher(lieu, prix, mot) {
-	cancelAnimationFrame(lieu.image);
-	lieu.classList.toggle('est-mot', !prix);
-	if (!prix) { lieu.textContent = mot; lieu.prix = 0; return; }
-	const depart = lieu.prix || prix, debut = performance.now();
-	lieu.prix = prix;
-	const compter = (t) => {
-		const p = calme.matches ? 1 : Math.min(1, Math.max(0, t - debut) / 350);
-		lieu.textContent = `${Math.round(depart + (prix - depart) * (1 - (1 - p) ** 3))} €`;
-		if (p < 1) lieu.image = requestAnimationFrame(compter);
-	};
-	compter(debut);
-}
-
-/* Les touches d'une question. Rend de quoi lire et poser la réponse. */
-function touches(groupe, changer) {
-	const plusieurs = 'plusieurs' in groupe.dataset;
-	const lues = () => [...groupe.querySelectorAll('[aria-pressed=true]')].map((b) => b.dataset.valeur);
-	const poser = (valeurs) => groupe.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', valeurs.includes(b.dataset.valeur)));
-	groupe.addEventListener('click', (e) => {
-		const bouton = e.target.closest('button');
-		if (!bouton) return;
-		if (plusieurs) bouton.setAttribute('aria-pressed', bouton.getAttribute('aria-pressed') !== 'true');
-		else poser([bouton.dataset.valeur]);
-		changer();
-	});
-	return { groupe, lues, poser };
-}
-
-/* La colonne de droite : l'appareil, puis une ligne par chose qui compte. */
-const dire = (carte, appareil, lignes) => {
-	const zone = carte.querySelector('.outil__resultat');
-	zone.querySelector('[data-image]').src = appareil.image;
-	zone.querySelector('[data-marque]').textContent = appareil.marque;
-	zone.querySelector('[data-nom]').textContent = appareil.nom;
-	zone.querySelector('[data-lignes]').replaceChildren(...lignes.map(([quoi, combien]) => {
-		const ligne = document.createElement('div');
-		ligne.append(Object.assign(document.createElement('dt'), { textContent: quoi }), Object.assign(document.createElement('dd'), { textContent: combien }));
-		return ligne;
-	}));
-};
-
-/* Un conseil, et l'outil qu'il ouvre ; sans rien de sûr à dire, il se tait. */
-const conseiller = (carte, mots, aller) => {
-	const bouton = carte.querySelector('[data-conseil]');
-	bouton.hidden = !mots;
-	bouton.firstChild.textContent = mots ?? '';
-	bouton.onclick = aller ?? null;
-};
-/* La part du cadran, de 0 à 100. */
-const remplir = (carte, part) => carte.style.setProperty('--part', Math.max(0, Math.min(100, Math.round(part))));
-/* La reprise qu'on vient d'estimer : le conseil la déduit. Seulement si la personne a touché l'outil : c'est bien son appareil. */
-let estimee = null;
-addEventListener('ko:prix', ({ detail: { outil, modele, prix, touche } }) => { if (outil !== 'reprise' || !touche) return; estimee = prix ? { nom: modele, total: prix } : null; dispatchEvent(new Event('cab:estimee')); });
 /* La reprise conseille la réparation, ou l'inverse : sa fenêtre s'ouvre. */
 addEventListener('ko:conseil', ({ target, detail }) => target.closest('.bureau')?.querySelector(`[role=tab][aria-controls="outil-${detail.outil}"]`).click());
-
-/* Le conseil : les téléphones qui tiennent dans le budget pour cet usage, le meilleur d'abord. */
-function guider(carte) {
-	const { telephones } = DONNEES;
-	const liste = carte.querySelector('[data-telephones]');
-	const budget = carte.querySelector('input');
-	const usage = touches(carte.querySelector('.outil__touches'), () => chercher());
-	let vus = [], montre = null;
-	addEventListener('cab:estimee', () => { if (montre) montrer(montre); });
-	function montrer(t) {
-		montre = t;
-		liste.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', vus[n] === t));
-		dire(carte, t, []);
-		const mots = document.createElement('div');
-		mots.innerHTML = `<dt>Version</dt><dd>${t.mots}</dd>`;
-		carte.querySelector('[data-lignes]').replaceChildren(mots);
-		/* La reprise estimée se déduit ; sinon, on propose de l'estimer. */
-		if (estimee) for (const [quoi, combien] of [['Son prix', `${t.prix} €`], [`Votre ${estimee.nom}, repris`, `− ${estimee.total} €`]]) {
-			const ligne = document.createElement('div');
-			ligne.append(Object.assign(document.createElement('dt'), { textContent: quoi }), Object.assign(document.createElement('dd'), { textContent: combien }));
-			carte.querySelector('[data-lignes]').append(ligne);
-		}
-		remplir(carte, estimee ? estimee.total / t.prix * 100 : 0);
-		const reste = estimee ? Math.max(0, t.prix - estimee.total) : t.prix;
-		carte.querySelector('.outil__prix > span').textContent = estimee ? 'Reste à payer' : 'Notre conseil';
-		afficher(carte.querySelector('[data-prix]'), reste, '0 €');
-		conseiller(carte, estimee || !document.querySelector('[data-ko=reprise]') ? null : 'Déduire mon ancien appareil', () => carte.closest('.bureau').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
-		carte.querySelector('[data-suite]').href = t.lien;
-	}
-	function chercher() {
-		const [voulu] = usage.lues();
-		const pour = telephones.filter((t) => !voulu || t.usages.includes(voulu));
-		const bons = pour.filter((t) => t.prix <= budget.value).reverse();
-		carte.querySelector('[data-budget]').textContent = `${budget.value} €`;
-		budget.style.setProperty('--plein', `${(budget.value - budget.min) / (budget.max - budget.min || 1) * 100}%`);
-		/* Rien à ce prix : le moins cher pour cet usage. */
-		const suite = (bons.length ? bons : [pour[0] ?? telephones[0]]).slice(0, 3);
-		if (suite.length === vus.length && suite.every((t, n) => t === vus[n])) return;
-		vus = suite;
-		liste.replaceChildren(...vus.map((t) => {
-			const b = Object.assign(document.createElement('button'), { type: 'button' });
-			b.append(Object.assign(new Image(), { src: t.image, alt: '' }), Object.assign(document.createElement('strong'), { textContent: t.nom }));
-			b.insertAdjacentHTML('beforeend', t.etiquette);
-			b.addEventListener('click', () => montrer(t));
-			return b;
-		}));
-		montrer(vus[0]);
-	}
-	budget.min = Math.ceil(telephones[0].prix / 10) * 10;
-	budget.max = Math.ceil(telephones.at(-1).prix / 10) * 10;
-	budget.value = budget.max;
-	budget.addEventListener('input', chercher);
-	usage.poser(['photo']);
-	chercher();
-}
 
 document.querySelectorAll('.bureau').forEach((bureau) => {
 	const onglets = [...bureau.querySelectorAll('[role=tab]')];
@@ -144,17 +33,6 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		});
 	});
 	ouvrir(onglets[0]);
-	/* Le suivi passe le code à la page du suivi par la mémoire de l'onglet, jamais par l'adresse. */
-	bureau.querySelector('[data-suivre]')?.addEventListener('submit', (e) => {
-		e.preventDefault();
-		const { code, contact } = e.target.elements;
-		try { sessionStorage.setItem('cab-suivi', JSON.stringify({ code: code.value, contact: contact.value })); } catch { /* navigation privée : la page redemandera */ }
-		location.assign(e.target.action);
-	});
-	bureau.querySelectorAll('.outil').forEach((carte) => {
-		const { outil } = carte.dataset;
-		if (outil === 'trouver' && DONNEES.telephones.length) guider(carte);
-	});
 });
 
 /* Le tiroir des modèles : tout est là dès l'ouverture, le champ ne fait que trier. */

@@ -1,6 +1,6 @@
 /*
  * Les bruits du menu : fabriqués par nous, note par note, dans l'esprit des vieilles consoles de salon (Clément, 26/12/2026, 22 h 18). Aucun son d'une marque.
- *   const b = CabBruits();   b.jouer('rayon' | 'appareil' | 'entrer' | 'sortir' | 'butee' | 'choisir' | 'allumer')   rien tant que le visiteur n'a rien touché : le navigateur l'interdit
+ *   const b = CabBruits();   b.jouer('rayon' | 'appareil' | 'entrer' | 'sortir' | 'butee' | 'choisir' | 'allumer' | 'signe')   rien tant que le visiteur n'a rien touché : le navigateur l'interdit
  *   b.coupe                  vrai : muet ; retenu d'une visite à l'autre
  */
 window.CabBruits = () => {
@@ -37,7 +37,9 @@ window.CabBruits = () => {
 		/* Au bout d'un axe : un coup sourd, sans note. */
 		butee() { note(110, { vers: 82, duree: .09, force: .11, attaque: .002 }); },
 		choisir() { souffle(3600, .014, .2); note(880, { duree: .12, force: .08 }); note(1319, { a: .07, duree: .3, force: .075, attaque: .006 }); },
-		allumer() { [98, 147, 220, 294, 440, 587].forEach((f, i) => note(f, { a: i * .12, duree: 2.1 - i * .12, force: .06, attaque: .55 })); },
+		/* L'ouverture : un accord qui se lève sous la vague ; puis, quand la lumière passe sur le nom, trois notes claires, la dernière tenue. */
+		allumer() { [73, 110, 147, 220, 294, 440].forEach((f, i) => note(f, { a: i * .22, duree: 4.4 - i * .3, force: .055, attaque: 1.3 })); note(73, { a: .8, vers: 147, duree: 1.7, force: .07, attaque: 1.4 }); },
+		signe() { souffle(5200, .05, .1); [587, 880, 1319].forEach((f, i) => note(f, { a: i * .15, duree: i === 2 ? 2.4 : .9, force: .075, attaque: .01 })); note(147, { a: .3, duree: 2.2, force: .1, attaque: .05 }); },
 	};
 	return {
 		get coupe() { return coupe; },

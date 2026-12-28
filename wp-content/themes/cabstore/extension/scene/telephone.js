@@ -3,7 +3,7 @@
  *   const o = KoTelephone({ teinte, yeux, haut, finesse })     yeux : 1, 2 ou 3 objectifs ; dessin : 'bloc', 'colonne' ou 'barre', ce qui les porte au dos ; haut : 'ilot', 'encoche' ou 'trou'
  *     dos : { l, coin, yeux : [[x, y, r]], eclair : [x, y], plateau : [x, y, x, y, r, 'noir' ou une teinte], pilule, panneau, signe }, vu de derrière, depuis l'angle en haut à gauche, en parts de la hauteur (contenu/dos.json) ; signe : { image, place }
  *   o.tout                      le groupe ; un téléphone haut de 1, le milieu à l'origine, l'écran vers +z
- *   o.pieces                    par nom : ecran, batterie, carte, photo, son, charge, chassis, dos. Chacune : { groupe, ouvre, appui, zones, dx, dy } ; ouvre : où elle va, en z, quand tout s'écarte ; appui : son milieu, pour y poser un mot
+ *   o.pieces                    par nom : ecran, photo, batterie, carte, son, charge, chassis, dos, dans l'ordre du démontage. Chacune : { groupe, ouvre, appui, zones, dx, dy } ; ouvre : où elle va, en z, quand tout s'écarte ; appui : le coin où son trait se pose
  *   o.ouvrir(k)                 de 0, refermé, à 1 : les étages s'écartent, chacun à son tour
  *   o.ecran, o.vitre, o.vitreDos   les matières que la casse change (verre.js) ; o.teindre(couleur)
  */
@@ -147,14 +147,15 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 
 	/* --- Où chaque pièce vit, refermée ; et où elle va. --- */
 	const tout = new THREE.Group(), pieces = {}, ajouter = (nom, liste, [x, y, z], ouvre, appui = [0, 0]) => { const groupe = new THREE.Group(); groupe.add(...liste); groupe.position.set(x, y, z); groupe.userData = { nom }; tout.add(groupe); pieces[nom] = { groupe, x, y, z, ouvre, appui, avance: 0, dx: 0, dy: 0 }; };
-	ajouter('ecran', ecranG, [0, 0, .0205], .86, [LE / 2 - .03, .3]);
-	ajouter('batterie', batterie, [.085, -.118, .0], .47, [.08, 0]);
-	ajouter('carte', carte, [-.147, .02, .001], .47, [.29, .178]);
-	ajouter('son', son, [-.12, -.405, .001], .47, [.07, .02]);
-	ajouter('charge', charge, [.02, -.438, .001], .3, [.13, .01]);
-	ajouter('photo', photo, [bx, by, -.0035], .22, [pl / 2 - .01, 0]);
+	/* Une pièce par étage, dans l'ordre où l'on démonte. L'appui de chacune est un coin que rien ne cache, à tous les angles où le téléphone tourne ; de haut en bas, les appuis gardent toujours cet ordre-là. */
+	ajouter('ecran', ecranG, [0, 0, .0205], .95, [LE / 2 - .02, .02 - HE / 2]);
+	ajouter('photo', photo, [bx, by, -.0035], .36, [pl / 2 - .02, ph > .3 ? -.08 : .02 - ph / 2]);
+	ajouter('batterie', batterie, [.085, -.118, .0], .42, [.1, -.23]);
+	ajouter('carte', carte, [-.147, .02, .001], .26, [.055, -.36]);
+	ajouter('son', son, [-.12, -.405, .001], .18, [.075, -.035]);
+	ajouter('charge', charge, [.02, -.438, .001], .09, [.14, -.02]);
 	ajouter('chassis', chassis, [0, 0, 0], 0, [L / 2, .2]);
-	ajouter('dos', dos, [0, 0, -.0205], -.42, [LD / 2 - .03, .1]);
+	ajouter('dos', dos, [0, 0, -.0205], -.42, [LD / 2 - .02, .02 - HD / 2]);
 	/* Où le doigt la touche : des rectangles [x, y, large, haut], dans son repère. */
 	const ZONES = { ecran: [[0, 0, LE, HE]], batterie: [[0, 0, .24, .5]], carte: [[0, 0, .15, .76], [.189, .178, .27, .1]], son: [[0, 0, .19, .11]], charge: [[.04, .02, .24, .12]], photo: [[0, 0, pl + .03, ph + .03]], chassis: [], dos: [[0, 0, LD, HD]] };
 	for (const n in pieces) pieces[n].zones = ZONES[n];
@@ -162,7 +163,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	return {
 		tout, pieces, ecran, vitre, vitreDos, l: L, h: H, avant: E / 2, arriere: -E / 2, LE, HE, cadre: [BORD / LE, BORD / HE, 1 - 2 * BORD / LE, 1 - 2 * BORD / HE],
 		habiller({ face: f, dos: d }) { ecran.map = f.image; vitre.normalMap = f.pentes; M.dos.normalMap = d.pentes; M.dos.emissiveMap = d.traits; M.dos.emissive.set('#a9b6c9'); },
-		/* Le milieu d'une pièce, dehors. */
+		/* L'appui d'une pièce, dehors. */
 		appui(nom, v) { const p = pieces[nom]; return tout.localToWorld(v.set(p.groupe.position.x + p.appui[0], p.groupe.position.y + p.appui[1], p.groupe.position.z)); },
 		ouvrir(k) { for (const p of Object.values(pieces)) { const loin = Math.abs(p.ouvre), t = doux(borner(k * 1.4 - (.86 - loin) * .4)); p.groupe.position.set(p.x + p.dx, p.y + p.dy, p.z + p.ouvre * t + p.avance); } },
 		teindre(c) { for (const m of ['coque', 'bouton', 'dos', 'bloc']) M[m].color.set(c); if (M.signe) CabSigne.encre(M.signe, c); },
