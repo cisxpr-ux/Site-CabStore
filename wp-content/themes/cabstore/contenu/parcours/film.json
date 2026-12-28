@@ -1,0 +1,34 @@
+{
+ "titre": "Votre film hydrogel.",
+ "photo": "graffitis/film",
+ "envoi": "Envoyer",
+ "merci": "C'est noté.",
+ "encore": "Protéger un autre appareil",
+ "sans_tarif": "On vérifie votre modèle, puis on vous écrit.",
+ "tarif": "Prix du film",
+ "note": "",
+ "etapes": [
+  { "id": "Appareil", "phase": "Appareil", "question": "Quel appareil ?", "source": "types" },
+  { "id": "Marque", "phase": "Appareil", "question": "Quelle marque ?", "source": "marques" },
+  { "id": "Modèle", "phase": "Modèle", "question": "Quel modèle ?", "source": "modeles", "aide": "modele" },
+  { "id": "Face", "phase": "Film", "question": "Quelle face ?", "objets": true, "choix": [
+   { "nom": "Écran", "pour": ["Smartphone", "Tablette", "Montre", "Ordinateur"] },
+   { "nom": "Dos", "pour": ["Smartphone", "Tablette", "Ordinateur"] },
+   { "nom": "Les deux", "pour": ["Smartphone", "Tablette", "Ordinateur"] }
+  ] },
+  { "id": "Film écran", "phase": "Film", "question": "Quel film sur l'écran ?", "piece": "film", "face": "Écran", "selon": { "Face": ["Écran", "Les deux"] }, "choix": [] },
+  { "id": "Film dos", "phase": "Film", "question": "Quel film au dos ?", "piece": "film", "face": "Dos", "selon": { "Face": ["Dos", "Les deux"] }, "choix": [] },
+  { "id": "offre", "phase": "Résumé", "question": "", "offre": true },
+  { "id": "Venue", "phase": "Venue", "question": "Quand venir ?", "venue": true },
+  { "id": "contact", "phase": "Venue", "question": "Où vous joindre ?", "formulaire": true }
+ ],
+ "confiance": [
+  { "icone": "mobile", "nom": "Découpé pour lui", "dit": "La machine suit la forme de votre modèle." },
+  { "icone": "etiquette", "nom": "Rien à payer ici", "dit": "La demande n'engage à rien." },
+  { "icone": "horloge", "nom": "Suivi en ligne", "dit": "Chaque étape, avec votre code." }
+ ],
+ "apporter": [
+  { "dessin": "Chargé", "nom": "L'appareil", "dit": "Sans sa coque." },
+  { "dessin": "Écran", "nom": "L'ancien film", "dit": "Laissez-le, on regarde ensemble." }
+ ]
+}

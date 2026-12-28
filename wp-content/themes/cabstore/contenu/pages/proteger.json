@@ -1,0 +1,138 @@
+[
+ {
+  "bloc": "hero",
+  "titre": "Protéger son écran.",
+  "texte": "Quatre protections, quatre usages. Voici laquelle vous va.",
+  "image": "couches"
+ },
+ {
+  "bloc": "compare",
+  "titre": "En un coup d'œil.",
+  "texte": "Ce que chacune fait vraiment.",
+  "colonnes": [
+   "Hydrogel",
+   "Verre",
+   "Filtre",
+   "Coque"
+  ],
+  "lignes": [
+   [
+    "Rayures",
+    "oui",
+    "oui",
+    "oui",
+    "Le dos"
+   ],
+   [
+    "Chocs",
+    "Un peu",
+    "oui",
+    "Selon",
+    "oui"
+   ],
+   [
+    "Écran courbe",
+    "oui",
+    "Selon",
+    "Selon",
+    "oui"
+   ],
+   [
+    "Image intacte",
+    "oui",
+    "oui",
+    "Non",
+    "oui"
+   ],
+   [
+    "Anti-regards",
+    "Non",
+    "Non",
+    "oui",
+    "Non"
+   ]
+  ],
+  "note": "« Selon » : cela change d'un modèle à l'autre. Dites-nous le vôtre."
+ },
+ {
+  "bloc": "points",
+  "titre": "Laquelle pour vous ?",
+  "texte": "Partez de ce qui vous arrive.",
+  "cartes": [
+   {
+    "titre": "Je le fais tomber",
+    "texte": "Verre trempé et coque à bords relevés. Le verre casse à la place de l'écran."
+   },
+   {
+    "titre": "Je ne veux rien sentir",
+    "texte": "Film hydrogel : fin, souple, il épouse les bords."
+   },
+   {
+    "titre": "Je lis dans le métro",
+    "texte": "Filtre de confidentialité : de côté, l'écran paraît noir."
+   },
+   {
+    "titre": "Mon écran est courbe",
+    "texte": "Film hydrogel d'abord. Un verre plat s'y décolle."
+   }
+  ]
+ },
+ {
+  "bloc": "cartes",
+  "titre": "Bien la poser.",
+  "texte": "Tout se joue avant de coller.",
+  "cartes": [
+   {
+    "titre": "Nettoyez",
+    "texte": "Un chiffon doux, puis un adhésif."
+   },
+   {
+    "titre": "Alignez",
+    "texte": "Sur l'écouteur et la caméra, sans coller."
+   },
+   {
+    "titre": "Posez",
+    "texte": "Du centre vers les bords, l'air sort."
+   },
+   {
+    "titre": "Réglez",
+    "texte": "Augmentez la sensibilité du tactile."
+   }
+  ]
+ },
+ {
+  "bloc": "questions",
+  "titre": "Bon à savoir.",
+  "liste": [
+   {
+    "q": "« 9H », c'est incassable ?",
+    "r": "Non. C'est une note de résistance à la rayure, mesurée avec des crayons. Le sable, plus dur, peut rayer un verre 9H."
+   },
+   {
+    "q": "Le lecteur d'empreinte marche encore ?",
+    "r": "Avec un film fin, en général. Avec un verre, cela dépend du modèle : enregistrez votre doigt à nouveau après la pose."
+   },
+   {
+    "q": "Mon écran est déjà fissuré ?",
+    "r": "Une protection retient les éclats, elle ne répare rien.",
+    "lien": "Voir l'écran cassé",
+    "page": "reparation/ecran-casse"
+   },
+   {
+    "q": "Quand la changer ?",
+    "r": "Dès qu'elle est fendue ou se décolle. Une protection cassée ne protège plus."
+   }
+  ]
+ },
+ {
+  "bloc": "appel",
+  "titre": "Pour votre modèle ?",
+  "texte": "Ce qu'on a, et la pose : à demander au magasin.",
+  "liens": [
+   {
+    "nom": "Nous demander",
+    "page": "contact"
+   }
+  ]
+ }
+]

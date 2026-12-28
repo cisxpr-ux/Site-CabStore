@@ -15,19 +15,22 @@
 .produit__couleurs i { margin: 5px; }
 .produit__couleurs button { display: grid; place-items: center; width: 24px; height: 24px; }
 .produit__couleurs [aria-pressed=true]::before { scale: 1.4; }
-.produit__lien { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: var(--bord); }
+.produit__lien { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin-inline: var(--bord); }
+/* Partout la même place (Clément, 28/12/2026, 13 h 04 : « l'identité doit être pareille partout ») : le nom sur sa ligne ; dessous, la marque à gauche, l'étiquette du prix tout à droite, l'ancien prix juste devant elle. */
 /* Le nom tient toujours sur une ligne : trop long pour la carte, il se fait plus petit. */
-.produit .titre-3 { --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .57), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.produit .titre-3 { grid-column: 1 / -1; --plein: 17px; font-size: clamp(12px, (100cqi - var(--coeur, 0px)) / (var(--signes) * .57), var(--plein)); line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* La version, puis ce qui rassure ; ce second mot s'efface de lui-même quand la carte est trop étroite. La note des acheteurs a sa place au bout. */
-.produit__ligne { display: flex; justify-content: space-between; gap: 8px; height: 20px; line-height: 20px; white-space: nowrap; }
+.produit__ligne { display: flex; gap: 8px; height: 20px; line-height: 20px; white-space: nowrap; }
 .produit__dit { display: flex; flex-wrap: wrap; min-width: 0; overflow: hidden; }
 .produit__dit > :empty { display: none; }
 .produit__dit > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .produit__dit > :not(:empty) ~ :not(:empty)::before { content: ", "; white-space: pre; }
 .produit__note { flex: none; display: flex; align-items: center; gap: 4px; color: var(--texte); font-variant-numeric: tabular-nums; }
 .produit__note .icone { width: 16px; height: 16px; fill: currentColor; stroke: none; }
-/* Le prix à gauche, dans son étiquette, ce que l'appareil coûte neuf à côté s'il y a la place ; l'ajout est au bout de la même ligne. */
-.produit__prix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; height: 32px; margin: 16px 36px 0 0; line-height: 32px; overflow: hidden; }
+.produit__prix { display: flex; flex-flow: row-reverse wrap; align-items: center; gap: 0 8px; height: 32px; line-height: 32px; overflow: hidden; }
+/* Trop étroit pour les deux, ou une classe d'énergie à montrer à côté du prix : il a sa ligne, toujours au bord droit. */
+@container (max-width: 159px) { .produit__ligne, .produit__prix { grid-column: 1 / -1; } }
+.produit:has(> .energie) .produit__prix { grid-area: 3 / 1 / auto / -1; }
 .produit__prix .prix-etiquette { --h: 32px; font-size: 17px; }
 .produit .coeur { position: absolute; top: 8px; right: calc(var(--bord) - 12px); }
 @media (max-width: 1080px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -37,7 +40,7 @@
 	.produit__visuel, .produit__photos > span { padding-top: 48px; }
 	.produit .titre-3 { --plein: 15px; }
 	.produit__prix .prix-etiquette { --h: 28px; font-size: 15px; }
-	.produit__prix { gap: 0 4px; margin: 12px 32px 0 0; }
+	.produit__prix { gap: 0 4px; height: 28px; line-height: 28px; }
 	.produit .coeur { top: 2px; }
 }
 @media (max-width: 359px) { .produit .titre-3 { --plein: 12px; } }
@@ -54,11 +57,11 @@
 .catalogue .produit__visuel:has(.produit__photos) { padding: 0; }
 .catalogue .produit__couleurs { grid-area: 1 / 1; flex-direction: column; gap: 8px; height: auto; margin: 0 0 0 -5px; }
 .catalogue .produit__visuel:has(+ :empty) { grid-column: 1 / 3; width: var(--objet); justify-self: center; }
-.catalogue .produit__lien { grid-area: 1 / 3; grid-template-rows: auto auto 1fr; margin: 0 0 0 var(--vide); }
+.catalogue .produit__lien { grid-area: 1 / 3; grid-template-rows: auto auto 1fr; gap: 0 8px; margin: 0 0 0 var(--vide); }
 .catalogue .produit .titre-3 { --plein: 20px; --coeur: 40px; padding-right: var(--coeur); line-height: 28px; }
 .catalogue .produit__ligne { height: 28px; margin-top: 8px; line-height: 28px; }
 .catalogue .produit .coeur { top: 16px; }
-.catalogue .produit__prix { align-self: end; margin-top: 0; }
+.catalogue .produit__prix { grid-area: 3 / 1 / auto / -1; align-self: end; }
 .produit__technique { grid-area: 1 / 3; place-self: start; z-index: 1; display: flex; align-items: center; gap: 4px; height: 44px; margin: 68px 0 0 var(--vide); color: var(--doux); white-space: nowrap; }
 .produit__technique .icone { width: 16px; height: 16px; }
 /* « [hidden] » : la version montrée n'est pas en promotion. */

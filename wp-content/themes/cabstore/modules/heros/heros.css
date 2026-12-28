@@ -33,6 +33,7 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
 /* Le titre en bas à gauche, l'action au bout de la même ligne ; au téléphone, dessous. Le titre tient sur une ligne : sa taille se tire de la largeur (il fait 12,4 fois son corps). */
 .heros__dit { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
 .heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 12.600); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
+.heros__dit p { margin-top: 12px; line-height: 20px; }
 .heros__dit a { flex: none; pointer-events: auto; }
 /* Le papier d'une carte (pli.js) : son milieu suit celui de l'objet. */
 .heros__objets canvas { position: absolute; will-change: transform; }
@@ -45,6 +46,7 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
 	.heros__ordinateur { --l: min(56vw, (var(--h) - 130px) * 1.250, 960px); top: calc((var(--h) - 96px) / 2); left: 50%; }
 	.heros__dit { flex-direction: row; align-items: end; justify-content: space-between; padding-bottom: 40px; }
 	.heros__dit h1 { font-size: clamp(48px, min(5vw, var(--h) * .1), 88px); }
+	.heros__dit p { margin-top: 16px; font-size: 17px; }
 	/* Sur ordinateur les cartes sont en ligne : on remplit les cases colonne par colonne, et personne ne se croise en descendant. */
 	.heros__objets i:nth-of-type(1) { --x: 39.14; --y: 23.58; --e: 0.432; --coins: 34.00 13.43 45.40 14.05 44.35 33.89 33.03 32.89; }
 	.heros__objets i:nth-of-type(2) { --x: 38.05; --y: 44.8; --e: 0.430; --coins: 32.95 34.54 44.26 35.58 43.23 55.22 31.99 53.80; }

@@ -126,7 +126,7 @@
 		etapes = outil.etapes(o);
 		const boite = racine.querySelector('[data-tunnel]');
 		boite.hidden = false;
-		o.tunnel = KoTunnel(boite, etapes, { fin: suite, haut: racine.querySelector('.ko__scene'), change: (i) => o.scene?.tourner?.(etapes[i].face === 'dos') });
+		o.tunnel = KoTunnel(boite, etapes, { fin: suite, promesse: boite.dataset.promesse, haut: racine.querySelector('.ko__scene'), change: (i) => o.scene?.tourner?.(etapes[i].face === 'dos') });
 		remettre.addEventListener('click', () => { o.changer(Object.fromEntries(outil.questions.map((q) => [q, outil.depart(o.modele)[q]])), 'remettre'); o.tunnel.aller(0); });
 		champ.addEventListener('click', () => choisir(o, outil.modeles, outil.modeles.filter((m) => m.marque === o.modele.marque).map((m) => m.nom)));
 		/* La marque d'abord : elle réduit la liste des modèles, et l'ouvre. */

@@ -1,0 +1,285 @@
+{
+ "titre": "Que faut-il réparer ?",
+ "envoi": "Envoyer",
+ "merci": "C'est noté.",
+ "sans_tarif": "On le regarde, puis on vous écrit.",
+ "tarif": "Réparation estimée",
+ "note": "Prix confirmé après examen.",
+ "etapes": [
+  {
+   "id": "Appareil",
+   "phase": "Appareil",
+   "question": "",
+   "source": "types"
+  },
+  {
+   "id": "Genre",
+   "phase": "Appareil",
+   "si": [
+    "Autre"
+   ],
+   "question": "C'est quoi ?",
+   "objets": true,
+   "choix": [
+    "Aspirateur",
+    "Robot de cuisine",
+    "Appareil coiffant",
+    "Casque audio",
+    "Appareil photo",
+    "Autre produit"
+   ]
+  },
+  {
+   "id": "Sa marque",
+   "cle": "Marque",
+   "court": "Marque",
+   "phase": "Appareil",
+   "si": [
+    "Autre"
+   ],
+   "question": "Quelle marque ?",
+   "texte": "Elle est écrite dessus.",
+   "ecrire": "Dyson"
+  },
+  {
+   "id": "Marque",
+   "phase": "Appareil",
+   "question": "Quelle marque ?",
+   "source": "marques"
+  },
+  {
+   "id": "Modèle",
+   "phase": "Modèle",
+   "question": "Quel modèle ?",
+   "source": "modeles",
+   "aide": "modele"
+  },
+  {
+   "id": "Réparations",
+   "phase": "Panne",
+   "question": "Quelle panne ?",
+   "texte": "Une ou plusieurs réponses.",
+   "plusieurs": true,
+   "tarifs": true,
+   "dessins": true,
+   "choix": [
+    {
+     "nom": "Écran",
+     "pour": [
+      "Smartphone",
+      "Tablette",
+      "Montre",
+      "Ordinateur",
+      "Console/Nintendo"
+     ],
+     "courante": true,
+     "sort": "ecran"
+    },
+    {
+     "nom": "Batterie",
+     "pour": [
+      "Smartphone",
+      "Tablette",
+      "Montre",
+      "Ordinateur",
+      "Console/Nintendo",
+      "Manette"
+     ],
+     "courante": true,
+     "sort": "batterie"
+    },
+    {
+     "nom": "Connecteur de charge",
+     "pour": [
+      "Smartphone",
+      "Tablette",
+      "Montre",
+      "Ordinateur",
+      "Console/Nintendo",
+      "Manette"
+     ],
+     "courante": true,
+     "sort": "charge"
+    },
+    {
+     "nom": "Appareil photo",
+     "sort": "photo"
+    },
+    {
+     "nom": "Haut-parleur ou micro",
+     "sort": "son"
+    },
+    {
+     "nom": "Vitre arrière",
+     "sort": "dos"
+    },
+    {
+     "nom": "Clavier",
+     "pour": [
+      "Ordinateur"
+     ]
+    },
+    {
+     "nom": "Prise HDMI",
+     "pour": [
+      "Console/Sony",
+      "Console/Microsoft",
+      "Console/Autre marque"
+     ],
+     "courante": true
+    },
+    {
+     "nom": "Manette",
+     "pour": [
+      "Console"
+     ],
+     "courante": true
+    },
+    {
+     "nom": "Lecteur de disque",
+     "pour": [
+      "Console/Sony",
+      "Console/Microsoft",
+      "Console/Autre marque"
+     ]
+    },
+    {
+     "nom": "Lecteur de cartouche",
+     "pour": [
+      "Console/Nintendo"
+     ]
+    },
+    {
+     "nom": "Stick qui dérive",
+     "pour": [
+      "Console/Nintendo",
+      "Manette"
+     ],
+     "courante": true
+    },
+    {
+     "nom": "Bouton ou gâchette",
+     "pour": [
+      "Manette"
+     ],
+     "courante": true
+    },
+    {
+     "nom": "Stockage",
+     "pour": [
+      "Ordinateur",
+      "Console"
+     ]
+    },
+    {
+     "nom": "Surchauffe et nettoyage",
+     "pour": [
+      "Ordinateur",
+      "Console"
+     ],
+     "tarif": "Nettoyage et ventilation"
+    },
+    {
+     "nom": "Ne s'allume plus",
+     "pour": [
+      "Ordinateur",
+      "Console",
+      "Manette"
+     ],
+     "tarif": "Alimentation"
+    },
+    {
+     "nom": "Liquide",
+     "pour": [
+      "Smartphone",
+      "Tablette",
+      "Montre",
+      "Ordinateur",
+      "Console",
+      "Manette"
+     ],
+     "tarif": "Désoxydation",
+     "dessin": "Eau"
+    },
+    {
+     "nom": "Autre panne",
+     "pour": [
+      "Smartphone",
+      "Tablette",
+      "Montre",
+      "Ordinateur",
+      "Console",
+      "Manette"
+     ]
+    }
+   ],
+   "court": "Pannes",
+   "etabli": "ouvert"
+  },
+  {
+   "id": "offre",
+   "phase": "Estimation",
+   "question": "",
+   "offre": true
+  },
+  {
+   "id": "Venue",
+   "phase": "Venue",
+   "question": "Quand venir ?",
+   "venue": true
+  },
+  {
+   "id": "contact",
+   "phase": "Venue",
+   "question": "Où vous joindre ?",
+   "formulaire": true
+  }
+ ],
+ "photo": "graffitis/reparation",
+ "autre": {
+  "titre": "Autre"
+ },
+ "confiance": [
+  {
+   "icone": "etiquette",
+   "nom": "Un prix avant",
+   "dit": "Rien ne commence sans votre accord."
+  },
+  {
+   "icone": "bouclier",
+   "nom": "Vos données",
+   "dit": "On vous dit quoi sauvegarder avant."
+  },
+  {
+   "icone": "horloge",
+   "nom": "Suivi en ligne",
+   "dit": "Chaque étape, avec votre code."
+  }
+ ],
+ "questions": [
+  {
+   "q": "Le prix peut-il changer ?",
+   "r": "On ouvre, on regarde, puis on vous le confirme. Vous dites oui ou non en ligne."
+  },
+  {
+   "q": "Que faut-il apporter ?",
+   "r": "L'appareil et son chargeur. Sauvegardez vos données avant."
+  },
+  {
+   "q": "Je peux suivre la réparation ?",
+   "r": "Oui, avec le code qu'on vous donne à la fin."
+  }
+ ],
+ "apporter": [
+  {
+   "dessin": "Chargé",
+   "nom": "L'appareil",
+   "dit": "Avec son chargeur."
+  },
+  {
+   "dessin": "Sauvegarde",
+   "nom": "Vos données",
+   "dit": "Déjà sauvegardées."
+  }
+ ]
+}

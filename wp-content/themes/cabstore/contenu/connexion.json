@@ -1,0 +1,18 @@
+{
+ "accords": {
+  "courriel": "Recevoir vos offres et nouveautés par e-mail",
+  "whatsapp": "Recevoir vos offres et le suivi sur WhatsApp"
+ },
+ "mots": {
+  "annule": "La connexion a été annulée.",
+  "bloque": "Ce compte ne s'ouvre pas. Appelez-nous.",
+  "expire": "La page a expiré. Réessayez.",
+  "lien": "Ce lien ne marche plus. Demandez-en un autre.",
+  "non-verifie": "Cette adresse n'est pas vérifiée. Entrez avec votre e-mail.",
+  "pas-parti": "Le code n'est pas parti. Attendez un peu, puis renvoyez-le.",
+  "renvoye": "Un autre code est parti.",
+  "supprime": "Votre compte est supprimé.",
+  "tiers": "La connexion n'a pas marché. Réessayez, ou entrez avec votre e-mail.",
+  "trop": "Trop d'essais. Réessayez dans un quart d'heure."
+ }
+}

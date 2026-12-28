@@ -1,0 +1,51 @@
+[
+ {
+  "bloc": "hero",
+  "titre": "Nos guides.",
+  "texte": "Courts et utiles, avant d'acheter, de vendre ou de réparer.",
+  "pleine": true
+ },
+ {
+  "bloc": "renvois",
+  "titre": "",
+  "texte": "",
+  "liste": [
+   {
+    "icone": "etiquette",
+    "titre": "Choisir son reconditionné",
+    "texte": "Lire un grade sans se tromper.",
+    "page": "guides/choisir-son-reconditionne"
+   },
+   {
+    "icone": "memoire",
+    "titre": "Quelle capacité choisir ?",
+    "texte": "64, 128 ou 256 Go, selon l'usage.",
+    "page": "guides/quelle-capacite-choisir"
+   },
+   {
+    "icone": "reprise",
+    "titre": "Préparer sa revente",
+    "texte": "Sauvegarder, se déconnecter, effacer.",
+    "page": "guides/preparer-son-telephone"
+   },
+   {
+    "icone": "batterie",
+    "titre": "Faire durer sa batterie",
+    "texte": "Quatre habitudes qui comptent.",
+    "page": "guides/faire-durer-sa-batterie"
+   },
+   {
+    "icone": "cadenas",
+    "titre": "Bloqué ou volé ?",
+    "texte": "À vérifier avant de payer.",
+    "page": "guides/telephone-bloque-ou-vole"
+   },
+   {
+    "icone": "transfert",
+    "titre": "Transférer ses données",
+    "texte": "D'un appareil à l'autre, sans perte.",
+    "page": "guides/transferer-ses-donnees"
+   }
+  ]
+ }
+]

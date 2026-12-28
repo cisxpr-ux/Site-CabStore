@@ -1,0 +1,148 @@
+{
+	"note": "Le conseil (modules/outils/conseil.php). « usages » : à quoi sert le téléphone ; « etiquette » : celle du produit qui lui donne un point de plus ; « compte » : les critères qui pèsent, et de combien. « criteres » : ce qui se compare, lu dans la fiche du produit, jamais inventé ; « moins » : le plus petit est le meilleur. « raison » : la phrase dite quand c'est le meilleur des téléphones du budget.",
+	"questions": [
+	 [
+	  "Vous voulez surtout",
+	  "Une seule réponse, la plus importante."
+	 ],
+	 [
+	  "iPhone ou Android ?",
+	  "Gardez le vôtre, ou changez."
+	 ],
+	 [
+	  "Vos photos et vidéos ?",
+	  "Elles prennent presque toute la place."
+	 ],
+	 [
+	  "Quel budget ?",
+	  "Glissez jusqu'à ce que vous voulez mettre."
+	 ],
+	 [
+	  "Les mieux pour vous.",
+	  "Touchez-en un pour le voir à côté."
+	 ]
+	],
+	"usages": {
+	 "photo": {
+	  "nom": "Photo",
+	  "dit": "Vos enfants, vos voyages.",
+	  "etiquette": "photo",
+	  "compte": {
+	   "photo": 3,
+	   "zoom": 1,
+	   "sortie": 1
+	  }
+	 },
+	 "jeux": {
+	  "nom": "Jeux",
+	  "dit": "Tout doit aller vite.",
+	  "etiquette": "jeux",
+	  "compte": {
+	   "fluidite": 3,
+	   "sortie": 2,
+	   "autonomie": 1
+	  }
+	 },
+	 "batterie": {
+	  "nom": "Tenir la journée",
+	  "dit": "Vous êtes loin d'une prise.",
+	  "etiquette": "batterie",
+	  "compte": {
+	   "autonomie": 4,
+	   "sortie": 1
+	  }
+	 },
+	 "simple": {
+	  "nom": "L'essentiel",
+	  "dit": "Appeler, écrire, internet.",
+	  "etiquette": "",
+	  "compte": {
+	   "prix": 4,
+	   "poids": 1,
+	   "sortie": 1
+	  }
+	 }
+	},
+	"systemes": {
+	 "": {
+	  "nom": "Peu importe",
+	  "dit": "On compare les deux"
+	 },
+	 "iphone": {
+	  "nom": "iPhone",
+	  "dit": "D'Apple"
+	 },
+	 "android": {
+	  "nom": "Android",
+	  "dit": "Samsung, Google et les autres"
+	 }
+	},
+	"places": {
+	 "0": {
+	  "nom": "Je fais le tri",
+	  "dit": "128 Go suffisent."
+	 },
+	 "256": {
+	  "nom": "Je garde tout",
+	  "dit": "256 Go au moins."
+	 }
+	},
+	"criteres": {
+	 "photo": {
+	  "nom": "Photo",
+	  "lignes": [
+	   "Appareil photo"
+	  ],
+	  "motif": "(\\d+)\\s*Mpx",
+	  "unite": "Mpx",
+	  "raison": "Le plus de pixels en photo."
+	 },
+	 "zoom": {
+	  "nom": "Zoom optique",
+	  "lignes": [
+	   "Zoom optique"
+	  ],
+	  "motif": "(\\d+)\\s*x",
+	  "unite": "x",
+	  "cache": true
+	 },
+	 "autonomie": {
+	  "nom": "Vidéo sans charger",
+	  "lignes": [
+	   "Autonomie en vidéo"
+	  ],
+	  "motif": "(\\d+)\\s*h",
+	  "unite": "h",
+	  "raison": "La plus longue lecture vidéo."
+	 },
+	 "fluidite": {
+	  "nom": "Fluidité",
+	  "lignes": [
+	   "Fluidité",
+	   "Écran"
+	  ],
+	  "motif": "(\\d+)\\s*Hz",
+	  "unite": "Hz",
+	  "raison": "L'image la plus fluide."
+	 },
+	 "poids": {
+	  "nom": "Poids",
+	  "lignes": [
+	   "Poids"
+	  ],
+	  "motif": "(\\d+)\\s*g",
+	  "unite": "g",
+	  "moins": true,
+	  "raison": "Le plus léger en main."
+	 },
+	 "sortie": {
+	  "nom": "Sortie",
+	  "lignes": [
+	   "Sorti en"
+	  ],
+	  "motif": "(20\\d\\d)",
+	  "unite": "",
+	  "raison": "Le plus récent."
+	 }
+	}
+}

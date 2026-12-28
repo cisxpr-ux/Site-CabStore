@@ -1,0 +1,65 @@
+{
+ "ordre": [
+  "heros",
+  "defile",
+  "quotidien",
+  "tuiles",
+  "outils",
+  "etagere",
+  "vus",
+  "magasins",
+  "videos"
+ ],
+ "heros": {
+  "titre": "La tech repart pour un tour.",
+  "suite": "Achetez, vendez, réparez, à Wambrechies et en ligne.",
+  "bouton": "Voir la boutique",
+  "page": "boutique"
+ },
+ "defile": {
+  "titre": "Nos rayons",
+  "lien": "Tout voir"
+ },
+ "quotidien": {
+    "titre": "Choisir selon l'usage.",
+    "usages": [
+      {"cle": "photo", "mot": "Photo", "verbe": "Photographier", "scene": "photo", "phrase": "Pour de belles photos", "lien": "Tous les téléphones photo", "etiquettes": ["photo"], "vers": "rayon:smartphones"},
+      {"cle": "jeux", "mot": "Jeux", "verbe": "Jouer", "scene": "planete", "phrase": "Pour jouer, seul ou à plusieurs", "lien": "Toutes les consoles", "rayons": ["consoles"], "etiquettes": ["jeux"], "vers": "rayon:consoles"},
+      {"cle": "etudes", "mot": "Études", "verbe": "Créer", "scene": "cahier", "invite": "Interagissez", "phrase": "Pour dessiner, coder, étudier", "lien": "Tous les ordinateurs", "rayons": ["pc-portables", "tablettes"], "vers": "rayon:pc-portables"},
+      {"cle": "simple", "mot": "Simple", "verbe": "Appeler", "scene": "appel", "phrase": "Pour l'essentiel, en grand", "lien": "Tous les téléphones simples", "etiquettes": ["simple"], "rayons": ["tablettes"], "vers": "rayon:smartphones"}
+    ]
+  },
+ "tuiles": {
+  "titre": "Tous nos rayons.",
+  "photos": {
+   "smartphones": "rayon-smartphones",
+   "pc-portables": "rayon-ordinateurs",
+   "tablettes": "rayon-tablettes",
+   "consoles": "rayon-consoles",
+   "montres": "rayon-montres",
+   "audio": "rayon-audio",
+   "accessoires": "rayon-accessoires"
+  }
+ },
+ "outils": {
+  "titre": "Le prix, tout de suite."
+ },
+ "etagere": {
+  "titre": "Tout le magasin à l'écran."
+ },
+ "vus": {
+  "titre": "Déjà vus."
+ },
+ "magasins": {
+  "titre": "À Wambrechies, en vrai.",
+  "livre": "Livraison et retrait",
+  "avis": [
+   "Pour changer d'avis",
+   "Vous nous le renvoyez",
+   "Sous 14 jours"
+  ]
+ },
+ "videos": {
+  "titre": "En vidéo."
+ }
+}

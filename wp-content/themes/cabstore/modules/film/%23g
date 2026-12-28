@@ -10,7 +10,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=wp-img-auto-sizes-contain-inline-css */
 </style>
 <link rel='stylesheet' id='cab-jetons-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/jetons.css?ver=1798454920' media='all' />
-<link rel='stylesheet' id='cab-base-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/base.css?ver=1798457800' media='all' />
+<link rel='stylesheet' id='cab-base-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/base.css?ver=1798461576' media='all' />
 <link rel='stylesheet' id='cab-goutte-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/goutte.css?ver=1798422181' media='all' />
 <style id="wp-emoji-styles-inline-css">
 
@@ -49,11 +49,11 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 </style>
 <link rel='stylesheet' id='cab-arbre-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/arbre/arbre.css?ver=1798299545' media='all' />
 <link rel='stylesheet' id='cab-avis-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/avis/avis.css?ver=1798454920' media='all' />
-<link rel='stylesheet' id='cab-carte-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/carte/carte.css?ver=1798454920' media='all' />
+<link rel='stylesheet' id='cab-carte-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/carte/carte.css?ver=1798461576' media='all' />
 <link rel='stylesheet' id='cab-cookies-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/cookies/cookies.css?ver=1798288893' media='all' />
 <link rel='stylesheet' id='cab-demarche-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/demarche/demarche.css?ver=1798380103' media='all' />
 <link rel='stylesheet' id='cab-emballage-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/emballage/emballage.css?ver=1798454920' media='all' />
-<link rel='stylesheet' id='cab-energie-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/energie/energie.css?ver=1798328952' media='all' />
+<link rel='stylesheet' id='cab-energie-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/energie/energie.css?ver=1798461576' media='all' />
 <link rel='stylesheet' id='cab-entete-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/entete/entete.css?ver=1798454920' media='all' />
 <link rel='stylesheet' id='cab-exemplaire-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/exemplaire/exemplaire.css?ver=1798299545' media='all' />
 <link rel='stylesheet' id='cab-favoris-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/favoris/favoris.css?ver=1798311516' media='all' />
@@ -65,7 +65,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <link rel='stylesheet' id='cab-introuvable-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/introuvable/introuvable.css?ver=1798331696' media='all' />
 <link rel='stylesheet' id='cab-magasins-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/magasins/magasins.css?ver=1798426651' media='all' />
 <link rel='stylesheet' id='cab-menu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/menu/menu.css?ver=1798426651' media='all' />
-<link rel='stylesheet' id='cab-outils-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/outils.css?ver=1798426651' media='all' />
+<link rel='stylesheet' id='cab-outils-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/outils.css?ver=1798461576' media='all' />
 <link rel='stylesheet' id='cab-partage-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/partage/partage.css?ver=1798288893' media='all' />
 <link rel='stylesheet' id='cab-passage-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/passage/passage.css?ver=1798353028' media='all' />
 <link rel='stylesheet' id='cab-pied-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/pied/pied.css?ver=1798454920' media='all' />
@@ -78,9 +78,9 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <link rel='stylesheet' id='cab-tiroir-panier-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.css?ver=1798328247' media='all' />
 <link rel='stylesheet' id='cab-tuiles-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tuiles/tuiles.css?ver=1798315551' media='all' />
 <link rel='stylesheet' id='cab-vus-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/vus/vus.css?ver=1798288893' media='all' />
-<link rel='stylesheet' id='cab-conseil-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/conseil.css?ver=1798454920' media='all' />
-<link rel='stylesheet' id='cab-lieu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/lieu.css?ver=1798413034' media='all' />
-<link rel='stylesheet' id='cab-fiche-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/fiche/fiche.css?ver=1798454920' media='all' />
+<link rel='stylesheet' id='cab-conseil-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/conseil.css?ver=1798461576' media='all' />
+<link rel='stylesheet' id='cab-lieu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/lieu.css?ver=1798461576' media='all' />
+<link rel='stylesheet' id='cab-fiche-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/fiche/fiche.css?ver=1798461576' media='all' />
 <link rel='stylesheet' id='cab-apercu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/apercu/apercu.css?ver=1798351452' media='all' />
 <script id="jquery-core-js" src="http://127.0.0.1:8790/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
 <script id="jquery-migrate-js" src="http://127.0.0.1:8790/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0"></script>
@@ -325,7 +325,7 @@ var CAB_RECHERCHE = {"route":"http://127.0.0.1:8790/wp-json/cab/v1/chercher"};
 var CAB_PANIER = {"route":"/?wc-ajax=cab_panier","etat":{"lignes":[],"nombre":0,"total":0}};
 //# sourceURL=cab-tiroir-panier-js-extra
 </script>
-<script id="cab-tiroir-panier-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.js?ver=1798332268"></script>
+<script id="cab-tiroir-panier-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.js?ver=1798461576"></script>
 <script id="cab-tuiles-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tuiles/tuiles.js?ver=1798426651"></script>
 <script id="cab-vus-js-extra">
 var CAB_VUS = {"max":"8","base":"http://127.0.0.1:8790/produit/","adresse":"http://127.0.0.1:8790/wp-json/cab/v1/vus"};
@@ -338,9 +338,9 @@ var wc_order_attribution = {"params":{"lifetime":1.0e-5,"session":30,"base64":fa
 //# sourceURL=wc-order-attribution-js-extra
 </script>
 <script id="wc-order-attribution-js" src="http://127.0.0.1:8790/wp-content/plugins/woocommerce/assets/js/frontend/order-attribution.min.js?ver=11.4.1"></script>
-<script id="ko-tunnel-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/extension/tunnel.js?ver=1798423434"></script>
-<script id="cab-conseil-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/conseil.js?ver=1798422181"></script>
-<script id="cab-lieu-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/lieu.js?ver=1798413723"></script>
+<script id="ko-tunnel-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/extension/tunnel.js?ver=1798461576"></script>
+<script id="cab-conseil-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/conseil.js?ver=1798461576"></script>
+<script id="cab-lieu-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/lieu.js?ver=1798461576"></script>
 <script id="cab-apercu-js-extra">
 var CAB_APERCU = {"base":"http://127.0.0.1:8790/produit/"};
 //# sourceURL=cab-apercu-js-extra
@@ -354,5 +354,5 @@ var CAB_APERCU = {"base":"http://127.0.0.1:8790/produit/"};
 var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
 //# sourceURL=http://127.0.0.1:8790/wp-includes/js/wp-emoji-loader.min.js
 </script>
-</body>
+<script id="cab-zones-porte">(z=>{try{/[?&]zones\b/.test(location.search)&&sessionStorage.setItem("zones",1);sessionStorage.zones&&import(z.livre).then(m=>m.default(z))}catch{}})({"css":"http://127.0.0.1:8790/wp-content/themes/cabstore/modules/zones/zones.css?ver=1798462828","plan":"http://127.0.0.1:8790/wp-content/themes/cabstore/contenu/zones.json?ver=1798461576","racine":"http://127.0.0.1:8790/","livre":"http://127.0.0.1:8790/wp-content/themes/cabstore/modules/zones/livre.js?ver=1798462828","etat":"http://127.0.0.1:8790/wp-content/themes/cabstore/modules/zones/etat.js?ver=1798462828","page":"http://127.0.0.1:8790/wp-content/themes/cabstore/modules/zones/page.js?ver=1798462828","textes":"http://127.0.0.1:8790/wp-content/themes/cabstore/modules/zones/textes.js?ver=1798462828","ecrans":"http://127.0.0.1:8790/wp-content/themes/cabstore/modules/zones/ecrans.js?ver=1798462828"})</script></body>
 </html>

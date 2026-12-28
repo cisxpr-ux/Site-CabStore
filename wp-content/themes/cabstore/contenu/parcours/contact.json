@@ -1,0 +1,13 @@
+{
+ "titre": "Laissez un message.",
+ "envoi": "Envoyer",
+ "merci": "C'est envoyé. On vous répond vite.",
+ "etapes": [
+  {
+   "id": "contact",
+   "phase": "",
+   "question": "",
+   "formulaire": true
+  }
+ ]
+}

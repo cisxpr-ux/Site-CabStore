@@ -1,0 +1,76 @@
+{
+ "titres": {
+  "smartphones": "Nos téléphones",
+  "pc-portables": "Nos PC portables",
+  "tablettes": "Nos tablettes",
+  "consoles": "Nos consoles",
+  "montres": "Nos montres",
+  "audio": "Notre son",
+  "accessoires": "Nos accessoires"
+ },
+ "photos": {
+  "smartphones": "rayon-smartphones",
+  "pc-portables": "rayon-ordinateurs",
+  "tablettes": "rayon-tablettes",
+  "consoles": "rayon-consoles",
+  "montres": "rayon-montres",
+  "audio": "rayon-audio",
+  "accessoires": "rayon-accessoires"
+ },
+ "teintes": {
+   "smartphones": "#001142",
+   "pc-portables": "#4a0902",
+   "tablettes": "#012114",
+   "consoles": "#44010c",
+   "montres": "#26100a",
+   "audio": "#380023",
+   "accessoires": "#011e2d"
+ },
+ "services": [
+  { "nom": "Vendre mon appareil", "page": "reprise", "dessin": "reprise" },
+  { "nom": "Service de réparation", "page": "reparation", "dessin": "reparation" },
+  { "nom": "Suivre ma réparation", "page": "suivi", "dessin": "suivi" },
+  { "nom": "Choisir mon téléphone", "page": "trouver", "dessin": "trouver" },
+  { "nom": "La réserve", "rayon": "reserve", "dessin": "reserve" },
+  { "nom": "En magasin", "page": "en-magasin", "dessin": "magasin" },
+  { "nom": "Film hydrogel", "page": "film-hydrogel", "dessin": "film" }
+ ],
+ "pied": [
+  {
+   "titre": "Services",
+   "liens": [
+    { "nom": "Vendre mon appareil", "page": "reprise" },
+    { "nom": "Service de réparation", "page": "reparation" },
+    { "nom": "Réparer ma console", "page": "reparation/consoles" },
+    { "nom": "Film hydrogel", "page": "film-hydrogel" },
+    { "nom": "Suivre ma réparation", "page": "suivi" }
+   ]
+  },
+  {
+   "titre": "Aide",
+   "liens": [
+    { "nom": "Livraison", "page": "livraison" },
+    { "nom": "Retours", "page": "retours" },
+    { "nom": "Questions", "page": "questions" },
+    { "nom": "Guides", "page": "guides" }
+   ]
+  },
+  {
+   "titre": "Maison",
+   "liens": [
+    { "nom": "En magasin", "page": "en-magasin" },
+    { "nom": "Notre magasin", "page": "magasins" },
+    { "nom": "À propos", "page": "a-propos" },
+    { "nom": "Contact", "page": "contact" }
+   ]
+  }
+ ],
+ "legal": [
+  { "nom": "Conditions de vente", "page": "conditions-de-vente" },
+  { "nom": "Renoncer au contrat ici", "page": "retractation" },
+  { "nom": "Mentions légales", "page": "mentions-legales" },
+  { "nom": "Politique de confidentialité", "page": "confidentialite" },
+  { "nom": "Cookies", "page": "cookies" },
+  { "nom": "Crédits", "page": "credits" }
+ ]
+}

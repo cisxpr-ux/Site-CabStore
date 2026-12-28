@@ -1,4 +1,4 @@
-/* Le magasin : un jour, une heure ; la droite dit si c'est ouvert. Les horaires se lisent dans magasins.js (CabHoraires). Tout est à l'heure du magasin. */
+/* Le magasin : un jour, une heure ; l'en-tête dit si c'est ouvert. Les horaires se lisent dans magasins.js (CabHoraires). Tout est à l'heure du magasin. */
 document.querySelectorAll('[data-venir]').forEach((ici) => {
 	const carte = ici.closest('.outil'), $ = (q) => carte.querySelector(q), heure = $('.lieu__moment input'), jours = $('[data-jours]'), H = CabHoraires, semaine = H.lire(ici.dataset.horairesLieu), dire = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
 	const debut = H.maintenant(), sept = Array.from({ length: 7 }, (_, n) => new Date(debut.getFullYear(), debut.getMonth(), debut.getDate() + n));
@@ -8,8 +8,8 @@ document.querySelectorAll('[data-venir]').forEach((ici) => {
 	function montrer() {
 		const m = +heure.value, la = plages(jour), oui = ouvert(jour, m), fete = CabFerie(jour), suite = la.find(([a]) => a > m), quand = moment();
 		$('[data-jour-dit]').textContent = CabDate(jour, { weekday: 'long', day: 'numeric', month: 'long' }); $('[data-heure-dit]').textContent = dire(m);
-		$('[data-etat]').textContent = fete ? 'Jour férié' : oui ? 'Ouvert' : 'Fermé';
-		$('[data-etat-suite]').textContent = fete ? 'Appelez avant de venir.' : oui ? `Jusqu'à ${dire(la.find(([a, b]) => m >= a && m < b)[1])}` : suite ? `Ouvre à ${dire(suite[0])}` : la.length ? `A fermé à ${dire(la.at(-1)[1])}` : 'Toute la journée';
+		/* L'état se dit d'une ligne, en face du jour, comme le rang d'un tunnel. */
+		$('[data-etat]').textContent = fete ? 'Jour férié, appelez' : oui ? `Ouvert jusqu'à ${dire(la.find(([a, b]) => m >= a && m < b)[1])}` : suite ? `Ouvre à ${dire(suite[0])}` : 'Fermé';
 		carte.classList.toggle('est-ferme', !oui || fete);
 		jours.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', sept[n] === jour));
 		/* La piste : pleine aux heures d'ouverture. */

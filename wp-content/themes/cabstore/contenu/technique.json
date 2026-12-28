@@ -1,0 +1,90 @@
+{
+ "note": "La fiche technique : ses groupes dans l'ordre de la fiche, et les mots d'une caractéristique qui l'y rangent. L'ordre des mots est celui des lignes. Ce qui n'a pas de groupe va dans « Produit », à la fin. « chiffres » : les grands chiffres du haut, par ordre d'importance ; « lignes » dit où les lire et leur mot, la première trouvée gagne ; « motif » : le nombre, puis son unité. Un chiffre qui ne se lit pas ne paraît pas. « doublons » : ce qu'une réponse du client rend inutile.",
+ "titre": "Fiche technique",
+ "vides": ["", "-", "—", "n/a", "n.a.", "nc", "nd", "n.d.", "n.c.", "s.o.", "non renseigné", "non communiqué", "inconnu", "à compléter"],
+ "doublons": {
+  "Processeur": ["Puce"],
+  "Mémoire": ["Mémoire vive"],
+  "Capacité": ["Stockage"]
+ },
+ "precis": { "Écran": "Affichage", "Batterie": "Taille", "Appareil photo": "Capteur" },
+ "plusieurs": "au plus",
+ "chiffres": [
+  {
+   "groupe": "Écran",
+   "lignes": {
+    "Taille d'écran": "Écran",
+    "Écran": "Écran"
+   },
+   "motif": "([\\d.,]+)\\s*(pouces)"
+  },
+  {
+   "groupe": "Batterie",
+   "lignes": {
+    "Autonomie par charge": "Autonomie",
+    "Autonomie": "Autonomie",
+    "Autonomie en musique": "En musique",
+    "Autonomie en vidéo": "En vidéo"
+   },
+   "motif": "(\\d+)\\s*(h(?: \\d\\d)?)"
+  },
+  {
+   "groupe": "Appareil photo",
+   "lignes": {
+    "Appareil photo": "Photo"
+   },
+   "motif": "(\\d+)\\s*(Mpx)"
+  },
+  {
+   "groupe": "Performance",
+   "lignes": {
+    "Capacité": "Capacité",
+    "Stockage": "Capacité"
+   },
+   "motif": "([\\d.,]+)\\s*(Go|To)"
+  },
+  {
+   "groupe": "Batterie",
+   "lignes": {
+    "Chargeur conseillé": "Charge",
+    "Batterie": "Batterie"
+   },
+   "motif": "([\\d\\s.,]*\\d)\\s*(mAh|Wh|W)\\b"
+  },
+  {
+   "groupe": "Performance",
+   "lignes": {
+    "Mémoire": "Mémoire",
+    "Mémoire vive": "Mémoire"
+   },
+   "motif": "([\\d.,]+)\\s*(Go)"
+  },
+  {
+   "groupe": "Écran",
+   "lignes": {
+    "Fluidité": "Images",
+    "Écran": "Images",
+    "Sortie": "Images"
+   },
+   "motif": "(\\d+)\\s*(Hz)"
+  },
+  {
+   "groupe": "Dimensions",
+   "lignes": {
+    "Poids": "Poids"
+   },
+   "motif": "([\\d.,]+)\\s*(kg|g)\\b"
+  }
+ ],
+ "themes": {
+  "Écran": ["écran", "affichage", "dalle", "résolution", "fluidité", "fréquence", "luminosité", "verre"],
+  "Performance": ["puce", "processeur", "mémoire", "ram", "capacité", "stockage", "disque", "carte graphique", "système", "plateforme", "sortie", "lecteur"],
+  "Batterie": ["autonomie par charge", "autonomie", "batterie", "cycle", "recharge", "charge", "chargeur", "puissance", "classe énergie"],
+  "Appareil photo": ["appareil photo", "caméra", "photo", "objectif", "capteur", "zoom", "vidéo"],
+  "Son": ["son", "audio", "micro", "haut-parleur", "réduction de bruit"],
+  "Résistance": ["étanchéité", "immersion", "chute", "rayure"],
+  "Réseau et prises": ["réseau", "sim", "wi-fi", "bluetooth", "sans contact", "connexion", "connectique", "connecteur", "port", "prise", "das"],
+  "Réparation": ["réparabilité", "mise à jour", "pièce"],
+  "Dimensions": ["taille", "boîtier", "dimension", "poids", "épaisseur", "longueur", "format", "matière"]
+ }
+}

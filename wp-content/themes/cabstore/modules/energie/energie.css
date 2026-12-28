@@ -1,14 +1,12 @@
 /* La flèche de classe : 28 de haut, sa lettre à la taille du prix qu'elle accompagne (--h). Elle se touche sur 44. */
 .energie { --h: 28px; flex: none; display: grid; place-items: center; height: 44px; }
 .energie svg { width: calc(var(--h) * 60 / 28); height: var(--h); }
-/* Sur la fiche, au bout du prix ; sur une carte, au bout de la ligne du prix, au même endroit d'une carte à l'autre. */
+/* Sur la fiche, au bout du prix ; sur une carte, au début de la ligne du prix, en face de lui. */
 .fiche__prix .energie { --h: 36px; margin-block: -6px; }
-.produit > .energie { position: absolute; right: var(--bord); bottom: 10px; }
-.produit:has(> .energie) .produit__prix { margin-right: 68px; }
-.catalogue .produit > .energie { bottom: 18px; }
+.produit > .energie { position: absolute; left: var(--bord); bottom: 10px; }
+.catalogue .produit > .energie { left: var(--texte-a); bottom: 18px; }
 @media (max-width: 640px) {
 	.produit > .energie { --h: 24px; bottom: 4px; }
-	.produit:has(> .energie) .produit__prix { margin-right: 56px; }
 	.catalogue .produit > .energie { bottom: 8px; }
 }
 

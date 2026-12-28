@@ -1,0 +1,40 @@
+[
+ {
+  "bloc": "cartes",
+  "titre": "Comment ça se passe.",
+  "cartes": [
+   { "titre": "Choisissez", "texte": "L'appareil, la face, le film." },
+   { "titre": "Venez", "texte": "À l'heure qui vous arrange." },
+   { "titre": "On découpe", "texte": "La machine suit la forme du modèle." },
+   { "titre": "On vérifie", "texte": "Caméra et capteurs restent dégagés." }
+  ]
+ },
+ {
+  "bloc": "compare",
+  "titre": "Hydrogel ou verre trempé ?",
+  "tete": "Ce qui change",
+  "colonnes": ["Hydrogel", "Verre"],
+  "lignes": [
+   ["Matière", "Souple", "Rigide"],
+   ["Écran courbe", "oui", "Selon"],
+   ["Traces fines", "S'estompent", "Restent"],
+   ["Grosse chute", "Un peu", "Mieux"],
+   ["Se pose au dos", "oui", "Rarement"],
+   ["Anti-espion", "oui", "oui"]
+  ],
+  "note": "« Selon » : cela change d'un modèle à l'autre. Aucune protection ne rend un écran incassable."
+ },
+ {
+  "bloc": "questions",
+  "titre": "Bon à savoir.",
+  "liste": [
+   { "q": "C'est quoi, un film hydrogel ?", "r": "Un film souple, en plastique, découpé à la forme de l'appareil. Il suit les bords arrondis, là où un verre plat se décolle." },
+   { "q": "Il protège des chutes ?", "r": "Il amortit les petits chocs et prend les rayures. Pour une grosse chute, un verre trempé et une coque protègent mieux.", "lien": "Comparer les protections", "page": "proteger" },
+   { "q": "Les rayures s'effacent vraiment ?", "r": "Les traces fines s'estompent avec le temps. Une entaille reste." },
+   { "q": "L'anti-espion change l'image ?", "r": "De face, l'écran est un peu plus sombre. De côté, il paraît noir." },
+   { "q": "Le mat change l'image ?", "r": "Il casse les reflets. En échange, l'image perd un peu de netteté." },
+   { "q": "Mon modèle n'est pas dans la liste ?", "r": "Choisissez « Je ne le trouve pas » et décrivez-le. On vérifie que la machine l'a, puis on vous écrit." },
+   { "q": "Mon écran est fissuré ?", "r": "Un film retient les éclats, il ne répare rien.", "lien": "Faire réparer l'écran", "page": "reparation" }
+  ]
+ }
+]

@@ -1,0 +1,112 @@
+{
+ "nom": "Cab Store",
+ "mode": "zones",
+ "cacher": [".cookies", ".compagnon", ".achat", ".barre-wa"],
+ "chapitres": [
+  { "nom": "Partout", "page": "/", "zones": [
+   {"n": 1, "cle": "entete", "nom": "Barre du haut", "ou": ".barre", "code": ["modules/entete"]},
+   {"n": 2, "cle": "menu", "nom": "Menu Catalogue", "ou": "#menu", "code": ["modules/menu"], "contenu": "contenu/navigation.json", "geste": "[aria-controls=menu]"},
+   {"n": 3, "cle": "services", "nom": "Menu Services", "ou": "#services", "code": ["modules/services"], "contenu": "contenu/navigation.json", "geste": "button[aria-label=Services]", "parfois": "Sur ordinateur ; au téléphone, dans le menu"},
+   {"n": 4, "cle": "recherche", "nom": "Recherche", "ou": "#recherche", "code": ["modules/recherche"], "contenu": "contenu/recherche.json", "geste": "[data-ouvre=recherche]"},
+   {"n": 5, "cle": "tiroir-panier", "nom": "Tiroir du panier", "ou": "#panier", "code": ["modules/tiroir-panier"], "geste": "[data-ouvre=panier]"},
+   {"n": 6, "cle": "bons-plans", "nom": "Bons plans et plan", "ou": ".pied__bande", "code": ["modules/pied"]},
+   {"n": 7, "cle": "liens", "nom": "Liens du pied", "ou": ".pied > .cadre", "code": ["modules/pied"], "contenu": "contenu/navigation.json"},
+   {"n": 8, "cle": "signature", "nom": "Signature", "ou": ".signature", "code": ["modules/pied"]},
+   {"n": 9, "cle": "cookies", "nom": "Cookies", "ou": "#cookies", "code": ["modules/cookies"], "contenu": "contenu/cookies.json", "parfois": "À la première visite"}
+  ] },
+  { "nom": "Accueil", "page": "/", "zones": [
+   {"n": 10, "cle": "accueil.heros", "nom": "Ouverture", "ou": ".heros", "code": ["modules/heros"], "contenu": "contenu/accueil.json"},
+   {"n": 11, "cle": "accueil.defile", "nom": "Défilé des appareils", "code": ["modules/defile"], "contenu": "contenu/accueil.json"},
+   {"n": 12, "cle": "accueil.quotidien", "nom": "Choisir selon l'usage", "code": ["modules/quotidien"], "contenu": "contenu/accueil.json"},
+   {"n": 13, "cle": "accueil.tuiles", "nom": "Tous nos rayons", "code": ["modules/tuiles"], "contenu": "contenu/accueil.json"},
+   {"n": 89, "cle": "accueil.outils", "nom": "Outils, titre et onglets", "ou": "[data-zone=\"accueil.outils\"] > .fort, [data-zone=\"accueil.outils\"] .onglets", "code": ["modules/outils"], "contenu": "contenu/outils.json"},
+   {"n": 14, "cle": "outil.vendre", "nom": "Outil Vendre", "ou": "#outil-reprise", "code": ["extension/vues.php", "extension/ko.js", "extension/ko.css"], "contenu": "contenu/outils.json", "geste": "#onglet-reprise"},
+   {"n": 15, "cle": "outil.reparer", "nom": "Outil Réparer", "ou": "#outil-reparation", "code": ["extension/vues.php", "extension/ko.js", "extension/ko.css"], "contenu": "contenu/outils.json", "geste": "#onglet-reparation"},
+   {"n": 16, "cle": "outil.choisir", "nom": "Outil Choisir", "ou": "#outil-trouver", "code": ["modules/outils/conseil.php", "modules/outils/conseil.js", "modules/outils/conseil.css"], "contenu": "contenu/conseil.json", "geste": "#onglet-trouver"},
+   {"n": 17, "cle": "outil.magasin", "nom": "Outil Magasin", "ou": "#outil-magasins", "code": ["modules/outils/lieu.php", "modules/outils/lieu.js", "modules/outils/lieu.css"], "contenu": "contenu/outils.json", "geste": "#onglet-magasins"},
+   {"n": 18, "cle": "accueil.etagere", "nom": "Écran OSC", "code": ["modules/etagere"], "contenu": "contenu/etagere.json"},
+   {"n": 19, "cle": "accueil.magasins", "nom": "Magasin et livraison", "code": ["modules/accueil/sections/magasins.php"], "contenu": "contenu/accueil.json"},
+   {"n": 85, "cle": "accueil.vus", "nom": "Déjà vus", "code": ["modules/vus"], "contenu": "contenu/accueil.json", "parfois": "Après avoir ouvert un appareil"},
+   {"n": 86, "cle": "accueil.videos", "nom": "En vidéo", "code": ["modules/accueil/sections/videos.php"], "contenu": "contenu/accueil.json", "parfois": "Quand David a donné ses vidéos"}
+  ] },
+  { "nom": "Catalogue", "page": "/rayon/smartphones/", "zones": [
+   {"n": 20, "cle": "rayon.tete", "nom": "Titre et sous-rayons", "ou": ".catalogue > .chemin, .catalogue > h1, .catalogue__rayons", "code": ["modules/catalogue"]},
+   {"n": 21, "cle": "rayon.filtres", "nom": "Barre des filtres", "ou": ".barre-filtres", "code": ["modules/catalogue"]},
+   {"n": 22, "cle": "rayon.cartes", "nom": "Cartes produit", "ou": ".catalogue .grille", "code": ["modules/carte"]},
+   {"n": 23, "cle": "offres", "nom": "Les offres", "ou": "main .ecran", "code": ["modules/offres"], "page": "/offres/"}
+  ] },
+  { "nom": "Fiche produit", "page": "/produit/iphone-13/", "zones": [
+   {"n": 24, "cle": "fiche.fil", "nom": "Fil et partage", "ou": ".fiche__haut", "code": ["modules/fiche"]},
+   {"n": 25, "cle": "fiche.tete", "nom": "Photo, prix, couleur", "ou": ".rangee--tete", "code": ["modules/fiche", "modules/galerie"], "contenu": "contenu/fiche.json"},
+   {"n": 26, "cle": "fiche.etat", "nom": "État", "ou": ".rangee:has(.choix--etat)", "code": ["modules/fiche", "modules/grades"], "contenu": "contenu/fiche.json"},
+   {"n": 27, "cle": "fiche.capacite", "nom": "Capacité", "ou": ".rangee:has([data-pour*=capacite])", "code": ["modules/fiche"], "contenu": "contenu/fiche.json"},
+   {"n": 28, "cle": "fiche.option", "nom": "Batterie", "ou": ".rangee:has([data-option])", "code": ["modules/options"], "contenu": "contenu/fiche.json"},
+   {"n": 29, "cle": "fiche.envoi", "nom": "Livraison", "ou": ".rangee:has([name=cab_envoi])", "code": ["modules/fiche", "modules/livraison"], "contenu": "contenu/livraison.json"},
+   {"n": 30, "cle": "fiche.details", "nom": "Avec votre achat", "ou": ".details", "code": ["modules/fiche/details.php"], "contenu": "contenu/fiche.json"},
+   {"n": 31, "cle": "fiche.accords", "nom": "Va bien avec", "ou": ".accords", "code": ["modules/accords"], "contenu": "contenu/fiche.json"},
+   {"n": 32, "cle": "fiche.controle", "nom": "Contrôlé en magasin", "code": ["modules/fiche/controle.js", "modules/fiche/controle.css"], "contenu": "contenu/fiche.json"},
+   {"n": 33, "cle": "fiche.boite", "nom": "Fourni avec", "code": ["modules/fiche/boite.php"]},
+   {"n": 34, "cle": "fiche.technique", "nom": "Fiche technique", "code": ["modules/technique"], "contenu": "contenu/technique.json"},
+   {"n": 35, "cle": "fiche.avis", "nom": "Avis", "code": ["modules/avis"], "contenu": "contenu/avis.json", "parfois": "Quand un client a donné son avis"},
+   {"n": 36, "cle": "fiche.proches", "nom": "Ça peut aussi vous plaire", "code": ["modules/fiche/suites.php"]},
+   {"n": 37, "cle": "fiche.achat", "nom": "Barre d'achat", "ou": ".achat", "geste": "[data-cookies=refuser]", "code": ["modules/fiche"]}
+  ] },
+  { "nom": "Vendre et réparer", "page": "/reprise/", "zones": [
+   {"n": 38, "cle": "reprise", "nom": "Parcours Vendre", "ou": ".parcours", "code": ["modules/parcours", "modules/rachat"], "contenu": "contenu/parcours/reprise.json"},
+   {"n": 39, "cle": "reprise.repli", "nom": "Questions sur la vente", "code": ["modules/pages"], "contenu": "contenu/pages/reprise.json"},
+   {"n": 40, "cle": "reparation", "nom": "Parcours Réparer", "ou": ".parcours", "code": ["modules/parcours"], "contenu": "contenu/parcours/reparation.json", "page": "/reparation/"},
+   {"n": 41, "cle": "reparation.repli", "nom": "Questions sur la réparation", "code": ["modules/pages"], "contenu": "contenu/pages/reparation.json", "page": "/reparation/"},
+   {"n": 42, "cle": "trouver", "nom": "Parcours Choisir", "ou": ".parcours", "code": ["modules/parcours"], "contenu": "contenu/parcours/trouver.json", "page": "/trouver/"},
+   {"n": 43, "cle": "consoles", "nom": "Réparer sa console", "ou": ".consoles", "code": ["modules/consoles"], "contenu": "contenu/consoles.json", "page": "/reparation/consoles/"},
+   {"n": 44, "cle": "consoles.test", "nom": "Tester sa manette", "ou": ".consoles-test", "code": ["modules/consoles"], "contenu": "contenu/consoles.json", "page": "/reparation/consoles/"},
+   {"n": 45, "cle": "consoles.services", "nom": "Guides des consoles", "code": ["modules/pages"], "contenu": "contenu/pages/consoles.json", "page": "/reparation/consoles/"},
+   {"n": 46, "cle": "consoles.questions", "nom": "Questions sur les consoles", "code": ["modules/pages"], "contenu": "contenu/pages/consoles.json", "page": "/reparation/consoles/"},
+   {"n": 47, "cle": "suivi", "nom": "Suivre mon appareil", "ou": "main", "code": ["modules/suivi"], "page": "/suivi/"}
+  ] },
+  { "nom": "Protéger", "page": "/film-hydrogel/", "zones": [
+   {"n": 48, "cle": "film", "nom": "Parcours Film", "ou": ".parcours", "code": ["modules/film", "modules/parcours"], "contenu": "contenu/parcours/film.json"},
+   {"n": 49, "cle": "film-hydrogel.cartes", "nom": "Comment ça se passe", "code": ["modules/pages"], "contenu": "contenu/pages/film-hydrogel.json", "page": "/film-hydrogel/"},
+   {"n": 50, "cle": "film-hydrogel.compare", "nom": "Hydrogel ou verre trempé", "code": ["modules/pages"], "contenu": "contenu/pages/film-hydrogel.json", "page": "/film-hydrogel/"},
+   {"n": 51, "cle": "film-hydrogel.questions", "nom": "Questions sur le film", "code": ["modules/pages"], "contenu": "contenu/pages/film-hydrogel.json", "page": "/film-hydrogel/"},
+   {"n": 52, "cle": "proteger.hero", "nom": "Protéger son écran", "code": ["modules/pages"], "contenu": "contenu/pages/proteger.json", "page": "/proteger/"},
+   {"n": 53, "cle": "proteger.compare", "nom": "En un coup d'œil", "code": ["modules/pages"], "contenu": "contenu/pages/proteger.json", "page": "/proteger/"},
+   {"n": 54, "cle": "proteger.points", "nom": "Laquelle pour vous", "code": ["modules/pages"], "contenu": "contenu/pages/proteger.json", "page": "/proteger/"},
+   {"n": 55, "cle": "proteger.cartes", "nom": "Bien la poser", "code": ["modules/pages"], "contenu": "contenu/pages/proteger.json", "page": "/proteger/"},
+   {"n": 56, "cle": "proteger.questions", "nom": "Questions sur la protection", "code": ["modules/pages"], "contenu": "contenu/pages/proteger.json", "page": "/proteger/"},
+   {"n": 57, "cle": "proteger.appel", "nom": "Pour votre modèle", "code": ["modules/pages"], "contenu": "contenu/pages/proteger.json", "page": "/proteger/"}
+  ] },
+  { "nom": "Magasin et aide", "page": "/magasins/", "zones": [
+   {"n": 58, "cle": "magasins", "nom": "Plan et horaires", "ou": "main .ecran h1, .page-magasins", "code": ["modules/magasins"]},
+   {"n": 87, "cle": "magasins.outils", "nom": "Les outils, sur place", "ou": ".sur-place", "code": ["modules/magasins", "modules/outils"], "contenu": "contenu/outils.json"},
+   {"n": 59, "cle": "livraison.hero", "nom": "Livré ou retiré", "code": ["modules/pages"], "contenu": "contenu/pages/livraison.json", "page": "/livraison/"},
+   {"n": 60, "cle": "livraison.envois", "nom": "Les envois", "code": ["modules/pages"], "contenu": "contenu/pages/livraison.json", "page": "/livraison/"},
+   {"n": 61, "cle": "livraison.questions", "nom": "Questions sur la livraison", "code": ["modules/pages"], "contenu": "contenu/pages/livraison.json", "page": "/livraison/"},
+   {"n": 62, "cle": "livraison.appel", "nom": "Une question", "code": ["modules/pages"], "contenu": "contenu/pages/livraison.json", "page": "/livraison/"},
+   {"n": 63, "cle": "questions.hero", "nom": "Vos questions", "code": ["modules/pages"], "contenu": "contenu/pages/questions.json", "page": "/questions/"},
+   {"n": 64, "cle": "questions.questions", "nom": "Questions, acheter", "code": ["modules/pages"], "contenu": "contenu/pages/questions.json", "page": "/questions/"},
+   {"n": 65, "cle": "questions.questions-2", "nom": "Questions, vendre et réparer", "code": ["modules/pages"], "contenu": "contenu/pages/questions.json", "page": "/questions/"},
+   {"n": 66, "cle": "questions.appel", "nom": "Pas trouvé", "code": ["modules/pages"], "contenu": "contenu/pages/questions.json", "page": "/questions/"},
+   {"n": 67, "cle": "contact.hero", "nom": "Parlons ensemble", "code": ["modules/pages"], "contenu": "contenu/pages/contact.json", "page": "/contact/"},
+   {"n": 68, "cle": "contact.joindre", "nom": "Nous joindre", "code": ["modules/pages"], "contenu": "contenu/pages/contact.json", "page": "/contact/"},
+   {"n": 69, "cle": "contact.ecrire", "nom": "Nous écrire", "ou": ".parcours", "code": ["modules/parcours"], "contenu": "contenu/parcours/contact.json", "page": "/contact/"},
+   {"n": 70, "cle": "a-propos.hero", "nom": "Une vraie boutique", "code": ["modules/pages"], "contenu": "contenu/pages/a-propos.json", "page": "/a-propos/"},
+   {"n": 71, "cle": "a-propos.texte", "nom": "Notre idée", "code": ["modules/pages"], "contenu": "contenu/pages/a-propos.json", "page": "/a-propos/"},
+   {"n": 72, "cle": "a-propos.points", "nom": "Nos règles", "code": ["modules/pages"], "contenu": "contenu/pages/a-propos.json", "page": "/a-propos/"},
+   {"n": 73, "cle": "a-propos.renvois", "nom": "Ce qu'on fait", "code": ["modules/pages"], "contenu": "contenu/pages/a-propos.json", "page": "/a-propos/"},
+   {"n": 74, "cle": "a-propos.appel", "nom": "Passez nous voir", "code": ["modules/pages"], "contenu": "contenu/pages/a-propos.json", "page": "/a-propos/"},
+   {"n": 75, "cle": "guides.hero", "nom": "Nos guides", "code": ["modules/pages"], "contenu": "contenu/pages/guides.json", "page": "/guides/"},
+   {"n": 76, "cle": "guides.renvois", "nom": "Liste des guides", "code": ["modules/pages"], "contenu": "contenu/pages/guides.json", "page": "/guides/"},
+   {"n": 77, "cle": "introuvable", "nom": "Page introuvable", "ou": ".introuvable", "code": ["modules/introuvable"], "contenu": "contenu/introuvable.json", "page": "/404.html"},
+   {"n": 88, "cle": "introuvable.rayons", "nom": "Rayons, si rien n'est trouvé", "ou": ".introuvable ~ .section", "code": ["modules/introuvable"], "contenu": "contenu/introuvable.json", "page": "/404.html"}
+  ] },
+  { "nom": "Panier et compte", "page": "/panier/", "zones": [
+   {"n": 78, "cle": "panier", "nom": "Panier", "ou": "main", "code": ["modules/panier"], "avant": ["/produit/iphone-13/", ".single_add_to_cart_button"]},
+   {"n": 79, "cle": "commander", "nom": "Commande", "ou": "main", "code": ["modules/panier"], "page": "/commander/", "avant": ["/produit/iphone-13/", ".single_add_to_cart_button"]},
+   {"n": 80, "cle": "connexion", "nom": "Se connecter", "ou": ".connexion__carte", "code": ["modules/connexion"], "contenu": "contenu/connexion.json", "page": "/connexion/"},
+   {"n": 81, "cle": "compte", "nom": "Mon compte", "ou": "main", "code": ["modules/compte"], "page": "/mon-compte/"},
+   {"n": 82, "cle": "compte.commandes", "nom": "Mes commandes", "ou": "main", "code": ["modules/panier"], "page": "/mon-compte/orders/"},
+   {"n": 83, "cle": "compte.dossier", "nom": "Suivi d'une réparation", "ou": "main", "code": ["modules/suivi"], "page": "/mon-compte/dossier/11998/"},
+   {"n": 84, "cle": "compte.profil", "nom": "Mon profil", "ou": "main", "code": ["modules/compte/profil.php"], "page": "/mon-compte/edit-account/"}
+  ] }
+ ]
+}

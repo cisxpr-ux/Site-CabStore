@@ -1,0 +1,663 @@
+{
+ "titre": "Que voulez-vous vendre ?",
+ "envoi": "Envoyer",
+ "merci": "C'est noté.",
+ "sans_tarif": "On l'étudie, puis on vous écrit.",
+ "tarif": "Reprise estimée",
+ "note": "Prix confirmé en magasin.",
+ "photos": true,
+ "sans": ["Manette"],
+ "autre": {
+  "titre": "Autre"
+ },
+ "etapes": [
+  {
+   "id": "Appareil",
+   "phase": "Appareil",
+   "question": "",
+   "source": "types"
+  },
+  {
+   "id": "Genre",
+   "phase": "Appareil",
+   "si": [
+    "Autre"
+   ],
+   "question": "C'est quoi ?",
+   "objets": true,
+   "choix": [
+    "Aspirateur",
+    "Robot de cuisine",
+    "Appareil coiffant",
+    "Casque audio",
+    "Appareil photo",
+    "Autre produit"
+   ]
+  },
+  {
+   "id": "Sa marque",
+   "cle": "Marque",
+   "court": "Marque",
+   "phase": "Appareil",
+   "si": [
+    "Autre"
+   ],
+   "question": "Quelle marque ?",
+   "texte": "Elle est écrite dessus.",
+   "ecrire": "Dyson"
+  },
+  {
+   "id": "Son modèle",
+   "cle": "Modèle",
+   "court": "Modèle",
+   "phase": "Appareil",
+   "si": [
+    "Autre"
+   ],
+   "question": "Quel modèle ?",
+   "texte": "Sur l'étiquette, dessous ou derrière.",
+   "ecrire": "V11"
+  },
+  {
+   "id": "Achat",
+   "phase": "Appareil",
+   "si": [
+    "Autre"
+   ],
+   "question": "Acheté quand ?",
+   "choix": [
+    "Moins d'un an",
+    "Un ou deux ans",
+    "Plus de deux ans",
+    "Je ne sais pas"
+   ]
+  },
+  {
+   "id": "Allure",
+   "court": "État",
+   "phase": "État",
+   "si": [
+    "Autre"
+   ],
+   "question": "Et son état ?",
+   "choix": [
+    {
+     "nom": "Très propre",
+     "texte": "Presque aucune trace."
+    },
+    {
+     "nom": "Traces d'usage",
+     "texte": "De petites marques."
+    },
+    {
+     "nom": "Abîmé",
+     "texte": "Des chocs qui se voient."
+    },
+    {
+     "nom": "Cassé",
+     "texte": "Une pièce manque ou casse."
+    }
+   ]
+  },
+  {
+   "id": "Marche",
+   "phase": "Fonctions",
+   "si": [
+    "Autre"
+   ],
+   "question": "Il marche ?",
+   "choix": [
+    {
+     "nom": "Oui",
+     "texte": "Tout marche."
+    },
+    {
+     "nom": "En partie",
+     "texte": "Une fonction ne va plus."
+    },
+    {
+     "nom": "Non",
+     "texte": "Il ne démarre pas."
+    },
+    {
+     "nom": "Je ne sais pas"
+    }
+   ]
+  },
+  {
+   "id": "Accessoires",
+   "phase": "Fonctions",
+   "si": [
+    "Autre"
+   ],
+   "question": "Avec ses accessoires ?",
+   "choix": [
+    "Tous",
+    "Il en manque",
+    "L'appareil seul"
+   ]
+  },
+  {
+   "id": "Marque",
+   "phase": "Appareil",
+   "question": "Quelle marque ?",
+   "source": "marques"
+  },
+  {
+   "id": "Modèle",
+   "phase": "Appareil",
+   "question": "Quel modèle ?",
+   "source": "modeles",
+   "aide": "modele"
+  },
+  {
+   "id": "Capacité",
+   "phase": "Appareil",
+   "question": "Quelle capacité ?",
+   "si": [
+    "Smartphone",
+    "Tablette",
+    "Ordinateur"
+   ],
+   "choix": [
+    "64 Go",
+    "128 Go",
+    "256 Go",
+    "512 Go",
+    "1 To",
+    "2 To",
+    "Une autre",
+    "Je ne sais pas"
+   ],
+   "aide": "capacite"
+  },
+  {
+   "id": "SIM",
+   "phase": "Appareil",
+   "question": "Quelle carte SIM ?",
+   "texte": "Celle que le téléphone accepte.",
+   "si": [
+    "Smartphone"
+   ],
+   "objets": true,
+   "choix": [
+    "Une SIM",
+    "SIM et eSIM",
+    "Deux SIM",
+    "eSIM seule",
+    "Je ne sais pas"
+   ]
+  },
+  {
+   "id": "Couleur",
+   "phase": "Appareil",
+   "question": "Quelle couleur ?",
+   "texte": "Celle de l'appareil, sans sa coque.",
+   "choix": [
+    "Noir",
+    "Blanc",
+    "Gris",
+    "Bleu",
+    "Vert",
+    "Rose",
+    "Violet",
+    "Rouge",
+    "Autre couleur"
+   ],
+   "etabli": "dos"
+  },
+  {
+   "id": "Écran",
+   "phase": "État",
+   "question": "Et l'écran ?",
+   "texte": "Sans protection, face à la lumière.",
+   "si": [
+    "Smartphone",
+    "Tablette",
+    "Ordinateur",
+    "Montre"
+   ],
+   "photos": true,
+   "loupe": [
+    42,
+    28
+   ],
+   "choix": [
+    {
+     "nom": "Intact",
+     "texte": "On ne voit rien.",
+     "coef": 1,
+     "image": "intact",
+     "defauts": []
+    },
+    {
+     "nom": "Trace fine",
+     "texte": "Visible à la lumière.",
+     "coef": 0.9,
+     "image": "trace",
+     "defauts": [
+      [
+       44,
+       16,
+       13,
+       7
+      ],
+      [
+       69,
+       30,
+       10,
+       6
+      ],
+      [
+       25,
+       53,
+       12,
+       7
+      ]
+     ]
+    },
+    {
+     "nom": "Rayé",
+     "texte": "Des rayures nettes.",
+     "coef": 0.7,
+     "image": "raye",
+     "defauts": [
+      [
+       43,
+       23,
+       19,
+       14
+      ],
+      [
+       70,
+       34,
+       14,
+       9
+      ],
+      [
+       20,
+       54,
+       14,
+       10
+      ]
+     ]
+    },
+    {
+     "nom": "Fissuré",
+     "texte": "Même une petite fissure.",
+     "coef": 0.4,
+     "image": "fissure",
+     "defauts": [
+      [
+       28,
+       48,
+       20,
+       20
+      ]
+     ]
+    }
+   ],
+   "etabli": "ecran"
+  },
+  {
+   "id": "Dos et contours",
+   "phase": "État",
+   "question": "Et le dos ?",
+   "texte": "Sans la coque, contours compris.",
+   "photos": true,
+   "loupe": [
+    45,
+    76
+   ],
+   "court": "Dos",
+   "choix": [
+    {
+     "nom": "Intact",
+     "texte": "On ne voit rien.",
+     "coef": 1,
+     "image": "dos-intact",
+     "defauts": []
+    },
+    {
+     "nom": "Trace fine",
+     "texte": "Une marque discrète.",
+     "coef": 0.9,
+     "image": "dos-trace",
+     "defauts": [
+      [
+       57,
+       75,
+       9,
+       7
+      ],
+      [
+       38.5,
+       77.5,
+       7,
+       6
+      ]
+     ]
+    },
+    {
+     "nom": "Marqué",
+     "texte": "Des chocs ou des rayures.",
+     "coef": 0.7,
+     "image": "dos-raye",
+     "defauts": [
+      [
+       51,
+       78,
+       17,
+       15
+      ],
+      [
+       33,
+       67.5,
+       13,
+       11
+      ],
+      [
+       67,
+       31,
+       8,
+       12
+      ],
+      [
+       78,
+       63,
+       8,
+       12
+      ]
+     ]
+    },
+    {
+     "nom": "Cassé",
+     "texte": "Une fissure ou un éclat.",
+     "coef": 0.4,
+     "image": "dos-fissure",
+     "defauts": [
+      [
+       39,
+       73,
+       22,
+       25
+      ]
+     ]
+    }
+   ],
+   "etabli": "dos"
+  },
+  {
+   "id": "Pièces changées",
+   "phase": "Pièces",
+   "question": "Pièces changées ?",
+   "texte": "Celles qui ne sont pas d'origine.",
+   "plusieurs": true,
+   "dessins": true,
+   "aide": "pieces",
+   "choix": [
+    {
+     "nom": "Aucune",
+     "seul": true
+    },
+    {
+     "nom": "Écran",
+     "coef": 0.85,
+     "sort": "ecran"
+    },
+    {
+     "nom": "Batterie",
+     "coef": 0.95,
+     "sort": "batterie"
+    },
+    {
+     "nom": "Appareil photo",
+     "coef": 0.9,
+     "sort": "photo"
+    },
+    {
+     "nom": "Dos",
+     "coef": 0.9,
+     "sort": "dos"
+    },
+    {
+     "nom": "Châssis",
+     "coef": 0.8
+    },
+    {
+     "nom": "Je ne sais pas",
+     "seul": true
+    }
+   ],
+   "court": "Pièces",
+   "etabli": "ouvert"
+  },
+  {
+   "id": "Pannes",
+   "phase": "Fonctions",
+   "question": "Un problème ?",
+   "texte": "Même s'il n'arrive que parfois.",
+   "plusieurs": true,
+   "dessins": true,
+   "choix": [
+    {
+     "nom": "Aucun",
+     "seul": true
+    },
+    {
+     "nom": "Écran ou tactile",
+     "coef": 0,
+     "sort": "ecran"
+    },
+    {
+     "nom": "Appareil photo",
+     "coef": 0,
+     "sort": "photo"
+    },
+    {
+     "nom": "Micro",
+     "coef": 0,
+     "sort": "son"
+    },
+    {
+     "nom": "Haut-parleurs",
+     "coef": 0,
+     "sort": "son"
+    },
+    {
+     "nom": "Vibreur",
+     "coef": 0
+    },
+    {
+     "nom": "Boutons",
+     "coef": 0
+    },
+    {
+     "nom": "Réseau",
+     "coef": 0,
+     "sort": "carte"
+    },
+    {
+     "nom": "Lecteur de SIM",
+     "coef": 0
+    },
+    {
+     "nom": "Wi-Fi",
+     "coef": 0,
+     "sort": "carte"
+    },
+    {
+     "nom": "Bluetooth",
+     "coef": 0,
+     "sort": "carte"
+    },
+    {
+     "nom": "Face ID ou empreinte",
+     "coef": 0,
+     "sort": "photo"
+    },
+    {
+     "nom": "Charge mal",
+     "coef": 0,
+     "sort": "charge"
+    },
+    {
+     "nom": "Se vide vite",
+     "coef": 0,
+     "dessin": "Batterie",
+     "sort": "batterie"
+    },
+    {
+     "nom": "Chauffe",
+     "coef": 0,
+     "sort": "carte"
+    },
+    {
+     "nom": "S'éteint seul",
+     "coef": 0,
+     "sort": "carte"
+    },
+    {
+     "nom": "Je ne sais pas",
+     "seul": true,
+     "coef": 0
+    }
+   ],
+   "etabli": "ouvert"
+  },
+  {
+   "id": "Démarrage",
+   "phase": "Fonctions",
+   "question": "Il démarre et se charge ?",
+   "texte": "Branchez-le une minute pour voir.",
+   "dessin": "Connecteur de charge",
+   "choix": [
+    {
+     "nom": "Oui"
+    },
+    {
+     "nom": "Non",
+     "coef": 0
+    }
+   ]
+  },
+  {
+   "id": "Applications",
+   "phase": "Fonctions",
+   "question": "Une appli vous bloque ?",
+   "texte": "Snapchat ou Vinted refuse la connexion.",
+   "dessin": "Applications",
+   "si": [
+    "Smartphone"
+   ],
+   "court": "Applis",
+   "choix": [
+    {
+     "nom": "Non"
+    },
+    {
+     "nom": "Oui",
+     "coef": 0
+    },
+    {
+     "nom": "Je ne sais pas"
+    }
+   ]
+  },
+  {
+   "id": "Liquide",
+   "phase": "Fonctions",
+   "question": "Il a pris l'eau ?",
+   "texte": "Une chute, une averse, un verre.",
+   "dessin": "Eau",
+   "choix": [
+    {
+     "nom": "Non"
+    },
+    {
+     "nom": "Oui",
+     "coef": 0
+    },
+    {
+     "nom": "Je ne sais pas"
+    }
+   ]
+  },
+  {
+   "id": "Batterie",
+   "phase": "Fonctions",
+   "question": "Et la batterie ?",
+   "texte": "Sa capacité maximale, dans les réglages.",
+   "si": [
+    "Smartphone",
+    "Ordinateur",
+    "Montre"
+   ],
+   "pourcent": true,
+   "aide": "batterie",
+   "etabli": "ouvert",
+   "sort": "batterie"
+  },
+  {
+   "id": "Compte",
+   "phase": "Fonctions",
+   "question": "Votre compte est retiré ?",
+   "texte": "Apple, Google, Samsung ou autre.",
+   "dessin": "Compte",
+   "aide": "compte",
+   "choix": [
+    {
+     "nom": "Retiré",
+     "texte": "Ou jamais ajouté."
+    },
+    {
+     "nom": "Pas encore",
+     "texte": "Je peux le faire."
+    },
+    {
+     "nom": "Besoin d'aide",
+     "texte": "On le fait en magasin."
+    },
+    {
+     "nom": "Je ne sais pas"
+    }
+   ]
+  },
+  {
+   "id": "offre",
+   "phase": "Offre",
+   "question": "",
+   "offre": true
+  },
+  {
+   "id": "Venue",
+   "phase": "Venue",
+   "question": "Quand venir ?",
+   "venue": true
+  },
+  {
+   "id": "contact",
+   "phase": "Venue",
+   "question": "Où vous joindre ?",
+   "formulaire": true
+  }
+ ],
+ "photo": "graffitis/reprise",
+ "apporter": [
+  {
+   "dessin": "Chargé",
+   "nom": "L'appareil",
+   "dit": "Chargé, pour le vérifier."
+  },
+  {
+   "dessin": "Identité",
+   "nom": "Une pièce d'identité",
+   "dit": "Obligatoire pour vendre."
+  },
+  {
+   "dessin": "Sauvegarde",
+   "nom": "Vos données",
+   "dit": "Déjà sauvegardées."
+  }
+ ]
+}

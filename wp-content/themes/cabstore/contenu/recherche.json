@@ -1,0 +1,9 @@
+{
+ "synonymes": {
+  "telephone": "smartphones", "tel": "smartphones", "portable": "smartphones portables", "mobile": "smartphones",
+  "ordinateur": "pc", "ordi": "pc", "laptop": "pc", "mac": "macbook",
+  "ps5": "playstation", "play": "playstation",
+  "airpod": "ecouteurs", "oreillette": "ecouteurs", "enceinte": "enceintes", "baffle": "enceintes",
+  "housse": "protections", "etui": "protections", "cordon": "cable", "fil": "cable"
+ }
+}

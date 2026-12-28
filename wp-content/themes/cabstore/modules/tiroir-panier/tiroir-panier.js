@@ -60,6 +60,8 @@
 		const image = [...(lieu?.querySelectorAll(photos) ?? [])].find((i) => i.offsetWidth > 40 && i.getBoundingClientRect().bottom > 0) ?? lieu?.querySelector(photos);
 		await Promise.all([demander(saisie), CabEmballer({ image, rayon: lieu?.dataset.carton })]);
 		if (bouton) bouton.disabled = false;
+		/* Sur la page Panier, l'article ajouté se voit dans la page elle-même. */
+		if (document.body.matches('.woocommerce-cart')) return location.reload();
 		tiroir.showModal();
 	});
 	/* Au retour en arrière, la page revient telle qu'elle était : le panier se relit. */

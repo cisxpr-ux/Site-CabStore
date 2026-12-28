@@ -1,0 +1,15 @@
+{
+	"nom": "Nos outils",
+	"cartes": [
+		{ "outil": "reprise", "nom": "Vendre", "icone": "reprise", "titre": "Combien vaut mon téléphone ?", "bouton": "Vendre à ce prix" },
+		{ "outil": "reparation", "nom": "Réparer", "icone": "outil", "titre": "Faire réparer mon téléphone", "bouton": "Réparer" },
+		{ "outil": "trouver", "nom": "Choisir", "icone": "mobile", "titre": "Quel téléphone choisir ?", "bouton": "Voir ce téléphone" },
+		{ "outil": "magasins", "nom": "Magasin", "icone": "magasin", "titre": "Préparez votre venue", "bouton": "Itinéraire" }
+	],
+	"venue": {
+		"acheter": { "nom": "Acheter", "icone": "panier", "apporter": [["Ancien appareil", "S'il est à vendre"], ["Carte SIM", "Pour essayer"]] },
+		"vendre": { "nom": "Vendre", "icone": "reprise", "apporter": [["Pièce d'identité", "Obligatoire"], ["Appareil", "Compte déconnecté"], ["Chargeur", "Si vous l'avez"]] },
+		"reparer": { "nom": "Réparer", "icone": "outil", "apporter": [["Appareil", "Avec son chargeur"], ["Données", "À sauvegarder avant"]] },
+		"recuperer": { "nom": "Récupérer", "icone": "boite", "apporter": [["Code de suivi", "Sur votre téléphone"], ["Pièce d'identité", "À votre nom"]] }
+	}
+}

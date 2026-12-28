@@ -1,0 +1,68 @@
+[
+ {
+  "bloc": "hero",
+  "titre": "Vos questions.",
+  "texte": "Les réponses courtes, d'abord."
+ },
+ {
+  "bloc": "questions",
+  "titre": "Acheter",
+  "liste": [
+   {
+    "q": "Que veut dire « reconditionné » ?",
+    "r": "Un appareil déjà utilisé, contrôlé et remis en vente avec une garantie."
+   },
+   {
+    "q": "Comment choisir l'état ?",
+    "r": "Il décrit seulement l'apparence. Sur chaque fiche, « Comprendre les états » les montre côte à côte.",
+    "lien": "Lire le guide",
+    "page": "guides/choisir-son-reconditionne"
+   },
+   {
+    "q": "Et la batterie ?",
+    "r": "Elle est testée. Sur certains modèles, vous pouvez en demander une neuve.",
+    "lien": "La faire durer",
+    "page": "guides/faire-durer-sa-batterie"
+   }
+  ]
+ },
+ {
+  "bloc": "questions",
+  "titre": "Vendre et réparer",
+  "liste": [
+   {
+    "q": "Comment vendre mon appareil ?",
+    "r": "Répondez aux questions de la page Reprise. L'estimation s'affiche à la fin, puis on la confirme ensemble en magasin.",
+    "lien": "Bien le préparer",
+    "page": "guides/preparer-son-telephone"
+   },
+   {
+    "q": "Mon écran est cassé, vous le reprenez ?",
+    "r": "Décrivez-le tel qu'il est. Le prix en tient compte, ou se fait après examen."
+   },
+   {
+    "q": "Combien coûte une réparation ?",
+    "r": "La page Réparer donne le prix de départ. Le prix exact se confirme après examen.",
+    "lien": "Voir les pannes",
+    "page": "reparation"
+   },
+   {
+    "q": "Et le bonus réparation ?",
+    "r": "Seul un réparateur labellisé QualiRépar peut l'appliquer.",
+    "lien": "Comment ça marche",
+    "page": "reparation/bonus-reparation"
+   }
+  ]
+ },
+ {
+  "bloc": "appel",
+  "titre": "Pas trouvé ?",
+  "texte": "Écrivez-nous, on vous répond.",
+  "liens": [
+   {
+    "nom": "Nous écrire",
+    "page": "contact"
+   }
+  ]
+ }
+]

@@ -1,0 +1,72 @@
+/* Les zones et le bâtisseur (livre.js) : chargé seulement avec eux. Le trait rouge des planches de contrôle, le numéro sur son étiquette, le livre au bord. */
+.zones-toile { position: absolute; z-index: 40; inset: 0 0 auto; height: 0; pointer-events: none; }
+.zones-cadre { position: absolute; border: 2px solid var(--promo); }
+.zones-cadre.est-fixe { position: fixed; }
+.zones-cadre.est-prise { border-width: 4px; }
+/* Le numéro reste à l'écran tant que sa zone y est. */
+.zones-cadre > button:first-child { position: sticky; top: 80px; display: flex; align-items: center; gap: 8px; height: 32px; max-width: 100%; padding: 0 12px 0 8px; border-radius: 0 0 var(--rayon); background: var(--promo); color: #ffffff; font-size: 13px; line-height: 1; white-space: nowrap; overflow: hidden; pointer-events: auto; }
+.zones-cadre b, .zones-ligne b { font: 500 17px/1 var(--chiffres); }
+/* Il se pose au-dessus de sa zone, pour ne rien cacher d'elle ; une barre collée au bord de l'écran le garde dedans. */
+.zones-cadre:not(.est-fixe) > button:first-child { margin-top: -34px; border-radius: var(--rayon) var(--rayon) var(--rayon) 0; }
+/* Entre deux sections : ajouter ici. */
+.zones-plus { position: absolute; z-index: 1; bottom: -18px; left: calc(50% - 18px); display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--rayon); background: var(--promo); color: #ffffff; pointer-events: auto; }
+/* Un mot qui s'écrit : souligné tant que sa zone est ouverte. */
+[data-zones-mot] { text-decoration: underline dotted var(--promo) 2px; text-underline-offset: 4px; }
+[data-zones-mot][contenteditable] { outline: 0; text-decoration: none; background: color-mix(in srgb, var(--promo) 14%, transparent); }
+
+.zones-livre { position: fixed; z-index: 43; inset: 88px 16px 72px auto; display: flex; flex-direction: column; gap: 12px; width: min(336px, calc(100vw - 32px)); padding: 16px; border: 2px solid var(--promo); border-radius: var(--rayon); background: var(--carte); }
+.zones-livre[hidden] { display: none; }
+.zones-tete { display: flex; align-items: center; justify-content: space-between; margin: -8px -12px -8px 0; }
+.zones-tete h2 { font: 500 20px/24px var(--titre); }
+.zones-onglets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.zones-onglet { height: 40px; border-radius: var(--rayon); background: var(--fond); font-weight: 500; }
+.zones-onglet[hidden] { display: none; }
+.zones-page { flex: 1; min-height: 0; margin-inline: -16px; padding-inline: 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.zones-page summary { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.zones-page summary strong { font: 500 15px/20px var(--titre); }
+.zones-page summary .icone { width: 16px; height: 16px; transition: rotate .2s; }
+.zones-page [open] > summary .icone { rotate: 180deg; }
+.zones-page details + details { border-top: 1px solid var(--trait); }
+.zones-page details > :last-child { margin-bottom: 8px; }
+.zones-ligne { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; width: 100%; min-height: 40px; line-height: 20px; text-align: left; }
+.zones-ligne b { color: var(--doux); }
+.zones-ligne small { display: block; color: var(--doux); font-size: 13px; }
+.zones-ligne .icone { width: 16px; height: 16px; }
+.zones-ligne.est-ici :is(b, .icone) { color: var(--promo); }
+/* « La page » : une carte par section. On tient sa poignée, elle suit le doigt. */
+.zones-pile { display: grid; gap: 8px; margin-bottom: 12px; }
+.zones-pile li { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) 40px; align-items: center; border-radius: var(--rayon); background: var(--fond); }
+.zones-pile .est-tenue { z-index: 1; background: var(--choisi); }
+.zones-pile .est-cachee .zones-ligne { opacity: .45; }
+.zones-tenir { display: grid; place-items: center; width: 100%; height: 44px; color: var(--doux); }
+.zones-tenir .icone { width: 16px; height: 16px; }
+.zones-tenir:first-child { touch-action: none; }
+.zones-page > .bouton { width: 100%; }
+/* Une zone ouverte : son numéro en grand, son nom, ses gestes, ses mots, ses fichiers. */
+.zones-une { display: grid; gap: 4px; }
+.zones-numero { color: var(--promo); font: 500 36px/44px var(--chiffres); }
+.zones-une h3 { font: 500 20px/24px var(--titre); }
+.zones-une h4 { font: 500 15px/20px var(--titre); }
+.zones-une dl { display: grid; gap: 16px; margin-block: 24px 8px; }
+.zones-une dd { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.zones-gestes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.zones-gestes .bouton { padding-inline: 8px; }
+.zones-gestes > :last-child { grid-column: 1 / -1; }
+.zones-mots { display: grid; gap: 8px; margin-top: 24px; }
+.zones-mots p { margin-bottom: 4px; font-size: 13px; line-height: 20px; }
+.zones-mots .saisie { min-height: 40px; padding: 8px 12px; line-height: 24px; field-sizing: content; resize: none; }
+.zones-parole:not(:empty) { font-size: 17px; line-height: 24px; }
+/* Le pied : revenir, voir ailleurs, mettre en ligne. */
+.zones-pied { display: grid; gap: 12px; margin: 0 -16px -16px; padding: 8px 16px; border-top: 1px solid var(--trait); }
+.zones-outils { display: grid; grid-template-columns: 40px 40px 1fr 40px 40px 40px; }
+.zones-outil { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rayon); }
+.zones-outil:disabled { opacity: .3; }
+.zones-outil[aria-pressed=true] { background: var(--choisi); }
+.zones-garder { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-bottom: 8px; }
+.zones-garder[hidden] { display: none; }
+.zones-poignee { position: fixed; z-index: 43; right: 16px; bottom: 16px; height: 44px; padding: 0 20px; border-radius: var(--rayon); background: var(--promo); color: #ffffff; font-weight: 500; }
+/* La page sur un autre écran : au milieu de la place que laisse le livre. */
+.zones-ecran { position: fixed; z-index: 42; inset: 0; display: grid; place-items: center; padding-right: min(352px, 40vw); background: color-mix(in srgb, var(--texte) 88%, var(--violet)); overflow: hidden; }
+.zones-ecran iframe { flex: none; border: 0; border-radius: var(--rayon); background: var(--fond); }
+/* Un petit écran : le livre monte du bas et laisse voir la page. */
+@media (max-width: 640px) { .zones-livre { inset: auto 8px 68px; width: auto; height: 56svh; } .zones-poignee { right: 8px; } .zones-outils { grid-template-columns: 40px 40px; } .zones-outils > :nth-child(n + 3) { display: none; } }

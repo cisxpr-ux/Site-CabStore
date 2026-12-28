@@ -1,0 +1,81 @@
+{
+ "titre": "Les appareils en 3D",
+ "voir": "Voir la fiche",
+ "systeme": "OSC",
+ "aide": "Les flèches pour choisir, Entrée pour ouvrir, Échap pour revenir.",
+ "croix": {
+  "boutique": { "nom": "Boutique", "icone": "boutique" },
+  "atelier": { "nom": "Atelier", "icone": "atelier", "lignes": [
+   { "id": "reparer", "nom": "Faire réparer", "icone": "reparer", "page": "reparation", "couleur": "#c2521b", "montre": "ouvert" },
+   { "id": "vendre", "nom": "Vendre mon appareil", "icone": "vendre", "page": "reprise", "couleur": "#12835a", "montre": "seul" },
+   { "id": "choisir", "nom": "Choisir mon téléphone", "icone": "choisir", "page": "trouver", "couleur": "#b22c78", "montre": "rang" },
+   { "id": "film", "nom": "Film hydrogel", "icone": "film", "page": "film-hydrogel", "couleur": "#0b7480", "montre": "face" },
+   { "id": "suivre", "nom": "Suivre ma réparation", "icone": "suivre", "page": "suivi", "couleur": "#2b56c8", "montre": "referme" }
+  ] },
+  "gardes": { "nom": "Gardés", "icone": "gardes", "lignes": [
+   { "id": "favoris", "nom": "Favoris", "icone": "favoris", "couleur": "#b8324f" },
+   { "id": "vus", "nom": "Vus récemment", "icone": "vus", "couleur": "#6b4fc9" }
+  ] },
+  "reglages": { "nom": "Réglages", "icone": "reglages", "lignes": [
+   { "id": "son", "nom": "Bruits du menu", "icone": "son", "choix": [ { "id": "oui", "nom": "Doux", "icone": "son" }, { "id": "non", "nom": "Coupés", "icone": "muet" } ] },
+   { "id": "teinte", "nom": "Teinte du fond", "icone": "teinte", "choix": [ { "id": "rayon", "nom": "Selon le rayon", "icone": "teinte" }, { "id": "violet", "nom": "Violet", "teinte": "#5b46d6" }, { "id": "lagon", "nom": "Lagon", "teinte": "#0d7f9c" }, { "id": "foret", "nom": "Forêt", "teinte": "#2d7a45" }, { "id": "braise", "nom": "Braise", "teinte": "#c04a20" }, { "id": "ardoise", "nom": "Ardoise", "teinte": "#56617a" } ] },
+   { "id": "mouvement", "nom": "Mouvement", "icone": "mouvement", "choix": [ { "id": "vivant", "nom": "Vivant", "icone": "mouvement" }, { "id": "pose", "nom": "Posé", "icone": "pose" } ] }
+  ] }
+ },
+ "planches": [
+  { "nom": "Téléphones", "icone": "telephone", "couleur": "#5b46d6", "rayons": ["smartphones"] },
+  { "nom": "Tablettes et montres", "icone": "tablette", "couleur": "#1f7fd1", "rayons": ["tablettes", "montres"] },
+  { "nom": "Ordinateurs", "icone": "ordinateur", "couleur": "#0f8f86", "rayons": ["pc-portables"] },
+  { "nom": "Consoles", "icone": "console", "couleur": "#c23a6b", "rayons": ["consoles"] },
+  { "nom": "Audio", "icone": "audio", "couleur": "#cc6a1c", "rayons": ["audio"] },
+  { "nom": "Accessoires", "icone": "accessoires", "couleur": "#3b8f4c", "rayons": [] }
+ ],
+ "formes": {
+  "smartphones": "telephone",
+  "tablettes": "tablette",
+  "pc-portables": "ordinateur",
+  "consoles": "console",
+  "montres": "montre",
+  "casques": "casque",
+  "enceintes": "enceinte",
+  "ecouteurs": "ecouteurs",
+  "chargeurs": "chargeur",
+  "protections": "coque"
+ },
+ "variantes": {
+  "iphone": "diagonale",
+  "samsung-galaxy": "colonne",
+  "google-pixel": "barre",
+  "android": "carre",
+  "galaxy-watch": "ronde",
+  "tablettes-android": "longue"
+ },
+ "modeles": {
+  "iphone-14": [["iPhone 14 Max (Blend)", "fiedleradam358", "e5adbbffa58f493bad362a9d1f0dc43d"]],
+  "iphone-15": [["iPhone 14 Max (Blend)", "fiedleradam358", "e5adbbffa58f493bad362a9d1f0dc43d"]],
+  "ipad-air-m1": [["Ipad Air4", "ChillLitoStudio", "d8032df3d8c0455394ea527ef4ddaef5"]],
+  "macbook-pro-16": [["MacBook Pro 16\" 2021", "rtql8d", "8ac16bda501c4bcc8ba93ac3eb63a8e1"]],
+  "nintendo-switch": [["Nintendo Switch", "gabrieljuan0322", "b94e6a6a8c564fee81c2d794da6c5712"]],
+  "xbox-series-x": [["Xbox Series X Free 3D Model", "sm_sahil", "08d4fd565ae64e6bbcda044c9195a639"]],
+  "iphone-13": [["iPhone 14 Max (Blend)", "fiedleradam358", "e5adbbffa58f493bad362a9d1f0dc43d"]],
+  "playstation-5": [["PS5", "rtql8d", "d788de3735964151a3e24fd59c0f1956"], ["ps5 controller", "FredDrabble", "f75caead1dc1474195eb32a7f4c71117"]],
+  "wh-1000xm4": [["Sony WH1000", "ngexo3", "56c14e85298c431580176f5e66786442"]],
+  "apple-watch-se-2": [["Apple Watch Series 6", "Serega_SHTOPOR", "2b4e21a9ff194c089cb77086415a389a"]],
+  "airpods-pro-2": [["Airpods Pro", "MageZ", "e0ae8199a19b4f8c9cb7ff05e5f94030"]]
+ },
+ "fichiers": {"iphone-13": "iphone-14"},
+ "photos": [],
+ "logos": {
+  "apple": ["Capot d'un ordinateur Apple", "Pixabay, photo 2385198", "licence Pixabay", "https://pixabay.com/p-2385198/"],
+  "google": ["Google Pixel 8 back (Rose).svg", "Mliu92", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Google_Pixel_8_back_(Rose).svg"],
+  "samsung": ["Back of the Samsung Galaxy S23.jpg", "Hajoon0102", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_S23.jpg"],
+  "xiaomi": ["Xiaomi 13 back.jpg", "Maksdroider", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Xiaomi_13_back.jpg"]
+ },
+ "vraies": {
+  "playstation-5": ["PlayStation 5 and DualSense with transparent background.png", "Soberian, Osh33m", "CC BY-SA 4.0"],
+  "xbox-series-x": ["Xbox Series X mit Controller (transparent background).png", "Der. Bellemer", "CC BY 4.0"],
+  "nintendo-switch": ["Nintendo Switch Handheld Mode Neon Blue and Neon Red.png", "Marttiii, One-Winged Devil", "domaine public"],
+  "iphone-14": ["IPhone 14 Product Red.jpg", "Hajoon0102", "CC BY-SA 4.0"],
+  "iphone-15": ["Back of iPhone 15.jpg", "ThePhotoGraphIc", "CC BY-SA 4.0"]
+ }
+}

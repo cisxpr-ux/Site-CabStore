@@ -1,0 +1,27 @@
+{
+ "parcours": {
+  "stock": {
+   "nom": "En stock",
+   "dit": "L'appareil est au magasin.",
+   "etapes": [
+    { "nom": "Commande reçue", "icone": "panier", "dit": "Un e-mail le confirme." },
+    { "nom": "Dernier contrôle", "icone": "bouclier", "dit": "Testé et remis à zéro." },
+    { "nom": "Préparation", "icone": "boite", "dit": "Emballé, prêt à partir." },
+    { "nom": "En route", "icone": "camion", "dit": "Suivi jusqu'à chez vous." }
+   ]
+  },
+  "commande": {
+   "nom": "Sur commande",
+   "dit": "On le fait venir au magasin, puis il part.",
+   "etapes": [
+    { "nom": "On le commande", "icone": "panier", "dit": "Chez un partenaire vérifié." },
+    { "nom": "Réception, contrôle", "icone": "bouclier", "dit": "Il passe tous nos tests." },
+    { "nom": "Préparation", "icone": "boite", "dit": "Emballé, prêt à partir." },
+    { "nom": "En route", "icone": "camion", "dit": "Suivi jusqu'à chez vous." }
+   ],
+   "pourquoi": { "nom": "Pourquoi c'est plus long ?", "dit": "Il passe d'abord par nos contrôles." }
+  }
+ },
+ "suivi": { "nom": "Suivi", "dit": "Par e-mail, et dans votre compte." },
+ "transporteurs": { "nom": "Transporteurs", "lieux": { "domicile": "Domicile", "relais": "Relais" }, "commande": "Ces délais partent de l'arrivée de l'appareil au magasin." }
+}

@@ -1,0 +1,72 @@
+[
+ {
+  "bloc": "hero",
+  "titre": "Une vraie boutique.",
+  "texte": "On vend, on reprend et on répare des appareils, avec de vraies personnes derrière le comptoir.",
+  "image": "plan"
+ },
+ {
+  "bloc": "texte",
+  "texte": "Un bon appareil n'a pas besoin d'être neuf. On le choisit, on le vérifie, on dit son état, et on reste là après la vente.",
+  "titre": "Notre idée."
+ },
+ {
+  "bloc": "points",
+  "titre": "Nos règles.",
+  "texte": "Simples, et on s'y tient.",
+  "cartes": [
+   {
+    "titre": "Clair",
+    "texte": "Le prix et l'état, dits avant l'achat"
+   },
+   {
+    "titre": "Réparable",
+    "texte": "On répare avant de remplacer"
+   },
+   {
+    "titre": "Repris",
+    "texte": "Votre ancien appareil sert encore"
+   },
+   {
+    "titre": "Présent",
+    "texte": "On répond, même après la vente"
+   }
+  ]
+ },
+ {
+  "bloc": "renvois",
+  "titre": "Ce qu'on fait.",
+  "texte": "Au comptoir, ou d'abord en ligne.",
+  "liste": [
+   {
+    "icone": "panier",
+    "titre": "Vendre",
+    "texte": "Des appareils contrôlés, leur état dit clairement.",
+    "page": "boutique"
+   },
+   {
+    "icone": "reprise",
+    "titre": "Reprendre",
+    "texte": "Votre ancien appareil vaut encore.",
+    "page": "reprise"
+   },
+   {
+    "icone": "outil",
+    "titre": "Réparer",
+    "texte": "Les pannes courantes, et le devis.",
+    "page": "reparation"
+   }
+  ]
+ },
+ {
+  "bloc": "appel",
+  "titre": "Passez nous voir.",
+  "texte": "Pour essayer, vendre ou réparer.",
+  "liens": [
+   {
+    "nom": "Venir au magasin",
+    "page": "magasins"
+   }
+  ]
+ }
+]

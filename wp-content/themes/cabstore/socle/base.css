@@ -112,8 +112,8 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 /* Le signe d'une marque, à l'encre du texte. */
 .signe-marque { --h: clamp(12px, 24px - var(--ratio, 1) * 4px, 18px); display: inline-block; flex: none; width: calc(var(--h) * var(--ratio, 1)); height: var(--h); margin-right: 8px; vertical-align: -3px; background: currentColor; mask: var(--signe) center / contain no-repeat; }
 .signe-marque:has(+ .cache) { margin-right: 0; vertical-align: -1px; }
-/* Une promesse courte (« 3 à 6 jours ouvrés ») : les chiffres des prix, le reste penché comme eux, en capitales, en vert (Clément, 28/12/2026). Seulement un délai, jamais une phrase. */
-.promesse { font-family: Chiffres, var(--titre); font-style: italic; font-weight: 700; color: var(--prix); letter-spacing: .02em; text-transform: uppercase; }
+/* Une promesse courte (« 3 à 6 jours ouvrés », « 1 sur 4 ») : l'écriture de la maison, en vert, comme le prix (Clément, 28/12/2026, 11 h 26 et 13 h 04). Seulement un délai, un jour ou un rang, jamais une phrase. */
+.promesse { font-family: var(--main); font-weight: 400; letter-spacing: 0; color: var(--prix); }
 /* L'étiquette du prix : la pointe et son œillet à gauche (socle/etiquette.svg), le prix à droite. Tout suit sa hauteur. */
 .prix-etiquette { --h: 28px; --pointe: calc(var(--h) * 15 / 26); display: inline-flex; align-items: center; height: var(--h); padding: 0 calc(var(--h) * .36) 0 calc(var(--h) * .66); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--chiffres); white-space: nowrap; mask: url(etiquette.svg) left / var(--pointe) 100% no-repeat, linear-gradient(black 0 0) right / calc(100% - var(--pointe) + .5px) 100% no-repeat; }
 /* Le prix et le grade, emboîtés : l'étiquette, une vague, la plaque du grade (cab_prix_grade). Aucun arrondi là où ils se touchent. --h : la hauteur des deux. */

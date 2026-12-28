@@ -121,12 +121,10 @@ window.CabFiche = (page) => {
 		groupes.forEach((g, i) => { menu(g).value = reponses[i]; });
 	}
 
-	/* Un état dit son prix. Une capacité dit ce qu'elle ajoute au prix en cours : c'est l'écart qui décide ; celle qu'on a prise ne dit rien. Tant que rien n'est choisi, chacune dit son prix. */
-	function direPrix(ou, v, actif, entier) {
-		const ecart = !v || actif || !version ? 0 : v.display_price - version.display_price;
-		const montant = !v?.is_in_stock ? '' : entier || !version ? euros(v.display_price) : ecart ? `${ecart > 0 ? '+' : '−'} ${euros(Math.abs(ecart))}` : '';
-		ou.classList.toggle('est-prix', Boolean(montant));
-		ou.textContent = montant || (!v ? '' : !v.is_in_stock ? 'Épuisé' : actif ? '' : 'Même prix');
+	/* Chaque réponse dit le prix entier de l'appareil si on la prend : on compare sans compter. */
+	function direPrix(ou, v) {
+		ou.classList.toggle('est-prix', Boolean(v?.is_in_stock));
+		ou.textContent = !v ? '' : v.is_in_stock ? euros(v.display_price) : 'Épuisé';
 	}
 
 	function dessiner() {
@@ -142,7 +140,7 @@ window.CabFiche = (page) => {
 				bouton.classList.toggle('est-ailleurs', Boolean(v && !exacte));
 				bouton.classList.toggle('est-absent', Boolean(v && !v.is_in_stock));
 				const prix = bouton.querySelector('.choix__prix');
-				if (prix) direPrix(prix, v, actif, groupe.classList.contains('choix--etat'));
+				if (prix) direPrix(prix, v);
 				if (!actif) return;
 				const dit = groupe.parentElement.querySelector('.choix__dit'), phrase = [bouton.dataset.texte || phrases.get(groupe), ramene?.groupe === groupe ? ramene.mots : ''].filter(Boolean).join(' ');
 				if (dit && phrase) { dit.textContent = phrase; dit.hidden = false; }

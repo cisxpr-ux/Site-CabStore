@@ -1,7 +1,7 @@
 /* Reprise et Réparation : à gauche le téléphone, sur la couleur profonde de l'outil ; à droite la fiche, claire, et son prix. Étroit : l'un sous l'autre. Les valeurs : jetons.css. */
-.ko, .ko *, .ko-liste, .ko-liste *, .essais, .essais * { box-sizing: border-box; }
+.ko, .ko *, .ko-fiche, .ko-fiche *, .ko-liste, .ko-liste *, .essais, .essais * { box-sizing: border-box; }
 :where(.ko) :where(h3, p) { margin: 0; }
-.ko :is(button, input), .ko-liste :is(button, input), .essais button { margin: 0; border: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; outline-offset: -2px; -webkit-tap-highlight-color: transparent; }
+.ko :is(button, input), .ko-liste :is(button, input), .tunnel__tete button, .tunnel__gestes button, .essais button { margin: 0; border: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; outline-offset: -2px; -webkit-tap-highlight-color: transparent; }
 .ko { font-family: var(--ko-courant); font-weight: 400; font-size: 14px; line-height: 20px; color: var(--ko-encre); }
 .ko[hidden] { display: none; }
 .ko { display: grid; min-width: 0; border-radius: 12px; overflow: clip; }
@@ -17,7 +17,6 @@
 @keyframes ko-parait { from { opacity: 0; } }
 .ko__mots { grid-row: 1; pointer-events: none; }
 .ko h3 { font-family: var(--ko-titre); font-weight: 500; font-size: 20px; line-height: 24px; color: inherit; white-space: nowrap; }
-.ko__mots p { margin-top: 4px; font-size: 15px; color: color-mix(in oklab, white 78%, transparent); }
 .ko__gestes { grid-row: 3; display: flex; gap: 8px; pointer-events: none; }
 .ko__gestes button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border-radius: 8px; background: white; color: var(--ko-fond); font-family: var(--ko-courant); font-weight: 500; font-size: 14px; line-height: 1; white-space: nowrap; pointer-events: auto; }
 .ko__gestes i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--ko-rayon); background: var(--ko-vif); color: white; }
@@ -59,11 +58,14 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .ko__conseil .ko-icone { width: 16px; height: 16px; }
 .ko__prix { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ko__prix > span { color: var(--ko-doux); }
-.ko__prix strong { font-family: var(--ko-chiffres); font-weight: 500; font-size: 48px; line-height: 56px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ko__prix .est-mot { font-family: var(--ko-titre); font-weight: 500; font-size: 28px; line-height: 56px; }
+/* Pas encore de prix : rien ne l'annonce, et le bouton ne bougera pas quand il viendra. */
+.ko__prix:has(strong:empty) { visibility: hidden; }
+.ko__prix strong { font-family: var(--ko-chiffres); font-weight: 500; font-size: 40px; line-height: 48px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ko-prix); }
+.ko__prix .est-mot { font-family: var(--ko-titre); font-weight: 500; font-size: 28px; line-height: 48px; color: inherit; }
 .ko__bouton { flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--ko-rayon); background: var(--ko-action); color: var(--ko-sur-action); font-family: var(--ko-courant); font-weight: 500; font-size: 15px; line-height: 1; text-decoration: none; white-space: nowrap; }
 .ko a.ko__bouton, .ko button.ko__bouton { color: var(--ko-sur-action); }
 .ko__bouton[hidden] { display: none; }
+.ko__bouton--carre { width: 48px; padding: 0; }
 .ko__contact { order: 4; }
 .ko__contact:not([hidden]) { display: grid; gap: 8px; }
 .ko__contact label { display: grid; gap: 4px; }
@@ -75,11 +77,13 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 /* Le tunnel (tunnel.js) : où l'on en est, la question, ses réponses. Tout en bas, le prix, puis les gestes. */
 .tunnel:not([hidden]) { display: contents; }
 .ko__scene, .tunnel__tete { scroll-margin-top: calc(var(--barre, 0px) + 12px); }
-.tunnel__tete { display: flex; align-items: center; gap: 12px; min-height: 20px; }
-.tunnel__fil { flex: 1; display: flex; gap: 4px; }
+/* En tête : la promesse à gauche, le rang en face, en vert, de la main de la maison ; dessous, un trait par question. */
+.tunnel__tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; }
+.tunnel__promesse { margin: 0; color: var(--ko-doux); font-size: 14px; line-height: 24px; }
+.tunnel__fil { grid-column: 1 / -1; display: flex; gap: 4px; }
 .tunnel__fil button { flex: 1; height: 20px; padding: 0; background: linear-gradient(var(--ko-trait) 0 0) center / 100% 4px no-repeat; }
-.tunnel__fil :is(.est-fait, .est-la) { background-image: linear-gradient(var(--ko-vif) 0 0); }
-.tunnel__ou { color: var(--ko-doux); font-size: 13px; white-space: nowrap; }
+.tunnel__fil :is(.est-fait, .est-la) { background-image: linear-gradient(var(--ko-prix) 0 0); }
+.tunnel__ou { color: var(--ko-prix); font-family: var(--ko-main); font-size: 17px; line-height: 24px; white-space: nowrap; }
 .tunnel__page { display: grid; align-content: start; gap: 4px; min-width: 0; animation: tunnel .35s var(--ko-elan); }
 .tunnel__page[data-sens=avant] { --d: -20px; }
 @keyframes tunnel { from { opacity: 0; translate: var(--d, 20px) 0; } }
@@ -89,11 +93,11 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .tunnel__dit { margin: 0 0 12px; color: var(--ko-doux); font-size: 15px; }
 .tunnel__gestes { order: 3; display: flex; gap: 8px; }
 .tunnel__gestes .ko__bouton { flex: 1; }
-.tunnel__gestes .ko__bouton:disabled { opacity: .4; }
+.tunnel__gestes .ko__bouton:disabled { color: var(--ko-sur-action); opacity: .4; }
 .tunnel__retour { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: var(--ko-rayon); background: var(--ko-touche); }
 .tunnel__retour[hidden] { display: none; }
 [data-corps] { display: grid; gap: 8px; }
-.ko__sous { margin-top: 8px; color: var(--ko-doux); }
+.ko__sous { margin-top: 8px; font-weight: 500; }
 .ko__sous:first-child { margin-top: 0; }
 .ko__marques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ko__marques i { --h: clamp(11px, 22px - var(--ratio, 1) * 4px, 16px); flex: none; width: calc(var(--h) * var(--ratio, 1)); height: var(--h); background: currentColor; mask: var(--signe) center / contain no-repeat; }

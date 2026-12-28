@@ -1,0 +1,40 @@
+[
+ {
+  "bloc": "hero",
+  "titre": "Livré ou retiré.",
+  "texte": "Vous choisissez sur la fiche, avant de payer."
+ },
+ {
+  "bloc": "envois",
+  "titre": "Les envois."
+ },
+ {
+  "bloc": "questions",
+  "titre": "Bon à savoir.",
+  "liste": [
+   {
+    "q": "Quand choisir la livraison ?",
+    "r": "Sur la fiche du produit. Le choix vous suit jusqu'au panier, où vous pouvez encore en changer."
+   },
+   {
+    "q": "Tous les appareils se livrent ?",
+    "r": "Oui. Vous pouvez aussi tout retirer au magasin, et voir l'appareil avant de repartir avec."
+   },
+   {
+    "q": "Et si je change d'avis ?",
+    "r": "Vous avez 14 jours après la réception pour un achat en ligne."
+   }
+  ]
+ },
+ {
+  "bloc": "appel",
+  "titre": "Une question ?",
+  "texte": "On vous répond.",
+  "liens": [
+   {
+    "nom": "Nous écrire",
+    "page": "contact"
+   }
+  ]
+ }
+]

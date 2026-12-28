@@ -1,0 +1,10 @@
+{
+ "titre": "Vos cookies, votre choix.",
+ "texte": "Le panier en a besoin pour marcher. Le reste, c'est vous qui décidez.",
+ "toujours": { "nom": "Le panier et la connexion", "texte": "Garder vos articles et votre compte ouvert. Toujours actif." },
+ "choix": {
+  "vus": { "nom": "Les produits vus", "texte": "Retrouver à l'accueil vos dernières fiches. Reste dans votre navigateur." },
+  "videos": { "nom": "Les vidéos", "texte": "TikTok, quand vous lancez une vidéo." },
+  "mesure": { "nom": "La mesure", "texte": "Compter les visites, pour améliorer le site." }
+ }
+}

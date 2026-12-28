@@ -1,4 +1,4 @@
-/* Choisir : les réponses classent les téléphones en stock, les trois meilleurs se font face, celui qu'on touche passe à droite. Tout ce qui se lit vient de leur fiche (conseil.php). */
+/* Choisir : les réponses classent les téléphones en stock, les trois meilleurs se font face, celui qu'on touche passe sur la scène. Tout ce qui se lit vient de leur fiche (conseil.php). */
 document.querySelectorAll('[data-conseiller]').forEach((ici) => {
 	const { telephones, usages, criteres, questions, catalogue } = JSON.parse(ici.dataset.conseiller), carte = ici.closest('.outil'), $ = (q) => carte.querySelector(q);
 	if (!telephones.length) return;
@@ -49,14 +49,13 @@ document.querySelectorAll('[data-conseiller]').forEach((ici) => {
 		pris = t;
 		face.querySelectorAll('.conseil__tetes button').forEach((b, n) => b.setAttribute('aria-pressed', montres[n] === t));
 		face.querySelectorAll('dd').forEach((d) => d.classList.toggle('est-lui', montres[d.dataset.n] === t));
-		$('[data-image]').src = t.image; $('[data-marque]').textContent = t.marque; $('[data-nom]').textContent = t.nom;
-		const dit = raison(t); $('[data-raison]').textContent = dit; $('[data-raison]').hidden = !dit;
+		$('[data-image]').src = t.image; $('[data-nom]').textContent = t.nom; $('[data-raison]').textContent = raison(t) || t.marque;
 		const lignes = [['Version', t.v.mots], t.v.garantie && ['Garantie', `${t.v.garantie} mois`], estimee && ['Son prix', `${t.v.prix} €`], estimee && [`Votre ${estimee.nom}`, `− ${estimee.total} €`]].filter(Boolean);
 		$('[data-lignes]').replaceChildren(...lignes.map(([quoi, combien]) => creer('div', {}, creer('dt', { textContent: quoi }), creer('dd', { textContent: combien }))));
 		carte.style.setProperty('--part', estimee ? Math.min(100, Math.round(estimee.total / t.v.prix * 100)) : 0);
 		$('.outil__prix > span').textContent = estimee ? 'Reste à payer' : 'Prix';
 		afficher($('[data-prix]'), estimee ? Math.max(0, t.v.prix - estimee.total) : t.v.prix);
-		const deduire = $('[data-conseil]'); deduire.hidden = Boolean(estimee) || !document.querySelector('[data-ko=reprise]'); deduire.firstChild.textContent = 'Déduire mon ancien appareil';
+		const deduire = $('[data-conseil]'); deduire.hidden = Boolean(estimee) || !document.querySelector('[data-ko=reprise]'); deduire.lastChild.textContent = 'Déduire mon ancien téléphone';
 		$('[data-suite]').href = t.v.lien;
 	}
 	/* À gauche des trois : tous les autres. */
@@ -109,13 +108,12 @@ document.querySelectorAll('[data-conseiller]').forEach((ici) => {
 	sommes.append(...[...rondes, +budget.max].map((n, x, l) => { const b = creer('button', { type: 'button', textContent: x === l.length - 1 ? 'Peu importe' : `${n} €` }); b.dataset.somme = n; b.addEventListener('click', () => { budget.value = n; chercher(); }); return b; }));
 	$('[data-conseil]').addEventListener('click', () => carte.closest('.bureau').querySelector('[role=tab][aria-controls="outil-reprise"]').click());
 	addEventListener('ko:prix', ({ detail: { outil, modele, prix, touche } }) => { if (outil !== 'reprise' || !touche) return; estimee = prix ? { nom: modele, total: prix } : null; if (pris) montrer(pris); });
-	/* Au bout : les trois sont là, il ne reste qu'à en changer. */
-	const refaire = creer('button', { type: 'button', className: 'ko__bouton ko__bouton--doux', textContent: 'Refaire les questions' }); refaire.addEventListener('click', () => tunnel.aller(0));
 	const cles = ['usage', 'systeme', 'place', 'budget', 'face'];
 	tunnel = KoTunnel(ici.querySelector('[data-tunnel]'), cles.map((cle, n) => ({ titre: questions[n][0], dit: questions[n][1], corps: morceaux[cle], pret: n < 3 ? () => dits.has(cle) : null, suite: n === 3 ? 'Voir les téléphones' : undefined })), {
 		/* Le budget se règle encore devant les trois téléphones : la même piste, déplacée. */
 		change: (i) => { if (i >= 3) morceaux[cles[i]].prepend(piste); ici.classList.toggle('est-au-bout', i === 4); carte.classList.toggle('est-au-bout', i === 4); },
-		fin: refaire,
+		/* Au bout : les trois sont là, on va voir celui qu'on préfère. */
+		fin: $('[data-suite]'), promesse: ici.dataset.promesse,
 	});
 	chercher();
 });

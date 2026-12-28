@@ -1,0 +1,66 @@
+{
+ "titre": "Réparer ma console.",
+ "texte": "Touchez ce que vous voyez.",
+ "signes_titre": "Que voyez-vous ?",
+ "attente": { "titre": "Quelle panne ?", "dit": "Touchez un signe, ou une pièce du dessin." },
+ "probable": "Probablement",
+ "ensemble": "On cherche avec vous",
+ "confirme": "À confirmer au magasin.",
+ "essai": "Essayez d'abord",
+ "aussi": "Ce peut être aussi",
+ "prix": "Réparation estimée",
+ "bouton": "Demander la réparation",
+ "guide": "Le guide",
+ "autre": "Autre console",
+ "familles": [
+  { "cle": "ps5", "nom": "PS5", "type": "Console", "marque": "Sony", "debut": ["PlayStation 5"], "dessin": "ps5", "signes": "salon" },
+  { "cle": "ps4", "nom": "PS4", "type": "Console", "marque": "Sony", "debut": ["PlayStation 4"], "dessin": "ps4", "signes": "salon" },
+  { "cle": "xbox-series", "nom": "Xbox Series", "type": "Console", "marque": "Microsoft", "debut": ["Xbox Series"], "dessin": "xbox-series", "dessins": { "Xbox Series S": "xbox-s" }, "signes": "salon" },
+  { "cle": "xbox-one", "nom": "Xbox One", "type": "Console", "marque": "Microsoft", "debut": ["Xbox One"], "dessin": "xbox-one", "signes": "salon" },
+  { "cle": "switch", "nom": "Switch", "type": "Console", "marque": "Nintendo", "debut": ["Switch"], "dessin": "switch", "signes": "switch" },
+  { "cle": "manette", "nom": "Manette", "type": "Manette", "debut": [""], "dessin": "manette-sony", "dessins": { "Manette Xbox Series": "manette-xbox", "Manette Xbox One": "manette-xbox", "Manette Switch Pro": "manette-xbox", "Joy-Con": "joy-con", "Joy-Con 2": "joy-con" }, "signes": "manette" }
+ ],
+ "signes": {
+  "salon": [
+   { "cle": "image", "nom": "Pas d'image", "zone": "hdmi", "panne": "Prise HDMI abîmée", "reparation": "Prise HDMI", "essai": "Un autre câble, une autre télé.", "aussi": "Le câble, la télé ou la carte.", "guide": "console-sans-image" },
+   { "cle": "coupe", "nom": "L'image coupe", "zone": "hdmi", "panne": "Prise HDMI desserrée", "reparation": "Prise HDMI", "essai": "Un autre câble, bien enfoncé.", "aussi": "Le câble, ou un réglage de la télé.", "guide": "console-sans-image" },
+   { "cle": "allume", "nom": "Ne s'allume plus", "zone": "alim", "panne": "Alimentation", "reparation": "Ne s'allume plus", "essai": "Une prise murale, sans multiprise.", "aussi": "Le cordon, ou la carte.", "guide": "ne-s-allume-plus" },
+   { "cle": "chauffe", "nom": "Chauffe et s'éteint", "zone": "air", "panne": "Poussière dans l'aération", "reparation": "Surchauffe et nettoyage", "essai": "De l'air autour, puis une pause.", "aussi": "Le ventilateur, ou la pâte thermique.", "guide": "ps5-qui-chauffe" },
+   { "cle": "souffle", "nom": "Souffle très fort", "zone": "air", "panne": "Ventilation encrassée", "reparation": "Surchauffe et nettoyage", "essai": "Aspirez ses grilles, console éteinte.", "aussi": "Le ventilateur lui-même.", "guide": "ps5-qui-chauffe" },
+   { "cle": "disque", "nom": "Ne lit plus les disques", "zone": "disque", "sauf": ["Xbox Series S"], "panne": "Lecteur de disque", "reparation": "Lecteur de disque", "essai": "Un autre disque, propre.", "aussi": "Le disque, s'il est rayé." },
+   { "cle": "stockage", "nom": "Erreur de stockage", "zone": "stockage", "panne": "Stockage interne", "reparation": "Stockage", "essai": "Libérez de la place, puis redémarrez.", "aussi": "Le logiciel de la console." },
+   { "cle": "autre", "nom": "Autre chose", "reparation": "Autre panne", "essai": "Éteignez, débranchez, rallumez." }
+  ],
+  "switch": [
+   { "cle": "ecran", "nom": "Écran cassé ou noir", "zone": "ecran", "panne": "Écran", "reparation": "Écran", "essai": "Redémarrez, bouton tenu 12 secondes.", "aussi": "La vitre seule, ou la nappe." },
+   { "cle": "charge", "nom": "Ne charge plus", "zone": "charge", "panne": "Connecteur de charge", "reparation": "Connecteur de charge", "essai": "Un autre chargeur, branché en direct.", "aussi": "Le chargeur, ou la batterie.", "guide": "ne-charge-plus" },
+   { "cle": "tele", "nom": "Rien sur la télé", "zone": "charge", "sauf": ["Switch Lite"], "panne": "Prise du dessous abîmée", "reparation": "Connecteur de charge", "essai": "Un autre câble HDMI sur la station.", "aussi": "La station d'accueil.", "guide": "console-sans-image" },
+   { "cle": "batterie", "nom": "Se vide trop vite", "zone": "batterie", "panne": "Batterie usée", "reparation": "Batterie", "essai": "Baissez la luminosité, puis comparez.", "aussi": "Un jeu gourmand." },
+   { "cle": "cartouche", "nom": "Ne lit plus les jeux", "zone": "cartouche", "panne": "Lecteur de cartouche", "reparation": "Lecteur de cartouche", "essai": "Un autre jeu, contacts propres.", "aussi": "La cartouche elle-même." },
+   { "cle": "chauffe", "nom": "Chauffe et s'éteint", "zone": "air", "panne": "Poussière dans l'aération", "reparation": "Surchauffe et nettoyage", "essai": "De l'air autour, puis une pause.", "aussi": "Le ventilateur, ou la batterie." },
+   { "cle": "stick", "nom": "Le stick bouge seul", "zone": "stick", "panne": "Stick usé", "reparation": "Stick qui dérive", "essai": "Étalonnez-le dans les paramètres.", "aussi": "De la poussière sous le stick.", "guide": "manette-qui-derive" },
+   { "cle": "autre", "nom": "Autre chose", "reparation": "Autre panne", "essai": "Éteignez-la tout à fait, rallumez." }
+  ],
+  "manette": [
+   { "cle": "stick", "nom": "Le stick bouge seul", "zone": "stick", "panne": "Stick usé", "reparation": "Stick qui dérive", "essai": "Mesurez-le ici, sans le toucher.", "aussi": "De la poussière sous le stick.", "guide": "manette-qui-derive", "tester": true },
+   { "cle": "bouton", "nom": "Un bouton ne répond plus", "zone": "bouton", "panne": "Contact du bouton", "reparation": "Bouton ou gâchette", "essai": "Vérifiez-le ici, bouton par bouton.", "aussi": "De la saleté dessous.", "tester": true },
+   { "cle": "gachette", "nom": "Une gâchette est molle", "zone": "gachette", "panne": "Ressort de gâchette", "reparation": "Bouton ou gâchette", "essai": "Mesurez sa course ici.", "aussi": "Le capteur, sous la gâchette.", "tester": true },
+   { "cle": "charge", "nom": "Ne charge plus", "zone": "charge", "sauf": ["Manette Xbox Series", "Manette Xbox One", "Joy-Con", "Joy-Con 2"], "panne": "Connecteur de charge", "reparation": "Connecteur de charge", "essai": "Un autre câble, un autre chargeur.", "aussi": "La batterie.", "guide": "ne-charge-plus" },
+   { "cle": "batterie", "nom": "Se vide trop vite", "zone": "batterie", "sauf": ["Manette Xbox Series", "Manette Xbox One"], "panne": "Batterie usée", "reparation": "Batterie", "essai": "Une charge complète, puis comparez.", "aussi": "La vibration, réglée au plus fort." },
+   { "cle": "autre", "nom": "Autre chose", "reparation": "Autre panne", "essai": "Éteignez-la, associez-la de nouveau." }
+  ]
+ },
+ "test": {
+  "titre": "Tester ma manette.",
+  "texte": "Branchez-la à cet appareil. Une minute suffit.",
+  "bouton": "Commencer le test",
+  "mesure": { "titre": "Ce qu'on mesure", "liste": ["La dérive des sticks", "Leur course complète", "Chaque bouton", "Les deux gâchettes", "La vibration, selon le navigateur"] },
+  "limites": { "titre": "Ce qu'une page ne voit pas", "liste": ["La batterie et la charge", "Le micro et la prise casque", "Le pavé tactile", "La résistance des gâchettes"] },
+  "prive": "Rien n'est enregistré, rien ne part.",
+  "marques": {
+   "sony": ["Croix", "Rond", "Carré", "Triangle", "L1", "R1", "L2", "R2", "Create", "Options", "L3", "R3", "Haut", "Bas", "Gauche", "Droite"],
+   "xbox": ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Affichage", "Menu", "Stick gauche", "Stick droit", "Haut", "Bas", "Gauche", "Droite"],
+   "nintendo": ["B", "A", "Y", "X", "L", "R", "ZL", "ZR", "Moins", "Plus", "Stick gauche", "Stick droit", "Haut", "Bas", "Gauche", "Droite"]
+  }
+ }
+}

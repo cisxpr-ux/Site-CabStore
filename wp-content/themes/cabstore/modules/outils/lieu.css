@@ -1,32 +1,31 @@
-/* Le magasin : la scène remplit la gauche, le moment dessous. À droite : ouvert ou fermé, l'adresse, ce qu'il faut apporter. */
-.outil > .lieu { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; padding: 0; }
-.lieu__scene { position: relative; min-height: 320px; overflow: hidden; }
+/* Le magasin : sa scène est le plan, sous le titre ; l'adresse dessous. La fiche : le jour, l'heure, ce qu'il faut apporter. */
+.outil > .lieu { gap: 0; padding: 0; }
+.lieu__tete { padding: 20px 16px 16px; }
+.lieu__scene { position: relative; flex: 1; min-height: 240px; overflow: hidden; }
 .lieu__scene > .plan-vrai, .lieu__scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lieu__tete { padding: 20px 16px 16px; background: var(--carte); }
 /* D'où viennent les images : écrit sur la scène, toujours lisible. */
 .lieu__source { position: absolute; right: 8px; bottom: 8px; padding: 0 8px; border-radius: var(--rayon); background: color-mix(in srgb, var(--action) 72%, transparent); color: var(--sur-action); font-size: 12px; line-height: 20px; white-space: nowrap; }
 /* L'enseigne, au-dessus du repère du plan. */
 .lieu__nom { position: absolute; top: 12px; left: 16px; padding: 0 12px; border-radius: var(--rayon); background: var(--action); color: var(--sur-action); font: 500 14px/28px var(--titre); white-space: nowrap; }
-.lieu__moment { display: grid; gap: 16px; padding: 16px; background: var(--carte); }
+.lieu__moment { display: grid; gap: 12px; }
+.lieu__moment h4 { margin-top: 4px; font: 500 20px/28px var(--titre); }
 .lieu__jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .lieu__jours button { display: grid; justify-items: center; align-content: center; min-width: 0; height: 56px; border-radius: var(--rayon); background: var(--fond); font-size: 12px; line-height: 16px; }
 .lieu__jours strong { font: 500 16px/20px var(--titre); }
 .lieu__jours .est-ferme { color: var(--doux); }
 .lieu__moment input[type=range] { background: var(--piste) center / 100% 4px no-repeat; }
 
-.lieu__etat { display: grid; }
-.lieu__etat strong { font: 500 28px/36px var(--titre); }
-.outil__resultat address { display: grid; font-style: normal; font-size: 14px; line-height: 20px; }
-.outil__resultat address span:first-child { font: 500 15px/20px var(--titre); }
-.outil__resultat address span:not(:first-child) { color: var(--doux); }
+.lieu address { display: grid; padding: 16px; font-style: normal; font-size: 14px; line-height: 20px; }
+.lieu address span:first-child { font: 500 15px/20px var(--titre); }
+.lieu address span:not(:first-child) { color: var(--doux); }
 .lieu__raison, .lieu__apporter { display: grid; gap: 8px; line-height: 20px; }
 .lieu__apporter { gap: 0; }
-.lieu__raisons { --arc: white; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lieu__raisons button { display: flex; align-items: center; gap: 8px; min-width: 0; height: 48px; padding: 0 12px 0 20px; border-radius: var(--rayon); background: var(--touche); --pris: var(--trait); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.lieu__raison > strong, .lieu__apporter > strong { font-weight: 500; }
+.lieu__raisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lieu__raisons button { display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding: 0 12px 0 20px; border-radius: var(--rayon); background: var(--fond); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .lieu__raisons .icone { flex: none; width: 18px; height: 18px; }
 
 @container (min-width: 860px) {
 	.lieu__tete { padding: 28px 32px 20px; }
-	.lieu__moment { padding: 20px 32px 28px; }
-	.lieu__jours { gap: 8px; }
+	.lieu address { padding: 20px 32px 24px; }
 }

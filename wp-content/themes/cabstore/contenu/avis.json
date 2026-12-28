@@ -1,0 +1,17 @@
+{
+ "titre": "Avis des acheteurs",
+ "notes": { "1": "Décevant", "2": "Moyen", "3": "Correct", "4": "Très bien", "5": "Parfait" },
+ "reponses": { "3": "Parfait", "2": "Bien", "1": "Décevant" },
+ "criteres": {
+  "etat": { "nom": "État", "si": "etat" },
+  "batterie": { "nom": "Batterie", "si": "batterie" },
+  "fiche": { "nom": "Fidèle à la fiche", "si": "" },
+  "livraison": { "nom": "Livraison", "si": "livraison" },
+  "retrait": { "nom": "Retrait au magasin", "si": "retrait" }
+ },
+ "motifs": {
+  "injure": "Propos injurieux ou contraires à la loi",
+  "hors-sujet": "Hors sujet : le texte ne parle ni de l'article ni de son achat",
+  "donnee": "Donnée personnelle : un nom, un numéro ou un visage qu'on ne peut pas publier"
+ }
+}

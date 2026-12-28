@@ -1,0 +1,89 @@
+{
+ "titre": "Que recherchez-vous ?",
+ "photo": "graffitis/trouver",
+ "vers": "smartphones",
+ "etapes": [
+  {
+   "id": "usage",
+   "phase": "Usage",
+   "question": "Pour quoi faire, surtout ?",
+   "choix": [
+    {
+     "nom": "Un peu de tout"
+    },
+    {
+     "nom": "Photos et vidéos",
+     "vers": {
+      "usage": "photo"
+     }
+    },
+    {
+     "nom": "Jeux et réseaux",
+     "vers": {
+      "usage": "jeux"
+     }
+    },
+    {
+     "nom": "Un enfant ou un parent",
+     "vers": {
+      "usage": "simple"
+     }
+    },
+    {
+     "nom": "Peu importe"
+    }
+   ],
+   "court": "Usage"
+  },
+  {
+   "id": "place",
+   "phase": "Place",
+   "question": "Vous gardez tout ?",
+   "texte": "Photos, vidéos, applis : c'est ce qui décide de la capacité.",
+   "choix": [
+    {
+     "nom": "Je fais le tri"
+    },
+    {
+     "nom": "Je garde tout",
+     "vers": {
+      "capacite": "256-go,512-go,1-to"
+     }
+    },
+    {
+     "nom": "Aucune idée"
+    }
+   ],
+   "court": "Place"
+  },
+  {
+   "id": "budget",
+   "phase": "Budget",
+   "question": "Quel budget ?",
+   "choix": [
+    {
+     "nom": "Moins de 200 €",
+     "vers": {
+      "budget": "-200"
+     }
+    },
+    {
+     "nom": "200 à 400 €",
+     "vers": {
+      "budget": "200-400"
+     }
+    },
+    {
+     "nom": "400 à 700 €",
+     "vers": {
+      "budget": "400-700"
+     }
+    },
+    {
+     "nom": "Peu importe"
+    }
+   ],
+   "court": "Budget"
+  }
+ ]
+}

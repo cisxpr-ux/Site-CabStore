@@ -1,0 +1,67 @@
+[
+	{
+	 "bloc": "repli",
+	 "sujets": [
+	  {
+	   "nom": "Comment ça se passe",
+	   "blocs": [
+	    {
+	     "bloc": "rachat-etapes"
+	    }
+	   ]
+	  },
+	  {
+	   "nom": "Avant de venir",
+	   "blocs": [
+	    {
+	     "bloc": "rachat-faits"
+	    }
+	   ]
+	  },
+	  {
+	   "nom": "Nos prix de reprise",
+	   "blocs": [
+	    {
+	     "bloc": "rachat-prix"
+	    }
+	   ]
+	  },
+	  {
+	   "nom": "Vos questions",
+	   "blocs": [
+	    {
+	     "bloc": "rachat-questions"
+	    }
+	   ]
+	  },
+	  {
+	   "nom": "Pour bien vendre",
+	   "blocs": [
+	    {
+	     "bloc": "renvois",
+	     "liste": [
+	      {
+	       "icone": "reprise",
+	       "titre": "Préparer sa revente",
+	       "texte": "Sauvegarder, se déconnecter, effacer.",
+	       "page": "guides/preparer-son-telephone"
+	      },
+	      {
+	       "icone": "outil",
+	       "titre": "Et si on le réparait ?",
+	       "texte": "Les pannes courantes, et le devis.",
+	       "page": "reparation"
+	      },
+	      {
+	       "icone": "etiquette",
+	       "titre": "Choisir son reconditionné",
+	       "texte": "Lire un grade sans se tromper.",
+	       "page": "guides/choisir-son-reconditionne"
+	      }
+	     ]
+	    }
+	   ]
+	  }
+	 ]
+	}
+]

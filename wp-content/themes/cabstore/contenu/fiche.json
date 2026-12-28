@@ -1,0 +1,58 @@
+{
+ "questions": {
+  "pa_capacite": { "": "Capacité", "pc-portables": "Stockage" }
+ },
+ "phrases": {
+  "pa_etat": "Tout fonctionne. Seul l'aspect change.",
+  "pa_capacite": "La place pour vos photos et vos applications.",
+  "Batterie": "D'usine et testée, ou neuve.",
+  "Livraison": "14 jours pour changer d'avis."
+ },
+ "vues": {
+  "etat": { "rayons": ["smartphones", "tablettes"] },
+  "capacite": {
+   "attributs": ["capacité", "stockage", "disque"],
+   "systeme": 20,
+   "photo": ["smartphones", "tablettes"]
+  },
+  "memoire": {
+   "systeme": 4,
+   "applis": [["mail", 0.5], ["web", 1.5], ["musique", 0.5], ["visio", 1.5], ["tableur", 1], ["texte", 0.5], ["photo", 4], ["carte", 2], ["video", 8], ["jeu", 8], ["3d", 16], ["machine", 16]]
+  },
+  "batterie": { "options": ["batterie"] }
+ },
+ "usages": { "web": "le web", "visio": "la visio", "tableur": "les tableurs", "photo": "la photo", "video": "la vidéo", "3d": "la 3D" },
+ "claviers": {
+  "marques": { "Apple": "mac" },
+  "pc": {
+   "bas": "Fn:1 Ctrl:1.25 fenetres:1 Alt:1.25 :5 AltGr:1.25 Ctrl:1.25",
+   "azerty": ["² &|1 é|2 \"|3 '|4 (|5 -|6 è|7 _|8 ç|9 à|0 )|° =|+", "A Z E R T Y U I O P ^|¨ $|£", "Q S D F G H J K L M ù|% *|µ", "<|> W X C V B N ,|? ;|. :|/ !|§"],
+   "qwerty": ["`|¬ 1|! 2|\" 3|£ 4|$ 5|% 6|^ 7|& 8|* 9|( 0|) -|_ =|+", "Q W E R T Y U I O P [|{ ]|}", "A S D F G H J K L ;|: '|@ #|~", "\\|| Z X C V B N M ,|< .|> /|?"]
+  },
+  "mac": {
+   "bas": "fn:1 ⌃:1 ⌥:1 ⌘:1.25 :5.25 ⌘:1.25 ⌥:1.25",
+   "azerty": ["@|# &|1 é|2 \"|3 '|4 (|5 §|6 è|7 !|8 ç|9 à|0 )|° -|_", "A Z E R T Y U I O P ^|¨ $|*", "Q S D F G H J K L M ù|% `|£", "<|> W X C V B N ,|? ;|. :|/ =|+"],
+   "qwerty": ["§|± 1|! 2|@ 3|£ 4|$ 5|% 6|^ 7|& 8|* 9|( 0|) -|_ =|+", "Q W E R T Y U I O P [|{ ]|}", "A S D F G H J K L ;|: '|\" \\||", "`|~ Z X C V B N M ,|< .|> /|?"]
+  }
+ },
+ "suite": ["controle", "boite", "technique", "avis", "proches"],
+ "accords": ["accessoires", "audio"],
+ "details": { "Livraison": "camion", "Retrait en magasin": "magasin", "Garantie": "bouclier", "Retours": "cycle", "Paiement": "carte", "Vendre mon ancien appareil": "reprise" },
+ "dessins": {
+  "clavier": ["clavier"],
+  "ecran": ["écran"],
+  "processeur": ["processeur", "puce"],
+  "memoire": ["mémoire", "ram"]
+ },
+ "controles_photos": ["smartphones", "tablettes"],
+ "controles": {
+  "Écran": { "details": ["Le tactile répond partout", "Aucun pixel mort", "La luminosité va de zéro au plus fort"], "icone": "mobile", "photo": "ecran", "rayons": ["smartphones", "tablettes", "pc-portables", "montres"] },
+  "Batterie": { "details": ["La capacité restante est mesurée", "La charge démarre et tient", "L'appareil ne chauffe pas"], "icone": "batterie", "photo": "batterie", "rayons": ["smartphones", "tablettes", "pc-portables", "montres", "audio"] },
+  "Photo": { "details": ["Chaque objectif fait sa mise au point", "Le flash part", "La vidéo et le son s'enregistrent"], "icone": "photo", "photo": "photo", "rayons": ["smartphones", "tablettes"] },
+  "Son": { "details": ["Les haut-parleurs ne grésillent pas", "Le micro s'entend en appel", "La sortie audio répond"], "icone": "son", "photo": "son", "rayons": ["smartphones", "tablettes", "pc-portables", "audio"] },
+  "Réseau": { "details": ["La carte SIM est lue", "Un appel passe", "Wi-Fi, Bluetooth et position fonctionnent"], "icone": "telephone", "photo": "reseau", "rayons": ["smartphones"] },
+  "Accès": { "details": ["Le visage ou l'empreinte est reconnu", "Le code fonctionne", "Aucun compte de l'ancien propriétaire ne reste"], "icone": "compte", "photo": "visage", "rayons": ["smartphones", "tablettes", "pc-portables"] },
+  "Châssis": { "details": ["Les boutons cliquent", "Le port de charge tient la prise", "Les marques donnent l'état affiché"], "icone": "chassis", "photo": "chassis" },
+  "Provenance": { "details": ["Le numéro IMEI est vérifié", "L'appareil n'est ni volé ni bloqué", "Les données d'avant sont effacées"], "icone": "bouclier", "photo": "provenance" }
+ }
+}

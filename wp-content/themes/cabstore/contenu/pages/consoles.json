@@ -1,0 +1,21 @@
+[
+ {
+  "bloc": "services",
+  "titre": "Les guides.",
+  "texte": "Les signes, et les gestes sans risque.",
+  "liste": [
+   { "dessin": "hdmi", "titre": "Console sans image", "page": "reparation/console-sans-image" },
+   { "dessin": "chauffe", "titre": "PS5 qui chauffe", "page": "reparation/ps5-qui-chauffe" },
+   { "dessin": "stick", "titre": "Manette qui dérive", "page": "reparation/manette-qui-derive" }
+  ]
+ },
+ {
+  "bloc": "questions",
+  "titre": "Avant de venir.",
+  "liste": [
+   { "q": "Le prix peut-il changer ?", "r": "On ouvre, on regarde, puis on vous le confirme. Rien ne commence sans votre accord." },
+   { "q": "Que faut-il apporter ?", "r": "La console et son cordon. La manette, si c'est elle qui ne va pas." },
+   { "q": "Et mes parties ?", "r": "Sauvegardez-les en ligne ou sur une clé avant de venir." }
+  ]
+ }
+]

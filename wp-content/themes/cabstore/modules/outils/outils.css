@@ -5,7 +5,6 @@
 .bureau::before { content: ""; position: absolute; z-index: -1; inset: 46% 0 0; background: color-mix(in oklab, var(--appli) 62%, var(--appli-fonce)); mask: url(../../socle/vague-haut.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; transition: background-color .5s; }
 .outil { --part: 0; display: grid; align-content: start; min-width: 0; }
 
-.outil__choix { background: var(--carte); }
 .outil:not(.est-ouvert) { display: none; }
 /* Les onglets : l'icône, le mot dessous. L'ouvert prend la couleur de son outil. */
 .bureau__fenetre { display: grid; min-width: 0; border-radius: 12px; background: var(--carte); overflow: hidden; }
@@ -16,40 +15,41 @@
 .onglets button { transition: color .25s; }
 .onglets [aria-selected=true] { color: white; }
 .onglets:not(.a-goutte) [aria-selected=true] { background: var(--appli); }
+/* Les quatre ont le même plan, celui de l'extension (extension/ko.css) : la scène, à la couleur profonde de l'outil, son titre en haut à gauche ; puis la fiche blanche, dont tout suit le même ordre et les mêmes marges. */
 .outil > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 16px; }
-.outil h3 { flex: none; font-size: 20px; line-height: 24px; white-space: nowrap; }
-/* Le résultat : la couleur profonde de l'application, tout y passe en clair. */
-.outil__resultat { --doux: color-mix(in oklab, var(--texte) 72%, transparent); --trait: color-mix(in oklab, var(--texte) 18%, transparent); --touche: color-mix(in oklab, var(--texte) 14%, transparent); --pale: color-mix(in oklab, var(--texte) 46%, transparent); color-scheme: dark; background: var(--appli-fonce); color: var(--texte); }
-.outil__gestes { flex: none; display: flex; gap: 8px; }
-.outil__gestes .bouton:first-child { flex: 1; }
-/* Sans prix au-dessus, ce sont les gestes qui tiennent le bas de la fenêtre. */
-.outil__resultat > :not(.outil__prix) + .outil__gestes { margin-top: auto; }
+.outil h3 { flex: none; font: 500 20px/24px var(--titre); white-space: nowrap; }
+.outil__choix { background: var(--carte); }
+.outil__resultat { --doux: color-mix(in oklab, var(--texte) 78%, transparent); --trait: color-mix(in oklab, var(--texte) 18%, transparent); --touche: color-mix(in oklab, var(--texte) 14%, transparent); color-scheme: dark; position: relative; background: var(--appli-fonce); color: var(--texte); isolation: isolate; }
+/* La même vague que derrière les téléphones de l'extension. */
+.outil__resultat:not(.lieu)::before { content: ""; position: absolute; z-index: -1; inset: 62% 0 0; background: color-mix(in oklab, var(--appli) 26%, var(--appli-fonce)); mask: url(../../socle/vague-haut.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; }
+.outil__gestes { order: 3; flex: none; display: flex; gap: 8px; margin-top: auto; }
+.outil__gestes > :first-child { flex: 1; }
 
 /* Reprise et Réparation remplissent leur fenêtre ; ses angles sont ceux de la fenêtre. */
 .outil > .ko-place { display: grid; grid-column: 1 / -1; padding: 0; }
 .outil .ko { border-radius: 0; }
 
-/* L'appareil dont on parle, dans son cadran, puis chaque ligne de son prix. */
-.outil__appareil { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 16px; }
-.cadran { position: relative; display: grid; place-items: center; width: 128px; height: 128px; }
+/* L'appareil dont on parle, au milieu de sa scène, dans son cadran ; son nom, pourquoi lui, puis chaque ligne de son prix. */
+.outil__appareil { flex: 1; display: grid; align-content: center; justify-items: center; gap: 20px; text-align: center; }
+.cadran { position: relative; display: grid; place-items: center; width: 200px; height: 200px; }
 .cadran svg { position: absolute; inset: 0; rotate: -90deg; }
-.cadran circle { stroke: var(--trait); stroke-width: 7; }
+.cadran circle { stroke: var(--trait); stroke-width: 3; }
 .cadran .cadran__part { stroke: white; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--part)); opacity: min(1, var(--part)); transition: stroke-dashoffset .6s var(--elan), opacity .3s; }
-.cadran img { width: 72px; height: 84px; object-fit: contain; }
-.outil__appareil p { display: grid; line-height: 20px; }
-.outil__appareil strong { font: 500 17px/24px var(--titre); white-space: nowrap; }
+.cadran img { width: 132px; height: 132px; object-fit: contain; }
+.outil__appareil p { display: grid; gap: 4px; line-height: 20px; }
+.outil__appareil strong { font: 500 20px/24px var(--titre); white-space: nowrap; }
 .outil__lignes { margin: 0; }
 .outil__lignes div { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 40px; border-bottom: 1px solid var(--trait); font-size: 14px; white-space: nowrap; }
 .outil__lignes dd { margin: 0; font-variant-numeric: tabular-nums; }
 
+/* L'autre outil qu'un outil ouvre : le même bouton que « Voir l'autre côté », en bas à gauche de la scène. */
+.outil__conseil:not([hidden]) { align-self: start; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border-radius: 8px; background: white; color: var(--appli-fonce); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.outil__conseil i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rayon); background: var(--appli); color: white; }
+.outil__conseil .icone { width: 18px; height: 18px; }
 
-/* Ce qu'un outil conseille, et l'autre outil qu'il ouvre pour le faire. */
-.outil__conseil:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px 8px 16px; border-radius: var(--rayon); background: var(--touche); font-size: 14px; font-weight: 500; line-height: 20px; text-align: left; white-space: nowrap; }
-.outil__conseil .icone { flex: none; width: 16px; height: 16px; }
-
-/* Le résultat, toujours en bas et sur une ligne : ce que c'est à gauche, combien à droite. */
-.outil__prix { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: auto; line-height: 32px; white-space: nowrap; }
-.outil__prix strong { font: 500 44px/48px var(--chiffres); }
+/* Le prix, partout pareil : en bas de la fiche, ce que c'est à gauche, combien à droite, en vert ; dessous, le bouton. */
+.outil__prix { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; color: var(--doux); line-height: 20px; white-space: nowrap; }
+.outil__prix strong { color: var(--prix); font: 500 40px/48px var(--chiffres); }
 
 /* Le budget : le montant à droite du mot, sa piste dessous. */
 .outil__budget { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; line-height: 20px; }
@@ -59,7 +59,7 @@
 .outil__budget input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: var(--rayon); background: var(--choix); }
 
 @container (min-width: 620px) {
-	.outil { grid-template-columns: minmax(0, 1fr) minmax(280px, 40%); }
+	.outil { grid-template-columns: minmax(0, 1fr) minmax(320px, 46%); }
 	.onglets button { font-size: 14px; line-height: 20px; }
 }
 @container (min-width: 860px) {
@@ -67,9 +67,9 @@
 	.bureau__fenetre { grid-template-rows: auto minmax(0, 1fr); width: min(100%, 1080px); }
 	.onglets { grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
 	.onglets button { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; height: 44px; padding: 0; font-size: 15px; }
-	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) 336px; align-content: stretch; min-height: 640px; }
+	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) 420px; align-content: stretch; min-height: 640px; }
 	.outil:not(.est-ouvert) { display: grid; visibility: hidden; }
-	.outil > div { gap: 24px; padding: 28px 32px 32px; }
+	.outil > div { padding: 28px 32px 32px; }
 }
 
 /* Le tiroir des modèles : la marque, puis ses appareils et leur prix. */
