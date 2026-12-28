@@ -37,7 +37,7 @@
  },
  "suite": ["controle", "boite", "technique", "avis", "proches"],
  "accords": ["accessoires", "audio"],
- "details": { "Livraison": "camion", "Retrait en magasin": "magasin", "Garantie": "bouclier", "Retours": "cycle", "Paiement": "carte", "Vendre mon ancien appareil": "reprise" },
+ "details": { "Livraison": "camion", "Retrait en magasin": "magasin", "Garantie": "bouclier", "Retours": "cycle", "Paiement": "carte" },
  "dessins": {
   "clavier": ["clavier"],
   "ecran": ["écran"],

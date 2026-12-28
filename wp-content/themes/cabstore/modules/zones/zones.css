@@ -15,9 +15,10 @@
 [data-zones-mot][contenteditable] { outline: 0; text-decoration: none; background: color-mix(in srgb, var(--promo) 14%, transparent); }
 
 .zones-livre { position: fixed; z-index: 43; inset: 88px 16px 72px auto; display: flex; flex-direction: column; gap: 12px; width: min(336px, calc(100vw - 32px)); padding: 16px; border: 2px solid var(--promo); border-radius: var(--rayon); background: var(--carte); }
+.zones-livre.est-a-gauche { right: auto; left: 16px; }
 .zones-livre[hidden] { display: none; }
 .zones-tete { display: flex; align-items: center; justify-content: space-between; margin: -8px -12px -8px 0; }
-.zones-tete h2 { font: 500 20px/24px var(--titre); }
+.zones-tete h2 { flex: 1; touch-action: none; user-select: none; font: 500 20px/24px var(--titre); }
 .zones-onglets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .zones-onglet { height: 40px; border-radius: var(--rayon); background: var(--fond); font-weight: 500; }
 .zones-onglet[hidden] { display: none; }
@@ -68,5 +69,3 @@
 /* La page sur un autre écran : au milieu de la place que laisse le livre. */
 .zones-ecran { position: fixed; z-index: 42; inset: 0; display: grid; place-items: center; padding-right: min(352px, 40vw); background: color-mix(in srgb, var(--texte) 88%, var(--violet)); overflow: hidden; }
 .zones-ecran iframe { flex: none; border: 0; border-radius: var(--rayon); background: var(--fond); }
-/* Un petit écran : le livre monte du bas et laisse voir la page. */
-@media (max-width: 640px) { .zones-livre { inset: auto 8px 68px; width: auto; height: 56svh; } .zones-poignee { right: 8px; } .zones-outils { grid-template-columns: 40px 40px; } .zones-outils > :nth-child(n + 3) { display: none; } }

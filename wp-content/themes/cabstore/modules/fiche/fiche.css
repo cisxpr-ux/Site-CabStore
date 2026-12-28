@@ -94,6 +94,13 @@
 .fiche__prix > strong { font: 500 28px/32px var(--courant); }
 .fiche__prix .etiquette { margin-left: auto; font-size: 13px; }
 
+/* L'ancien appareil, sous le prix. */
+.fiche__reprise { display: grid; grid-template-columns: 24px minmax(0, 1fr) 16px; align-items: center; gap: 12px; margin-top: 8px; padding: 12px 16px; border-radius: var(--rayon); background: var(--piece); line-height: 20px; text-align: left; }
+.fiche__reprise > span { display: grid; min-width: 0; }
+.fiche__reprise strong { font-weight: 500; }
+.fiche__reprise .icone { width: 24px; height: 24px; color: var(--violet); }
+.fiche__reprise .icone:last-child { width: 16px; height: 16px; color: var(--doux); }
+
 /* Une question : son titre, sa phrase grise, ses réponses. */
 .fiche__question { display: block; color: var(--texte); font: 500 20px/24px var(--titre); letter-spacing: -.02em; }
 .question { position: relative; min-width: 0; }

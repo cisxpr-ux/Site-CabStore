@@ -16,6 +16,7 @@
   ] },
   { "nom": "Accueil", "page": "/", "zones": [
    {"n": 10, "cle": "accueil.heros", "nom": "Ouverture", "ou": ".heros", "code": ["modules/heros"], "contenu": "contenu/accueil.json"},
+   {"n": 90, "cle": "accueil.preuves", "nom": "Quatre raisons", "code": ["modules/accueil/sections/preuves.php", "modules/accueil/accueil.css"], "contenu": "contenu/accueil.json"},
    {"n": 11, "cle": "accueil.defile", "nom": "Défilé des appareils", "code": ["modules/defile"], "contenu": "contenu/accueil.json"},
    {"n": 12, "cle": "accueil.quotidien", "nom": "Choisir selon l'usage", "code": ["modules/quotidien"], "contenu": "contenu/accueil.json"},
    {"n": 13, "cle": "accueil.tuiles", "nom": "Tous nos rayons", "code": ["modules/tuiles"], "contenu": "contenu/accueil.json"},

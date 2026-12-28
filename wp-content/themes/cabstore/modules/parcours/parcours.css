@@ -18,16 +18,12 @@
 .parcours__entree--photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .parcours__etape { position: relative; display: grid; gap: 24px; animation: etape .4s var(--elan); }
 @keyframes etape { from { opacity: 0; } }
-/* Où l'on en est : des carrés reliés, le trait se remplit. À l'étroit, seule la partie en cours dit son nom. */
-.parcours__avance { display: flex; align-items: center; margin-bottom: 24px; }
-.parcours__avance li { --rang: 28px; display: flex; align-items: center; flex: 1 1 0; min-width: max-content; }
-.parcours__avance li:last-child, .parcours__avance .est-la { flex: none; }
-.parcours__avance .est-la:not(:last-child) { flex: 1 0 auto; }
-.parcours__avance li:not(:last-child)::after { content: ""; flex: 1; min-width: 6px; height: 2px; margin-inline: 4px; background: linear-gradient(var(--texte) 0 0) 0 0 / calc(var(--part, 0) * 100%) 100% no-repeat, var(--rail); transition: background-size .5s var(--elan); }
-.parcours__avance button { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; white-space: nowrap; }
-.parcours__avance i { display: grid; place-items: center; width: var(--rang); height: var(--rang); border-radius: var(--rayon); background: var(--touche); color: var(--doux); font: 500 14px/1 var(--courant); font-variant-numeric: tabular-nums; transition: background-color .3s, color .3s; }
-.parcours__avance :is(.est-faite, .est-la) i { background: var(--choix); color: var(--sur-action); }
-.parcours__avance li:not(.est-la) span { display: none; }
+/* Où l'on en est : la partie à gauche, son rang à droite en vert, un trait par partie dessous. Le même dessin que les outils. */
+.parcours__avance { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin-bottom: 24px; line-height: 24px; }
+.parcours__avance strong { font-weight: 500; }
+.parcours__avance .promesse { font-size: 17px; }
+.parcours__avance ol { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.parcours__avance button { display: block; width: 100%; height: 24px; background: linear-gradient(var(--prix) 0 0) 0 50% / calc(var(--part, 0) * 100%) 4px no-repeat, linear-gradient(var(--rail) 0 0) 0 50% / 100% 4px no-repeat; transition: background-size .5s var(--elan); }
 .parcours__etape:focus { background: none; text-decoration: none; }
 /* Le dessin au-dessus, puis la question, puis une phrase par ligne, puis l'aide : tout au même bord. */
 .parcours__tete { justify-items: start; }
@@ -65,22 +61,28 @@
 .parcours__choix--vrais .parcours__nom { align-content: center; height: 52px; padding: 6px 8px 0; background: var(--touche); transition: background-color .2s, color .2s; }
 .parcours__choix--vrais .parcours__nom strong { font-size: 13px; line-height: 16px; }
 /* Quatre marques en photo, sur une seule ligne même à l'étroit. */
-@media (max-width: 860px) { .parcours__choix--vrais:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .parcours__choix--vrais:has(> :nth-child(4):last-child) .parcours__bouton { height: 136px; } }
-/* Une capsule par génération ; celle qu'on touche porte sa bulle (modules/repere).  */
-/* Le filtre des modèles (Clément, 28/12/2026, 11 h 33 : « un vrai filtre, un vrai truc beau ») : une seule barre, où l'on écrit à gauche et où l'on choisit sa série à droite. Le nom commun ne se dit qu'une fois (« iPhone »), puis les séries en grand ; la goutte coule de l'une à l'autre. */
-.parcours__filtre { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--rayon); background: var(--carte); }
-.parcours__serie-choix { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 8px 0 8px 16px; border-top: 1px solid var(--trait); }
-.parcours__serie-choix[hidden] { display: none; }
-.parcours__serie-choix > strong { flex: none; font: 500 17px/24px var(--titre); }
-.parcours__generations { --goutte: var(--action); flex: 1; display: flex; gap: 4px; min-width: 0; padding-right: 8px; overflow-x: auto; scrollbar-width: none; }
-.parcours__generations button { flex: 1 0 auto; min-width: 44px; height: 44px; padding: 0 12px; border-radius: var(--rayon); font: 500 17px/1 var(--titre); white-space: nowrap; transition: color .25s; }
-.parcours__generations [aria-pressed=true] { color: var(--sur-action); }
-.parcours__generations:not(.a-goutte) [aria-pressed=true] { background: var(--action); }
+/* Au téléphone, toutes les cases ont la même taille, d'une série à l'autre : trois par ligne ; les marques, deux, pour que leur signe tienne. */
+@media (max-width: 860px) { .parcours__serie { grid-column: 1 / -1; } .parcours__rangs > .parcours__choix--vrais { grid-template-columns: 1fr 1fr; } }
+/* « Ce que ça vaut », à l'entrée : l'appareil à gauche, son prix à droite. */
+.parcours__valeurs[hidden] { display: none; }
+.parcours__valeurs > div { margin-top: 16px; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+.parcours__valeurs button { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 12px 16px; text-align: left; }
+.parcours__valeurs button + button { border-top: 1px solid var(--trait); }
+.parcours__valeurs .parcours__appareil { width: 48px; height: 48px; }
+.parcours__valeurs button > span:not([class]) { display: grid; line-height: 20px; }
+.parcours__valeurs .prix-etiquette { --h: 32px; font-size: 17px; }
+/* Le filtre des modèles : on écrit, ou l'on touche une série dans le bandeau. Il file jusqu'au bord de l'écran, la dernière case coupée dit qu'il y en a d'autres. */
+.parcours__filtre { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ecart); }
+.parcours__generations { display: flex; gap: var(--ecart); margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); overflow-x: auto; scroll-padding-inline: var(--marge); scrollbar-width: none; }
+.parcours__generations[hidden] { display: none; }
+.parcours__generations button { flex: none; display: grid; grid-template-rows: 48px 20px; justify-items: center; gap: 8px; width: 88px; padding: 12px 4px 8px; border-radius: var(--rayon); background: var(--carte); font-size: 13px; font-weight: 500; line-height: 20px; white-space: nowrap; }
+.parcours__generations .parcours__appareil { display: grid; place-items: center; width: 100%; height: 48px; }
+.parcours__generations img { width: 48px; height: 48px; object-fit: contain; }
+.parcours__generations .signe-marque { --h: min(28px, 64px / var(--ratio, 1)); margin: 0; }
 /* Série par série : son nom, puis ses modèles. Les petites séries se rangent côte à côte. */
 .parcours__series { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px var(--ecart); }
-.parcours__serie { display: grid; align-content: start; grid-column: span min(var(--long), 3); gap: 8px; min-width: 0; }
+.parcours__serie { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .parcours__serie[hidden] { display: none; }
-.parcours__serie > .parcours__choix--vrais { grid-template-columns: repeat(min(var(--long), 3), minmax(0, 1fr)); }
 .parcours__perdu { grid-template-columns: minmax(0, 1fr) auto; background: var(--touche); }
 .parcours__perdu .icone { width: 20px; height: 20px; color: var(--doux); }
 /* Un appareil sans détail, à la teinte choisie. */
@@ -152,6 +154,8 @@
 .parcours__tarif .parcours__prix { font-size: 20px; line-height: 0; }
 .parcours__tarif[hidden] + .gestes .parcours__continuer { flex: 1; }
 .parcours__caisse .gestes { flex: 1; justify-content: flex-end; }
+/* Pas encore de réponse : le bouton attend, clair sur la barre, et se lit toujours. */
+.parcours__continuer[disabled] { background: color-mix(in srgb, #ffffff 16%, transparent); color: color-mix(in srgb, #ffffff 72%, transparent); opacity: 1; }
 /* Tout ce qui a été dit : la question en haut, la réponse dessous. */
 .parcours__dit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--filet); border-radius: var(--rayon); overflow: hidden; }
 .parcours__dit button { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 60px; padding: 10px 12px; background: var(--touche); text-align: left; line-height: 1.4; }
@@ -183,9 +187,7 @@
 	.parcours__affiche + .doux { font-size: 17px; }
 	.parcours__etape { gap: 32px; }
 	.parcours__avance { margin-bottom: 40px; }
-	.parcours__avance li:not(.est-la) span { display: inline; color: var(--doux); }
-	.parcours__avance li:not(:last-child) { flex: 1 0 auto; }
-	.parcours__avance li:not(:last-child)::after { margin-inline: 12px; }
+	.parcours__generations { margin-inline: 0; padding-inline: 0; }
 	.parcours__series { grid-template-columns: repeat(var(--series, 6), minmax(0, 1fr)); gap: 32px var(--ecart); }
 	.parcours__serie { grid-column: span min(var(--long), var(--series, 6)); }
 	.parcours__serie > .parcours__choix--vrais { grid-template-columns: repeat(min(var(--long), var(--series, 6)), minmax(0, 1fr)); }
@@ -197,8 +199,6 @@
 	.parcours__reprendre { justify-self: start; min-width: 440px; }
 	.parcours__tete p { margin-top: 8px; font-size: 17px; }
 	.parcours__entree--photo { padding: 48px; }
-	.parcours__filtre:has(.parcours__serie-choix) { grid-template-columns: 300px minmax(0, 1fr); align-items: center; }
-	.parcours__serie-choix { border-top: 0; border-left: 1px solid var(--trait); }
 	/* --colonnes : à côté de l'établi, jamais plus de deux. */
 	.parcours__choix { grid-template-columns: repeat(min(var(--nombre, 3), var(--colonnes, 9)), minmax(0, 1fr)); }
 	.parcours__choix--reponses:not(:has(.parcours__bouton:nth-child(6))) { grid-template-columns: repeat(min(var(--nombre), var(--colonnes, 9)), minmax(0, 1fr)); }

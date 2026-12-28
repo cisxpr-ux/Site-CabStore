@@ -63,6 +63,11 @@ export default async function (porte) {
 	const jeter = bouton('Tout jeter', () => { etat.jeter(); lister(); });
 	const livre = creer('aside', { className: 'zones-livre', ariaLabel: 'Les zones du site' }, creer('div', { className: 'zones-tete' }, creer('h2', { textContent: 'Le livre du site' }), bouton('Quitter les zones', quitter, { dessin: 'croix', classe: 'croix' })), cherche, creer('div', { className: 'zones-onglets reperes', role: 'group', ariaLabel: 'Ranger' }, ...onglets), corps, parole,
 		creer('div', { className: 'zones-pied' }, creer('div', { className: 'zones-outils' }, annuler, retablir, creer('i'), ...tailles), creer('div', { className: 'zones-garder' }, jeter, garder)));
+	/* Le livre cache un côté de la page : tenu par son titre, il passe de l'autre. */
+	const tete = livre.querySelector('.zones-tete h2');
+	const cote = (gauche) => { livre.classList.toggle('est-a-gauche', gauche); try { localStorage.setItem('cab-zones-cote', gauche ? 'gauche' : 'droite'); } catch { /* navigation privée */ } };
+	try { cote(localStorage.getItem('cab-zones-cote') === 'gauche'); } catch { /* navigation privée */ }
+	tete.addEventListener('pointerdown', (e) => { e.preventDefault(); tete.setPointerCapture(e.pointerId); const x = e.clientX, suivre = (m) => { livre.style.translate = `${m.clientX - x}px 0`; }; tete.addEventListener('pointermove', suivre); tete.addEventListener('lostpointercapture', (f) => { tete.removeEventListener('pointermove', suivre); livre.style.translate = ''; if (Math.abs(f.clientX - x) > 40) cote(f.clientX < innerWidth / 2); }, { once: true }); });
 	const poignee = bouton('Zones', () => { montrer(livre.hidden); if (!livre.hidden && !prise) lister(); }, { classe: 'zones-poignee' });
 	const montrer = (oui) => { livre.hidden = !oui; poignee.ariaExpanded = oui; };
 	function quitter() { try { sessionStorage.removeItem('zones'); } catch { /* fermé */ } const u = new URL(location.href); u.searchParams.delete('zones'); u.hash = ''; location.replace(u); }
@@ -150,7 +155,7 @@ export default async function (porte) {
 	/* Une zone derrière un bouton (un menu, un onglet) : on le touche d'abord. */
 	function aller(z) {
 		if (z.geste && !document.querySelector(z.ou)?.checkVisibility()) document.querySelector(z.geste)?.click();
-		setTimeout(() => { const lieu = document.querySelector(z.ou); if (lieu && !lieu.closest('dialog, .barre')) scrollTo({ top: lieu.getBoundingClientRect().top + scrollY - 96, behavior: 'smooth' }); }, 60);
+		setTimeout(() => { const lieu = document.querySelector(z.ou); if (lieu && !lieu.closest('dialog, .barre')) scrollTo({ top: lieu.getBoundingClientRect().top + scrollY - 136, behavior: 'smooth' }); }, 60);
 	}
 	/* Pas David : ses changements partent dans le chat, en mots, puis tels quels pour qu'on les refasse à la source. */
 	function emporter() {
@@ -164,7 +169,7 @@ export default async function (porte) {
 	await appliquer(); cadrer(); regler();
 	/* Les pages bougent d'elles-mêmes (images, tiroirs, défilé) : les cadres les suivent. */
 	setInterval(encadrer, 250); addEventListener('scroll', encadrer, { passive: true }); addEventListener('resize', encadrer);
-	montrer(innerWidth > 900); lister();
+	montrer(true); lister();
 	const visee = zones.find((z) => `#zone-${z.n}` === location.hash);
 	if (visee) { montrer(true); aller(visee); ouvrir(visee); }
 }

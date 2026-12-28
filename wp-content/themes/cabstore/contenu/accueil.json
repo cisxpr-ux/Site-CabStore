@@ -2,7 +2,7 @@
  "ordre": [
   "heros",
   "defile",
-  "quotidien",
+  "preuves", "quotidien",
   "tuiles",
   "outils",
   "etagere",
@@ -15,6 +15,15 @@
   "suite": "Achetez, vendez, réparez, à Wambrechies et en ligne.",
   "bouton": "Voir la boutique",
   "page": "boutique"
+ },
+ "preuves": {
+  "titre": "Pourquoi ici",
+  "liste": [
+   { "icone": "loupe", "titre": "Contrôlé en magasin", "texte": "Pièce par pièce", "page": "controle" },
+   { "icone": "bouclier", "titre": "Garanti", "texte": "De 12 à 24 mois", "page": "conditions-de-vente" },
+   { "icone": "cycle", "titre": "14 jours", "texte": "Pour changer d'avis", "page": "retours" },
+   { "icone": "magasin", "titre": "Retrait gratuit", "texte": "À Wambrechies", "page": "magasins" }
+  ]
  },
  "defile": {
   "titre": "Nos rayons",

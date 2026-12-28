@@ -167,7 +167,7 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		if (fini !== partie) { partie = fini; dispatchEvent(new CustomEvent('cab:bulle', { detail: fini ? { de: cartes[n - 1].getBoundingClientRect() } : null })); }
 	}
 	const viser = () => borner((scrollY - debut) / course) * FIN;
-	function arriver() { etat.a = viser(); etat.monte = false; for (let i = 0; i < n + 6; i += 1) suivre(Infinity); poser(); }
+	function arriver() { if (!mesure) return; etat.a = viser(); etat.monte = false; for (let i = 0; i < n + 6; i += 1) suivre(Infinity); poser(); }
 
 	/*
 	 * La page retenue : tant que la dernière carte n'est pas là, rien n'existe plus bas que l'ouverture. Le défilement s'y arrête de lui-même, à la molette, au doigt ou au clavier, sans qu'on touche à sa vitesse.
@@ -196,8 +196,9 @@ document.querySelectorAll('[data-heros]').forEach((heros) => {
 		retenir();
 		image = (bouge || etat.a !== but) && visible ? requestAnimationFrame(battre) : 0;
 	}
+	/* Ni l'un ni l'autre avant la première mesure, qui les appelle elle-même : dans un cadre hors de l'écran (modules/demander), la page tourne avant de se mesurer. */
 	function reveiller() {
-		if (image || !visible) return;
+		if (image || !visible || !mesure) return;
 		avant = performance.now() - 16;
 		image = requestAnimationFrame(battre);
 	}

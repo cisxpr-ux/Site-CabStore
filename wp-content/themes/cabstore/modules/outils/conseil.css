@@ -9,7 +9,7 @@
 .conseil__reponses strong { font: 500 17px/24px var(--titre); }
 .conseil__reponses .doux { flex-basis: 100%; font-size: 14px; line-height: 20px; }
 [data-corps=budget] { display: grid; gap: 20px; }
-.conseil__sommes { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.conseil__sommes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .conseil__sommes button { height: 56px; padding: 0 8px; border-radius: var(--rayon); background: var(--fond); font: 500 15px/20px Chiffres, var(--titre); white-space: nowrap; }
 /* Étroit : les questions d'abord, seules ; le téléphone vient quand on a répondu. */
 @media (max-width: 860px) { .outil:has(.conseil):not(.est-au-bout) :is(.outil__resultat, .outil__prix) { display: none; } }

@@ -63,21 +63,20 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		if (/^Galaxy (Tab|Watch)/.test(modele)) return modele.match(/^Galaxy (?:Tab|Watch)/)[0];
 		return modele.match(/^(?:iPhone|Galaxy|Pixel|Xiaomi|Redmi Note|Redmi) (?:SE|S?\d+)|^iPad(?: Pro| Air| mini)?|^MacBook (?:Air|Pro)|^Apple Watch (?:Ultra|Series|SE)|^PlayStation \d|^Xbox (?:Series|One)/)?.[0] ?? '';
 	}
-	/* Une longue liste se trie d'un toucher : une série par génération, « Tous » d'abord. Le mot commun à toutes (« iPhone ») se dit une fois, devant. Celles qui n'ont pas de génération restent dans « Tous ». */
+	/* Une longue liste se trie d'un toucher, comme le bandeau de produits d'Apple (Clément, 28/12/2026, 14 h 46 : « au lieu de mettre 50 modèles en capsule, tu mets les images du produit avec les bons logos ») :
+	   la marque d'abord, qui montre tout ; puis une case par série, la photo de son modèle le plus récent et son nom. Celles qui n'ont pas de série restent sous la marque. */
 	function generations(boutons) {
 		const noms = [...new Set(boutons.map((b) => generation(b.dataset.modele)).filter(Boolean))];
 		if (boutons.length < 12 || noms.length < 3) return null;
-		const mots = noms.map((n) => n.split(' ')); let k = 0; while (mots.every((m) => m[k + 1] && m[k] === mots[0][k])) k += 1;
-		const capsules = ['', ...noms].map((g) => bouton({ textContent: g ? g.split(' ').slice(k).join(' ') : 'Tous', ariaLabel: g || 'Tous', ariaPressed: String(!g) }));
-		capsules.forEach((c, i) => c.addEventListener('click', () => {
-			capsules.forEach((x) => { x.ariaPressed = String(x === c); });
+		const signe = nommer(reponses.Marque)[0], premier = (g) => { const siens = boutons.map((b) => b.dataset.modele).filter((m) => generation(m) === g); return photo(siens.find((m) => vrais[m])) ?? dessin(silhouette, 'parcours__appareil'); };
+		const cases = ['', ...noms].map((g) => bouton({ ariaPressed: String(!g) }, g ? premier(g) : creer('span', { className: 'parcours__appareil' }, signe), creer('span', { textContent: g || 'Tous' })));
+		cases.forEach((c, i) => c.addEventListener('click', () => {
+			cases.forEach((x) => { x.ariaPressed = String(x === c); });
 			boutons.forEach((b) => { b.hidden = i > 0 && generation(b.dataset.modele) !== noms[i - 1]; });
 			document.querySelectorAll('.parcours__serie').forEach((g) => { g.hidden = [...g.querySelectorAll('.parcours__bouton')].every((b) => b.hidden); });
-			c.scrollIntoView({ block: 'nearest', inline: 'center' });
+			c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 		}));
-		const rail = creer('div', { className: 'parcours__generations', role: 'group', ariaLabel: 'Génération' }, ...capsules);
-		rail.dataset.goutte = '';
-		return creer('div', { className: 'parcours__serie-choix' }, k > 0 && creer('strong', { textContent: mots[0].slice(0, k).join(' ') }), rail);
+		return creer('div', { className: 'parcours__generations reperes', role: 'group', ariaLabel: 'Série' }, ...cases);
 	}
 
 	/* La suite : la première question sans réponse. Une réponse reprise ramène donc là où on en était. */
@@ -124,8 +123,8 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		champ.addEventListener('blur', () => { clearTimeout(suite); champ.placeholder = repos; });
 	}
 
-	/* Taper son modèle, à l'étape de la liste seulement : elle se réduit à ce qu'on écrit. Ce qui n'y est pas se garde tel quel. */
-	function chercheur(noms, choisir, liste) {
+	/* Taper son modèle : la liste se réduit à ce qu'on écrit. Ce qui n'y est pas se garde tel quel, sauf dès l'entrée (vue), où l'on ne saurait pas de quel appareil on parle. */
+	function chercheur(noms, choisir, liste, vue = null) {
 		const marque = serre(reponses.Marque ?? '');
 		const champ = creer('input', { className: 'saisie', type: 'search', maxLength: 60, autocomplete: 'off', minLength: 2, placeholder: 'Votre modèle', ariaLabel: 'Votre modèle' });
 		if (noms.length) souffler(champ, noms[0]);
@@ -133,10 +132,11 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const form = creer('form', { className: 'parcours__chercher' }, icone('recherche'), champ);
 		const chercher = () => {
 			const mots = serre(champ.value), mot = champ.value.trim();
-			const vus = mots ? noms.filter((m) => `${serre(m)} ${marque}${serre(m)}`.includes(mots)) : [];
-			trouves.replaceChildren(...vus.map((m) => touche(m, { suite: photo(m) ?? image(reponses.Appareil, reponses.Marque), clic: () => choisir(m) })), ...(mots && !vus.length ? [touche(`Continuer avec « ${mot} »`, { suite: icone('chevron'), clic: () => choisir(mot) })] : []));
+			/* Le nom exact d'abord : « iPhone 13 », avant « iPhone 13 Pro ». */
+			const vus = (mots ? noms.filter((m) => `${serre(m)} ${marque}${serre(m)}`.includes(mots)) : []).sort((a, b) => (serre(b) === mots) - (serre(a) === mots)).slice(0, vue ? 8 : undefined);
+			trouves.replaceChildren(...vus.map((m) => touche(m, { suite: vue ? vue(m) : photo(m) ?? image(reponses.Appareil, reponses.Marque), clic: () => choisir(m) })), ...(mots && !vus.length && vue ? [creer('p', { className: 'doux', textContent: 'Pas dans notre liste. Choisissez votre appareil dessous.' })] : mots && !vus.length ? [touche(`Continuer avec « ${mot} »`, { suite: icone('chevron'), clic: () => choisir(mot) })] : []));
 			trouves.hidden = !mots;
-			liste.forEach((a) => { a.hidden = Boolean(mots); });
+			liste.forEach((a) => { a.hidden = Boolean(mots) && !(vue && !vus.length); });
 		};
 		champ.addEventListener('input', chercher);
 		form.addEventListener('submit', (ev) => { ev.preventDefault(); trouves.querySelector('button')?.click(); });
@@ -216,12 +216,24 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 			: rang( `parcours__choix--${forme}${e.source === 'modeles' ? ' colle' : ''}`, boutons);
 		Object.assign(grille, { role: e.plusieurs ? 'group' : 'radiogroup', ariaLabel: e.question || parcours.titre });
 		if (e.source === 'types' && parcours.autre) grille.append(touche(parcours.autre.titre, { suite: dessin(autre, 'parcours__appareil'), clic: () => { reponses = { Appareil: 'Autre' }; suivre(); } }));
+		if (e.source === 'types') return entrer(grille);
 		if (e.source !== 'modeles') return [grille];
 		const tri = generations(boutons);
 		const perdu = bouton({ className: 'parcours__bouton parcours__perdu' }, creer('span', { className: 'parcours__nom' }, creer('strong', { textContent: 'Je ne le trouve pas' }), doux('On le trouve avec vous.')), icone('chevron'));
 		perdu.addEventListener('click', () => { repondre(e, INCONNU); suivre(); });
 		const [champ, trouves] = chercheur(choix.map((c) => c.nom), (m) => { repondre(e, m); suivre(); }, [grille, tri].filter(Boolean));
 		return [creer('div', { className: 'parcours__filtre' }, champ, tri), trouves, choix.length && grille, perdu];
+	}
+	/* L'entrée : écrire son modèle saute l'appareil et la marque (vu chez WeFix) ; et, là où David a mis ses prix, ce que valent les plus récents, avant toute question (vu chez Apple). Toucher une ligne y mène, déjà répondu. */
+	function entrer(grille) {
+		const par = new Map(listes.types().filter((t) => !t.eteint).flatMap(({ nom: a }) => Object.entries(modeles[a]).flatMap(([marque, l]) => l.map((m) => [m, [a, marque]]))));
+		const prendre = (m) => { reponses = depart(); [par.get(m)[0], par.get(m)[1], m].forEach((v, i) => repondre(parcours.etapes.find((x) => x.source === ['types', 'marques', 'modeles'][i]), v)); suivre(); };
+		const vue = (m) => photo(m) ?? image(...par.get(m));
+		const meilleur = (m) => Math.max(0, ...Object.entries(tarifs).filter(([k]) => k.startsWith(`${m.toLowerCase()}|`)).map(([, v]) => v));
+		const valent = nom === 'reprise' ? [...par.keys()].filter((m) => meilleur(m)).slice(0, 4) : [];
+		const lignes = valent.length > 1 && creer('section', { className: 'parcours__valeurs' }, creer('h2', { className: 'titre-2', textContent: 'Ce que ça vaut' }), creer('div', {}, ...valent.map((m) => { const b = bouton({}, vue(m), creer('span', {}, creer('strong', { textContent: m }), doux('Jusqu\'à')), creer('b', { className: 'prix-etiquette', textContent: euros(meilleur(m)) })); b.addEventListener('click', () => prendre(m)); return b; })));
+		const [champ, trouves] = chercheur([...par.keys()], prendre, [grille, lignes].filter(Boolean), vue);
+		return [champ, trouves, grille, lignes];
 	}
 	/* Les modèles, série par série : le nom de la série, puis ses modèles côte à côte. */
 	function series(boutons, rang) {
@@ -335,21 +347,21 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		}));
 	}
 
-	/* Où l'on en est : un carré par partie, reliés ; le trait se remplit question après question. Une partie faite se retouche. */
-	const avance = creer('ol', { className: 'parcours__avance', ariaLabel: 'Étapes' });
+	/* Où l'on en est, comme dans les outils (extension/tunnel.js) : la partie, son rang en vert, et un trait par partie, qui se remplit question après question. Une partie faite se retouche. */
+	const fil = creer('ol'), partie = creer('strong'), rang = creer('span', { className: 'promesse' }), avance = creer('nav', { className: 'parcours__avance', ariaLabel: 'Étapes' }, partie, rang, fil);
 	function avancer() {
 		const suite = visibles(), noms = [...new Set(suite.map((e) => e.phase).filter(Boolean))], ici = noms.indexOf(etape.phase), miennes = suite.filter((e) => e.phase === etape.phase);
-		if (avance.children.length !== noms.length || [...avance.children].some((l, i) => l.dataset.nom !== noms[i])) avance.replaceChildren(...noms.map((n, i) => {
-			const l = creer('li', {}, bouton({}, creer('i', { textContent: i + 1 }), creer('span', { textContent: n })));
+		if (fil.children.length !== noms.length || [...fil.children].some((l, i) => l.dataset.nom !== noms[i])) fil.replaceChildren(...noms.map((n) => {
+			const l = creer('li', {}, bouton({ ariaLabel: n }));
 			l.dataset.nom = n;
 			l.firstChild.addEventListener('click', () => aller(visibles().find((e) => e.phase === n)));
 			return l;
 		}));
-		[...avance.children].forEach((l, i) => {
-			l.className = i < ici ? 'est-faite' : i === ici ? 'est-la' : '';
+		partie.textContent = noms[ici]; rang.textContent = `${ici + 1} sur ${noms.length}`;
+		[...fil.children].forEach((l, i) => {
 			l.firstChild.disabled = i >= ici;
 			l.firstChild.toggleAttribute('aria-current', i === ici);
-			l.style.setProperty('--part', i < ici ? 1 : i === ici ? miennes.indexOf(etape) / miennes.length : 0);
+			l.style.setProperty('--part', i < ici ? 1 : i === ici ? (miennes.indexOf(etape) + 1) / miennes.length : 0);
 		});
 	}
 
@@ -369,7 +381,7 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const faites = visibles().filter((e) => seDemande(e) && dites(e).length), modele = [INCONNU, NSP].includes(reponses['Modèle']) ? '' : reponses['Modèle'];
 		const nomme = modele || reponses.Genre || (reponses.Appareil === 'Autre' ? 'Votre produit' : reponses.Appareil) || 'Vos réponses';
 		const suiteDite = reponses.Appareil ? [reponses.Capacité, reponses.Couleur, !modele && reponses.Marque].filter((x) => x && x !== NSP && x !== 'Autre couleur').join(', ') : dites(faites.at(-1) ?? {}).join(', ');
-		rappel.replaceChildren(...[imageDite(), creer('span', {}, creer('strong', { textContent: nomme }), doux(suiteDite || `${faites.length} réponse${faites.length > 1 ? 's' : ''}`)), icone('haut')].filter(Boolean));
+		rappel.replaceChildren(...[imageDite(), creer('span', {}, creer('strong', { textContent: nomme }), doux(suiteDite || 'Vos réponses')), icone('haut')].filter(Boolean));
 		rappel.hidden = !faites.length;
 		/* Le prix n'apparaît que lorsqu'il y a quelque chose à chiffrer : une panne cochée, ou un appareil dont on connaît la reprise. Devant l'offre, il est déjà en grand. */
 		const { total: compte, lignes } = parcours.tarif ? estimer() : { total: 0, lignes: [] };
@@ -513,11 +525,11 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		page.classList.toggle('est-debut', premiere);
 		const contenu = etape.formulaire ? finir() : etape.offre ? offrir() : etape.venue ? venir(etape) : etape.pourcent ? pourcent(etape) : etape.ecrire ? ecrit(etape) : etape.piece ? piece(etape) : question(etape);
 		const titre = etape.question && nom !== 'contact' && creer('h2', { className: premiere ? 'titre-2' : 'parcours__affiche parcours__question', textContent: etape.question });
-		const texte = etape.photos && reponses.Appareil !== 'Smartphone' ? `${etape.texte} Exemple sur un téléphone.` : etape.source === 'modeles' && listes.modeles().length > 1 ? `${listes.modeles().length} modèles, du plus récent au plus ancien.` : etape.texte;
+		const texte = etape.photos && reponses.Appareil !== 'Smartphone' ? `${etape.texte} Exemple sur un téléphone.` : etape.source === 'modeles' && listes.modeles().length > 1 ? 'Du plus récent au plus ancien.' : etape.texte;
 		const lien = etape.aide && aides[etape.aide].onglets.some((o) => o.pour.includes(reponses.Appareil)) && bouton({ className: 'parcours__aide' }, aides[etape.aide].titre, creer('img', { src: point, width: 24, height: 24, alt: '' }));
 		if (lien) lien.addEventListener('click', () => aider(etape.aide));
 		const tete = titre && creer('div', { className: 'parcours__tete' }, etape.dessin && dessin(pannes[etape.dessin], 'parcours__signe'), titre, texte && creer('p', { className: 'doux' }, ...phrases(texte)), lien);
-		const zone = creer('section', { className: 'parcours__etape', tabIndex: -1 }, premiere && laissee(), tete, ...contenu);
+		const zone = creer('section', { className: 'parcours__etape', tabIndex: -1 }, premiere && laissee(), tete, ...contenu.filter(Boolean));
 		scene.replaceChildren(zone);
 		const pose = etabli && !premiere;
 		page.classList.toggle('a-l-etabli', Boolean(pose));

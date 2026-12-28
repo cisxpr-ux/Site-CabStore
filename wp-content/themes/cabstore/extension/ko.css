@@ -44,13 +44,12 @@
 
 /* Une ligne : ce que c'est, son état, ce que ça retire ou ce que ça coûte. */
 .ko__lignes { display: grid; align-content: start; }
-.ko__ligne { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0; border-radius: 0; background: none; text-align: left; white-space: nowrap; }
+.ko__ligne { display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0; border-radius: 0; background: none; text-align: left; white-space: nowrap; }
 .ko button.ko__ligne, .ko div.ko__ligne { border-bottom: 1px solid var(--ko-trait); }
-.ko__ligne > span { color: var(--ko-doux); }
-.ko__ligne b { font-weight: 500; }
+.ko__ligne > span { overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+.ko__ligne b { font-weight: 400; color: var(--ko-doux); }
 .ko__ligne i { font-style: normal; font-variant-numeric: tabular-nums; }
 div.ko__ligne { grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; }
-div.ko__ligne > span { color: inherit; font-weight: 500; }
 div.ko__ligne i { grid-column: 3; }
 div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--ko-doux); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .ko__lignes > p { padding: 14px 0; color: var(--ko-doux); }
@@ -63,7 +62,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .ko__prix strong { font-family: var(--ko-chiffres); font-weight: 500; font-size: 40px; line-height: 48px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ko-prix); }
 .ko__prix .est-mot { font-family: var(--ko-titre); font-weight: 500; font-size: 28px; line-height: 48px; color: inherit; }
 .ko__bouton { flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--ko-rayon); background: var(--ko-action); color: var(--ko-sur-action); font-family: var(--ko-courant); font-weight: 500; font-size: 15px; line-height: 1; text-decoration: none; white-space: nowrap; }
-.ko a.ko__bouton, .ko button.ko__bouton { color: var(--ko-sur-action); }
+:is(.ko, .ko-fiche) :is(a, button).ko__bouton { color: var(--ko-sur-action); }
 .ko__bouton[hidden] { display: none; }
 .ko__bouton--carre { width: 48px; padding: 0; }
 .ko__contact { order: 4; }

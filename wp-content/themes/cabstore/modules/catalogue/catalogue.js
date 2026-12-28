@@ -105,7 +105,7 @@
 		triTiroir.querySelector('[data-dit-tri]').textContent = tri.textContent;
 		[...barre.querySelector('[data-tri-dit]').children].forEach((d, n) => d.classList.toggle('est-dit', tris[n] === tri));
 		const articles = `${visibles.length} article${visibles.length > 1 ? 's' : ''}`;
-		boite.querySelector('[data-voir]').textContent = visibles.length ? `Voir ${articles}` : 'Aucun article';
+		boite.querySelector('[data-voir]').textContent = visibles.length ? 'Voir les articles' : 'Aucun article';
 		page.querySelectorAll('[data-annonce]').forEach((a) => { a.textContent = visibles.length ? articles : 'Aucun article'; });
 		boite.querySelector('[data-effacer]').disabled = !(boite.dataset.seule ? pose(boite.dataset.seule) : poses);
 	}
@@ -142,7 +142,7 @@
 		questions.forEach((q) => {
 			const { question } = q.dataset;
 			q.hidden = seule ? question !== seule : question === 'budget' && zonePrix.hidden;
-			q.open = seule ? question === seule : question === 'budget' || pose(question);
+			q.open = seule ? question === seule : question === questions[0].dataset.question || pose(question);
 		});
 		montrer();
 	}

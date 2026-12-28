@@ -84,6 +84,9 @@
 .option:disabled .interrupteur::after { mask-image: url(croix-crayon-2.svg); animation-delay: .18s; }
 @keyframes crayon { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .option__nom { flex: 1; min-width: 0; }
+/* Le signe d'une marque, à la même place d'une ligne à l'autre. */
+.option__signe { flex: none; display: grid; place-items: center; width: 56px; }
+.option__signe .signe-marque { --h: min(20px, 56px / var(--ratio, 1)); margin: 0; }
 /* Une pointe de noir dans la teinte : même le blanc se voit sur la carte, sans contour. */
 .option__teinte { flex: none; width: 20px; height: 20px; border-radius: var(--rayon); background: color-mix(in srgb, var(--teinte-point) 93%, black); }
 /* Qui l'a : quatre colonnes fixes, trois photos puis ce qu'il reste. D'une ligne à l'autre, tout tombe au même endroit, à la même taille. */
