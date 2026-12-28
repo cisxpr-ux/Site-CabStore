@@ -17,7 +17,7 @@ window.KoVrai = async (adresse, { teinte = '#3d4f8f', signe = null } = {}) => {
 		/* Le dos : le plus loin derrière, sous le bloc photo ; une grande plaque n'a de points qu'à ses bords. */
 		if (m.material.name === 'teinte') { coque = m.material; lire(m, (q) => { if (q.y < .1) arriere = Math.min(arriere, q.z); }); }
 	}
-	const verre = (o) => new THREE.MeshStandardMaterial({ color: '#000000', roughness: .06, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, ...o }), vitre = verre({ envMapIntensity: 1.1 }), dos = verre({ envMapIntensity: .22, roughness: .2, emissive: '#a9b6c9' }), forme = face(rond(LE, HE, .074, 18));
+	const verre = (o) => new THREE.MeshStandardMaterial({ color: '#000000', roughness: .06, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, ...o }), vitre = verre({ envMapIntensity: .42, roughness: .14 }), dos = verre({ envMapIntensity: .22, roughness: .2, emissive: '#a9b6c9' }), forme = face(rond(LE, HE, .074, 18));
 	const devant = new THREE.Mesh(forme, vitre), derriere = new THREE.Mesh(forme.clone().rotateY(Math.PI), dos); devant.position.z = avant + .0012; derriere.position.z = arriere - .0008; tout.add(devant, derriere);
 	/* Vue de derrière, la feuille est retournée : son image aussi, pour que le doigt et la casse soient au même endroit. */
 	const u = derriere.geometry.attributes.uv; for (let i = 0; i < u.count; i += 1) u.setXY(i, derriere.geometry.attributes.position.getX(i) / LE + .5, u.getY(i));

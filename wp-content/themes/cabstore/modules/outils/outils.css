@@ -12,7 +12,10 @@
 .onglets { display: grid; grid-auto-flow: column; gap: 2px; padding: 6px; }
 .onglets button { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 8px 2px; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
 .onglets .icone { width: 20px; height: 20px; }
-.onglets [aria-selected=true] { background: var(--appli); color: white; }
+.onglets { --goutte: var(--appli); }
+.onglets button { transition: color .25s; }
+.onglets [aria-selected=true] { color: white; }
+.onglets:not(.a-goutte) [aria-selected=true] { background: var(--appli); }
 .outil > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 16px; }
 .outil h3 { flex: none; font-size: 20px; line-height: 24px; white-space: nowrap; }
 /* Le résultat : la couleur profonde de l'application, tout y passe en clair. */
@@ -64,7 +67,7 @@
 	.bureau__fenetre { grid-template-rows: auto minmax(0, 1fr); width: min(100%, 1080px); }
 	.onglets { grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
 	.onglets button { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; height: 44px; padding: 0; font-size: 15px; }
-	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) 336px; align-content: stretch; }
+	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) 336px; align-content: stretch; min-height: 640px; }
 	.outil:not(.est-ouvert) { display: grid; visibility: hidden; }
 	.outil > div { gap: 24px; padding: 28px 32px 32px; }
 }

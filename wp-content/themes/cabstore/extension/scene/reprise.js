@@ -1,14 +1,13 @@
 /*
- * La reprise en 3D : on abîme le téléphone comme le sien. Un doigt posé le fissure là ; un doigt qui glisse le raye ; à côté de lui, il tourne ; sa touche de droite l'éteint. Le prix suit (ko.js).
- * Et dans l'autre sens : un état choisi dans la liste se dessine sur le téléphone, du bon côté.
- * La première fois, il montre seul ce qu'il sait faire : un choc, puis le verre se répare. Le premier geste l'arrête.
+ * La reprise en 3D : le téléphone montre la réponse. Un état choisi se dessine sur lui, du bon côté ; il s'éteint s'il ne s'allume plus ; à côté de lui, un doigt le fait tourner.
+ * En plus, jamais demandé : pendant la question de l'écran ou du dos, le toucher là le fissure ou le raye, et répond pour nous.
  */
 window.KoSceneReprise = (o) => {
-	const boite = o.racine.querySelector('.ko__plateau'), style = getComputedStyle(o.racine), p = KoPlateau(boite, { teinte: style.getPropertyValue('--ko-vif') });
+	const boite = o.racine.querySelector('.ko__plateau'), p = KoPlateau(boite, { teinte: getComputedStyle(boite).color });
 	if (!p) return;
-	const { ressort } = KoPlateau, POSE = { tour: -.36, pique: .07 }, aide = o.racine.querySelector('[data-aide]'), retourner = o.racine.querySelector('[data-retourner]'), remettre = o.racine.querySelector('[data-remettre]'), finesse = o.doigt ? .8 : 1, LT = 720, HT = 1500;
+	const { ressort } = KoPlateau, POSE = { tour: -.36, pique: .07 }, retourner = o.racine.querySelector('[data-retourner]'), finesse = o.doigt ? .8 : 1, LT = 720, HT = 1500;
 	const groupe = new THREE.Group(), tour = ressort(POSE.tour - 1.9, 42, .82), pique = ressort(.3, 60, .7), roule = ressort(0, 90, .5), z = ressort(-1.4, 60, .9), allume = ressort(1, 60), penche = [ressort(0, 40), ressort(0, 40)];
-	let tel = null, faces = {}, dos = false, geste = null, montre = false, casse = false, demo = [], traits = [], X = 0, S = 1; p.scene.add(groupe);
+	let tel = null, faces = {}, dos = false, geste = null, montre = false, traits = [], X = 0, S = 1; p.scene.add(groupe);
 
 	/* Des miettes de verre, qui sautent et retombent. */
 	const N = 26, forme = new THREE.ShapeGeometry(new THREE.Shape([[0, .5], [-.4, -.4], [.5, -.25]].map(([a, b]) => new THREE.Vector2(a, b)))), miettes = new THREE.InstancedMesh(forme, new THREE.MeshStandardMaterial({ color: '#dfeaff', roughness: .05, metalness: .3, side: THREE.DoubleSide, transparent: true, opacity: .85 }), N), un = new THREE.Object3D(), vol = Array.from({ length: N }, () => null);
@@ -42,16 +41,14 @@ window.KoSceneReprise = (o) => {
 	/* Ce que le verre dit de lui : le pire l'emporte. */
 	const lire = (v) => (v.chocs ? 3 : v.rayures > .45 ? 2 : v.rayures > .02 ? 1 : 0);
 	const tourner = (vers) => { dos = vers; tour.vers = POSE.tour + (dos ? Math.PI : 0) + Math.round((tour.x - POSE.tour - (dos ? Math.PI : 0)) / (2 * Math.PI)) * 2 * Math.PI; p.reveiller(); };
-	const dire = () => { if (remettre) remettre.hidden = !(o.choix.ecran || o.choix.dos || !o.choix.marche); };
 
 	o.sur((c, avant, qui) => {
 		if (avant.modele !== c.modele) { construire(o.modele); tour.v += 9; }
-		else if (qui !== 'verre') for (const f of ['ecran', 'dos']) if (avant[f] !== c[f]) { dessiner(f, c[f]); if (c[f] && qui !== 'demo') tourner(f === 'dos'); }
+		else if (qui !== 'verre') for (const f of ['ecran', 'dos']) if (avant[f] !== c[f]) { dessiner(f, c[f]); if (c[f]) tourner(f === 'dos'); }
 		if (avant.marche !== c.marche && dos) tourner(false);
-		allume.vers = c.marche ? 1 : 0; dire(); p.reveiller();
+		allume.vers = c.marche ? 1 : 0; p.reveiller();
 	});
-	retourner.addEventListener('click', () => { arreter(); tourner(!dos); });
-	remettre?.addEventListener('click', () => o.changer({ ecran: 0, dos: 0, marche: true }, 'remettre'));
+	retourner.addEventListener('click', () => tourner(!dos));
 
 	/* --- Le doigt. --- */
 	/* Où il touche le téléphone : la face, la place (0 à 1), ou la touche de droite. */
@@ -66,7 +63,7 @@ window.KoSceneReprise = (o) => {
 	boite.addEventListener('pointerdown', (e) => { if (e.button || !tel) return; geste = { x: e.clientX, y: e.clientY, la: tel && sous(e), loin: 0, tour: tour.vers }; if (e.pointerType === 'mouse') boite.setPointerCapture(e.pointerId); });
 	boite.addEventListener('pointermove', (e) => {
 		if (e.pointerType === 'mouse') { const b = boite.getBoundingClientRect(); penche[0].vers = ((e.clientX - b.left) / b.width - .5) * .22; penche[1].vers = ((e.clientY - b.top) / b.height - .5) * .12; p.reveiller(); }
-		if (!geste) return; geste.loin = Math.max(geste.loin, Math.hypot(e.clientX - geste.x, e.clientY - geste.y)); if (geste.loin < 7) return; arreter();
+		if (!geste) return; geste.loin = Math.max(geste.loin, Math.hypot(e.clientX - geste.x, e.clientY - geste.y)); if (geste.loin < 7) return;
 		if (geste.la?.face) { const la = sous(e); if (la?.face === geste.la.face) { const v = faces[la.face]; if (!geste.raye) { geste.raye = true; v.lever(); v.rayer(geste.la.u, geste.la.w); } v.rayer(la.u, la.w); const etat = lire(v); if (etat !== o.choix[la.face]) o.changer({ [la.face]: etat }, 'verre'); } }
 		else { tour.vers = geste.tour + (e.clientX - geste.x) * .011; }
 		p.reveiller();
@@ -75,20 +72,16 @@ window.KoSceneReprise = (o) => {
 		if (!geste) return; const { la, loin, raye } = geste; geste = null; if (raye) faces[la.face].lever();
 		if (e.type === 'pointercancel') return;
 		if (loin < 7 && la?.touche) o.changer({ marche: !o.choix.marche }, 'touche');
-		else if (loin < 7 && la) { arreter(); if (faces[la.face].chocs < 4) { faces[la.face].casser(la.u, la.w); frapper(la.x, la.y, la.cote); navigator.vibrate?.(14); o.changer({ [la.face]: 3 }, 'verre'); } }
+		else if (loin < 7 && la) { if (faces[la.face].chocs < 4) { faces[la.face].casser(la.u, la.w); frapper(la.x, la.y, la.cote); navigator.vibrate?.(14); o.changer({ [la.face]: 3 }, 'verre'); } }
 		else if (loin >= 7 && !la) { const demi = Math.round((tour.vers + tour.v * .12 - POSE.tour) / Math.PI); tour.vers = POSE.tour + demi * Math.PI; dos = Math.abs(demi % 2) === 1; }
 		p.reveiller();
 	};
 	boite.addEventListener('pointerup', lever); boite.addEventListener('pointercancel', lever); boite.addEventListener('pointerleave', () => { penche[0].vers = penche[1].vers = 0; p.reveiller(); });
 
-	/* --- La démonstration, une seule fois. --- */
-	/* Un geste l'arrête, et le téléphone redevient tel qu'il était : ce que la démonstration a cassé ne compte jamais pour la personne. D'où l'écoute avant tout le monde. */
-	const arreter = () => { if (!demo) return; demo.forEach(clearTimeout); demo = null; aide.classList.add('est-dit'); if (casse) { casse = false; o.changer({ ecran: 0 }, 'demo'); } };
-	for (const quoi of ['click', 'ko:poser']) o.racine.addEventListener(quoi, arreter, true);
-	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour; if (p.calme || o.direct) { demo = null; return; } demo = [setTimeout(() => { casse = true; o.changer({ ecran: 3 }, 'demo'); }, 1500), setTimeout(() => { casse = false; o.changer({ ecran: 0 }, 'demo'); demo = []; }, 3900)]; };
+	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour + (dos ? Math.PI : 0); };
 
 	/* --- La place, et chaque image. --- */
-	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(.86 * large, .74 * large * A / .49 * .62); X = A > 1.05 ? large * A * .12 : 0; };
+	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; /* Entre les mots du haut et les gestes du bas, jamais dessous. */ S = Math.min(o.mots ? (h - Math.min(h * .48, 184)) / h * large : .86 * large, .74 * large * A / .49 * .62); X = A > 1.05 ? large * A * .12 : 0; };
 	p.vivre = (dt) => {
 		if (!tel) return false;
 		let b = false; for (const r of [tour, pique, roule, z, allume, ...penche]) b = r.pas(dt, p.calme) || b; pique.vers = POSE.pique;
@@ -102,6 +95,6 @@ window.KoSceneReprise = (o) => {
 		return b;
 	};
 	construire(o.modele);
-	p.cadrer(p.l, p.h); allume.vers = o.choix.marche ? 1 : 0; dire(); o.racine.classList.add('est-3d'); p.reveiller();
+	p.cadrer(p.l, p.h); allume.vers = o.choix.marche ? 1 : 0; o.racine.classList.add('est-3d'); p.reveiller();
 	o.scene = { p, tour, z, tourner, faces: () => faces };
 };

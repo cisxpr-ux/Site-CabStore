@@ -1,10 +1,11 @@
 /*
  * Reprise et Réparation : le prix, les choix, la liste des modèles. Tout marche sans la 3D ; quand elle arrive (scene/reprise.js, scene/reparation.js), elle dit la même chose et suit les mêmes choix.
+ * Chaque question vient à son tour (tunnel.js) ; les morceaux sont écrits par vues.php.
  * Un outil (« ko ») : { racine, donnees, choix, modele, changer( { … } ), sur( f ) }. changer pose des choix, recompte, et prévient tout le monde ; f( choix, avant, qui ).
- *   direct       sans la petite démonstration du début ; permis( face ) : la face qu'on peut abîmer
+ *   permis( face ) : la face qu'on peut abîmer du doigt, celle dont on parle
  *   La reprise   choix : modele, capacite, ecran et dos (0 à 3), marche
  *   La réparation  choix : modele, pieces (clés), essais ( pièce => vrai ou faux )
- * Pour la page qui l'emploie : « ko:poser » (sur la racine, detail : des choix) règle l'outil ; « ko:liste » (annulable) : la page montre sa liste de modèles à la place de la nôtre ; « ko:conseil » : l'autre outil est demandé ; « ko:montrer » (sur la page) : une fenêtre qui le cachait vient de s'ouvrir ; « ko:prix » : le prix a changé ; touche : par la personne, pas par la démonstration.
+ * Pour la page qui l'emploie : « ko:poser » (sur la racine, detail : des choix) règle l'outil ; « ko:liste » (annulable) : la page montre sa liste de modèles à la place de la nôtre ; « ko:conseil » : l'autre outil est demandé ; « ko:montrer » (sur la page) : une fenêtre qui le cachait vient de s'ouvrir ; « ko:prix » : le prix a changé ; touche : par la personne, pas par la page.
  */
 (() => {
 	const source = document.getElementById('ko-donnees');
@@ -29,46 +30,62 @@
 		pas(debut);
 	}
 	const vaut = (m, c) => { const base = m.reprise[c.capacite] ?? 0, E = D.etats, ecran = cinq(base * E.ecran[c.ecran][1]), dos = cinq(base * E.ecran[c.ecran][1] * E.dos[c.dos][1]); return { base, ecran, dos }; };
+	const moins = (n) => (n > 0 ? `− ${prixDe(n)}` : '');
 
 	const OUTILS = {
 		reprise: {
-			modeles: D.modeles.filter((m) => Object.keys(m.reprise).length), depart: (m) => ({ capacite: Object.keys(m.reprise)[0] ?? '', ecran: 0, dos: 0, marche: true }),
+			modeles: D.modeles.filter((m) => Object.keys(m.reprise).length), depart: (m) => ({ capacite: Object.keys(m.reprise)[0] ?? '', ecran: 0, dos: 0, marche: true }), questions: ['ecran', 'dos', 'marche'],
+			etapes: (o) => [
+				{ titre: 'Quel est votre téléphone ?', corps: o.corps('modele') },
+				{ titre: 'Comment est l\'écran ?', dit: 'Regardez-le éteint, face à la lumière.', corps: o.groupe('ecran'), pret: () => o.dits.has('ecran'), face: 'ecran' },
+				{ titre: 'Comment est le dos ?', dit: 'Sans la coque.', corps: o.groupe('dos'), pret: () => o.dits.has('dos'), face: 'dos' },
+				{ titre: 'Il s\'allume ?', dit: 'Branchez-le une minute pour voir.', corps: o.groupe('marche'), pret: () => o.dits.has('marche'), suite: 'Voir mon prix' },
+				{ titre: 'Voilà votre prix.', dit: 'Touchez une ligne pour la changer.', corps: o.corps('bilan') },
+			],
 			brancher(o) {
-				const capacites = o.racine.querySelector('.ko__capacites');
-				capacites.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) o.changer({ capacite: b.value }); });
-				/* Une ligne touchée passe à l'état suivant : le téléphone suit. */
-				o.racine.querySelectorAll('.ko__ligne').forEach((l) => l.addEventListener('click', () => { const { cle } = l.dataset; o.changer(cle === 'marche' ? { marche: !o.choix.marche } : { [cle]: (o.choix[cle] + 1) % 4 }, 'ligne'); }));
+				const capacites = o.racine.querySelector('.ko__capacites'), bilan = o.racine.querySelector('[data-devis]');
+				capacites.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) o.changer({ capacite: b.value }, 'choix'); });
+				for (const cle of this.questions) o.groupe(cle).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) o.changer({ [cle]: cle === 'marche' ? b.value === '1' : Number(b.value) }, 'choix'); });
 				return (c, avant) => {
-					const m = o.modele, v = vaut(m, c), lignes = Object.fromEntries([...o.racine.querySelectorAll('.ko__ligne')].map((l) => [l.dataset.cle, l])), ecrire = (l, etat, prix, mal) => { l.children[1].textContent = etat; l.children[2].textContent = prix; l.classList.toggle('est-mal', mal); };
+					const m = o.modele, v = vaut(m, c), tout = this.questions.every((q) => o.dits.has(q));
 					if (avant?.modele !== c.modele) capacites.replaceChildren(...Object.keys(m.reprise).map((x) => faire('button', { type: 'button', value: x, textContent: x })));
 					for (const b of capacites.children) b.setAttribute('aria-pressed', b.value === c.capacite);
-					const moins = (n) => (n > 0 ? `− ${prixDe(n)}` : '');
-					ecrire(lignes.ecran, D.etats.ecran[c.ecran][0], moins(v.base - v.ecran), c.ecran > 0); ecrire(lignes.dos, D.etats.dos[c.dos][0], moins(v.ecran - v.dos), c.dos > 0); ecrire(lignes.marche, c.marche ? 'Oui' : 'Non', '', !c.marche);
+					for (const cle of this.questions) for (const b of o.groupe(cle).children) b.setAttribute('aria-pressed', o.dits.has(cle) && b.value === String(Number(c[cle])));
+					bilan.replaceChildren(...[['Téléphone', c.capacite, '', 0], ['Écran', D.etats.ecran[c.ecran][0], moins(v.base - v.ecran), 1], ['Dos', D.etats.dos[c.dos][0], moins(v.ecran - v.dos), 2], ['S\'allume', c.marche ? 'Oui' : 'Non', '', 3]].map(([quoi, dit, prix, n]) => { const l = faire('button', { type: 'button', className: 'ko__ligne' }, faire('span', { textContent: quoi }), faire('b', { textContent: dit }), faire('i', { textContent: prix })); l.addEventListener('click', () => o.tunnel.aller(n)); return l; }));
 					/* Réparer d'abord ? Seulement si les deux prix sont connus et qu'on y gagne. */
 					const casses = ['ecran', 'dos'].filter((p) => c[p] > 0 && m.reparation[p]), gain = vaut(m, { ...c, ...Object.fromEntries(casses.map((p) => [p, 0])) }).dos - v.dos - casses.reduce((t, p) => t + m.reparation[p], 0);
 					o.conseiller(c.marche && casses.length && gain > 0 ? `Réparé d'abord : ${prixDe(gain)} de plus` : '', { outil: 'reparation', modele: m.nom, pieces: casses });
-					return { prix: c.marche ? v.dos : 0, mot: c.marche ? 'À estimer' : 'À étudier', suite: { capacite: c.capacite, ...Object.fromEntries(['ecran', 'dos'].filter((f) => c[f] || o.dits.has(f)).map((f) => [f, D.etats[f][c[f]][0]])) } };
+					/* Tant qu'une question reste, le prix peut encore baisser, et il le dit. */
+					return { prix: c.marche ? v.dos : 0, mot: c.marche ? 'À estimer' : 'À étudier', titre: tout || !v.dos ? '' : 'Jusqu\'à', suite: { capacite: c.capacite, ...Object.fromEntries(['ecran', 'dos'].filter((f) => o.dits.has(f)).map((f) => [f, D.etats[f][c[f]][0]])) } };
 				};
 			},
 			demande: (c) => ({ capacite: c.capacite, ecran: c.ecran, dos: c.dos, marche: c.marche ? 1 : 0 }),
 		},
 		reparation: {
-			modeles: D.modeles, depart: () => ({ pieces: ['ecran'], essais: {} }),
+			modeles: D.modeles, depart: () => ({ pieces: [], essais: {} }), questions: ['pieces'],
+			etapes: (o) => [
+				{ titre: 'Quel est votre téléphone ?', corps: o.corps('modele') },
+				{ titre: 'Qu\'est-ce qui ne va pas ?', dit: 'Plusieurs réponses possibles.', corps: o.groupe('pannes'), pret: () => o.choix.pieces.length > 0, suite: 'Voir mon prix' },
+				{ titre: 'Voilà votre prix.', dit: 'Confirmé quand on a vu le téléphone.', corps: o.corps('bilan') },
+			],
 			brancher(o) {
-				const devis = o.racine.querySelector('[data-devis]'), boutons = [...o.racine.querySelectorAll('[data-piece]')], tester = o.racine.querySelector('[data-tester]'), basculer = (p) => o.changer({ pieces: o.choix.pieces.includes(p) ? o.choix.pieces.filter((x) => x !== p) : [...o.choix.pieces, p] }, 'piece');
-				o.basculer = basculer;
-				boutons.forEach((b) => b.addEventListener('click', () => basculer(b.dataset.piece)));
-				/* L'essai vrai, sur l'appareil qu'on a en main (essais.js) : tout, ou une seule pièce. Sur un ordinateur, c'est lui qu'on teste : son résultat va au parcours, pas au téléphone montré. */
-				const essayer = async (piece) => { await apporter(D.essais); KoEssais({ piece, doigt, fini(vus) { if (!doigt) return; const mal = Object.keys(vus).filter((p) => vus[p] === false && p in D.pieces); o.changer({ essais: { ...o.choix.essais, ...vus }, pieces: [...new Set([...(piece ? o.choix.pieces : []).filter((p) => vus[p] !== true), ...mal])] }, 'essai'); } }); };
-				tester.lastElementChild.textContent = doigt ? 'Tester ce téléphone' : 'Tester cet ordinateur'; tester.addEventListener('click', () => essayer());
+				const devis = o.racine.querySelector('[data-devis]'), noms = [...o.racine.querySelectorAll('[data-piece]')], signes = [...o.racine.querySelectorAll('[data-panne]')], tester = o.racine.querySelector('[data-tester]');
+				/* Une pièce touchée, sur le téléphone ou dans la liste : c'est la même réponse. */
+				o.basculer = (p) => { o.changer({ pieces: o.choix.pieces.includes(p) ? o.choix.pieces.filter((x) => x !== p) : [...o.choix.pieces, p] }, 'piece'); if (!o.tunnel.i) o.tunnel.aller(1); };
+				noms.forEach((b) => b.addEventListener('click', () => o.basculer(b.dataset.piece)));
+				signes.forEach((b) => b.addEventListener('click', () => o.basculer(b.dataset.panne)));
+				/* L'essai vrai, sur le téléphone qu'on a en main (essais.js) : tout, ou une seule pièce. */
+				const essayer = async (piece) => { await apporter(D.essais); KoEssais({ piece, doigt, fini(vus) { const mal = Object.keys(vus).filter((p) => vus[p] === false && p in D.pieces); o.changer({ essais: { ...o.choix.essais, ...vus }, pieces: [...new Set([...(piece ? o.choix.pieces : []).filter((p) => vus[p] !== true), ...mal])] }, 'essai'); } }); };
+				tester.hidden = !doigt; tester.addEventListener('click', () => essayer());
 				devis.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) essayer(b.value); });
 				return (c) => {
-					const m = o.modele;
-					boutons.forEach((b) => { const p = b.dataset.piece; b.setAttribute('aria-pressed', c.pieces.includes(p)); b.dataset.essai = p in c.essais ? (c.essais[p] ? 'bon' : 'mal') : ''; });
-					devis.replaceChildren(...(c.pieces.length ? c.pieces.map((p) => faire('div', { className: 'ko__ligne' }, faire('span', { textContent: D.pieces[p] }), doigt && ['ecran', 'son', 'photo', 'charge'].includes(p) ? faire('button', { type: 'button', value: p, textContent: c.essais[p] === true ? 'Testé : bon' : c.essais[p] === false ? 'Testé : à réparer' : 'Tester' }) : '', faire('i', { textContent: m.reparation[p] ? prixDe(m.reparation[p]) : 'Sur devis' }))) : [faire('p', { textContent: Object.values(c.essais).includes(true) ? 'Tout ce qui a été testé va bien.' : 'Rien à réparer pour l\'instant.' })]));
+					const m = o.modele, combien = (p) => (m.reparation[p] ? prixDe(m.reparation[p]) : 'Sur devis');
+					noms.forEach((b) => { const p = b.dataset.piece; b.setAttribute('aria-pressed', c.pieces.includes(p)); b.dataset.essai = p in c.essais ? (c.essais[p] ? 'bon' : 'mal') : ''; });
+					signes.forEach((b) => { b.setAttribute('aria-pressed', c.pieces.includes(b.dataset.panne)); b.lastElementChild.textContent = combien(b.dataset.panne); });
+					devis.replaceChildren(...(c.pieces.length ? c.pieces.map((p) => faire('div', { className: 'ko__ligne' }, faire('span', { textContent: D.pieces[p] }), doigt && ['ecran', 'son', 'photo', 'charge'].includes(p) ? faire('button', { type: 'button', value: p, textContent: c.essais[p] === true ? 'Testé : bon' : c.essais[p] === false ? 'Testé : à réparer' : 'Tester' }) : '', faire('i', { textContent: combien(p) }))) : [faire('p', { textContent: Object.values(c.essais).includes(true) ? 'Tout ce qui a été testé va bien.' : 'Rien à réparer pour l\'instant.' })]));
 					const connus = c.pieces.every((p) => m.reparation[p]), repris = Math.max(0, ...Object.values(m.reprise));
 					o.conseiller(repris ? `Réparé, repris jusqu'à ${prixDe(repris)}` : '', { outil: 'reprise', modele: m.nom });
-					return { prix: connus ? c.pieces.reduce((t, p) => t + m.reparation[p], 0) : 0, mot: c.pieces.length ? 'Sur devis' : '—', suite: { reparations: c.pieces.map((p) => D.champs?.[p] ?? D.pieces[p]).join(',') } };
+					return { prix: connus ? c.pieces.reduce((t, p) => t + m.reparation[p], 0) : 0, mot: c.pieces.length ? 'Sur devis' : '', titre: '', suite: { reparations: c.pieces.map((p) => D.champs?.[p] ?? D.pieces[p]).join(',') } };
 				};
 			},
 			demande: (c) => ({ pieces: c.pieces }),
@@ -76,39 +93,51 @@
 	};
 
 	function monter(racine) {
-		const nom = racine.dataset.ko, outil = OUTILS[nom], suiveurs = [], champ = racine.querySelector('.ko__modele'), total = racine.querySelector('.ko__prix strong'), suite = racine.querySelector('[data-suite]'), contact = racine.querySelector('.ko__contact'), conseil = racine.querySelector('.ko__conseil');
+		const nom = racine.dataset.ko, outil = OUTILS[nom], suiveurs = [], champ = racine.querySelector('.ko__modele'), total = racine.querySelector('.ko__prix strong'), etiquette = racine.querySelector('.ko__prix span'), dite = etiquette.textContent, remettre = racine.querySelector('[data-remettre]'), suite = racine.querySelector('[data-suite]'), contact = racine.querySelector('.ko__contact'), conseil = racine.querySelector('.ko__conseil');
 		if (!outil.modeles.length) { racine.hidden = true; return; }
 		const base = suite.getAttribute('href');
 		const o = {
-			racine, donnees: D, doigt, calme, choix: {}, sur: (f) => suiveurs.push(f), get modele() { return outil.modeles.find((m) => m.nom === o.choix.modele); },
+			racine, corps: (n) => o.morceaux[n], groupe: (n) => o.morceaux[n], morceaux: Object.fromEntries([...racine.querySelectorAll('[data-tunnel] > *')].map((e) => [e.dataset.corps ?? e.dataset.cle, e])), donnees: D, doigt, calme, milieu: true, mots: true, choix: {}, sur: (f) => suiveurs.push(f), get modele() { return outil.modeles.find((m) => m.nom === o.choix.modele); },
 			/* Ce que la personne a dit elle-même : « Intact » ne part au parcours que si elle l'a choisi. */
 			dits: new Set(),
 			changer(quoi, qui = '') {
-				if (qui && qui !== 'demo') for (const k in quoi) o.dits[qui === 'remettre' ? 'delete' : 'add'](k);
+				if (qui) for (const k in quoi) o.dits[qui === 'remettre' ? 'delete' : 'add'](k);
 				const avant = o.choix, autre = quoi.modele && quoi.modele !== avant.modele && outil.modeles.find((m) => m.nom === quoi.modele);
 				if (quoi.modele && !autre && quoi.modele !== avant.modele) return false;
 				const garde = autre && avant.modele ? { ...avant, ...(nom === 'reprise' && !(avant.capacite in autre.reprise) ? { capacite: Object.keys(autre.reprise)[0] } : {}) } : autre ? outil.depart(autre) : avant;
 				o.choix = { ...garde, ...quoi };
 				champ.firstElementChild.textContent = o.choix.modele;
-				const r = compter(o.choix, avant); afficher(total, r.prix, r.mot);
+				const r = compter(o.choix, avant); afficher(total, r.prix, r.mot); etiquette.textContent = r.titre || dite; o.tunnel?.regler(); remettre.hidden = !outil.questions.some((q) => o.dits.has(q));
 				if (base !== '#') { const a = new URL(base, location.href); for (const [k, v] of Object.entries({ appareil: 'Smartphone', marque: o.modele.marque, modele: o.modele.nom, ...r.suite })) if (v) a.searchParams.set(k, v); suite.href = a; }
 				suiveurs.forEach((f) => f(o.choix, avant, qui));
-				racine.dispatchEvent(new CustomEvent('ko:prix', { bubbles: true, detail: { outil: nom, modele: o.modele.nom, prix: r.prix, touche: Boolean(qui) && qui !== 'demo' } }));
+				racine.dispatchEvent(new CustomEvent('ko:prix', { bubbles: true, detail: { outil: nom, modele: o.modele.nom, prix: r.prix, touche: Boolean(qui) } }));
 				return true;
 			},
 			conseiller(mots, vers) { conseil.hidden = !mots; conseil.firstElementChild.textContent = mots; conseil.vers = vers; },
 		};
 		const compter = outil.brancher(o);
+		/* On n'abîme que la face dont on parle. */
+		let etapes = [];
+		o.permis = (face) => etapes[o.tunnel?.i]?.face === face;
 		/* Il s'ouvre sur un téléphone dont on connaît le prix. */
 		o.changer({ modele: (outil.modeles.find((m) => Object.values(nom === 'reprise' ? m.reprise : m.reparation).some(Boolean)) ?? outil.modeles[0]).nom });
-		champ.addEventListener('click', () => choisir(o, outil.modeles));
+		etapes = outil.etapes(o);
+		const boite = racine.querySelector('[data-tunnel]');
+		boite.hidden = false;
+		o.tunnel = KoTunnel(boite, etapes, { fin: suite, haut: racine.querySelector('.ko__scene'), change: (i) => o.scene?.tourner?.(etapes[i].face === 'dos') });
+		remettre.addEventListener('click', () => { o.changer(Object.fromEntries(outil.questions.map((q) => [q, outil.depart(o.modele)[q]])), 'remettre'); o.tunnel.aller(0); });
+		champ.addEventListener('click', () => choisir(o, outil.modeles, outil.modeles.filter((m) => m.marque === o.modele.marque).map((m) => m.nom)));
+		/* La marque d'abord : elle réduit la liste des modèles, et l'ouvre. */
+		const marques = racine.querySelector('.ko__marques'), dire = () => { for (const b of marques.children) b.setAttribute('aria-pressed', b.value === o.modele.marque); };
+		marques.append(...[...new Set(outil.modeles.map((m) => m.marque))].map((nomme) => { const b = faire('button', { type: 'button', value: nomme, textContent: nomme }); b.addEventListener('click', () => { if (o.modele.marque !== nomme) o.changer({ modele: outil.modeles.find((m) => m.marque === nomme).nom }, 'marque'); champ.click(); }); return b; }));
+		dire(); o.sur(dire);
 		conseil.addEventListener('click', () => {
 			const { outil: autre, ...choix } = conseil.vers;
 			racine.dispatchEvent(new CustomEvent('ko:conseil', { bubbles: true, detail: { outil: autre } }));
 			const la = document.querySelector(`[data-ko=${autre}]`);
 			if (la) { la.dispatchEvent(new CustomEvent('ko:poser', { detail: choix })); la.scrollIntoView({ block: 'nearest', behavior: calme.matches ? 'auto' : 'smooth' }); }
 		});
-		racine.addEventListener('ko:poser', ({ detail }) => { detail.pris = o.changer(detail, 'page'); });
+		racine.addEventListener('ko:poser', ({ detail }) => { detail.pris = o.changer({ ...detail }, 'page'); if (detail.pieces?.length) o.tunnel.aller(1); });
 		/* La reprise reconnaît le téléphone qu'on a en main : sûr, il le propose d'un geste ; plusieurs possibles, il montre ceux-là. */
 		if (nom === 'reprise' && doigt && /iPhone|Android/.test(navigator.userAgent)) apporter(D.reconnaitre).then(() => KoReconnaitre()).then((noms) => {
 			const connus = noms.filter((n) => outil.modeles.some((m) => m.nom === n)), b = racine.querySelector('.ko__reconnu'); if (!connus.length || connus[0] === o.choix.modele) return;

@@ -222,22 +222,7 @@ body:has(main .achat) { padding-bottom: 101px; }
 .fiche__suite .section__tete { gap: 16px; }
 .fiche__suite > .cadre > .section:first-child { margin-top: 0; padding-top: 24px; }
 .fiche__suite .detail { max-width: 720px; margin-bottom: 24px; }
-/* Ce qu'on contrôle : de petites cartes qu'on fait glisser. La photo, le nom, le chevron qui dit qu'elle s'ouvre ; ouverte, la photo en grand et ce qu'on regarde. */
-.controles { gap: var(--ecart); }
-.controles button { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 12px 8px; width: 168px; padding: 8px 12px 12px 8px; border-radius: var(--rayon); background: var(--piece); line-height: 20px; text-align: left; }
-.controles strong { padding-left: 8px; font-weight: 500; white-space: nowrap; }
-.controles button > .icone { width: 16px; height: 16px; }
-.controle__image { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 1; margin-right: -4px; border-radius: 4px; background: var(--fond); overflow: hidden; }
-.controle__image img { width: 100%; height: 100%; object-fit: cover; }
-.controle__image .icone { width: 40px; height: 40px; }
-/* L'image se voit entière, l'appareil au milieu (Clément, 27/12/2026, 15 h 27) : c'est la fenêtre qui prend sa largeur, jamais l'image qu'on coupe. Sous elle, il reste trois lignes. */
-.fenetre--controle { width: min(440px, 100% - 32px, 86dvh - 248px); }
-.controle__grande { border-radius: 4px; overflow: hidden; }
-.controle__grande img { display: block; width: 100%; height: auto; }
-.controle__points { margin-top: 12px; }
-.controle__points li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-inline: -20px; padding-inline: 20px; line-height: 20px; }
-.controle__points li + li { border-top: 1px solid var(--trait); }
-.controle__points .icone { flex: none; width: 20px; height: 20px; color: var(--prix); }
+
 /* La planche : les objets livrés sur une même ligne, un plus entre deux, leur nom dessous. */
 .planche { display: flex; justify-content: center; gap: 8px; padding: 32px 16px 24px; border-radius: var(--rayon); background: var(--piece); }
 .planche li { flex: 0 1 280px; display: grid; grid-template-rows: 144px auto; justify-items: center; gap: 24px; min-width: 0; line-height: 20px; text-align: center; }
@@ -324,11 +309,6 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.modele__photo :is(img, svg) { height: 112px; }
 
 	/* Avec la place, elles se partagent la ligne. */
-	.controles { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
-	.controles li { flex: 1 0 136px; }
-	.controles button { width: 100%; }
-	.fenetre--controle { padding: 24px; }
-	.controle__points li { margin-inline: -24px; padding-inline: 24px; }
 	.planche { gap: 48px; padding: 56px 48px 40px; }
 	.planche li { grid-template-rows: 224px auto; font-size: 17px; }
 	.planche .dessin { width: 160px; height: 160px; }

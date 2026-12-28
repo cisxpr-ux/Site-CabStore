@@ -10,7 +10,7 @@
 CabParcours.etabli = ({ couleurs, etapes, teintes, icones, toucher }) => {
 	const { creer, bouton, dessin } = CabParcours, D = window.KoMoteur?.donnees, large = matchMedia('(min-width: 861px)');
 	const titre = creer('h3'), detail = creer('p'), aide = creer('p', { className: 'etabli__aide' }), photo = creer('div', { className: 'etabli__photo' });
-	const retourner = bouton({ hidden: true, innerHTML: icones.retourner }, 'Retourner');
+	const retourner = bouton({ hidden: true, innerHTML: `<i>${icones.retourner}</i>` }, creer('span', { textContent: 'Voir l\'autre côté' }));
 	retourner.setAttribute('data-retourner', '');
 	const scene = creer('div', { className: 'ko__scene' }, creer('div', { className: 'ko__mots' }, titre, detail, aide), photo);
 	const boite = creer('aside', { className: 'etabli ko est-3d', ariaLabel: 'Votre appareil' }, scene);
@@ -22,14 +22,13 @@ CabParcours.etabli = ({ couleurs, etapes, teintes, icones, toucher }) => {
 	/* Une vue : le téléphone fermé, ou ouvert. Elle naît la première fois qu'on en a besoin, et parle à sa scène comme le fait l'outil (extension/ko.js). */
 	function vue(sorte) {
 		if (vues[sorte]) return vues[sorte];
-		const suivis = [], ouvert = sorte === 'ouvert', racine = creer('div', { className: 'etabli__vue' }, creer('div', { className: 'ko__plateau' }), creer('span', { hidden: true }));
-		racine.lastChild.setAttribute('data-aide', '');
+		const suivis = [], ouvert = sorte === 'ouvert', racine = creer('div', { className: 'etabli__vue' }, creer('div', { className: 'ko__plateau' }));
 		if (ouvert) {
 			racine.insertAdjacentHTML('beforeend', '<svg class="ko__fils" aria-hidden="true"></svg>');
 			if (large.matches) racine.append(creer('div', { className: 'ko__pieces', role: 'group', ariaLabel: 'Les pièces' }, ...Object.entries(D.pieces).map(([cle, mot]) => { const b = bouton({ textContent: mot, ariaPressed: 'false' }); b.dataset.piece = cle; b.addEventListener('click', () => o.basculer(cle)); return b; })));
 		} else racine.append(creer('div', { className: 'ko__gestes' }, retourner));
 		const o = {
-			racine, doigt: matchMedia('(pointer: coarse)').matches, direct: true, choix: {}, sur: (f) => suivis.push(f),
+			racine, doigt: matchMedia('(pointer: coarse)').matches, choix: {}, sur: (f) => suivis.push(f),
 			get modele() { return modele; },
 			/* On n'abîme que ce dont on parle. */
 			permis: (face) => ici.etape === FACES[face],

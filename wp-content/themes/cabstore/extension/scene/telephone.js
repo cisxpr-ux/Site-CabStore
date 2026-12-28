@@ -41,7 +41,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	};
 	/* Le verre ne fait qu'ajouter ses reflets : ce qui est derrière reste net, et chaque éclat prend la lumière à sa façon. */
 	const verre = (o = {}) => std({ color: '#000000', roughness: .06, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, ...o });
-	const vitre = verre({ envMapIntensity: 1.1 }), vitreDos = verre({ envMapIntensity: .9 });
+	const vitre = verre({ envMapIntensity: .42, roughness: .14 }), vitreDos = verre({ envMapIntensity: .3, roughness: .2 });
 	const ecran = new THREE.MeshBasicMaterial({ toneMapped: false });
 
 	/* --- Poser, réunir. --- */

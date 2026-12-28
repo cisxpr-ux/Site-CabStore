@@ -108,6 +108,8 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .est-prix { color: var(--prix); }
 /* Un montant, où qu'il soit : les chiffres de la maison. */
 :is(.est-prix, .prix, [data-prix]:not(.produit, button), .woocommerce-Price-amount) { font-family: var(--chiffres); letter-spacing: 0; }
+/* Une promesse courte (« 3 à 6 jours ouvrés ») : les chiffres des prix, le reste penché comme eux, en capitales, en vert (Clément, 28/12/2026). Seulement un délai, jamais une phrase. */
+.promesse { font-family: Chiffres, var(--titre); font-style: italic; font-weight: 700; color: var(--prix); letter-spacing: .02em; text-transform: uppercase; }
 /* L'étiquette du prix : la pointe et son œillet à gauche (socle/etiquette.svg), le prix à droite. Tout suit sa hauteur. */
 .prix-etiquette { --h: 28px; --pointe: calc(var(--h) * 15 / 26); display: inline-flex; align-items: center; height: var(--h); padding: 0 calc(var(--h) * .36) 0 calc(var(--h) * .66); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--chiffres); white-space: nowrap; mask: url(etiquette.svg) left / var(--pointe) 100% no-repeat, linear-gradient(black 0 0) right / calc(100% - var(--pointe) + .5px) 100% no-repeat; }
 /* Le prix et le grade, emboîtés : l'étiquette, une vague, la plaque du grade (cab_prix_grade). Aucun arrondi là où ils se touchent. --h : la hauteur des deux. */
@@ -137,7 +139,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 
 /* Choisir entre quelques mots : un rail, et une pastille blanche qui glisse sous le mot choisi. */
 .rail { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 44px; padding: 4px; border-radius: var(--rayon); background: var(--touche); }
-.rail::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--nombre)); border-radius: var(--rayon); background: var(--action); transform: translateX(calc(100% * var(--rang, 0))); transition: transform .3s var(--elan); }
+.rail:not(.a-goutte)::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--nombre)); border-radius: var(--rayon); background: var(--action); transform: translateX(calc(100% * var(--rang, 0))); transition: transform .3s var(--elan); }
 .rail button { position: relative; font-size: 13px; line-height: 1; white-space: nowrap; transition: color .2s; }
 .rail [aria-pressed=true] { color: var(--sur-action); }
 
@@ -153,7 +155,7 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 .depliant + .depliant { margin-top: var(--filet); }
 .depliant summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; font-weight: 500; }
 .depliant summary .icone { width: 16px; height: 16px; margin-left: auto; color: var(--doux); transition: rotate .3s var(--elan); }
-.depliant[open] summary .icone { rotate: 180deg; }
+.depliant[open] > summary .icone { rotate: 180deg; }
 .depliant__corps { padding: 2px 16px 18px; color: var(--doux); }
 
 .champ { display: grid; gap: 8px; }

@@ -74,6 +74,12 @@
 .couches__tout { transform: translateX(-70px); }
 .couches__mots path { stroke: var(--pale); }
 .depliant__corps .lien { color: var(--texte); }
+/* Le repli : sous la chose à faire, une ligne par sujet. Fermé, la page s'arrête là. */
+.repli > .depliant { background: var(--carte); }
+.repli > .depliant > summary { min-height: 64px; font: 500 17px/24px var(--titre); }
+.repli__corps { display: grid; gap: 24px; padding: 0 16px 16px; --pose: var(--fond); --carte: var(--fond); }
+.repli__corps > * { min-width: 0; }
+@media (min-width: 861px) { .repli__corps { padding: 0 24px 24px; } }
 @media (min-width: 861px) { .bloc .depliant summary { padding-inline: 24px; } .bloc .depliant__corps { padding-inline: 24px; } }
 /* La suite à donner : une phrase, et son bouton au bout. */
 .bloc--appel > .cadre > div { display: grid; gap: 16px; padding: 16px; border-radius: var(--rayon); background: var(--carte); }

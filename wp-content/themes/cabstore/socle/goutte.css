@@ -1,0 +1,5 @@
+/* La goutte (goutte.js) : ce qui est choisi coule jusqu'à sa nouvelle place, s'étire comme de l'eau, puis reprend sa forme. --goutte : sa couleur. Tant qu'elle n'est pas là, chacun garde son fond (« :not(.a-goutte) »). */
+.a-goutte { position: relative; isolation: isolate; }
+.goutte { position: absolute; z-index: -1; top: 0; left: 0; background: var(--goutte, var(--choix)); transition: background-color .5s; pointer-events: none; will-change: transform; }
+.goutte[hidden] { display: none; }
+.rail { --goutte: var(--action); }

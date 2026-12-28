@@ -1,5 +1,5 @@
 /* Les valeurs de l'extension. Une boutique qui a les siennes (celles à droite de « var ») les prête ; sinon, celles-ci. Une police absente s'hérite de la page : jamais dans « font: », toujours dans « font-family: ». */
-.ko, .ko-liste {
+.ko, .ko-liste, .tunnel {
 	--ko-carte: var(--carte, #ffffff); --ko-pose: var(--fond, #f5f5f7); --ko-touche: var(--touche, #ebebee); --ko-choisi: var(--choisi, #e0e0e5); --ko-encre: var(--texte, #1c1d20); --ko-doux: var(--doux, #5e5f65); --ko-trait: var(--trait, #e0e0e2);
 	--ko-action: var(--action, #1f2023); --ko-sur-action: var(--sur-action, #ffffff); --ko-rayon: var(--rayon, 5px); --ko-elan: var(--elan, cubic-bezier(.23, 1, .32, 1));
 	--ko-titre: var(--titre, inherit); --ko-courant: var(--courant, inherit); --ko-chiffres: var(--chiffres, var(--ko-titre));

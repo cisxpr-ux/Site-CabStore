@@ -2,10 +2,10 @@
  * La réparation en 3D : le téléphone s'ouvre, pièce par pièce. Une pièce touchée sort du rang ; son nom, relié par un trait, la touche aussi. Testée, elle dit si elle va bien. Le total suit (ko.js).
  */
 window.KoSceneReparation = (o) => {
-	const boite = o.racine.querySelector('.ko__plateau'), p = KoPlateau(boite, { teinte: getComputedStyle(o.racine).getPropertyValue('--ko-vif') });
+	const boite = o.racine.querySelector('.ko__plateau'), p = KoPlateau(boite, { teinte: getComputedStyle(boite).color });
 	if (!p) return;
-	const { ressort } = KoPlateau, groupe = new THREE.Group(), k = ressort(0, 7, 1.05), pose = ressort(0, 13, 1), tourne = ressort(0, 60, .9), penche = [ressort(0, 40), ressort(0, 40)], sorties = {}, aide = o.racine.querySelector('[data-aide]');
-	const fils = o.racine.querySelector('.ko__fils'), noms = new Map([...o.racine.querySelectorAll('[data-piece]')].map((b) => [b.dataset.piece, b])), traits = new Map([...noms.keys()].map((n) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<path/><circle r="3"/>'; fils.append(g); return [n, g]; }));
+	const { ressort } = KoPlateau, groupe = new THREE.Group(), k = ressort(0, 7, 1.05), pose = ressort(0, 13, 1), tourne = ressort(0, 60, .9), penche = [ressort(0, 40), ressort(0, 40)], sorties = {};
+	const fils = o.racine.querySelector('.ko__fils'), noms = new Map([...o.racine.querySelectorAll('[data-piece]')].filter((b) => b.offsetWidth).map((b) => [b.dataset.piece, b])), traits = new Map([...noms.keys()].map((n) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<path/><circle r="3"/>'; fils.append(g); return [n, g]; }));
 	let sort = 1, tour = .7, tel = null, S = 1, X = 0, Y = 0, geste = null, montre = false; p.scene.add(groupe);
 	async function construire(m) {
 		const signe = await KoSigne(m.allure.signe, m.marque); if (m !== o.modele) return;
@@ -15,9 +15,11 @@ window.KoSceneReparation = (o) => {
 		tel.tout.position.z = -.22;
 	}
 	/* sort, tour : sur un écran étroit, on sort et on tourne moins, pour ne jamais passer sous les noms. Où sort une pièce choisie : de côté, hors de la pile. */
+	/* choix.ouvert : faux, le téléphone se referme et se redresse. */
+	const ouvert = () => Number(o.choix.ouvert !== false);
 	const SORTIE = { ecran: [-.12, 0], batterie: [.3, 0], carte: [-.3, 0], son: [-.26, -.06], charge: [.1, -.26], photo: [.3, .06], dos: [-.2, 0] };
 	for (const n of Object.keys(SORTIE)) sorties[n] = ressort(0, 60, .72);
-	o.sur((c, avant, qui) => { if (avant.modele !== c.modele) construire(o.modele); for (const n in sorties) sorties[n].vers = c.pieces.includes(n) ? 1 : 0; if (qui) aide.classList.add('est-dit'); p.reveiller(); });
+	o.sur((c, avant, qui) => { if (avant.modele !== c.modele) construire(o.modele); for (const n in sorties) sorties[n].vers = c.pieces.includes(n) ? 1 : 0; if (montre) k.vers = pose.vers = ouvert(); p.reveiller(); });
 
 	/* La pièce sous le doigt : la plus proche dont la plaque est traversée. */
 	function sous(e) {
@@ -40,8 +42,9 @@ window.KoSceneReparation = (o) => {
 		const t = Math.max(0, Math.min(1, (k.x - .6) / .35)); fils.style.opacity = t; fils.setAttribute('viewBox', `0 0 ${p.l} ${p.h}`);
 		for (const [n, b] of noms) { const [x, y] = p.pixel(tel.appui(n, v)), g = traits.get(n), [bx, by] = bords.get(n), coude = Math.max(x + 6, bx - 14 - Math.abs(by - y) * .6); g.children[0].setAttribute('d', `M${x} ${y}L${coude} ${y}L${bx - 12} ${by}L${bx - 4} ${by}`); g.children[1].setAttribute('cx', x); g.children[1].setAttribute('cy', y); g.setAttribute('class', b.getAttribute('aria-pressed') === 'true' ? 'est-pris' : ''); }
 	}
-	p.surVue = (vu) => { if (!vu || montre) return; montre = true; pose.vers = 1; setTimeout(() => { k.vers = 1; p.reveiller(); }, p.calme ? 0 : 420); p.reveiller(); };
-	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(large * .5, large * A * (A > 1.05 ? .46 : .51)); X = noms.size ? -large * A * (A > 1.05 ? .02 : .18) : large * A * .14; Y = (A > 1.05 ? -.015 : -.02) * large; [sort, tour] = A > 1.05 ? [1, .7] : [.3, .15]; bords = null; };
+	p.surVue = (vu) => { if (!vu || montre) return; montre = true; pose.vers = ouvert(); setTimeout(() => { k.vers = ouvert(); p.reveiller(); }, p.calme ? 0 : 420); p.reveiller(); };
+	/* o.milieu : au centre, faute de noms à côté ; o.mots : un titre au-dessus, le téléphone descend. */
+	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; S = Math.min(large * .46, large * A * (A > 1.05 ? .46 : o.mots ? .41 : .48)); X = noms.size ? -large * A * (A > 1.05 ? .02 : .18)  : o.milieu ? 0 : large * A * .14; Y = (A > 1.05 ? -.015 : o.mots ? -.1 : -.02) * large; [sort, tour] = A > 1.05 ? [1, .7] : [.3, .15]; bords = null; };
 	p.vivre = (dt) => {
 		if (!tel) return false; let b = false; for (const r of [k, pose, tourne, ...penche, ...Object.values(sorties)]) b = r.pas(dt, p.calme) || b;
 		for (const n in sorties) { const q = tel.pieces[n], s = sorties[n].x * Math.min(1, Math.max(0, k.x * 1.6 - .6)) * sort; q.dx = SORTIE[n][0] * s; q.dy = SORTIE[n][1] * s; }
