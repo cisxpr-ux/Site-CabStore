@@ -2,7 +2,16 @@
 .zones-toile { position: absolute; z-index: 40; inset: 0 0 auto; height: 0; pointer-events: none; }
 .zones-cadre { position: absolute; border: 2px solid var(--promo); }
 .zones-cadre.est-fixe { position: fixed; }
-.zones-cadre.est-prise { border-width: 4px; }
+/* Une zone ouverte : tout le reste s'éteint, et le viseur prend le relais. */
+.zones-toile.est-visee .zones-cadre { border: 0; outline: 200vmax solid color-mix(in srgb, var(--texte) 62%, transparent); }
+.zones-toile.est-visee .zones-cadre:not(.est-prise), .zones-toile.est-visee .zones-cadre > button { display: none; }
+/* Le viseur : quatre coins. Léger, il s'approche ; fermé, il tient sa pièce. */
+.zones-viseur { --coin: var(--promo); position: absolute; background: linear-gradient(var(--coin) 0 0) 0 0 / 14px 3px, linear-gradient(var(--coin) 0 0) 0 0 / 3px 14px, linear-gradient(var(--coin) 0 0) 100% 0 / 14px 3px, linear-gradient(var(--coin) 0 0) 100% 0 / 3px 14px, linear-gradient(var(--coin) 0 0) 0 100% / 14px 3px, linear-gradient(var(--coin) 0 0) 0 100% / 3px 14px, linear-gradient(var(--coin) 0 0) 100% 100% / 14px 3px, linear-gradient(var(--coin) 0 0) 100% 100% / 3px 14px; background-repeat: no-repeat; transition: left .14s ease-out, top .14s ease-out, width .14s ease-out, height .14s ease-out; }
+.zones-viseur.est-leger { --coin: color-mix(in srgb, var(--promo) 55%, transparent); }
+.zones-viseur > span { position: absolute; bottom: calc(100% + 4px); left: 0; padding: 0 8px; border-radius: var(--rayon); background: var(--promo); color: #ffffff; font-size: 13px; line-height: 24px; white-space: nowrap; }
+.zones-viseur.est-leger > span { display: none; }
+.zones-viseur.est-pris { animation: viseur-ferme .22s ease-out; }
+@keyframes viseur-ferme { from { scale: 1.18; opacity: 0; } }
 /* Le numéro reste à l'écran tant que sa zone y est. */
 .zones-cadre > button:first-child { position: sticky; top: 80px; display: flex; align-items: center; gap: 8px; height: 32px; max-width: 100%; padding: 0 12px 0 8px; border-radius: 0 0 var(--rayon); background: var(--promo); color: #ffffff; font-size: 13px; line-height: 1; white-space: nowrap; overflow: hidden; pointer-events: auto; }
 .zones-cadre b, .zones-ligne b { font: 500 17px/1 var(--chiffres); }
@@ -18,6 +27,8 @@
 .zones-livre.est-a-gauche { right: auto; left: 16px; }
 .zones-livre[hidden] { display: none; }
 .zones-tete { display: flex; align-items: center; justify-content: space-between; margin: -8px -12px -8px 0; }
+.zones-tete h2 b { margin-right: 8px; color: var(--promo); font: 500 20px/24px var(--chiffres); }
+.zones-tete > .croix:first-child { margin-left: -12px; }
 .zones-tete h2 { flex: 1; touch-action: none; user-select: none; font: 500 20px/24px var(--titre); }
 .zones-onglets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .zones-onglet { height: 40px; border-radius: var(--rayon); background: var(--fond); font-weight: 500; }
@@ -43,19 +54,42 @@
 .zones-tenir .icone { width: 16px; height: 16px; }
 .zones-tenir:first-child { touch-action: none; }
 .zones-page > .bouton { width: 100%; }
-/* Une zone ouverte : son numéro en grand, son nom, ses gestes, ses mots, ses fichiers. */
-.zones-une { display: grid; gap: 4px; }
-.zones-numero { color: var(--promo); font: 500 36px/44px var(--chiffres); }
+/* Son contenu et son style. */
+.zones-une { display: grid; gap: 24px; padding-bottom: 8px; }
+.zones-une h4 { margin-bottom: 8px; font: 500 15px/20px var(--titre); }
 .zones-une h3 { font: 500 20px/24px var(--titre); }
-.zones-une h4 { font: 500 15px/20px var(--titre); }
-.zones-une dl { display: grid; gap: 16px; margin-block: 24px 8px; }
+.zones-une .doux { font-size: 13px; line-height: 20px; }
+.zones-une dl { display: grid; gap: 16px; }
 .zones-une dd { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
-.zones-gestes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.zones-gestes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .zones-gestes .bouton { padding-inline: 8px; }
-.zones-gestes > :last-child { grid-column: 1 / -1; }
-.zones-mots { display: grid; gap: 8px; margin-top: 24px; }
-.zones-mots p { margin-bottom: 4px; font-size: 13px; line-height: 20px; }
+.zones-gestes > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.zones-mots { display: grid; gap: 8px; margin-top: 8px; }
 .zones-mots .saisie { min-height: 40px; padding: 8px 12px; line-height: 24px; field-sizing: content; resize: none; }
+.zones-piece { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; width: 100%; padding-block: 8px; border-top: 1px solid var(--trait); font-size: 13px; line-height: 20px; text-align: left; }
+.zones-piece strong { font-weight: 500; }
+.zones-piece span { color: var(--doux); overflow-wrap: anywhere; }
+.zones-couleurs { display: grid; gap: 8px; }
+.zones-couleurs li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; }
+.zones-couleurs i { height: 32px; border: 1px solid var(--trait); border-radius: var(--rayon); }
+.zones-couleurs small { color: var(--doux); font-size: 13px; }
+/* Discuter : le fil, puis ce qu'on vise, et la saisie. */
+.zones-fil { display: grid; gap: 12px; align-content: start; }
+.zones-dit { display: grid; gap: 4px; justify-self: start; max-width: 100%; padding: 12px; border-radius: var(--rayon); background: var(--fond); line-height: 22px; overflow-wrap: anywhere; }
+.zones-dit.est-de-moi { justify-self: end; max-width: 88%; background: var(--choix); color: #ffffff; }
+.zones-suites { display: grid; gap: 8px; margin-top: 8px; }
+.zones-suites .bouton { justify-content: start; min-height: 40px; height: auto; padding: 8px 12px; text-align: left; white-space: normal; }
+.zones-dire { display: grid; gap: 8px; }
+.zones-cible { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding-left: 12px; border-left: 3px solid var(--promo); }
+.zones-cible p { display: grid; min-width: 0; font-size: 13px; line-height: 20px; }
+.zones-cible strong { font-weight: 500; }
+.zones-cible span { max-height: 40px; color: var(--doux); overflow: hidden; }
+.zones-cible .croix { flex: none; }
+.zones-dire__ligne { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: end; gap: 8px; }
+.zones-dire__ligne.est-muette { grid-template-columns: minmax(0, 1fr) 44px; }
+.zones-dire .saisie { min-height: 44px; max-height: 140px; padding: 10px 12px; line-height: 24px; field-sizing: content; resize: none; }
+.zones-dire .bouton { width: 44px; padding: 0; }
+.zones-micro[aria-pressed=true] { background: var(--promo); color: #ffffff; }
 .zones-parole:not(:empty) { font-size: 17px; line-height: 24px; }
 /* Le pied : revenir, voir ailleurs, mettre en ligne. */
 .zones-pied { display: grid; gap: 12px; margin: 0 -16px -16px; padding: 8px 16px; border-top: 1px solid var(--trait); }
