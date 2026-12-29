@@ -13,9 +13,24 @@
 @media (min-width: 861px) {
 	.fort { margin-bottom: 32px; }
 }
-/* Quatre raisons : le dessin, le mot, la précision, au même bord. */
-.preuves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
-.preuves a { display: grid; align-content: start; height: 100%; padding: 16px; border-radius: var(--rayon); background: var(--carte); line-height: 20px; }
-.preuves .icone { width: 24px; height: 24px; margin-bottom: 12px; color: var(--maison); }
-.preuves strong { font: 500 15px/20px var(--titre); white-space: nowrap; }
-@media (min-width: 861px) { .preuves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .preuves a { padding: 24px; } .preuves strong { font-size: 17px; line-height: 24px; } }
+/* Les portes : un aplat, le mot en haut à gauche, l'objet entier au milieu de ce qui reste. */
+.portes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); list-style: none; }
+.portes a { color-scheme: light; display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; padding: 16px 16px 20px; border-radius: var(--rayon-grand); background: var(--fond-porte); color: var(--texte); }
+.portes h2 { font-size: 17px; line-height: 24px; white-space: nowrap; }
+.portes span { font-size: 13px; line-height: 20px; white-space: nowrap; }
+.portes img { justify-self: center; width: min(100%, 148px); height: auto; margin-top: 16px; }
+
+/* Pourquoi ici : quatre cases pareilles, le titre, la valeur en grand, la précision. */
+.preuves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); list-style: none; }
+.preuves a { display: grid; height: 100%; padding: 16px; border-radius: var(--rayon-grand); background: var(--carte); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.preuves strong { margin: 8px 0 4px; font: 500 20px/28px var(--titre); letter-spacing: -.02em; }
+@media (max-width: 359px) { .portes a { padding-inline: 12px; } .portes h2 { font-size: 15px; } .portes span, .preuves a { font-size: 12px; } .preuves a { padding: 12px; } .preuves strong { font-size: 17px; } }
+@media (min-width: 861px) {
+	.portes, .preuves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+	.portes a { padding: 24px 24px 32px; }
+	.portes h2 { font-size: 20px; line-height: 28px; }
+	.portes span { font-size: 15px; }
+	.portes img { width: min(100%, 220px); margin-top: 24px; }
+	.preuves a { padding: 24px; font-size: 15px; }
+	.preuves strong { font-size: 28px; line-height: 36px; }
+}

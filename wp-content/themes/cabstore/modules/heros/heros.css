@@ -38,7 +38,9 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: scroll; }
 .heros__dit { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: 16px; height: 100%; padding-bottom: 24px; pointer-events: none; }
 .heros__dit h1 { font-size: calc((100vw - 2 * var(--marge)) / 12.600); line-height: .94; letter-spacing: -.045em; white-space: nowrap; }
 .heros__dit p { margin-top: 12px; line-height: 20px; text-wrap: balance; }
-.heros__dit a { flex: none; pointer-events: auto; }
+/* Trois gestes, dès le premier regard (Clément, 29/12/2026, 23 h 20 : « il comprend tout ») : une ligne entière au téléphone, à la largeur des mots sur ordinateur. */
+.heros__gestes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ecart); width: 100%; }
+.heros__gestes a { padding: 0 12px; pointer-events: auto; }
 /* Le papier d'une carte (pli.js) : son milieu suit celui de l'objet. */
 .heros__objets canvas { position: absolute; will-change: transform; }
 /* Tant que sa boule n'est pas dépliée, une carte n'existe pas encore ; au clavier, on peut déjà la choisir. */
@@ -49,8 +51,11 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: scroll; }
 	.heros:not(.est-en-lettres)::before { background: var(--decor-gauche) 0 0 / auto 84% no-repeat, var(--decor-droite) 100% 0 / auto 84% no-repeat; }
 	.heros__ordinateur, .heros__jouer { --l: min(56vw, (var(--h) - 130px) * 1.250, 960px); top: calc((var(--h) - 96px) / 2); left: 50%; }
 	.heros__dit { flex-direction: row; align-items: end; justify-content: space-between; padding-bottom: 40px; }
-	.heros__dit h1 { font-size: clamp(48px, min(5vw, var(--h) * .1), 88px); }
+	/* Le titre partage sa ligne avec les trois gestes : il fait 12,4 fois son corps, eux gardent la leur. */
+	.heros__dit h1 { font-size: clamp(32px, min(4.2vw, var(--h) * .1), 64px); }
 	.heros__dit p { margin-top: 16px; font-size: 17px; }
+	.heros__gestes { flex: none; width: auto; }
+	.heros__gestes a { min-width: clamp(92px, 8.4vw, 128px); }
 	/* Sur ordinateur les cartes sont en ligne : on remplit les cases colonne par colonne, et personne ne se croise en descendant. */
 	.heros__objets i:nth-of-type(1) { --x: 39.14; --y: 23.58; --e: 0.432; --coins: 34.00 13.43 45.40 14.05 44.35 33.89 33.03 32.89; }
 	.heros__objets i:nth-of-type(2) { --x: 38.05; --y: 44.8; --e: 0.430; --coins: 32.95 34.54 44.26 35.58 43.23 55.22 31.99 53.80; }

@@ -2,9 +2,11 @@
  "ordre": [
   "heros",
   "defile",
-  "preuves", "quotidien",
+  "portes",
   "tuiles",
+  "preuves",
   "outils",
+  "quotidien",
   "etagere",
   "vus",
   "magasins",
@@ -13,16 +15,24 @@
  "heros": {
   "titre": "La tech repart pour un tour.",
   "suite": "Achetez, vendez, réparez, à Wambrechies et en ligne.",
-  "bouton": "Voir la boutique",
-  "page": "boutique"
+  "boutons": [["Acheter", "boutique"], ["Vendre", "reprise"], ["Réparer", "reparation"]]
+ },
+ "portes": {
+  "titre": "Je viens pour",
+  "liste": [
+   { "titre": "Acheter", "texte": "Contrôlé et garanti", "image": "acheter", "fond": "bloc-arrivee", "page": "boutique" },
+   { "titre": "Vendre", "texte": "Le prix en ligne", "image": "vendre", "fond": "bloc-gain", "page": "reprise" },
+   { "titre": "Réparer", "texte": "Le prix d'abord", "image": "reparer", "fond": "bloc-ancien", "page": "reparation" },
+   { "titre": "Venir", "texte": "À Wambrechies", "image": "magasin", "fond": "prix-fond", "page": "magasins" }
+  ]
  },
  "preuves": {
-  "titre": "Pourquoi ici",
+  "titre": "Achetez tranquille.",
   "liste": [
-   { "icone": "loupe", "titre": "Contrôlé en magasin", "texte": "Pièce par pièce", "page": "controle" },
-   { "icone": "bouclier", "titre": "Garanti", "texte": "De 12 à 24 mois", "page": "conditions-de-vente" },
-   { "icone": "cycle", "titre": "14 jours", "texte": "Pour changer d'avis", "page": "retours" },
-   { "icone": "magasin", "titre": "Retrait gratuit", "texte": "À Wambrechies", "page": "magasins" }
+   { "titre": "Contrôlé ici", "valeur": "8 points", "texte": "Pièce par pièce", "page": "controle" },
+   { "titre": "Garantie", "valeur": "12 à 24 mois", "texte": "Selon l'état", "page": "conditions-de-vente" },
+   { "titre": "Pour changer d'avis", "valeur": "14 jours", "texte": "Retour accepté", "page": "retours" },
+   { "titre": "Retrait en magasin", "valeur": "Gratuit", "texte": "En face du Match", "page": "magasins" }
   ]
  },
  "defile": {
