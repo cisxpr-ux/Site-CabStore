@@ -3,6 +3,9 @@
  * La galerie est dans modules/galerie, les images dans vues.php. Appelée pour la page produit (en bas), et pour chaque fiche ouverte dans la fenêtre (modules/apercu).
  */
 window.CabFiche = (page) => {
+	/* Dans la fenêtre (modules/apercu), la fiche arrive après la page : la date d'arrivée et l'ancien appareil s'y posent aussi. */
+	document.dispatchEvent(new Event('cab:arrivee'));
+	document.dispatchEvent(new Event('cab:ancien'));
 	const $ = jQuery;
 	const form = page.querySelector('.variations_form');
 	const tous = (selecteur) => page.querySelectorAll(selecteur);

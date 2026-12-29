@@ -43,8 +43,9 @@
 	});
 	/* Un prix qui change (une autre version, une quantité) change le compte. */
 	const veille = new MutationObserver(montrer);
-	document.querySelectorAll('.fiche__prix [data-prix], [data-poche-total]').forEach((p) => veille.observe(p, { childList: true, characterData: true, subtree: true }));
+	const veiller = () => document.querySelectorAll('.fiche__prix [data-prix], [data-poche-total]').forEach((p) => veille.observe(p, { childList: true, characterData: true, subtree: true }));
 	window.jQuery?.(document.body).on('updated_cart_totals', montrer);
-	document.addEventListener('cab:ancien', montrer);
+	document.addEventListener('cab:ancien', () => { veiller(); montrer(); });
+	veiller();
 	montrer();
 })();

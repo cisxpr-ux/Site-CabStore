@@ -13,7 +13,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=wp-img-auto-sizes-contain-inline-css */
 </style>
 <link rel='stylesheet' id='cab-jetons-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/jetons.css?ver=1798501320' media='all' />
-<link rel='stylesheet' id='cab-base-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/base.css?ver=1798500708' media='all' />
+<link rel='stylesheet' id='cab-base-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/base.css?ver=1798505135' media='all' />
 <link rel='stylesheet' id='cab-goutte-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/socle/goutte.css?ver=1798487510' media='all' />
 <style id="wp-emoji-styles-inline-css">
 
@@ -50,7 +50,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 .woocommerce form .form-row .required { visibility: visible; }
 /*# sourceURL=woocommerce-inline-inline-css */
 </style>
-<link rel='stylesheet' id='cab-accords-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/accords/accords.css?ver=1798500708' media='all' />
+<link rel='stylesheet' id='cab-accords-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/accords/accords.css?ver=1798505253' media='all' />
 <link rel='stylesheet' id='cab-ancien-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/ancien/ancien.css?ver=1798500708' media='all' />
 <link rel='stylesheet' id='cab-arbre-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/arbre/arbre.css?ver=1798487510' media='all' />
 <link rel='stylesheet' id='cab-arrivee-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/arrivee/arrivee.css?ver=1798500739' media='all' />
@@ -81,13 +81,13 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <link rel='stylesheet' id='cab-services-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/services/services.css?ver=1798487510' media='all' />
 <link rel='stylesheet' id='cab-sur-commande-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/sur-commande/sur-commande.css?ver=1798487510' media='all' />
 <link rel='stylesheet' id='cab-technique-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/technique/technique.css?ver=1798487510' media='all' />
-<link rel='stylesheet' id='cab-tiroir-panier-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.css?ver=1798500708' media='all' />
+<link rel='stylesheet' id='cab-tiroir-panier-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tiroir-panier/tiroir-panier.css?ver=1798505203' media='all' />
 <link rel='stylesheet' id='cab-tuiles-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/tuiles/tuiles.css?ver=1798487510' media='all' />
 <link rel='stylesheet' id='cab-vus-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/vus/vus.css?ver=1798487510' media='all' />
 <link rel='stylesheet' id='cab-conseil-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/conseil.css?ver=1798487510' media='all' />
 <link rel='stylesheet' id='cab-lieu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/lieu.css?ver=1798488086' media='all' />
-<link rel='stylesheet' id='cab-fiche-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/fiche/fiche.css?ver=1798501320' media='all' />
-<link rel='stylesheet' id='cab-apercu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/apercu/apercu.css?ver=1798487510' media='all' />
+<link rel='stylesheet' id='cab-fiche-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/fiche/fiche.css?ver=1798505253' media='all' />
+<link rel='stylesheet' id='cab-apercu-css' href='http://127.0.0.1:8790/wp-content/themes/cabstore/modules/apercu/apercu.css?ver=1798505135' media='all' />
 <script id="jquery-core-js" src="http://127.0.0.1:8790/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
 <script id="jquery-migrate-js" src="http://127.0.0.1:8790/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0"></script>
 <script data-wp-strategy="defer" defer id="wc-jquery-blockui-js" src="http://127.0.0.1:8790/wp-content/plugins/woocommerce/assets/js/jquery-blockui/jquery.blockUI.min.js?ver=2.7.0-wc.11.4.1"></script>
@@ -296,7 +296,7 @@ var woocommerce_params = {"ajax_url":"/wp-admin/admin-ajax.php","wc_ajax_url":"/
 <script id="cab-goutte-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/socle/goutte.js?ver=1798487510"></script>
 <script id="cab-magasins-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/magasins/magasins.js?ver=1798487510"></script>
 <script id="cab-outils-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/outils/outils.js?ver=1798498125"></script>
-<script id="cab-ancien-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/ancien/ancien.js?ver=1798498125"></script>
+<script id="cab-ancien-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/ancien/ancien.js?ver=1798505253"></script>
 <script id="cab-arbre-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/arbre/arbre.js?ver=1798487510"></script>
 <script id="cab-arrivee-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/arrivee/arrivee.js?ver=1798498125"></script>
 <script id="cab-avis-js" src="http://127.0.0.1:8790/wp-content/themes/cabstore/modules/avis/avis.js?ver=1798487510"></script>

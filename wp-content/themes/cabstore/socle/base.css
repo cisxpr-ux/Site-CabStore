@@ -1,8 +1,8 @@
 /* Les éléments communs : page, titres, boutons, choix, champs, messages. Rien ne change au passage de la souris (outils/regles.mjs). */
 *, *::before, *::after { box-sizing: border-box; cursor: var(--curseur); }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; scrollbar-width: none; background: var(--fond); }
-/* La fiche est une page blanche : rien n'y est posé sur du gris, l'appareil et les choix portent seuls. */
-body:has(main .fiche-page) { --fond: var(--carte); }
+/* La fiche est blanche, sur sa page et dans sa fenêtre (modules/apercu) : rien n'y est posé sur du gris, ses listes partent du même bord que leurs titres. */
+body:has(main .fiche-page), .apercu { --fond: var(--carte); }
 body { margin: 0; background: var(--fond); color: var(--texte); font: 400 15px/1.55 var(--courant); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }

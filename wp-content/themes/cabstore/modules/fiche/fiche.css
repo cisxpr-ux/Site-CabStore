@@ -192,8 +192,8 @@ body:has(main .achat) { padding-bottom: 101px; }
 .details__liste > * + * { border-top: 1px solid var(--trait); }
 .details__liste > button { display: grid; grid-template-columns: 20px minmax(0, 1fr) 16px; align-items: center; column-gap: 12px; width: 100%; min-height: 56px; padding-inline: 16px; text-align: left; white-space: nowrap; }
 .details button span ~ .icone { width: 16px; height: 16px; color: var(--doux); }
-.fiche__achat .details__liste > button, .fiche__achat .accord a { padding-inline: 0; }
-.fiche__achat .accord__plus { margin-right: 0; }
+.fiche__achat .details__liste > button { padding-inline: 0; }
+.fiche__achat { --fond-accord: var(--sable); }
 /* Dans les fenêtres : des faits, une phrase, un lien. */
 .fenetre--large { width: min(940px, calc(100% - 32px)); }
 .detail, .detail p + p { display: grid; gap: 12px; }
@@ -279,12 +279,11 @@ body:has(main .achat) { padding-bottom: 101px; }
 	.face__vue > .magasin__repere { top: 48%; }
 	.face__lieu { inset: auto 24px 24px; padding: 16px 24px; gap: 4px; }
 	.fiche__question { white-space: nowrap; }
-	.fiche__achat { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-content: stretch; gap: 48px; min-height: var(--vue); padding-block: 16px 24px; }
+	.fiche__achat { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 48px; padding-block: 48px; }
 	.fiche__achat > .details:last-of-type { grid-column: 1 / -1; }
 	.fiche__achat > .details:has(~ .accords) { grid-column: 1; }
 	.details__liste { display: grid; }
 	.details__liste > button { column-gap: 16px; }
-	.details { display: grid; grid-template-rows: auto 1fr; }
 
 	body:has(main .achat) { padding-bottom: 73px; }
 	.achat { flex-wrap: nowrap; gap: 24px; }

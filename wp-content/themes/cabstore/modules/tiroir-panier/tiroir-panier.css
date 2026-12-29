@@ -29,10 +29,10 @@
 .gain strong { font-size: 17px; }
 .poche .accords { display: block; }
 .poche .accords > h2 { padding: 12px 0 0; font-size: 17px; }
-.poche .accords__cartes { grid-auto-rows: 72px; margin-top: 12px; }
-.poche .accord a { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; padding-left: 16px; }
-.poche .accord__photo { height: 48px; }
-.poche .accord__plus { margin-inline: 12px 16px; }
+.poche .accords__cartes { grid-template-columns: minmax(0, 1fr); gap: var(--ecart); margin-top: 12px; }
+.poche .accord a { grid-template: "photo nom" 1fr "photo prix" auto / 56px minmax(0, 1fr); min-height: 96px; padding: 12px 16px; }
+.poche .accord__photo { height: 64px; }
+.poche .accord__nom { padding-right: 40px; }
 .poche__erreur { padding: 12px 16px; border-radius: var(--rayon); background: var(--alerte-fond); color: var(--alerte); }
 .poche__vide { display: grid; grid-template-rows: 1fr auto auto; flex: 1; }
 .poche__vide h3 { margin: 24px 0 12px; font-size: 20px; }

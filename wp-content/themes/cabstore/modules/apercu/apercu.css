@@ -1,6 +1,6 @@
 /* La fenêtre elle-même ne défile jamais, « clip » et non « hidden » : descendre à une question la décalait, et la croix sortait par le haut (Clément, 27/12/2026, 7 h 02). Seule la scène défile. */
 /* La fiche dans sa fenêtre : presque tout l'écran, tout l'écran au téléphone. La même pièce que la page (modules/fiche) ; ici, seulement son cadre, la croix et le retour. */
-.apercu { width: calc(100vw - 48px); max-width: 1600px; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon); background: var(--fond); overflow: clip; }
+.apercu { width: calc(100vw - 48px); max-width: 1600px; height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0; border-radius: var(--rayon-grand); background: var(--fond); overflow: clip; }
 .apercu[open] { animation: etage .3s var(--elan); }
 .apercu__scene { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding-top: 56px; }
 /* Le contenu commence au bord, sous le fil. La ligne du haut reste : le fil, partager, garder, et la croix au bout. Les rangées défilent dessous. */
