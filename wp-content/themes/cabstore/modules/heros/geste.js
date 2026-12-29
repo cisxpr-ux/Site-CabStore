@@ -1,14 +1,14 @@
 /*
- * Le geste de l'ordinateur, en direct : son écran passe au noir, il se met droit de face et se ferme ; en remontant, le capot se relève, puis il reprend sa pose (Clément, 27/12/2026, 1 h 58 : « comme un vrai ordinateur, hyper fluide »).
- *   const geste = CabGeste(toile, fixe)     fixe : l'image du repos, avec ses cartes ; elle reste tant que la 3D n'est pas prête, et partout où il n'y a pas de WebGL
+ * Le geste de l'ordinateur, en direct : son écran montre le nom de la maison, il se met droit de face et se ferme ; en remontant, le capot se relève, puis il reprend sa pose (Clément, 27/12/2026, 1 h 58 : « comme un vrai ordinateur, hyper fluide »).
+ *   const geste = CabGeste(toile, fixe, apres)     apres : la promesse à attendre avant de charger la 3D (SEA est née) ; fixe : l'image du repos, avec ses cartes ; elle reste tant que la 3D n'est pas prête, et partout où il n'y a pas de WebGL
  *   geste.vivre(dt, ferme)                  le fait avancer vers fermé ou ouvert ; dit s'il bouge encore ; dt infini : il y est
  *   geste.repos                             vrai : ouvert, dans sa pose de départ
  *   geste.clos                              vrai : son capot est presque rabattu
  *   geste.monter(y, e)                      le déplacer de y pixels, à l'échelle e : fermé, il laisse la place aux cartes
- *   geste.montrer(parti, nuit)              parti : ses cartes l'ont quitté ; nuit : de 0, l'écran violet, à 1, l'écran noir
+ *   geste.montrer(parti, nuit)              parti : ses cartes l'ont quitté ; nuit : de 0, l'écran violet, à 1, le nom de la maison
  * Chaque charnière est un ressort qui suit une main : la main va d'un pas égal, le ressort lui donne le poids. Interrompu, il garde son élan. Rien n'est dessiné tant que rien ne bouge.
  */
-window.CabGeste = (toile, fixe) => {
+window.CabGeste = (toile, fixe, apres) => {
 	/* La main : combien de temps elle met ; raide et mou : le ressort. Fermer se pose sans rebond ; relevé, le capot dépasse un peu son point d'arrêt et revient. */
 	const FERMER = { temps: .8, raide: 10, mou: 1 }, OUVRIR = { temps: .8, raide: 9, mou: .74 }, TOURNER = { temps: .85, raide: 8, mou: 1 };
 	const capot = { main: 0, x: 0, v: 0 }, pivot = { main: 0, x: 0, v: 0 }, borner = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -30,7 +30,7 @@ window.CabGeste = (toile, fixe) => {
 		for (const src of JSON.parse(toile.dataset.pieces)) await CabApporter(src);
 		const pomme = new Image();
 		pomme.src = toile.dataset.pomme;
-		await pomme.decode();
+		await Promise.all([pomme.decode(), document.fonts.load('96px Pacifico')]);
 		const rendu = new THREE.WebGLRenderer({ canvas: toile, alpha: true, antialias: true }), neuf = CabMac(rendu, toile, pomme);
 		const tailler = () => { rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.setSize(toile.parentNode.offsetWidth, toile.parentNode.offsetHeight, false); vu = ''; peindre(); };
 		neuf.montrer(0); neuf.poser(0, 0);
@@ -46,8 +46,7 @@ window.CabGeste = (toile, fixe) => {
 		vu = fait;
 		mac.montrer(nuit); mac.poser(pivot.x, capot.x); mac.dessiner();
 	}
-	const calme = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 300)))(() => charger().catch(() => {}), { timeout: 1500 });
-	if (document.readyState === 'complete') calme(); else addEventListener('load', calme, { once: true });
+	apres.then(() => (window.requestIdleCallback ?? ((f) => setTimeout(f, 300)))(() => charger().catch(() => {}), { timeout: 600 }));
 	return {
 		/* Il se met de face avant de se fermer ; il se relève avant de reprendre sa pose. */
 		vivre(dt, ferme) {

@@ -25,7 +25,8 @@
 .mots-lignes > div { align-items: baseline; }
 .mots-lignes > * + * { border-top: 1px solid var(--trait); }
 .mots-lignes--prix > li:not(:has(a)) { grid-template-columns: 1fr auto; }
-.mots-lignes--prix :is(.doux, .promesse) { grid-row: 2; }
+/* Au téléphone : le nom en haut, le délai et le prix sur la même ligne dessous (Clément, 28/12/2026, 3 h 39). */
+.mots-lignes--prix :is(.doux, .promesse, .promesse + strong) { grid-row: 2; }
 .mots-lignes--prix .prix-etiquette { grid-column: -2; justify-self: end; }
 .mots-lignes--prix strong { font-variant-numeric: tabular-nums; }
 .mots-lignes--liens a { grid-template-columns: 80px 1fr 16px; }
@@ -98,7 +99,7 @@
 	.bloc .demarche { padding: 24px; }
 	.mots-lignes > div, .mots-lignes > li:not(:has(a)) { grid-template-columns: 184px 1fr; }
 	.mots-lignes--prix > li:not(:has(a)) { grid-template-columns: 184px 1fr auto; }
-	.mots-lignes--prix :is(.doux, .promesse) { grid-row: auto; }
+	.mots-lignes--prix :is(.doux, .promesse, .promesse + strong) { grid-row: auto; }
 	.mots-lignes--liens a { grid-template-columns: 184px 1fr 16px; }
 	.bloc__faits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.bloc__faits li { padding: 24px; }

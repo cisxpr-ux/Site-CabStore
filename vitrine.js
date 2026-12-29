@@ -52,12 +52,15 @@
 	};
 	/* « 128 Go · Bleu · Vécu », comme cab_ligne_mots (modules/tiroir-panier). */
 	const mots = (l) => l.choix.map(([, v]) => v.replace(/^Grade \S+ · /, '')).join(' · ');
+	/* Ce qu'on économise, comme cab_panier_gain : la fiche dit le prix d'avant. */
+	const gain = (p) => p.lignes.reduce((n, l) => n + Math.max(0, (l.avant || 0) - l.prix) * l.nombre, 0);
 	/* L'état du panier, sous la forme que rend modules/tiroir-panier/module.php. */
 	function etat(p = panier.lire()) {
 		return {
 			lignes: p.lignes.map((l) => ({ cle: l.cle, nom: l.nom, details: mots(l), nombre: l.nombre, max: 9, prix: l.prix * l.nombre, lien: l.lien, visuel: l.visuel })),
 			nombre: p.lignes.reduce((n, l) => n + l.nombre, 0),
 			total: p.lignes.reduce((n, l) => n + l.prix * l.nombre, 0),
+			gain: gain(p),
 		};
 	}
 	const compter = (p) => document.dispatchEvent(new CustomEvent('cab:panier', { detail: etat(p) }));
@@ -77,7 +80,7 @@
 		if (choix.some(([, valeur]) => !valeur)) return null;
 		/* Comme au vrai panier, la réponse d'origine ne s'écrit pas ; le prix montré compte déjà les suppléments. */
 		form.querySelectorAll('[data-option]:checked').forEach((o) => { if (!o.defaultChecked) choix.push([o.dataset.question, o.dataset.court]); });
-		return { nom: fiche.querySelector('.fiche__titre').textContent, choix, nombre: Number(form.querySelector('.qty')?.value) || 1, prix: nombre(fiche.querySelector('[data-prix]').textContent), lien: location.href, visuel: fiche.querySelector('[data-recap-photo]').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) };
+		return { nom: fiche.querySelector('.fiche__titre').textContent, choix, nombre: Number(form.querySelector('.qty')?.value) || 1, prix: nombre(fiche.querySelector('[data-prix]').textContent), avant: Number(fiche.querySelector('.recap').dataset.neuf) || 0, lien: location.href, visuel: fiche.querySelector('[data-recap-photo]').innerHTML, magasin: Boolean(form.querySelector('.choix [data-magasin][aria-checked=true]')) };
 	}
 	function depuisOffre(form) {
 		const o = JSON.parse(form.dataset.offre);
@@ -87,6 +90,7 @@
 	/* Un ajout, une quantité, un retrait, ou rien : le panier tel qu'il devient. */
 	function repondre(saisie) {
 		const p = panier.lire();
+		let proposes;
 		const produit = saisie.get('add-to-cart');
 		if (produit) {
 			const memes = (f) => f.querySelector('[name=add-to-cart]')?.value === produit && (f.querySelector('[name=variation_id]')?.value ?? null) === saisie.get('variation_id');
@@ -99,12 +103,17 @@
 			if (deja) deja.nombre += ligne.nombre;
 			else p.lignes.push(ligne);
 			p.envoi = saisie.get('cab_envoi') ?? p.envoi;
+			/* Ce qui va avec : la liste que la fiche porte déjà, sans ce qui est au panier. */
+			const liste = document.querySelector('.fiche-page .accords')?.cloneNode(true);
+			liste?.querySelectorAll('.accord').forEach((a) => { if (p.lignes.some((l) => l.nom === a.querySelector('strong').textContent)) a.remove(); });
+			[...liste?.querySelectorAll('.accord') ?? []].slice(3).forEach((a) => a.remove());
+			proposes = liste?.querySelector('.accord') ? liste.outerHTML : '';
 		}
 		const touchee = p.lignes.find((l) => l.cle === saisie.get('cle'));
 		if (touchee) touchee.nombre = Number(saisie.get('nombre'));
 		p.lignes = p.lignes.filter((l) => l.nombre > 0);
 		panier.garder(p);
-		return etat(p);
+		return { ...etat(p), accords: proposes };
 	}
 
 	const REGLAGES = window.VITRINE_REGLAGES;
@@ -131,6 +140,18 @@
 		zone.querySelector('.shipping th').textContent = pris.nom;
 		zone.querySelector('.shipping td').innerHTML = pris.cout ? montant(pris.cout) : 'Gratuit';
 		zone.querySelector('.order-total td').innerHTML = montant(somme + pris.cout);
+		const bloc = zone.querySelector('[data-gain]');
+		bloc.hidden = !gain(p);
+		bloc.lastElementChild.textContent = euros(gain(p));
+		const arrive = zone.querySelector('[data-arrivee]');
+		if (arrive) {
+			arrive.hidden = !pris.delai;
+			arrive.dataset.arrivee = pris.delai;
+			arrive.querySelector('strong').textContent = pris.id.startsWith('local_pickup') ? 'Prêt au magasin' : 'Chez vous';
+			document.dispatchEvent(new Event('cab:arrivee'));
+		}
+		const ancien = zone.querySelector('[data-ancien]');
+		if (ancien) { ancien.dataset.ancien = somme + pris.cout; document.dispatchEvent(new Event('cab:ancien')); }
 		const mois = [...new Set(p.lignes.map((l) => l.choix.reduce((m, [, v]) => REGLAGES.garanties[v.replace(/^Grade \S+ · /, '')] ?? m, 0)))].sort((x, y) => x - y);
 		const garantie = [...zone.querySelectorAll('.rassure div')].find((d) => d.firstElementChild.textContent === 'Garantie');
 		if (garantie) { garantie.hidden = !mois[0]; garantie.lastElementChild.textContent = `${mois.length > 1 ? `${mois[0]} à ${mois.at(-1)}` : mois[0]} mois`; }
@@ -158,7 +179,8 @@
 				ligne.querySelector('.product-remove a').addEventListener('click', (e) => { e.preventDefault(); const q = panier.lire(); q.lignes = q.lignes.filter((x) => x.cle !== l.cle); panier.garder(q); dessiner(); });
 				return ligne;
 			}));
-			compterTotaux(boite.querySelector('.cart_totals'), p);
+			const total = euros(compterTotaux(boite.querySelector('.cart_totals'), p));
+			boite.querySelector('.payer__total strong').textContent = total;
 		}
 		/* modules/panier/panier.js écrit le nombre, puis appuie sur « Mettre à jour ». */
 		form.addEventListener('submit', (e) => {

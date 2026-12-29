@@ -12,22 +12,27 @@
    elle ressort sans ombre ni bordure. La seconde valeur, anthracite, sert aux deux barres posées par-dessus la page (cookies, achat au téléphone). */
 :root {
 	color-scheme: light;
-	--fond: light-dark(#f5f3fb, #1b1233);
-	--carte: light-dark(#ffffff, #241943);
+	--fond: light-dark(#f4f2ee, #17151c);
+	--carte: light-dark(#ffffff, #201d27);
+	/* Le sable du fond, là où la page elle-même est blanche (la fiche). */
+	--sable: #f4f2ee;
 	/* Ce qui flotte (tiroir, fenêtre), puis ce qu'on y pose. */
-	--flottant: light-dark(#f5f3fb, #241943);
-	--pose: light-dark(#ffffff, #2f2255);
+	--flottant: light-dark(#f4f2ee, #201d27);
+	--pose: light-dark(#ffffff, #2b2734);
 	/* Ce qui se touche. Puis ce qui est choisi : le violet plein ; la pièce passe en sombre (color-scheme: dark), et son texte, ses prix, ses icônes suivent seuls.
 	   --choisi : le gris d'un champ où l'on écrit, et d'une pièce choisie qui porte une photo. */
-	--touche: light-dark(#ebe8f5, #6f4cd8);
+	--touche: light-dark(#eeece8, #3a3546);
 	--choix: #5b34cf;
-	--choisi: light-dark(#dfd7f7, #7d5de2);
+	--choisi: light-dark(#ebe4fd, #4b4260);
 	/* Le rail d'un interrupteur éteint : il doit se voir sur le blanc comme sur le gris. */
-	--rail: light-dark(#b9b3cf, #8b6fe6);
+	--rail: light-dark(#b8b5bd, #6d6678);
 	/* Le fond des photos. */
 	--visuel: light-dark(#ffffff, #35363b);
 	/* Le même violet, quand c'est un mot ou un trait. */
 	--violet: light-dark(#5b34cf, #cdb9fb);
+	/* L'écran de l'ordinateur du héros, au nom de la maison : le fond et sa vague. */
+	--maison-fond: #291260;
+	--maison-vague: #341b7c;
 	/* Les dessins de pannes et de la boîte : l'écran clair, l'acier, le point chaud. */
 	--dessin-clair: #cfd4de;
 	--dessin-acier: #8790a2;
@@ -35,13 +40,17 @@
 	/* Ce que l'anti-lumière bleue fait au blanc d'un écran (modules/film). */
 	--film-chaud: #ffd9a0;
 	/* La case d'un dessin. */
-	--dessin-case: #e9e5f6;
+	--dessin-case: #eeece8;
 	/* Les deux languettes du catalogue et l'étiquette des cartes : le carton, le mot imprimé dessus, le rouge des promotions. */
 	--carton: #8a5c31;
 	--sur-carton: #3b2410;
 	/* La couleur de chaque rayon, celle de son univers : la bande de sa carte sur l'accueil. Un mot blanc s'y lit toujours. */
 	--rayon-smartphones: #1f4fc4; --rayon-pc-portables: #c2410c; --rayon-tablettes: #13803f; --rayon-consoles: #b91c2e; --rayon-montres: #8a5a00; --rayon-audio: #a01a5b; --rayon-accessoires: #0b7280; --rayon-reserve: #8a5a33; --rayon-autre: #5b34a8;
 	--papier: #e4ded3;
+	/* Trois blocs pleins, trois sens (Clément, 28/12/2026, 23 h 20 : « comment ils utilisent les couleurs ») : ce qui arrive, ce qu'on gagne, ce qu'on revend. Jamais pour décorer. L'encre s'y lit (AA). */
+	--bloc-arrivee: #dde6ff;
+	--bloc-gain: #9ff2c0;
+	--bloc-ancien: #ebe4fd;
 	/* Le film d'une bulle de savon : une suite de couleurs pour un dégradé. */
 	--savon: #8b5cf6, #22d3ee, #fde047, #fb7185;
 	--promo: #c8321d;
@@ -104,20 +113,23 @@
 	--jaune: #fedd02;
 	/* Les essais plein écran de la réparation (réussi, raté, la force du son et la case peinte). */
 	--essai-bon: #3ddc84; --essai-mauvais: #ff8b7a; --essai-force: #dd4430; --essai-ombre: #2a1512;
-	--trait: light-dark(#e2deee, #7657dc);
-	--texte: light-dark(#1c1d20, #f5f5f3);
-	--doux: light-dark(#6453a2, #d9cffa);
-	--pale: light-dark(#8d8e94, #b6a4ee);
-	--action: light-dark(#5b34cf, #ffffff);
-	--sur-action: light-dark(#ffffff, #35208a);
+	--trait: light-dark(#dfdcd6, #413b4d);
+	--texte: light-dark(#14121a, #f7f6f4);
+	--doux: light-dark(#5f5b67, #dcd7e6);
+	--pale: light-dark(#6d6975, #c4bdd2);
+	--action: light-dark(#14121a, #ffffff);
+	--sur-action: light-dark(#ffffff, #14121a);
 	--alerte: light-dark(#b3261e, #ffc4be);
 	--alerte-fond: light-dark(#fbe6e3, #4a2320);
 	/* Un seul arrondi, partout (Clément, 26 décembre 2026, 12 h 43). */
-	--rayon: 5px;
+	--rayon: 8px;
+	/* Emboîtés, ils diminuent : le tiroir et la fenêtre, puis la carte posée dedans, puis ce qu'elle contient (--rayon). */
+	--rayon-carte: 12px;
+	--rayon-grand: 16px;
 	/* Le vert des prix, seulement pour eux. */
-	--prix: light-dark(#0a6b40, #7fe3ad);
-	--prix-fond: light-dark(#c6efd6, #17442f);
-	--focus: light-dark(rgb(91 52 207 / .14), rgb(245 245 243 / .18));
+	--prix: light-dark(#14121a, #ffffff);
+	--prix-fond: light-dark(#e2f785, #e2f785);
+	--focus: light-dark(rgb(20 18 26 / .12), rgb(245 245 243 / .18));
 	--marge: 20px;
 	/* Le contenu suit l'écran : large sur un grand, sans jamais s'étirer (Clément, 27/12/2026). */
 	--large: clamp(1160px, 78vw, 1400px);
@@ -129,7 +141,7 @@
 	   Tailles : 12, 13, 14, 15, 17, 20, 28, 36 ; 16 seulement dans un champ (l'iPhone zoome en dessous) ; au-delà de 40, une affiche. */
 	--titre: "Funnel Display", system-ui, sans-serif;
 	--courant: Geist, system-ui, sans-serif;
-	--chiffres: Chiffres, var(--courant);
+	--chiffres: var(--titre);
 	--main: Pacifico, cursive;
 	/* Le curseur de CIS : la flèche arrondie du Mac de Clément (S-RET, CIS.cursor), 32 points dessinés en 128. Jamais l'ancienne, pointue. */
 	--curseur: image-set(url(../assets/curseur/curseur-cis.png) 4x) 3 2, auto;

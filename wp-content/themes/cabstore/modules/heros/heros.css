@@ -1,9 +1,9 @@
-/* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Il reste collé sous la barre tant que dure son ouverture ; les cartes des rayons montent dans son bas, et ses objets se posent dessus. Il laisse passer le doigt : seul son bouton le prend. */
-.heros { --haut: var(--barre); --h: max(340px, 100svh - var(--haut)); position: sticky; z-index: 1; top: var(--barre); height: var(--h); overflow-x: clip; pointer-events: none; }
+/* Le héros : la fenêtre, moins ce qui le précède (--haut, mesuré en tête de section). Les cartes des rayons montent dans son bas, et ses objets se posent dessus. Il laisse passer le doigt : seul son bouton le prend. */
+.heros { --haut: var(--barre); --h: max(340px, 100svh - var(--haut)); position: relative; z-index: 1; height: var(--h); overflow-x: clip; pointer-events: none; }
 /* Son blanc est à part : au dernier tableau il se retire vers le haut, et les cartes se posent sur le gris de la page. Il monte jusque sous la barre : elle s'efface quand on descend. */
 .heros__fond { position: absolute; inset: calc(-1 * var(--barre)) 0 0; background: var(--carte); will-change: transform; }
-/* Tant que toutes les cartes ne sont pas posées, la page s'arrête à la fin de l'ouverture (--retenue) : un grand coup de molette y arrive, et l'on voit tout se jouer (heros.js). */
-html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
+/* Tant que toutes les cartes ne sont pas posées, la page finit avec l'ouverture (--retenue) : on voit tout se jouer, puis elle reprend (heros.js). La barre de défilement garde sa place : rien ne bouge en largeur. */
+html.est-retenu:not(:has(dialog[open])) { overflow-y: scroll; }
 .est-retenu body { height: calc(var(--retenue) + 100lvh); overflow: clip; }
 /* Le blanc du héros finit en une grande courbe très douce, la seule de la page. */
 .heros__fond::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: var(--courbe); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: inherit; }
@@ -42,7 +42,7 @@ html.est-retenu:not(:has(dialog[open])) { overflow-y: auto; }
 /* Le papier d'une carte (pli.js) : son milieu suit celui de l'objet. */
 .heros__objets canvas { position: absolute; will-change: transform; }
 /* Tant que sa boule n'est pas dépliée, une carte n'existe pas encore ; au clavier, on peut déjà la choisir. */
-.est-a-venir { opacity: 0; }
+.est-a-venir { opacity: 0; pointer-events: none; }
 .est-attendu { visibility: hidden; }
 
 @media (min-width: 861px) {

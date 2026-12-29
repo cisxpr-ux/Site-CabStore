@@ -17,19 +17,19 @@
   "cartes": [
    {
     "titre": "Clair",
-    "texte": "Le prix et l'état, dits avant l'achat"
+    "texte": "Prix et état dits avant"
    },
    {
     "titre": "Réparable",
-    "texte": "On répare avant de remplacer"
+    "texte": "Réparer avant tout"
    },
    {
     "titre": "Repris",
-    "texte": "Votre ancien appareil sert encore"
+    "texte": "Votre appareil ressert"
    },
    {
     "titre": "Présent",
-    "texte": "On répond, même après la vente"
+    "texte": "Joignables après la vente"
    }
   ]
  },

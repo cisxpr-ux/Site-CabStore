@@ -1,0 +1,4 @@
+/* Ce qui arrive : un bloc bleu, le titre en haut, la date dessous. */
+.arrivee { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 16px; border-radius: var(--rayon-carte); background: var(--bloc-arrivee); line-height: 20px; }
+.arrivee > span { display: grid; }
+.arrivee .icone { justify-self: center; width: 24px; height: 24px; }

@@ -11,7 +11,7 @@
 .transporteurs b { font-size: 17px; }
 .transporteurs :is(.transporteurs__delai, .transporteurs__date, .frise) { grid-column: 1 / -1; }
 /* Le jour d'arrivée se lit comme le prix : en Pacifico, en vert (Clément, 28/12/2026, 11 h 26). */
-.transporteurs__date { color: var(--prix); font: 400 17px/28px var(--main); }
+.transporteurs__date { font: 500 17px/28px var(--titre); }
 /* La frise : un carré par jour, d'aujourd'hui au dernier jour possible, la même pour tous : on les compare d'un coup d'œil. Un jour sans livraison est plus pâle ; ceux où le colis arrive sont en violet. */
 .frise { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; font-size: 13px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 .frise li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0; border-radius: 0; background: none; }

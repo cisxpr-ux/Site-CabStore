@@ -46,13 +46,13 @@
  },
  "controles_photos": ["smartphones", "tablettes"],
  "controles": {
-  "Écran": { "details": ["Le tactile répond partout", "Aucun pixel mort", "La luminosité va de zéro au plus fort"], "icone": "mobile", "photo": "ecran", "rayons": ["smartphones", "tablettes", "pc-portables", "montres"] },
+  "Écran": { "details": ["Le tactile répond partout", "Aucun pixel mort", "La luminosité se règle bien"], "icone": "mobile", "photo": "ecran", "rayons": ["smartphones", "tablettes", "pc-portables", "montres"] },
   "Batterie": { "details": ["La capacité restante est mesurée", "La charge démarre et tient", "L'appareil ne chauffe pas"], "icone": "batterie", "photo": "batterie", "rayons": ["smartphones", "tablettes", "pc-portables", "montres", "audio"] },
   "Photo": { "details": ["Chaque objectif fait sa mise au point", "Le flash part", "La vidéo et le son s'enregistrent"], "icone": "photo", "photo": "photo", "rayons": ["smartphones", "tablettes"] },
   "Son": { "details": ["Les haut-parleurs ne grésillent pas", "Le micro s'entend en appel", "La sortie audio répond"], "icone": "son", "photo": "son", "rayons": ["smartphones", "tablettes", "pc-portables", "audio"] },
   "Réseau": { "details": ["La carte SIM est lue", "Un appel passe", "Wi-Fi, Bluetooth et position fonctionnent"], "icone": "telephone", "photo": "reseau", "rayons": ["smartphones"] },
   "Accès": { "details": ["Le visage ou l'empreinte est reconnu", "Le code fonctionne", "Aucun compte de l'ancien propriétaire ne reste"], "icone": "compte", "photo": "visage", "rayons": ["smartphones", "tablettes", "pc-portables"] },
   "Châssis": { "details": ["Les boutons cliquent", "Le port de charge tient la prise", "Les marques donnent l'état affiché"], "icone": "chassis", "photo": "chassis" },
-  "Provenance": { "details": ["Le numéro IMEI est vérifié", "L'appareil n'est ni volé ni bloqué", "Les données d'avant sont effacées"], "icone": "bouclier", "photo": "provenance" }
+  "Provenance": { "details": ["Le numéro IMEI est vérifié", "L'appareil n'est ni volé ni bloqué", "Les données sont effacées"], "icone": "bouclier", "photo": "provenance" }
  }
 }

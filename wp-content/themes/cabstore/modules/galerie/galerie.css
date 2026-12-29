@@ -19,9 +19,11 @@
 @media (max-width: 860px) {
 	.galerie__vue > span { padding-bottom: 16px; }
 	.galerie__vue :is(img, svg, video) { height: 84%; }
-	.galerie__liste { inset: auto 0 12px; display: flex; justify-content: center; gap: 4px; }
-	.galerie__liste .galerie__mini { width: 8px; height: 4px; background: var(--pale); transition: width .3s var(--elan); }
-	.galerie__liste .galerie__mini.est-active { width: 20px; background: var(--texte); }
+	.galerie__liste { inset: auto 0 0; display: flex; justify-content: center; }
+	/* Le trait est fin, mais la place qu'on touche fait 24 px. */
+	.galerie__liste .galerie__mini { display: grid; place-items: center; min-width: 24px; height: 28px; background: none; }
+	.galerie__liste .galerie__mini::after { content: ""; width: 8px; height: 4px; border-radius: 2px; background: var(--pale); transition: width .3s var(--elan); }
+	.galerie__liste .galerie__mini.est-active::after { width: 24px; background: var(--texte); }
 	.galerie__liste .galerie__mini > * { display: none; }
 }
 @media (min-width: 861px) {

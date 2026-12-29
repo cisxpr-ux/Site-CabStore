@@ -40,7 +40,7 @@
 .ko__capacites { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .ko__capacites button { height: 40px; padding: 0; border-radius: var(--ko-rayon); background: var(--ko-pose); font-size: 13px; line-height: 1; white-space: nowrap; }
 /* Choisi : un quart de bulle à l'encre dans l'angle. */
-:is(.ko__capacites, .ko__marques) [aria-pressed=true], .ko-liste [aria-pressed=true] { background: radial-gradient(farthest-side at 0 0, var(--ko-action) calc(100% - .5px), transparent) 0 0 / 14px 14px no-repeat, var(--ko-choisi); }
+:is(.ko__capacites, .ko__marques) [aria-pressed=true], .ko-liste [aria-pressed=true] { background: radial-gradient(farthest-side at 0 0, var(--ko-choix) calc(100% - .5px), transparent) 0 0 / 14px 14px no-repeat, var(--ko-choisi); }
 
 /* Une ligne : ce que c'est, son état, ce que ça retire ou ce que ça coûte. */
 .ko__lignes { display: grid; align-content: start; }
@@ -61,8 +61,9 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .ko__prix:has(strong:empty) { visibility: hidden; }
 .ko__prix strong { font-family: var(--ko-chiffres); font-weight: 500; font-size: 40px; line-height: 48px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ko-prix); }
 .ko__prix .est-mot { font-family: var(--ko-titre); font-weight: 500; font-size: 28px; line-height: 48px; color: inherit; }
-.ko__bouton { flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--ko-rayon); background: var(--ko-action); color: var(--ko-sur-action); font-family: var(--ko-courant); font-weight: 500; font-size: 15px; line-height: 1; text-decoration: none; white-space: nowrap; }
-:is(.ko, .ko-fiche) :is(a, button).ko__bouton { color: var(--ko-sur-action); }
+.ko__bouton { flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--ko-rayon); background: var(--ko-action); font-family: var(--ko-courant); font-weight: 500; font-size: 15px; line-height: 1; text-decoration: none; white-space: nowrap; }
+/* --lettre : la couleur du mot ou du dessin. Une seule règle la pose, chaque sorte de bouton ne donne que sa valeur. */
+:is(.ko, .ko-fiche, .essais) :is(a, button).ko__bouton { color: var(--lettre, var(--ko-sur-action)); }
 .ko__bouton[hidden] { display: none; }
 .ko__bouton--carre { width: 48px; padding: 0; }
 .ko__contact { order: 4; }
@@ -76,13 +77,13 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 /* Le tunnel (tunnel.js) : où l'on en est, la question, ses réponses. Tout en bas, le prix, puis les gestes. */
 .tunnel:not([hidden]) { display: contents; }
 .ko__scene, .tunnel__tete { scroll-margin-top: calc(var(--barre, 0px) + 12px); }
-/* En tête : la promesse à gauche, le rang en face, en vert, de la main de la maison ; dessous, un trait par question. */
+/* En tête : la promesse à gauche, le rang en face ; dessous, un trait par question. */
 .tunnel__tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; }
 .tunnel__promesse { margin: 0; color: var(--ko-doux); font-size: 14px; line-height: 24px; }
 .tunnel__fil { grid-column: 1 / -1; display: flex; gap: 4px; }
 .tunnel__fil button { flex: 1; height: 20px; padding: 0; background: linear-gradient(var(--ko-trait) 0 0) center / 100% 4px no-repeat; }
 .tunnel__fil :is(.est-fait, .est-la) { background-image: linear-gradient(var(--ko-prix) 0 0); }
-.tunnel__ou { color: var(--ko-prix); font-family: var(--ko-main); font-size: 17px; line-height: 24px; white-space: nowrap; }
+.tunnel__ou { font-weight: 500; line-height: 24px; white-space: nowrap; }
 .tunnel__page { display: grid; align-content: start; gap: 4px; min-width: 0; animation: tunnel .35s var(--ko-elan); }
 .tunnel__page[data-sens=avant] { --d: -20px; }
 @keyframes tunnel { from { opacity: 0; translate: var(--d, 20px) 0; } }
@@ -114,10 +115,10 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .ko__reponses--pannes button { min-height: 50px; padding-block: 4px; }
 .ko__reponses--pannes strong { font-size: 15px; line-height: 20px; }
 .ko__reponses--pannes small { font-size: 12px; line-height: 16px; }
-.ko__reponses [aria-pressed=true] { background: radial-gradient(farthest-side at 0 0, var(--ko-action) calc(100% - .5px), transparent) 0 0 / 14px 14px no-repeat, var(--ko-choisi); }
+.ko__reponses [aria-pressed=true] { background: radial-gradient(farthest-side at 0 0, var(--ko-choix) calc(100% - .5px), transparent) 0 0 / 14px 14px no-repeat, var(--ko-choisi); }
 /* Avec une photo, la bulle se pose dessus. */
 .ko__reponses [aria-pressed=true]:has(img) { position: relative; background: var(--ko-choisi); }
-.ko__reponses [aria-pressed=true]:has(img)::before { content: ""; position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: var(--ko-rayon) 0 0; background: radial-gradient(farthest-side at 0 0, var(--ko-action) 78%, white 82% 97%, transparent); }
+.ko__reponses [aria-pressed=true]:has(img)::before { content: ""; position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: var(--ko-rayon) 0 0; background: radial-gradient(farthest-side at 0 0, var(--ko-choix) 78%, white 82% 97%, transparent); }
 .ko__reponses [aria-pressed=true] :is(small, i) { color: var(--ko-encre); }
 .ko__essai:not([hidden]) { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: var(--ko-rayon); background: var(--ko-pose); font-weight: 500; }
 
@@ -198,7 +199,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .essais__bilan .est-bon { color: var(--ko-bon); }
 .essais__bilan .est-mauvais { color: var(--ko-mauvais); }
 
-.essais .ko__bouton { background: white; color: #0e0e12; }
-.ko__bouton--doux { background: var(--ko-touche); color: var(--ko-encre); }
-.essais .ko__bouton--doux { background: #2a2a33; color: white; }
+.essais .ko__bouton { --lettre: #0e0e12; background: white; }
+.ko__bouton--doux { --lettre: var(--ko-encre); background: var(--ko-touche); }
+.essais .ko__bouton--doux { --lettre: white; background: #2a2a33; }
 @media (prefers-reduced-motion: reduce) { .est-3d .ko__toile, .essais__rond.est-sonore { animation: none; } }

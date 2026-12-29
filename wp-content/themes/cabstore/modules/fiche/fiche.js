@@ -76,6 +76,7 @@ window.CabFiche = (page) => {
 		const prix = [...tous('[data-option]:checked')].reduce((somme, o) => somme + Number(o.dataset.supplement), base);
 		tous('[data-prix]').forEach((e) => { e.textContent = euros(prix); });
 		tous('[data-avant]').forEach((e) => { e.hidden = Number(recap.dataset.neuf) <= prix; });
+		tous('[data-gagne]').forEach((e) => { e.textContent = euros(Number(recap.dataset.neuf) - prix); });
 	}
 	if (!form) {
 		const dire = () => compter(Number(recap.dataset.base));

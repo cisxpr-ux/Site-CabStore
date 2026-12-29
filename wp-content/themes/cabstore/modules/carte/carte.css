@@ -2,7 +2,7 @@
 .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 /* Une carte : quatre lignes de hauteur fixe sous l'objet, donc les mêmes lignes de base d'une carte à l'autre, quoi qu'elle ait à dire.
    --bord : sa marge. L'objet fait la moitié de sa largeur et commence sous le cœur. */
-.produit { --bord: 24px; position: relative; display: flex; flex-direction: column; min-width: 0; padding-bottom: 16px; border-radius: var(--rayon); background: var(--carte); }
+.produit { --bord: 24px; position: relative; display: flex; flex-direction: column; min-width: 0; padding-bottom: 16px; border-radius: var(--rayon-carte); background: var(--carte); }
 .produit__visuel, .produit__photos > span { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; padding: 40px 25% 0; }
 .produit__visuel :is(img, svg) { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 /* Une photo par couleur : elles glissent dans la case, et la pastille suit. */
@@ -72,11 +72,11 @@
 @media (max-width: 1080px) { .catalogue .produit { --objet: 144px; --vide: 16px; } }
 @media (max-width: 860px) { .catalogue .grille { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 @media (max-width: 640px) {
-	.catalogue .produit { --bord: 16px; --objet: 120px; --pastilles: 20px; min-height: 204px; padding: 24px 16px 16px; }
-	.catalogue .produit .titre-3 { --plein: 15px; --coeur: 32px; line-height: 24px; }
-	.catalogue .produit__ligne { margin-top: 4px; }
-	.catalogue .produit .coeur { top: 12px; }
-	.produit__technique { margin-top: 56px; }
+	.catalogue .produit { --bord: 16px; --objet: 120px; --pastilles: 20px; min-height: 168px; padding: 16px; }
+	.catalogue .produit .titre-3 { --plein: 17px; --coeur: 32px; line-height: 24px; }
+	.catalogue .produit__ligne { height: 20px; margin: 0; line-height: 20px; }
+	.catalogue .produit .coeur { top: 6px; }
+	.produit__technique { margin-top: 44px; }
 	.produit__technique span { display: none; }
 }
 @media (max-width: 359px) { .catalogue .produit { --objet: 80px; --vide: 12px; --pastilles: 16px; } .catalogue .produit .titre-3 { --plein: 15px; --coeur: 24px; } }

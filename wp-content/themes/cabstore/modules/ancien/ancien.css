@@ -1,0 +1,11 @@
+/* Ce qu'on revend : un bloc lilas. Vide, il invite ; rempli, l'appareil et son prix, puis à combien l'achat revient. */
+.ancien { border-radius: var(--rayon-carte); background: var(--bloc-ancien); line-height: 20px; }
+.ancien__bouton { display: grid; grid-template-columns: 28px minmax(0, 1fr) 16px; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; text-align: left; }
+.ancien__image { display: grid; place-items: center; height: 40px; }
+.ancien__image img { width: 100%; height: 40px; object-fit: contain; }
+.ancien__image .icone { width: 24px; height: 24px; color: var(--violet); }
+.ancien__bouton > .icone { width: 16px; height: 16px; }
+.ancien__dit { display: grid; min-width: 0; }
+.ancien__dit > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ancien__compte { display: flex; align-items: center; justify-content: space-between; margin-left: 56px; padding: 8px 16px 8px 0; border-top: 1px solid color-mix(in oklab, var(--violet) 18%, transparent); }
+.ancien__compte strong { font-size: 20px; line-height: 28px; }

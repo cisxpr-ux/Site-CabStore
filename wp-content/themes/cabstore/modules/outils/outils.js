@@ -85,8 +85,11 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		const nom = e.target.closest('section .modele-ligne')?.firstChild.textContent;
 		if (!nom) return;
 		/* L'outil prend le modèle s'il le connaît ; sinon, le lien mène au parcours. */
-		const choix = { modele: nom };
-		document.querySelector(`[data-ko=${ouvert}]`)?.dispatchEvent(new CustomEvent('ko:poser', { detail: choix }));
+		const image = e.target.closest('.modele-ligne').querySelector('img');
+		const choix = { modele: nom, prix: ouvert === 'reprise' ? tarifs.reprise[nom.toLowerCase()] : 0, photo: image?.src };
+		/* L'ancien appareil (modules/ancien) passe d'abord : c'est lui qu'on a touché. */
+		document.dispatchEvent(new CustomEvent('cab:modele', { detail: choix }));
+		if (!choix.pris) document.querySelector(`[data-ko=${ouvert}]`)?.dispatchEvent(new CustomEvent('ko:poser', { detail: choix }));
 		if (!choix.pris) return;
 		e.preventDefault();
 		tiroir.close();

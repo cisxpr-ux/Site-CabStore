@@ -1,7 +1,7 @@
 /*
  * L'ordinateur du héros en vraie 3D : celui de SEA (assets/3d/ordinateur.js), et sur sa vitre ce que dessine vitrine.js. Une seule scène pour l'image fixe (outils/ordinateur/refaire.mjs) et pour son geste en direct (geste.js) : elles coïncident.
  *   const mac = CabMac(rendu, lieu, pomme)     rendu : un WebGLRenderer transparent ; lieu : l'élément où lire les couleurs ; pomme : l'image du logo, au dos du capot
- *   mac.montrer(nuit)                          ce qu'il affiche : « cartes », ou de 0, l'écran violet, à 1, l'écran noir
+ *   mac.montrer(nuit)                          ce qu'il affiche : « cartes », ou de 0, l'écran violet, à 1, le nom de la maison
  *   mac.poser(tourne, clos)                    tourne : de 0, de biais, à 1, droit de face ; clos : de 0, ouvert, à 1, fermé ; un peu moins de 0 : le capot dépasse son point d'arrêt, comme un vrai
  *   mac.preparer() · mac.dessiner()            ses matières se compilent d'avance, hors du fil de la page
  */
@@ -21,8 +21,8 @@ window.CabMac = (rendu, lieu, pomme) => {
 	/* Aucune ombre sous lui. */
 	pc.sol.visible = false;
 	scene.add(pc.tout);
-	/* Ce qu'il affiche : l'écran violet et l'écran noir, fondus l'un dans l'autre. */
-	const vide = CabVitrine(lieu, 'vide'), noir = CabVitrine(lieu, 'noir'), toile = Object.assign(document.createElement('canvas'), { width: vide.width, height: vide.height }), g = toile.getContext('2d');
+	/* Ce qu'il affiche : l'écran violet et le nom de la maison, fondus l'un dans l'autre. */
+	const vide = CabVitrine(lieu, 'vide'), maison = CabVitrine(lieu, 'maison'), toile = Object.assign(document.createElement('canvas'), { width: vide.width, height: vide.height }), g = toile.getContext('2d');
 	const image = new THREE.CanvasTexture(toile);
 	image.colorSpace = THREE.SRGBColorSpace;
 	image.anisotropy = 8;
@@ -37,7 +37,7 @@ window.CabMac = (rendu, lieu, pomme) => {
 			affiche = nuit;
 			g.globalAlpha = 1;
 			g.drawImage(nuit === 'cartes' ? CabVitrine(lieu) : vide, 0, 0);
-			if (nuit > 0) { g.globalAlpha = nuit; g.drawImage(noir, 0, 0); }
+			if (nuit > 0) { g.globalAlpha = nuit; g.drawImage(maison, 0, 0); }
 			image.needsUpdate = true;
 		},
 		poser(tourne, clos) {

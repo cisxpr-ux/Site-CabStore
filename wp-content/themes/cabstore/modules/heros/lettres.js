@@ -6,6 +6,7 @@
  *                                                        boules : quatre nombres par petite sphère, x, y, rayon, et l'aimant, de 0, à plat dans l'écran, à 1, une sphère ;
  *                                                        cadres : quatre encore, demi-largeur, demi-hauteur, la part où elle est devenue le bord de sa carte, et son éclat ; fin : tout est posé, plus rien à dessiner
  * Le chemin (Clément, 27/12/2026, 1 h 04) : elle naît dans les angles, jamais en bulle ; elle remplit l'écran, chaque carte se devine derrière ; puis une matière aimantée se resserre autour de chacune, et repart en petites sphères.
+ * Elle n'arrive qu'une fois la page chargée, ses polices et ses images là, et sa place mesurée (Clément, 28/12/2026, 21 h 02 : elle bégayait au chargement) ; une seule lecture à la fois. « lettres.nee » : une promesse, tenue quand elle a fini de naître ; ce qui est lourd l'attend.
  * Tout se calcule sur la carte graphique. Rien ne bat que visible, à trente images par seconde. Mouvement réduit : une image, posée. Sans WebGL : null, le décor peint reste.
  */
 window.CabLettres = (toile, devant, scene) => {
@@ -59,6 +60,11 @@ window.CabLettres = (toile, devant, scene) => {
 	const { g, u } = l, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, images = {};
 	let pret = false, large = 0, haut = 0, entre = 0, boules = new Float32Array(4 * BOULES), cadres = new Float32Array(4 * BOULES).fill(1), fini = false, vue = false, boucle = 0, avant = 0, debut = 0;
 	for (let i = 0; i < BOULES; i += 1) cadres[4 * i + 2] = 0;
+	/* Chargée, puis une image de plus au calme : la première lettre ne partage pas son temps avec le reste. */
+	const page = new Promise((oui) => { if (document.readyState === 'complete') oui(); else addEventListener('load', oui, { once: true }); }).then(() => document.fonts.ready).then(() => new Promise((oui) => { (window.requestIdleCallback ?? setTimeout)(oui, { timeout: 500 }); }));
+	const NAITRE = 1.4;
+	let nait, lecture = null;
+	const nee = new Promise((oui) => { nait = oui; });
 	const doigt = CabDoigt(() => toile.getBoundingClientRect());
 
 	const ouvrir = (nom) => images[nom] ??= (async () => { const i = new Image(); i.src = toile.dataset[nom]; await i.decode(); return i; })();
@@ -69,6 +75,7 @@ window.CabLettres = (toile, devant, scene) => {
 	}
 	/* Le décor réduit à une case par lettre, puis relu : la distance au blanc dit combien de matière. */
 	async function lire() {
+		await page;
 		[large, haut] = [toile.clientWidth, toile.clientHeight];
 		const hauteur = devant.parentNode.clientHeight, petit = etroit.matches, dessins = await Promise.all((petit ? ['haut'] : ['gauche', 'droite']).map(ouvrir)), ordinateur = devant.querySelector('img');
 		await ordinateur.decode();
@@ -138,7 +145,8 @@ window.CabLettres = (toile, devant, scene) => {
 		if (!pret) return;
 		const age = (maintenant - debut) / 1000;
 		g.uniform1f(u.t, calme ? 2.4 : age);
-		g.uniform1f(u.naissance, calme ? 1 : Math.min(1, age / 1.4));
+		g.uniform1f(u.naissance, calme ? 1 : Math.min(1, age / NAITRE));
+		if (calme || age > NAITRE) nait();
 		doigt.suivre(); g.uniform3f(u.doigt, doigt.x, doigt.y, doigt.k);
 		g.uniform1f(u.entre, entre);
 		g.uniform4fv(u.boules, boules);
@@ -151,8 +159,10 @@ window.CabLettres = (toile, devant, scene) => {
 		reveiller();
 	}
 	function reveiller() { if (!boucle && vue && !calme && !document.hidden && !fini) boucle = requestAnimationFrame(battre); }
-	new ResizeObserver(() => { if (toile.clientWidth !== large || toile.clientHeight !== haut) lire().catch(() => {}); }).observe(toile);
+	/* Une lecture à la fois : la page a bougé pendant qu'elle lisait, elle relit après. */
+	const relire = () => { if (lecture || (toile.clientWidth === large && toile.clientHeight === haut)) return; lecture = lire().catch(() => { nait(); }).then(() => { lecture = null; relire(); }); };
+	new ResizeObserver(relire).observe(toile);
 	new IntersectionObserver(([e]) => { vue = e.isIntersecting; reveiller(); }).observe(toile);
 	document.addEventListener('visibilitychange', reveiller);
-	return { peindre(...quoi) { [entre, boules, cadres, fini] = quoi; toile.style.visibility = fini ? 'hidden' : ''; if (!fini) { avant = performance.now(); dessiner(avant); } reveiller(); } };
+	return { nee, peindre(...quoi) { [entre, boules, cadres, fini] = quoi; toile.style.visibility = fini ? 'hidden' : ''; if (!fini) { avant = performance.now(); dessiner(avant); } reveiller(); } };
 };

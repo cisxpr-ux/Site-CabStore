@@ -174,7 +174,7 @@
 .parcours__vues:empty { display: none; }
 .parcours__vues img { width: 72px; height: 72px; border-radius: var(--rayon); object-fit: cover; }
 .parcours__envoi { display: grid; gap: 16px; }
-.parcours__savoir { color: var(--texte); white-space: nowrap; }
+.parcours__savoir { color: var(--texte); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 .parcours__erreur { color: var(--alerte); }
 .parcours__erreur:empty { display: none; }
 @media (max-width: 360px) { .parcours__affiche { font-size: 20px; } .parcours__choix--modeles { grid-template-columns: minmax(0, 1fr); } }
