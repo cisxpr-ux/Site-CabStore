@@ -11,7 +11,7 @@ window.CabVitrine = (lieu, etat = 'cartes') => {
 	const g = toile.getContext('2d');
 	const lire = (nom) => { const e = document.createElement('i'); e.style.color = `var(${nom})`; lieu.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
 	if (etat === 'maison') {
-		/* La vague de nos outils, en deux violets ; au milieu, le signe et le nom, comme dans la barre du haut. */
+		/* La vague de nos outils, en deux kakis ; au milieu, le signe et le nom, comme dans la barre du haut. */
 		const fonce = lire('--maison-fond'), vague = lire('--maison-vague'), blanc = lire('--sur-action'), nom = document.querySelector('.logo')?.textContent.trim() || 'Cab Store';
 		g.fillStyle = fonce; g.fillRect(0, 0, L, H);
 		g.fillStyle = vague; g.beginPath(); g.moveTo(0, H * .7); g.bezierCurveTo(L * .22, H * .54, L * .34, H * .56, L * .54, H * .68); g.bezierCurveTo(L * .72, H * .78, L * .86, H * .7, L, H * .58); g.lineTo(L, H); g.lineTo(0, H); g.fill();
@@ -23,9 +23,9 @@ window.CabVitrine = (lieu, etat = 'cartes') => {
 		g.fillStyle = fonce; g.beginPath(); g.moveTo(x + cote + 2, y - 2); g.arc(x + cote, y, 40, Math.PI / 2, Math.PI); g.fill();
 		return toile;
 	}
-	const violet = lire('--violet'), carte = lire('--carte');
+	const fond = lire('--maison'), carte = lire('--carte');
 	const l = (L - 2 * MARGE - 3 * ECART) / 4, h = (H - HAUT - MARGE - ECART) / 2;
-	g.fillStyle = violet; g.fillRect(0, 0, L, H);
+	g.fillStyle = fond; g.fillRect(0, 0, L, H);
 	g.fillStyle = carte;
 	if (etat === 'cartes') for (let i = 0; i < 8; i += 1) { g.beginPath(); g.roundRect(MARGE + (i % 4) * (l + ECART), HAUT + Math.floor(i / 4) * (h + ECART), l, h, 26); g.fill(); }
 	return toile;

@@ -9,7 +9,7 @@
 const SORTES = { Titre: /\btitres?\b/, Bouton: /\bboutons?\b/, Lien: /\bliens?\b/, Carte: /\b(cartes?|tuiles?|cases?)\b/, Champ: /\bchamps?\b/, Animation: /\b(animations?|films?|videos?)\b/, Image: /\b(images?|photos?)\b/, Dessin: /\b(dessins?|icones?|logos?|signes?)\b/, Texte: /\b(textes?|phrases?|mots?|paragraphes?)\b/ };
 const COULEURS = { violet: /\b(violet|mauve)e?s?\b/, noir: /\bnoire?s?\b/, blanc: /\bblanc(he)?s?\b/, gris: /\bgrise?s?\b/, rouge: /\brouges?\b/, vert: /\bverte?s?\b/, bleu: /\bbleue?s?\b/, orange: /\boranges?\b/, jaune: /\bjaunes?\b/ };
 /* Nos couleurs, par leur nom de tous les jours. */
-const JETONS = { '--choix': 'Violet', '--texte': 'Noir', '--doux': 'Violet doux', '--carte': 'Blanc', '--fond': 'Fond', '--touche': 'Lavande', '--choisi': 'Lavande foncée', '--trait': 'Trait', '--promo': 'Rouge' };
+const JETONS = { '--choix': 'Kaki', '--texte': 'Noir', '--doux': 'Gris', '--carte': 'Blanc', '--fond': 'Fond', '--touche': 'Sable', '--choisi': 'Pistache', '--trait': 'Trait', '--promo': 'Rouge' };
 export const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').toLowerCase();
 const net = (t) => (t ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 

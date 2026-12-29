@@ -101,5 +101,5 @@
 .zones-garder[hidden] { display: none; }
 .zones-poignee { position: fixed; z-index: 43; right: 16px; bottom: 16px; height: 44px; padding: 0 20px; border-radius: var(--rayon); background: var(--promo); color: #ffffff; font-weight: 500; }
 /* La page sur un autre écran : au milieu de la place que laisse le livre. */
-.zones-ecran { position: fixed; z-index: 42; inset: 0; display: grid; place-items: center; padding-right: min(352px, 40vw); background: color-mix(in srgb, var(--texte) 88%, var(--violet)); overflow: hidden; }
+.zones-ecran { position: fixed; z-index: 42; inset: 0; display: grid; place-items: center; padding-right: min(352px, 40vw); background: color-mix(in srgb, var(--texte) 88%, var(--maison)); overflow: hidden; }
 .zones-ecran iframe { flex: none; border: 0; border-radius: var(--rayon); background: var(--fond); }

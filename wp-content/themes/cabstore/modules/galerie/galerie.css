@@ -17,7 +17,7 @@
 .galerie__mini:has(video) { background: #1f2023; }
 
 @media (max-width: 860px) {
-	.galerie__vue > span { padding-bottom: 16px; }
+	.galerie__vue > span { padding-block: 16px; }
 	.galerie__vue :is(img, svg, video) { height: 84%; }
 	.galerie__liste { inset: auto 0 0; display: flex; justify-content: center; }
 	/* Le trait est fin, mais la place qu'on touche fait 24 px. */

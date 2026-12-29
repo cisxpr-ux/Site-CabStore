@@ -3,7 +3,7 @@
 .grades ul { display: grid; gap: var(--ecart); }
 .grades li { display: grid; grid-template-columns: 104px minmax(0, 1fr); border-radius: var(--rayon); background: var(--pose); overflow: hidden; }
 /* Le même studio que la fiche : du blanc au lilas. */
-.grades img:not(.sceau) { width: 100%; height: 100%; background: linear-gradient(160deg, color-mix(in oklab, var(--violet) 6%, var(--carte)), color-mix(in oklab, var(--violet) 30%, var(--carte))); object-fit: cover; object-position: 50% 0; }
+.grades img:not(.sceau) { width: 100%; height: 100%; background: linear-gradient(160deg, color-mix(in oklab, var(--bloc-ancien) 40%, var(--carte)), color-mix(in oklab, var(--bloc-gain) 60%, var(--carte))); object-fit: cover; object-position: 50% 0; }
 .grades li > div:not(.grades__choisir) { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-content: center; gap: 2px 12px; padding: 12px 16px; }
 .grades li > div:not(.grades__choisir) > * { grid-column: 1; }
 .grades li > div:not(.grades__choisir) > .sceau { grid-area: 1 / 2 / span 3; width: 36px; height: 36px; }

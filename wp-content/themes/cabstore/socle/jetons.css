@@ -1,4 +1,4 @@
-/* Les valeurs du design. Une palette : blanc, un gris qui tire sur le violet, l'encre pour les mots, et le violet de la maison pour tout ce qui agit ou qui est choisi (Clément, 28/12/2026, 1 h 21 : « faut mettre de la couleur, rendre le site vivant »). Il vient de l'écran du héros et d'OSC. Changer l'identité de la boutique = changer ce fichier. */
+/* Les valeurs du design. Une palette (Clément, 29/12/2026, 20 h 29 : « on va pas mettre du violet […] un vert un peu kaki foncé, beau, pistache, et le jaune beige », avec noir, gris, anthracite) : blanc et sable, l'anthracite pour les mots et l'action, le kaki de la maison pour ce qui est choisi, la pistache et le jaune beige pour les blocs. Ni bleu, ni violet, ni menthe, ni citron : ce sont les couleurs d'un autre. Changer l'identité de la boutique = changer ce fichier. */
 @font-face { font-family: "Funnel Display"; src: url(../assets/polices/funnel-display-latin.woff2) format("woff2"); font-weight: 300 800; font-display: swap; unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC; }
 @font-face { font-family: "Funnel Display"; src: url(../assets/polices/funnel-display-latin-ext.woff2) format("woff2"); font-weight: 300 800; font-display: swap; unicode-range: U+0100-0151, U+0154-02AF; }
 /* Pacifico, ramenée à la hauteur des capitales de Geist : sa ligne reste celle du texte. Un seul dessin, donc jamais grossi par le navigateur. */
@@ -12,27 +12,27 @@
    elle ressort sans ombre ni bordure. La seconde valeur, anthracite, sert aux deux barres posées par-dessus la page (cookies, achat au téléphone). */
 :root {
 	color-scheme: light;
-	--fond: light-dark(#f4f2ee, #17151c);
-	--carte: light-dark(#ffffff, #201d27);
+	--fond: light-dark(#f4f2ec, #17181a);
+	--carte: light-dark(#ffffff, #202124);
 	/* Le sable du fond, là où la page elle-même est blanche (la fiche). */
-	--sable: #f4f2ee;
+	--sable: #f4f2ec;
 	/* Ce qui flotte (tiroir, fenêtre), puis ce qu'on y pose. */
-	--flottant: light-dark(#f4f2ee, #201d27);
-	--pose: light-dark(#ffffff, #2b2734);
-	/* Ce qui se touche. Puis ce qui est choisi : le violet plein ; la pièce passe en sombre (color-scheme: dark), et son texte, ses prix, ses icônes suivent seuls.
+	--flottant: light-dark(#f4f2ec, #202124);
+	--pose: light-dark(#ffffff, #2b2c2f);
+	/* Ce qui se touche. Puis ce qui est choisi : le kaki plein ; la pièce passe en sombre (color-scheme: dark), et son texte, ses prix, ses icônes suivent seuls.
 	   --choisi : le gris d'un champ où l'on écrit, et d'une pièce choisie qui porte une photo. */
-	--touche: light-dark(#eeece8, #3a3546);
-	--choix: #5b34cf;
-	--choisi: light-dark(#ebe4fd, #4b4260);
+	--touche: light-dark(#eeebe3, #3a3c3a);
+	--choix: #4f5d27;
+	--choisi: light-dark(#eaefd6, #474c39);
 	/* Le rail d'un interrupteur éteint : il doit se voir sur le blanc comme sur le gris. */
-	--rail: light-dark(#b8b5bd, #6d6678);
+	--rail: light-dark(#b9b7ae, #6b6d69);
 	/* Le fond des photos. */
 	--visuel: light-dark(#ffffff, #35363b);
-	/* Le même violet, quand c'est un mot ou un trait. */
-	--violet: light-dark(#5b34cf, #cdb9fb);
+	/* Le même kaki, quand c'est un mot ou un trait. */
+	--maison: light-dark(#4f5d27, #cbdc94);
 	/* L'écran de l'ordinateur du héros, au nom de la maison : le fond et sa vague. */
-	--maison-fond: #291260;
-	--maison-vague: #341b7c;
+	--maison-fond: #2a3216;
+	--maison-vague: #3a4520;
 	/* Les dessins de pannes et de la boîte : l'écran clair, l'acier, le point chaud. */
 	--dessin-clair: #cfd4de;
 	--dessin-acier: #8790a2;
@@ -40,26 +40,26 @@
 	/* Ce que l'anti-lumière bleue fait au blanc d'un écran (modules/film). */
 	--film-chaud: #ffd9a0;
 	/* La case d'un dessin. */
-	--dessin-case: #eeece8;
+	--dessin-case: #eeebe3;
 	/* Les deux languettes du catalogue et l'étiquette des cartes : le carton, le mot imprimé dessus, le rouge des promotions. */
 	--carton: #8a5c31;
 	--sur-carton: #3b2410;
 	/* La couleur de chaque rayon, celle de son univers : la bande de sa carte sur l'accueil. Un mot blanc s'y lit toujours. */
-	--rayon-smartphones: #1f4fc4; --rayon-pc-portables: #c2410c; --rayon-tablettes: #13803f; --rayon-consoles: #b91c2e; --rayon-montres: #8a5a00; --rayon-audio: #a01a5b; --rayon-accessoires: #0b7280; --rayon-reserve: #8a5a33; --rayon-autre: #5b34a8;
+	--rayon-smartphones: #1f4fc4; --rayon-pc-portables: #c2410c; --rayon-tablettes: #13803f; --rayon-consoles: #b91c2e; --rayon-montres: #8a5a00; --rayon-audio: #a01a5b; --rayon-accessoires: #0b7280; --rayon-reserve: #8a5a33; --rayon-autre: #4f5d27;
 	--papier: #e4ded3;
 	/* Trois blocs pleins, trois sens (Clément, 28/12/2026, 23 h 20 : « comment ils utilisent les couleurs ») : ce qui arrive, ce qu'on gagne, ce qu'on revend. Jamais pour décorer. L'encre s'y lit (AA). */
-	--bloc-arrivee: #dde6ff;
-	--bloc-gain: #9ff2c0;
-	--bloc-ancien: #ebe4fd;
+	--bloc-arrivee: #f6ebc8;
+	--bloc-gain: #d3e29c;
+	--bloc-ancien: #e4ebcb;
 	/* Le film d'une bulle de savon : une suite de couleurs pour un dégradé. */
 	--savon: #8b5cf6, #22d3ee, #fde047, #fb7185;
 	--promo: #c8321d;
 	--coeur-rouge: #e0263c;
-	/* L'enveloppe du pied, et le code-barres sous le nom de la boutique : le vert des prix, du plus pâle au plus vif. */
+	/* L'enveloppe du pied, et le code-barres sous le nom de la boutique : la pistache, du plus pâle au plus vif. */
 	--kraft: #dcae78;
 	--kraft-fonce: #b98a52;
-	--barre-fond: #eef9f2;
-	--barre-vive: #7fe3ad;
+	--barre-fond: #f3f6e6;
+	--barre-vive: #a9c15a;
 	/* L'étiquette énergie européenne : une couleur par classe, relevée sur l'étiquette officielle (modules/energie). */
 	--energie-a: #00a651; --energie-b: #50b848; --energie-c: #bfd730; --energie-d: #fff200; --energie-e: #fdb913; --energie-f: #f37021; --energie-g: #ed1c24;
 	/* Les réseaux, chacun dans sa couleur ; le pouce de l'inscription. */
@@ -105,8 +105,6 @@
 	--tache-conseil: #86307c; --tache-conseil-fond: #f7def3;
 	--tache-pieces: #9c2f2b; --tache-pieces-fond: #fcdfdb;
 	--tache-qualite: #0b6296; --tache-qualite-fond: #d2eafa;
-	/* L'atelier où l'on essaie un appareil (modules/fiche/controle.css) : le tapis, ses points. */
-	--atelier: #e9e7e1; --atelier-point: #bfbbb2;
 	/* L'appareil où l'on navigue (modules/parcours/ecrans.css) : son lien, son oui, son alerte ; les cinq teintes de son fond d'accueil. */
 	--ecran-lien: #2b7cf0; --ecran-oui: #2fae57; --ecran-alerte: #d92d33; --ecran-alerte-clair: #ff9c9f; --ecran-veille: #3b2a63; --ecran-eau: #2f9fd6; --ecran-onde: #5b7bea; --ecran-dune: #7a5be0; --ecran-aube: #a48cf2; --ecran-nuit: #5a35d0;
 	/* Le carré d'une personne dans la messagerie : huit teintes adoucies, qui se distinguent entre elles. Le blanc s'y lit (AA). */
@@ -115,12 +113,12 @@
 	--jaune: #fedd02;
 	/* Les essais plein écran de la réparation (réussi, raté, la force du son et la case peinte). */
 	--essai-bon: #3ddc84; --essai-mauvais: #ff8b7a; --essai-force: #dd4430; --essai-ombre: #2a1512;
-	--trait: light-dark(#dfdcd6, #413b4d);
-	--texte: light-dark(#14121a, #f7f6f4);
-	--doux: light-dark(#5f5b67, #dcd7e6);
-	--pale: light-dark(#6d6975, #c4bdd2);
-	--action: light-dark(#14121a, #ffffff);
-	--sur-action: light-dark(#ffffff, #14121a);
+	--trait: light-dark(#dedbd0, #43453f);
+	--texte: light-dark(#17181a, #f7f6f2);
+	--doux: light-dark(#5b5c58, #d9dbd1);
+	--pale: light-dark(#696a65, #c1c4b7);
+	--action: light-dark(#17181a, #ffffff);
+	--sur-action: light-dark(#ffffff, #17181a);
 	--alerte: light-dark(#b3261e, #ffc4be);
 	--alerte-fond: light-dark(#fbe6e3, #4a2320);
 	/* Un seul arrondi, partout (Clément, 26 décembre 2026, 12 h 43). */
@@ -128,16 +126,18 @@
 	/* Emboîtés, ils diminuent : le tiroir et la fenêtre, puis la carte posée dedans, puis ce qu'elle contient (--rayon). */
 	--rayon-carte: 12px;
 	--rayon-grand: 16px;
-	/* Le vert des prix, seulement pour eux. */
-	--prix: light-dark(#14121a, #ffffff);
-	--prix-fond: light-dark(#e2f785, #e2f785);
-	--focus: light-dark(rgb(20 18 26 / .12), rgb(245 245 243 / .18));
+	/* Le prix, à l'encre ; son étiquette, jaune beige. */
+	--prix: light-dark(#17181a, #ffffff);
+	--prix-fond: #f2dd9b;
+	--focus: light-dark(rgb(23 24 26 / .12), rgb(245 245 243 / .18));
 	--marge: 20px;
 	/* Le contenu suit l'écran : large sur un grand, sans jamais s'étirer (Clément, 27/12/2026). */
 	--large: clamp(1160px, 78vw, 1400px);
 	--entre: 64px;
 	--ecart: 8px;
 	--filet: 2px;
+	/* Le contour de tout ce qui se choisit, pris ou pas (Clément, 29/12/2026, 20 h 29 : « bordure 2px pour sélectionner […] même quand ils sont inactifs »). Seule sa couleur change. */
+	--contour: 2px solid var(--trait);
 	--elan: cubic-bezier(.23, 1, .32, 1);
 	/* Trois polices, trois rôles. titre : les titres et les noms de produits. chiffres : les prix, comme dans SEA (Clément, 26 décembre 2026, 13 h 20). courant : tout le reste.
 	   Tailles : 12, 13, 14, 15, 17, 20, 28, 36 ; 16 seulement dans un champ (l'iPhone zoome en dessous) ; au-delà de 40, une affiche. */

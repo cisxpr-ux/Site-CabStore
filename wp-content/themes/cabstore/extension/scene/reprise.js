@@ -81,7 +81,7 @@ window.KoSceneReprise = (o) => {
 	p.surVue = (vu) => { if (!vu || montre) return; montre = true; z.vers = 0; tour.vers = POSE.tour + (dos ? Math.PI : 0); };
 
 	/* --- La place, et chaque image. --- */
-	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; /* Entre les mots du haut et les gestes du bas, jamais dessous. */ S = Math.min(o.mots ? (h - Math.min(h * .48, 184)) / h * large : .86 * large, .74 * large * A / .49 * .62); X = A > 1.05 ? large * A * .12 : 0; };
+	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; /* Entre les mots du haut et les gestes du bas, jamais dessous. */ S = Math.min(o.mots ? (h - Math.min(h * .48, 184)) / h * large : .86 * large, .74 * large * A / .49 * .62); X = 0; };
 	p.vivre = (dt) => {
 		if (!tel) return false;
 		let b = false; for (const r of [tour, pique, roule, z, allume, ...penche]) b = r.pas(dt, p.calme) || b; pique.vers = POSE.pique;

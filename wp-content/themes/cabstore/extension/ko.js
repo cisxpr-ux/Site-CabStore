@@ -128,11 +128,7 @@
 		boite.hidden = false;
 		o.tunnel = KoTunnel(boite, etapes, { fin: suite, promesse: boite.dataset.promesse, haut: racine.querySelector('.ko__scene'), change: (i) => o.scene?.tourner?.(etapes[i].face === 'dos') });
 		remettre.addEventListener('click', () => { o.changer(Object.fromEntries(outil.questions.map((q) => [q, outil.depart(o.modele)[q]])), 'remettre'); o.tunnel.aller(0); });
-		champ.addEventListener('click', () => choisir(o, outil.modeles, outil.modeles.filter((m) => m.marque === o.modele.marque).map((m) => m.nom)));
-		/* La marque d'abord : elle réduit la liste des modèles, et l'ouvre. */
-		const marques = racine.querySelector('.ko__marques'), dire = () => { for (const b of marques.children) b.setAttribute('aria-pressed', b.value === o.modele.marque); };
-		marques.append(...[...new Set(outil.modeles.map((m) => m.marque))].map((nomme) => { const b = faire('button', { type: 'button', value: nomme }), s = D.signes?.[nomme]; if (s) { const i = faire('i'); i.style.setProperty('--signe', `url("${s[0]}")`); i.style.setProperty('--ratio', s[1]); b.append(i); } if (s?.[1] > 3) b.ariaLabel = nomme; else b.append(nomme); b.addEventListener('click', () => { if (o.modele.marque !== nomme) o.changer({ modele: outil.modeles.find((m) => m.marque === nomme).nom }, 'marque'); champ.click(); }); return b; }));
-		dire(); o.sur(dire);
+		champ.addEventListener('click', () => choisir(o, outil.modeles));
 		conseil.addEventListener('click', () => {
 			const { outil: autre, ...choix } = conseil.vers;
 			racine.dispatchEvent(new CustomEvent('ko:conseil', { bubbles: true, detail: { outil: autre } }));

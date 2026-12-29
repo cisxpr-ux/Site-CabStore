@@ -1,13 +1,11 @@
-/* Nos outils : la pleine couleur de celui qui est ouvert, et sa vague plus sombre en bas. Dedans, une seule fenêtre : ses onglets en haut, l'outil dessous. Tous ont la taille du plus grand : passer de l'un à l'autre ne bouge rien.
-   Le fond, la fenêtre, puis ce qu'elle contient : chacun est un peu moins rond que ce qui le porte. */
+/* Nos outils : une seule fenêtre blanche, ses onglets en haut, l'outil dessous (Clément, 29/12/2026, 20 h 29 : « il faut vraiment les simplifier »). Ni cadre de couleur autour, ni vague derrière. Tous ont la taille du plus grand : passer de l'un à l'autre ne bouge rien. */
 .outils { container-type: inline-size; }
-.bureau { position: relative; display: grid; gap: 16px; padding: 12px; border-radius: 20px; background: var(--appli); isolation: isolate; overflow: clip; transition: background-color .5s; }
-.bureau::before { content: ""; position: absolute; z-index: -1; inset: 46% 0 0; background: color-mix(in oklab, var(--appli) 62%, var(--appli-fonce)); mask: url(../../socle/vague-haut.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; transition: background-color .5s; }
+.bureau { position: relative; }
 .outil { --part: 0; display: grid; align-content: start; min-width: 0; }
 
 .outil:not(.est-ouvert) { display: none; }
 /* Les onglets : l'icône, le mot dessous. L'ouvert prend la couleur de son outil. */
-.bureau__fenetre { display: grid; min-width: 0; border-radius: 12px; background: var(--carte); overflow: hidden; }
+.bureau__fenetre { display: grid; min-width: 0; border-radius: var(--rayon-grand); background: var(--carte); overflow: hidden; }
 .onglets { display: grid; grid-auto-flow: column; gap: 2px; padding: 6px; }
 .onglets button { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 8px 2px; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
 .onglets .icone { width: 20px; height: 20px; }
@@ -20,8 +18,6 @@
 .outil h3 { flex: none; font: 500 20px/24px var(--titre); white-space: nowrap; }
 .outil__choix { background: var(--carte); }
 .outil__resultat { --doux: color-mix(in oklab, var(--texte) 78%, transparent); --trait: color-mix(in oklab, var(--texte) 18%, transparent); --touche: color-mix(in oklab, var(--texte) 14%, transparent); color-scheme: dark; position: relative; background: var(--appli-fonce); color: var(--texte); isolation: isolate; }
-/* La même vague que derrière les téléphones de l'extension. */
-.outil__resultat:not(.lieu)::before { content: ""; position: absolute; z-index: -1; inset: 62% 0 0; background: color-mix(in oklab, var(--appli) 26%, var(--appli-fonce)); mask: url(../../socle/vague-haut.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; }
 .outil__gestes { order: 3; flex: none; display: flex; gap: 8px; margin-top: auto; }
 .outil__gestes > :first-child { flex: 1; }
 
@@ -49,7 +45,7 @@
 
 /* Le prix, partout pareil : en bas de la fiche, ce que c'est à gauche, combien à droite, en vert ; dessous, le bouton. */
 .outil__prix { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; color: var(--doux); line-height: 20px; white-space: nowrap; }
-.outil__prix strong { color: var(--prix); font: 500 40px/48px var(--chiffres); }
+.outil__prix strong { color: var(--prix); font: 500 36px/44px var(--chiffres); }
 
 /* Le budget : le montant à droite du mot, sa piste dessous. */
 .outil__budget { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; line-height: 20px; }
@@ -63,24 +59,40 @@
 	.onglets button { font-size: 14px; line-height: 20px; }
 }
 @container (min-width: 860px) {
-	.bureau { padding: 32px; justify-items: center; }
-	.bureau__fenetre { grid-template-rows: auto minmax(0, 1fr); width: min(100%, 1080px); }
+	.bureau__fenetre { grid-template-rows: auto minmax(0, 1fr); }
 	.onglets { grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
 	.onglets button { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; height: 44px; padding: 0; font-size: 15px; }
-	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) 420px; align-content: stretch; min-height: 640px; }
+	.outil { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) minmax(420px, 44%); align-content: stretch; min-height: 640px; }
 	.outil:not(.est-ouvert) { display: grid; visibility: hidden; }
 	.outil > div { padding: 28px 32px 32px; }
 }
 
-/* Le tiroir des modèles : la marque, puis ses appareils et leur prix. */
-.modeles-tete { padding-left: 12px; }
+/* Le tiroir des modèles : le mur des marques, puis les appareils de l'une d'elles (outils.js). */
+.modeles-tete { gap: 4px; padding-left: 12px; }
+.modeles-tete .faux-champ { flex: 1; min-width: 0; margin-right: 4px; }
+.modeles-tete [data-retour] { margin-left: -8px; }
+.modeles-tete [hidden], #modeles .tiroir__corps > [hidden], .modele-ligne[hidden] { display: none; }
 .modeles-tete input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte); font: 400 16px/1.3 var(--courant); outline: 0; }
 .modeles-tete input::placeholder { color: var(--doux); }
 .modeles-tete input::-webkit-search-cancel-button { display: none; }
 #modeles .tiroir__corps { padding-inline: 12px; }
-.modele-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 16px; background: var(--pose); white-space: nowrap; }
-/* Sa photo devant son nom ; sans photo, le nom garde la même place. */
-.modele-ligne { padding-left: 64px; position: relative; }
-.modele-ligne img { position: absolute; left: 12px; width: 40px; height: 40px; object-fit: contain; }
+/* Une marque : son signe au milieu de sa case, son nom dessous s'il n'est pas déjà écrit. Toutes ont la même hauteur. */
+.marques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ecart); }
+.marques > * { display: grid; justify-items: center; align-content: center; gap: 12px; height: 104px; border: var(--contour); border-radius: var(--rayon-carte); background: var(--pose); font-weight: 500; line-height: 20px; text-align: center; }
+.marques .signe-marque { --h: clamp(18px, 36px - var(--ratio, 1) * 4px, 32px); margin: 0; vertical-align: 0; }
+.marques span:only-child { font: 500 20px/28px var(--titre); }
+.marque-tete { display: flex; align-items: center; justify-content: center; gap: 12px; height: 72px; font-size: 20px; line-height: 28px; outline: 0; }
+.marque-tete .signe-marque { --h: clamp(18px, 32px - var(--ratio, 1) * 3px, 28px); margin: 0; vertical-align: 0; }
+/* Ses familles, quand elle en a plusieurs. */
+.familles { display: flex; gap: var(--ecart); margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.familles button { flex: 1 0 auto; height: 44px; padding: 0 12px; border: var(--contour); border-radius: var(--rayon); background: var(--pose); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.familles [aria-pressed=true] { border-color: var(--choix); background: var(--choisi); }
+/* Un appareil : sa photo au milieu de sa case, son nom, ce qu'il vaut quand on le sait, le chevron. */
+.modele-ligne { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px 0 68px; background: var(--pose); white-space: nowrap; }
+.modele-ligne strong { flex: 1; min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+.modele-ligne img { position: absolute; left: 16px; width: 40px; height: 40px; object-fit: contain; }
 .colle:not(:has(img)) .modele-ligne { padding-left: 16px; }
 .modele-ligne .est-prix { color: var(--prix); font-weight: 500; }
+.modele-ligne .icone { flex: none; width: 16px; height: 16px; color: var(--doux); }
+.modeles-autre { margin-top: 12px; }
+#modeles section + section { margin-top: var(--ecart); }

@@ -18,7 +18,8 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 			o.tabIndex = ici ? 0 : -1;
 			fenetre.classList.toggle('est-ouvert', ici);
 			if (ici) dispatchEvent(new Event('ko:montrer'));
-			if (ici) ['--appli', '--appli-fonce'].forEach((c) => bureau.style.setProperty(c, fenetre.style.getPropertyValue(c)));
+			/* L'onglet pris a la couleur de son outil. */
+			if (ici) bureau.style.setProperty('--appli', fenetre.style.getPropertyValue('--appli'));
 		});
 	};
 	onglets.forEach((o, n) => {
@@ -35,52 +36,72 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 	ouvrir(onglets[0]);
 });
 
-/* Le tiroir des modèles : tout est là dès l'ouverture, le champ ne fait que trier. */
+/*
+ * Le tiroir des modèles, en deux temps (Clément, 29/12/2026, 20 h 29 : « un truc plus propre, qui présente la marque ») : le mur des marques, chacune par son signe ; puis les appareils de celle qu'on touche, une famille à la fois.
+ * Écrire dans le champ cherche partout, quelle que soit la marque ouverte. La flèche ramène au mur.
+ */
 (() => {
 	const tiroir = document.getElementById('modeles');
 	const { modeles, tarifs, photos, signes } = DONNEES;
-	const champ = tiroir.querySelector('input');
-	const corps = tiroir.querySelector('[data-liste]');
-	const DIRE = { reprise: [(n) => `Jusqu'à ${n} €`, () => 'À estimer'], reparation: [() => 'Voir les prix', () => 'Sur devis'] };
+	const champ = tiroir.querySelector('input'), retour = tiroir.querySelector('[data-retour]'), corps = tiroir.querySelector('[data-liste]');
+	const FAMILLES = { Smartphone: 'Téléphones', Tablette: 'Tablettes', Ordinateur: 'Ordinateurs', Montre: 'Montres', Console: 'Consoles', Manette: 'Manettes' };
+	const chevron = tiroir.querySelector('template').innerHTML;
 	const creer = (balise, reglages, ...enfants) => { const e = Object.assign(document.createElement(balise), reglages); e.append(...enfants); return e; };
-	const ligne = (outil, nom, choix = {}) => {
-		const prix = tarifs[outil][nom.toLowerCase()];
-		return creer('a', { className: 'modele-ligne', href: versParcours(outil, choix) }, creer('strong', { textContent: nom }), ...(photos[nom] ? [creer('img', { src: photos[nom], width: 40, height: 40, alt: '', loading: 'lazy' })] : []), creer('span', { className: prix ? (outil === 'reprise' ? 'est-prix' : '') : 'doux petit', textContent: DIRE[outil][prix ? 0 : 1](prix) }));
+	/* Marque => ses familles, dans l'ordre de contenu/parcours/modeles.json. */
+	const marques = new Map();
+	Object.entries(modeles).forEach(([appareil, siennes]) => Object.entries(siennes).forEach(([marque, liste]) => { if (liste.length) marques.set(marque, { ...marques.get(marque), [appareil]: liste }); }));
+	/* Le signe d'une marque ; plus de trois fois plus large que haut, c'est son nom écrit : il se suffit. Sans signe, son nom. */
+	const nommer = (marque) => {
+		const [src, ratio] = signes[marque] ?? [], mot = creer('span', { textContent: marque, className: ratio > 3 ? 'cache' : '' });
+		if (!src) return [mot];
+		const i = creer('i', { className: 'signe-marque' }); i.style.setProperty('--signe', `url("${src}")`); i.style.setProperty('--ratio', ratio);
+		return [i, mot];
 	};
-	const signe = (marque) => { if (!signes[marque] || signes[marque][1] > 3) return ''; const i = creer('i', { className: 'signe-marque' }); i.style.setProperty('--signe', `url("${signes[marque][0]}")`); return i; };
-	let autre, ouvert;
+	const ligne = (outil, nom, choix = {}) => {
+		const prix = outil === 'reprise' && tarifs.reprise[nom.toLowerCase()];
+		const l = creer('a', { className: 'modele-ligne', href: versParcours(outil, choix) }, creer('strong', { textContent: nom }), ...(photos[nom] ? [creer('img', { src: photos[nom], width: 40, height: 40, alt: '', loading: 'lazy' })] : []), ...(prix ? [creer('span', { className: 'est-prix', textContent: `Jusqu'à ${prix} €` })] : []));
+		l.insertAdjacentHTML('beforeend', chevron);
+		return l;
+	};
+	let ouvert, marque = '', famille = '', seuls = null, mur, tete, familles, groupes = [], autre;
 
-	function trier() {
-		const mots = champ.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+	function montrer() {
+		const mots = champ.value.trim().toLowerCase().split(/\s+/).filter(Boolean), cherche = mots.length > 0, liste = cherche || Boolean(marque || seuls);
 		let reste = 0;
-		corps.querySelectorAll('section').forEach((groupe) => {
-			const lignes = [...groupe.querySelectorAll('a')];
-			lignes.forEach((l) => { l.hidden = !mots.every((m) => `${groupe.dataset.marque} ${l.firstChild.textContent}`.toLowerCase().includes(m)); });
-			const vues = lignes.filter((l) => !l.hidden).length;
-			groupe.hidden = !vues;
-			reste += vues;
+		groupes.forEach((g) => {
+			g.lignes.forEach((l) => { l.hidden = cherche ? !mots.every((m) => `${g.marque} ${g.famille} ${l.firstChild.textContent}`.toLowerCase().includes(m)) : seuls ? !seuls.includes(l.firstChild.textContent) : g.marque !== marque || g.famille !== famille; });
+			g.el.hidden = g.lignes.every((l) => l.hidden);
+			reste += g.el.hidden ? 0 : 1;
 		});
-		autre.hidden = reste > 0;
-	}
-	function montrerListe(outil) {
-		ouvert = outil;
-		autre = creer('div', { className: 'colle' }, ligne(outil, 'Un autre appareil'));
-		corps.replaceChildren(...Object.entries(modeles).flatMap(([appareil, marques]) => Object.entries(marques).filter(([, liste]) => liste.length).map(([marque, liste]) => {
-			const groupe = creer('section', {}, creer('h3', { className: 'apercu__titre' }, signe(marque), `${marque}, ${appareil}`), creer('div', { className: 'colle' }, ...liste.map((modele) => ligne(outil, modele, { appareil, marque, modele }))));
-			groupe.dataset.marque = `${marque} ${appareil}`;
-			return groupe;
-		})), autre);
-		champ.value = '';
-		trier();
-		tiroir.showModal();
+		mur.hidden = liste; retour.hidden = !liste;
+		tete.hidden = familles.hidden = !marque || cherche || Boolean(seuls);
+		familles.hidden ||= familles.childElementCount < 2;
+		[...familles.children].forEach((b) => b.setAttribute('aria-pressed', b.value === famille));
+		/* Au mur, « Une autre » a déjà sa case. */
+		autre.hidden = !liste || (!marque && reste > 0);
 		corps.scrollTop = 0;
 	}
+	function ouvrirMarque(m) {
+		marque = m; [famille] = Object.keys(marques.get(m));
+		tete.replaceChildren(...nommer(m));
+		familles.replaceChildren(...Object.keys(marques.get(m)).map((f) => { const b = creer('button', { type: 'button', value: f, textContent: FAMILLES[f] ?? f }); b.addEventListener('click', () => { famille = f; montrer(); }); return b; }));
+		montrer(); tete.focus({ preventScroll: true });
+	}
+	function montrerListe(outil, ceux = null) {
+		ouvert = outil; seuls = ceux; marque = ''; champ.value = '';
+		mur = creer('div', { className: 'marques' }, ...[...marques.keys()].map((m) => { const b = creer('button', { type: 'button', value: m }, ...nommer(m)); b.addEventListener('click', () => ouvrirMarque(m)); return b; }), creer('a', { href: versParcours(outil, {}) }, creer('span', { textContent: 'Une autre' })));
+		tete = creer('h2', { className: 'marque-tete', tabIndex: -1 });
+		familles = creer('div', { className: 'familles', role: 'group', ariaLabel: 'Le type d\'appareil' });
+		groupes = [...marques].flatMap(([m, siennes]) => Object.entries(siennes).map(([f, noms]) => { const lignes = noms.map((modele) => ligne(outil, modele, { appareil: f, marque: m, modele })), el = creer('section', { className: 'colle', ariaLabel: `${m}, ${FAMILLES[f] ?? f}` }, ...lignes); return { marque: m, famille: f, lignes, el }; }));
+		autre = creer('div', { className: 'colle modeles-autre' }, ligne(outil, 'Un autre appareil'));
+		corps.replaceChildren(mur, tete, familles, ...groupes.map((g) => g.el), autre);
+		montrer();
+		tiroir.showModal();
+	}
+	retour.addEventListener('click', () => { champ.value = ''; marque = ''; seuls = null; montrer(); });
 	document.addEventListener('click', (e) => { const bouton = e.target.closest('[data-modeles]'); if (bouton) montrerListe(bouton.dataset.modeles); });
-	/* Reprise et Réparation montrent cette liste-ci à la place de la leur. Reconnu, mais plusieurs possibles : ceux-là seuls ; écrire dans le champ rend toute la liste. */
-	addEventListener('ko:liste', (e) => {
-		e.preventDefault(); montrerListe(e.detail.outil);
-		if (e.detail.seuls) corps.querySelectorAll('section').forEach((groupe) => { const lignes = [...groupe.querySelectorAll('a')]; lignes.forEach((l) => { l.hidden = !e.detail.seuls.includes(l.firstChild.textContent); }); groupe.hidden = lignes.every((l) => l.hidden); });
-	});
+	/* Vendre et Réparer montrent cette liste-ci à la place de la leur. Reconnu, mais plusieurs possibles : ceux-là seuls. */
+	addEventListener('ko:liste', (e) => { e.preventDefault(); montrerListe(e.detail.outil, e.detail.seuls); });
 	corps.addEventListener('click', (e) => {
 		const nom = e.target.closest('section .modele-ligne')?.firstChild.textContent;
 		if (!nom) return;
@@ -94,6 +115,6 @@ document.querySelectorAll('.bureau').forEach((bureau) => {
 		e.preventDefault();
 		tiroir.close();
 	});
-	champ.addEventListener('input', () => { trier(); corps.scrollTop = 0; });
+	champ.addEventListener('input', montrer);
 	champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') corps.querySelector('section:not([hidden]) a:not([hidden])')?.click(); });
 })();

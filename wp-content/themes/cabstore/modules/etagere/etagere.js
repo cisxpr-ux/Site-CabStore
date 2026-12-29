@@ -22,7 +22,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		const ouvrir = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }, logos = lire('marques');
 		const [chene, cou, ...signes] = await Promise.all([...lire('images'), ...Object.values(logos)].map(ouvrir));
 		scene = CabScene(Object.fromEntries(Object.keys(logos).map((n, i) => [n, signes[i]])));
-		if (!scene) return;
+		if (!scene) { renoncer(); return; }
 		bruits = CabBruits();
 		ecran = CabEcran(scene.rendu, scene.lumiere, { chene, cou });
 		vagues = CabVagues();
@@ -30,9 +30,8 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		poste.prepend(...[vagues?.toile, scene.toile, pile].filter(Boolean));
 		croix = CabCroix(pile);
 		osc = CabOsc(lire('croix').map((c) => ({ ...c, lignes: c.lignes.map((l) => ({ ...l, feuilles: l.objets?.map((objet) => ({ objet })) ?? l.choix?.map((o) => ({ ...o, choix: o.id })) })) })), { changer: suivre, partir: (lien) => { bruits.jouer('entrer'); location.href = lien; }, regler });
-		const revient = place.lu && performance.getEntriesByType('navigation')[0]?.type !== 'reload';
 		osc.rendre(place.lu);
-		if (!revient && !calme()) { ouverture = CabEveil(eveil, { nom: etagere.dataset.nom, decor: etagere.dataset.decor, ouvre: () => { vagues?.lever(1); osc.eveiller(); } }); await ouverture?.charge; }
+		if (!calme()) { ouverture = CabEveil(eveil, { nom: etagere.dataset.nom, decor: etagere.dataset.decor, ouvre: () => { vagues?.lever(1); osc.eveiller(); } }); await ouverture?.charge; }
 		manette = CabManette({ aller: (dx, dy) => { if (osc.etat === 'objet' && dy) approcher(dy < 0); else aller(dx, dy); }, entrer: () => (osc.etat === 'objet' ? voir.click() : agir('entrer')), revenir: () => agir('revenir'), menu: () => agir('menu'), suivant: (pas) => { if (osc.etat === 'objet') aller(pas, 0); else if (osc.etat === 'liste') aller(0, pas); }, pres: () => { if (osc.etat === 'objet') approcher(); }, tourner: scene.pousser, branchee: (oui, sorte) => { const neuve = oui && $('manette').hidden; $('manette').hidden = !oui; poste.classList.toggle('a-une-manette', oui); touches(oui ? sorte : 'clavier'); if (neuve) annoncer(); reveiller(); } });
 		touches('clavier');
 		scene.toile.addEventListener('webglcontextlost', demonter);
@@ -48,7 +47,9 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		reveiller();
 	}
 	/* La carte graphique a lâché : les rayons en HTML reprennent la place. */
-	function demonter() { cancelAnimationFrame(image); scene = null; poste.hidden = true; liste.hidden = false; ecran.toile.remove(); etagere.classList.remove('est-vivante'); }
+	function demonter() { cancelAnimationFrame(image); scene = null; poste.hidden = true; liste.hidden = false; ecran.toile.remove(); etagere.classList.remove('est-vivante'); renoncer(); }
+	/* Pas de 3D ici : les rayons en HTML se montrent (module.php les cache tant que l'écran peut venir). */
+	function renoncer() { etagere.classList.remove('va-vivre'); }
 
 	function mesurer() {
 		const l = boite.clientWidth, h = boite.clientHeight;
@@ -295,7 +296,7 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 
 	/* --- Le temps : une image seulement quand quelque chose bouge, et rien hors de l'écran. --- */
 	const doux = (t) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
-	/* Le démarrage. À l'arrivée, et quand on recharge la page, l'écran attend qu'on le touche, puis joue son ouverture (eveil.js) ; un autre geste la passe. En revenant d'une fiche, le menu se lève sans attendre. */
+	/* Le démarrage. À chaque arrivée, même en revenant d'une fiche, l'écran montre sa matière en lettres et attend qu'on le touche, puis joue son ouverture (eveil.js) ; un autre geste la passe (Clément, 29/12/2026, 20 h 29 : « on doit avoir le fond ASCII directement »). Le menu se rouvre là où on l'avait laissé. */
 	function eveiller(t) {
 		if (!ouverture) { const s = (t - debut) / 1000; vagues?.lever(doux(s / .7 * 1.15 - .12)); if (s >= .7) eveilFini(); return; }
 		if (ouverture.parti && !eclat && t - debut > ouverture.eclat * 1000) { eclat = true; bruits.jouer('signe'); }
@@ -313,16 +314,17 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 		if (!scene || !visible) return;
 		const dt = Math.min(.05, (t - avant) / 1000);
 		avant = t;
-		if (vu && (ouverture || osc.etat === 'eveil')) { debut ||= t; if (calme()) eveilFini(); else eveiller(t); }
+		if (ouverture || osc.etat === 'eveil') { debut ||= t; if (calme()) eveilFini(); else eveiller(t); }
 		if (manette.la && vu) manette.lire(t, dt);
 		const croise = croix.vivre(dt), bouge = scene.vivre(dt) || croise;
 		/* Le fond ondule trente fois par seconde. Personne ne touche à rien : il ralentit, puis tout dort. */
 		const vif = !calme() && t - touche < REPOS;
 		allure += ((vif ? 1 : 0) - allure) * Math.min(1, dt * 1.2);
 		if (vagues && t - peint > 30) { coule = vagues.vivre(calme() ? 1 : Math.min(.1, (t - peint) / 1000), calme() ? 0 : allure); peint = t; }
-		if (bouge || vif || coule || (allure > .02 && !calme()) || ((ouverture || osc.etat === 'eveil') && vu) || manette.la) image = requestAnimationFrame(battre);
+		if (bouge || vif || coule || (allure > .02 && !calme()) || ouverture || osc.etat === 'eveil' || manette.la) image = requestAnimationFrame(battre);
 	}
-	function reveiller() { if (!image && visible && scene) { avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
+	/* La manette vient en dernier : avant elle, l'écran se monte encore, et rien ne bat. */
+	function reveiller() { if (!image && visible && scene && manette) { avant = performance.now() - 16; image = requestAnimationFrame(battre); } }
 
 	new IntersectionObserver(([v]) => {
 		visible = v.isIntersecting; vu = v.intersectionRatio > .45;
@@ -334,9 +336,9 @@ document.querySelectorAll('[data-etagere]').forEach((etagere) => {
 	new IntersectionObserver(([v], moi) => {
 		if (!v.isIntersecting) return;
 		moi.disconnect();
-		const pret = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => monter().catch((e) => { console.warn('OSC', e); }), { timeout: 1500 });
+		const pret = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => monter().catch((e) => { console.warn('OSC', e); renoncer(); }), { timeout: 1500 });
 		if (document.readyState === 'complete') pret(); else addEventListener('load', pret, { once: true });
-	}, { rootMargin: '700px 0px' }).observe(etagere);
+	}, { rootMargin: '2000px 0px' }).observe(etagere);
 	/* Pour les essais : les pièces, et l'horloge à la main. */
 	etagere.essai = { get osc() { return osc; }, get scene() { return scene; }, get croix() { return croix; }, get vagues() { return vagues; }, get dort() { return !image; }, avancer(s) { for (let t = 0; t < s; t += 1 / 60) { croix.vivre(1 / 60); scene.vivre(1 / 60); } } };
 });

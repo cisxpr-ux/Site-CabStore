@@ -45,7 +45,7 @@
    {"n": 29, "cle": "fiche.envoi", "nom": "Livraison", "ou": ".rangee:has([name=cab_envoi])", "code": ["modules/fiche", "modules/livraison"], "contenu": "contenu/livraison.json"},
    {"n": 30, "cle": "fiche.details", "nom": "Avec votre achat", "ou": ".details", "code": ["modules/fiche/details.php"], "contenu": "contenu/fiche.json"},
    {"n": 31, "cle": "fiche.accords", "nom": "Va bien avec", "ou": ".accords", "code": ["modules/accords"], "contenu": "contenu/fiche.json"},
-   {"n": 32, "cle": "fiche.controle", "nom": "Contrôlé en magasin", "code": ["modules/fiche/controle.js", "modules/fiche/controle.css"], "contenu": "contenu/fiche.json"},
+   {"n": 32, "cle": "fiche.controle", "nom": "Contrôlé en magasin", "code": ["modules/fiche/suites.php", "modules/fiche/controle.css"], "contenu": "contenu/fiche.json"},
    {"n": 33, "cle": "fiche.boite", "nom": "Fourni avec", "code": ["modules/fiche/boite.php"]},
    {"n": 34, "cle": "fiche.technique", "nom": "Fiche technique", "code": ["modules/technique"], "contenu": "contenu/technique.json"},
    {"n": 35, "cle": "fiche.avis", "nom": "Avis", "code": ["modules/avis"], "contenu": "contenu/avis.json", "parfois": "Quand un client a donné son avis"},

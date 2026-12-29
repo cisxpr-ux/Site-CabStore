@@ -1,67 +1,65 @@
-/* Le magasin, d'une seule pièce : le plan, l'adresse posée dessus, la semaine, la livraison. Rien ne flotte, tout se touche ; un filet sépare. */
-.magasin { display: grid; min-width: 0; border-radius: var(--rayon); background: var(--carte); overflow: hidden; }
+/* Le magasin, d'une seule pièce : l'adresse et le plan, la semaine, la livraison. Rien ne flotte, tout suit les mêmes marges ; un filet sépare. */
+.magasin { --air-magasin: 20px; display: grid; min-width: 0; border-radius: var(--rayon-grand); background: var(--carte); overflow: hidden; }
 .magasin__photo { position: relative; height: 240px; background: var(--touche); }
 .magasin__photo > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .plan-vrai { object-position: 96% 60%; }
 .plan-source { position: absolute; z-index: 1; right: 8px; bottom: 6px; color: var(--doux); font-size: 12px; line-height: 16px; }
 .magasin__repere { position: absolute; top: 31%; left: 50%; width: 40px; translate: -50% -100%; }
 .magasin__repere svg { display: block; width: 100%; height: auto; }
-.magasin__bas { display: grid; justify-items: start; padding: 20px 16px; }
-.magasin h3 { font-size: 20px; line-height: 1.2; }
-.magasin address { margin-top: 8px; font-style: normal; line-height: 1.45; }
+.magasin__bas { display: grid; justify-items: start; padding: var(--air-magasin); }
+.magasin__bas h3 { font: 400 28px/40px var(--main); letter-spacing: 0; }
+.magasin address { margin-top: 12px; font-size: 15px; font-style: normal; line-height: 24px; }
 .magasin address span { display: block; }
-.magasin__ouvert { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 500; line-height: 24px; }
+.magasin__ouvert { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 15px; font-weight: 500; line-height: 24px; }
 .magasin__ouvert span + span { color: var(--doux); font-weight: 400; }
 .magasin__ouvert::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pale); }
-.magasin__ouvert.est-ouvert::before { background: var(--prix); }
-.magasin__liens { display: flex; gap: var(--ecart); margin-top: 20px; }
+.magasin__ouvert.est-ouvert::before { background: var(--barre-vive); }
+.magasin__liens { display: flex; gap: var(--ecart); width: 100%; margin-top: 20px; }
+.magasin__liens .bouton { flex: 1; }
 
-/* La semaine : un jour par ligne. La barre va du matin au soir ; les heures ont leurs colonnes, les mêmes tous les jours. */
-.semaine { display: grid; align-content: center; margin: 0; padding: 12px 8px; border-top: 1px solid var(--trait); list-style: none; }
-.semaine li { display: grid; grid-template-columns: 78px repeat(var(--plages), minmax(0, 1fr)); align-items: center; gap: 0 8px; height: 40px; padding: 0 8px; border-radius: var(--rayon); }
-.semaine strong { font: 500 14px/20px var(--titre); }
-.semaine i { display: none; }
-.semaine b { position: absolute; inset: 0 var(--a) 0 var(--de); border-radius: 4px; background: var(--action); }
-.semaine span { color: var(--doux); font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.semaine .est-ce-jour { background: var(--action); color: var(--sur-action); }
+.semaine { display: grid; margin: 0; padding: 12px calc(var(--air-magasin) - 12px); border-top: 1px solid var(--trait); list-style: none; }
+.semaine li { display: grid; grid-template-columns: 84px 1fr 1fr; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--rayon); }
+.semaine strong { font-weight: 500; line-height: 20px; }
+.semaine span { color: var(--doux); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.semaine .est-ce-jour { background: var(--choisi); }
 .semaine .est-ce-jour span { color: inherit; }
-.semaine .est-ce-jour b { background: var(--sur-action); }
-.semaine .est-ce-jour i { background: color-mix(in oklab, var(--sur-action) 24%, transparent); }
 
-/* La livraison : qui ; dessous, sur une même ligne, quand et combien. */
-.livre { padding: 20px 16px 8px; border-top: 1px solid var(--trait); }
-.livre ul { margin: 8px 0 0; }
-.livre li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; align-content: center; gap: 4px 16px; padding: 14px 0; }
+/* La livraison : qui, quand, combien. Au téléphone, une ligne par mode ; sur un grand écran, une colonne. */
+.livre { padding: var(--air-magasin) var(--air-magasin) 8px; border-top: 1px solid var(--trait); }
+.livre h3 { font-size: 20px; line-height: 28px; }
+.livre ul { margin: 0; }
+.livre li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 16px 0; }
 .livre li + li { border-top: 1px solid var(--trait); }
-.livre img { width: auto; max-width: 140px; height: 22px; object-fit: contain; object-position: 0 50%; }
-.livre li > :first-child { grid-column: 1 / -1; }
-.livre b { font-weight: 500; line-height: 22px; }
-.livre li > :nth-child(n + 2) { line-height: 20px; }
-.livre strong { font-family: Chiffres, var(--titre); font-size: 17px; font-variant-numeric: tabular-nums; }
+.livre img { width: auto; max-width: 132px; height: 22px; object-fit: contain; object-position: 0 50%; }
+.livre b { font-weight: 500; line-height: 22px; white-space: nowrap; }
+.livre li > :first-child { grid-column: 1; }
+.livre li > :nth-child(2) { grid-area: 2 / 1; line-height: 20px; }
+.livre li > :nth-child(3) { grid-area: 1 / 2 / 3; line-height: 20px; white-space: nowrap; }
+.livre strong { font: 500 17px/20px var(--titre); font-variant-numeric: tabular-nums; }
 .page-magasins { display: grid; gap: 16px; margin-top: 24px; }
 .chercher-magasin { display: grid; gap: var(--ecart); }
 .magasins { display: grid; gap: 16px; }
 .sur-place { margin-top: var(--entre); }
 @media (min-width: 861px) {
-	/* L'adresse se pose sur le plan, à gauche, là où il n'y a que des champs. */
-	.magasin__photo, .magasin__bas { grid-area: 1 / 1; }
-	.magasin__photo { height: auto; min-height: 340px; }
-	.magasin__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--plan-sol) 22%, transparent 52%); }
-	.magasin__photo:not(:has(.plan-vrai))::after { background: linear-gradient(90deg, var(--carte) 22%, transparent 52%); }
-	.magasin__bas { position: relative; align-self: start; padding: 32px; }
-	.magasin h3 { font-size: 28px; }
-	.magasin address { margin-top: 12px; font-size: 17px; }
-	.magasin__ouvert { font-size: 17px; }
-	.magasin__liens { margin-top: 24px; }
-	.magasin__liens .bouton--doux { background: var(--carte); }
-	.semaine { grid-area: 2 / 1; padding: 16px 20px; }
-	.semaine li { grid-template-columns: 96px minmax(0, 1fr) repeat(var(--plages), 128px); gap: 0 16px; padding: 0 12px; }
-	.semaine i { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--touche); }
-	.semaine span { font-size: 14px; text-align: right; }
-	.magasin--large { grid-template-columns: minmax(0, 1fr) 340px; }
-	.livre { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; padding: 32px 32px 12px; border: 0; border-left: 1px solid var(--trait); }
-	.livre ul { flex: 1; display: grid; grid-auto-rows: 1fr; }
-	.magasins--plusieurs .magasin__liens { flex-wrap: wrap; }
+	.magasin { --air-magasin: 40px; grid-template-columns: minmax(340px, 5fr) 7fr; }
+	.magasin__photo { grid-area: 1 / 2; height: auto; min-height: 400px; }
+	.magasin__bas { grid-area: 1 / 1; align-content: center; }
+	.magasin__bas h3 { font-size: 36px; line-height: 52px; }
+	.magasin :is(address, .magasin__ouvert) { font-size: 17px; line-height: 28px; }
+	.magasin__liens { width: auto; margin-top: 28px; }
+	.magasin__liens .bouton { flex: none; min-width: 132px; }
+	.semaine { grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ecart); padding: 24px calc(var(--air-magasin) - 16px); }
+	.semaine li { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding: 12px 16px; }
+	.semaine strong { margin-bottom: 4px; }
+	.livre { grid-column: 1 / -1; padding: 32px var(--air-magasin); }
+	.livre ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
+	.livre li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; }
+	.livre li + li { border: 0; }
+	.livre li > :nth-child(n) { grid-area: auto; }
+	.livre li > :nth-child(3) { margin-top: 4px; }
+	.livre img { max-width: 100%; }
+	.magasins--plusieurs .magasin { grid-template-columns: minmax(0, 1fr); }
+	.magasins--plusieurs .magasin > * { grid-area: auto; }
 	.page-magasins { margin-top: 32px; }
 	.magasins--plusieurs { grid-template-columns: 1fr 1fr; }
 	.chercher-magasin { grid-template-columns: 320px 1fr; }

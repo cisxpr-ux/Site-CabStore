@@ -103,6 +103,11 @@
 	:is(.osc__colonne .osc__mot small, .osc__fiche dl) { display: none; }
 }
 
+/* L'écran vient : sa place reste vide, puis il paraît entier, déjà en lettres. Jamais une grille de produits avant lui. */
+.va-vivre .etagere__liste { visibility: hidden; }
+.est-vivante .etagere__scene { animation: etagere-vient .4s ease-out; }
+@keyframes etagere-vient { from { opacity: 0; } }
+
 /* Sans la 3D : une planche par rayon. */
 .etagere__liste { position: absolute; inset: 0 var(--marge); display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--ecart); max-width: var(--large); margin-inline: auto; padding: 12px; border: 10px solid #0b0c10; border-radius: var(--rayon); background: var(--rayon-autre); }
 .etagere__planche { display: flex; justify-content: space-around; gap: 16px; overflow-x: auto; scrollbar-width: none; border-radius: 3px; background: var(--carte); }

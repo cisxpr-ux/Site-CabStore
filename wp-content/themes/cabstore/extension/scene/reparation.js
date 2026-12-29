@@ -46,7 +46,7 @@ window.KoSceneReparation = (o) => {
 	}
 	p.surVue = (vu) => { if (!vu || montre) return; montre = true; pose.vers = ouvert(); setTimeout(() => { k.vers = ouvert(); p.reveiller(); }, p.calme ? 0 : 420); p.reveiller(); };
 	/* o.milieu : au centre, faute de noms à côté ; o.mots : un titre au-dessus, le téléphone descend. */
-	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h; SF = Math.min(large * .86, large * A * 1.6); S = Math.min(large * .46, large * A * (A > 1.05 ? .46 : o.mots ? .41 : .48)); X = noms.size ? -large * A * (A > 1.05 ? .02 : .18)  : o.milieu ? 0 : large * A * .14; Y = (A > 1.05 ? -.015 : o.mots ? -.1 : -.02) * large; [sort, tour] = A > 1.05 ? [1, .7] : [.3, .15]; bords = null; };
+	p.cadrer = (l, h) => { const large = 2 * 3 * Math.tan(12 * Math.PI / 180), A = l / h, couche = A > 1.05 && l > 459; SF = Math.min(large * .86, large * A * 1.6); S = Math.min(large * (couche || !o.mots ? .46 : .35), large * A * (couche ? .46 : o.mots ? .37 : .48)); X = noms.size ? -large * A * (couche ? .02 : .18)  : o.milieu ? 0 : large * A * .14; Y = (couche ? -.015 : o.mots ? -.14 : -.02) * large; [sort, tour] = couche ? [1, .7] : [.3, .15]; bords = null; };
 	p.vivre = (dt) => {
 		if (!tel) return false; let b = false; for (const r of [k, pose, tourne, droit, ...penche, ...Object.values(sorties)]) b = r.pas(dt, p.calme) || b;
 		for (const n in sorties) { const q = tel.pieces[n], s = sorties[n].x * Math.min(1, Math.max(0, k.x * 1.6 - .6)) * sort; q.dx = SORTIE[n][0] * s; q.dy = SORTIE[n][1] * s; }

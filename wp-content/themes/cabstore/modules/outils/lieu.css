@@ -11,8 +11,9 @@
 .lieu__moment h4 { margin-top: 4px; font: 500 20px/28px var(--titre); }
 /* Sept petites cases : le quart de bulle rapetisse, il ne touche jamais le jour. */
 .lieu__jours { --arc-cote: 9px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.lieu__jours button { display: grid; justify-items: center; align-content: center; min-width: 0; height: 56px; border-radius: var(--rayon); background: var(--fond); font-size: 12px; line-height: 16px; }
-.lieu__jours strong { font: 500 16px/20px var(--titre); }
+.lieu__jours button { display: grid; justify-items: center; align-content: center; min-width: 0; height: 56px; border-radius: var(--rayon); border: var(--contour); background: var(--carte); font-size: 12px; line-height: 16px; }
+:is(.lieu__jours, .lieu__raisons) [aria-pressed=true] { border-color: var(--choix); }
+.lieu__jours strong { font: 500 15px/20px var(--titre); }
 .lieu__jours .est-ferme { color: var(--doux); }
 .lieu__moment input[type=range] { background: var(--piste) center / 100% 4px no-repeat; }
 
@@ -23,7 +24,7 @@
 .lieu__apporter { gap: 0; }
 .lieu__raison > strong, .lieu__apporter > strong { font-weight: 500; }
 .lieu__raisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lieu__raisons button { display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding: 0 12px 0 20px; border-radius: var(--rayon); background: var(--fond); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.lieu__raisons button { display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding: 0 12px 0 20px; border-radius: var(--rayon); border: var(--contour); background: var(--carte); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .lieu__raisons .icone { flex: none; width: 18px; height: 18px; }
 
 @container (min-width: 860px) {

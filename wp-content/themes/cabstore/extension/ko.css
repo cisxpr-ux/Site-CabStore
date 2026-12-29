@@ -9,8 +9,6 @@
 /* La scène. */
 .ko__scene { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: var(--ko-haut, 320px); padding: 20px 16px 16px; background: var(--ko-fond); color: white; isolation: isolate; user-select: none; -webkit-user-select: none; }
 .ko:not(.est-3d) .ko__scene { height: auto; gap: 16px; }
-/* La vague, derrière le téléphone. */
-.ko__scene::before { content: ""; position: absolute; z-index: -2; inset: 62% 0 0; background: color-mix(in oklab, var(--ko-vif) 26%, var(--ko-fond)); mask: url(vague.svg) 50% 0 / 480px 64px repeat-x, linear-gradient(#000 0 0) 0 63px / 100% 100% no-repeat; }
 .ko__plateau { color: var(--ko-vif); position: absolute; z-index: -1; inset: 0; touch-action: pan-y; }
 .ko__toile { display: block; width: 100%; height: 100%; }
 .est-3d .ko__toile { animation: ko-parait .5s; }
@@ -34,13 +32,18 @@
 .ko__fiche { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; background: var(--ko-carte); }
 .ko__modele img { width: 40px; height: 40px; object-fit: contain; }
 .ko__modele strong { flex: 1; }
-.ko__modele { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 56px; padding: 0 14px 0 10px; border-radius: var(--ko-rayon); background: var(--ko-pose); text-align: left; }
+.ko .ko__modele { border: var(--ko-contour); }
+.ko__modele span { color: var(--ko-doux); }
+.ko__modele { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 72px; padding: 0 16px; border-radius: var(--ko-rayon); background: var(--ko-pose); text-align: left; }
 .ko__modele strong { font-family: var(--ko-titre); font-weight: 500; font-size: 17px; line-height: 1; white-space: nowrap; }
 .ko__reconnu:not([hidden]) { flex: none; height: 44px; padding: 0 16px; border-radius: var(--ko-rayon); background: color-mix(in oklab, var(--ko-vif) 14%, var(--ko-carte)); font-weight: 500; text-align: left; }
 .ko__capacites { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.ko__capacites button { height: 40px; padding: 0; border-radius: var(--ko-rayon); background: var(--ko-pose); font-size: 13px; line-height: 1; white-space: nowrap; }
+.ko__capacites button { height: 48px; padding: 0; border-radius: var(--ko-rayon); background: var(--ko-carte); font-size: 14px; line-height: 1; white-space: nowrap; }
+/* Tout ce qui se choisit a son contour de deux points, pris ou pas ; pris, il passe à la couleur du choix. */
+.ko :is(.ko__capacites, .ko__reponses) button { border: var(--ko-contour); }
+.ko :is(.ko__capacites, .ko__reponses) [aria-pressed=true] { border-color: var(--ko-choix); }
 /* Choisi : un quart de bulle à l'encre dans l'angle. */
-:is(.ko__capacites, .ko__marques) [aria-pressed=true], .ko-liste [aria-pressed=true] { background: radial-gradient(farthest-side at 0 0, var(--ko-choix) calc(100% - .5px), transparent) 0 0 / 14px 14px no-repeat, var(--ko-choisi); }
+.ko__capacites [aria-pressed=true], .ko-liste [aria-pressed=true] { background: radial-gradient(farthest-side at 0 0, var(--ko-choix) calc(100% - .5px), transparent) 0 0 / 14px 14px no-repeat, var(--ko-choisi); }
 
 /* Une ligne : ce que c'est, son état, ce que ça retire ou ce que ça coûte. */
 .ko__lignes { display: grid; align-content: start; }
@@ -59,7 +62,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .ko__prix > span { color: var(--ko-doux); }
 /* Pas encore de prix : rien ne l'annonce, et le bouton ne bougera pas quand il viendra. */
 .ko__prix:has(strong:empty) { visibility: hidden; }
-.ko__prix strong { font-family: var(--ko-chiffres); font-weight: 500; font-size: 40px; line-height: 48px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ko-prix); }
+.ko__prix strong { font-family: var(--ko-chiffres); font-weight: 500; font-size: 36px; line-height: 44px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ko-prix); }
 .ko__prix .est-mot { font-family: var(--ko-titre); font-weight: 500; font-size: 28px; line-height: 48px; color: inherit; }
 .ko__bouton { flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: var(--ko-rayon); background: var(--ko-action); font-family: var(--ko-courant); font-weight: 500; font-size: 15px; line-height: 1; text-decoration: none; white-space: nowrap; }
 /* --lettre : la couleur du mot ou du dessin. Une seule règle la pose, chaque sorte de bouton ne donne que sa valeur. */
@@ -99,16 +102,13 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 [data-corps] { display: grid; gap: 8px; }
 .ko__sous { margin-top: 8px; font-weight: 500; }
 .ko__sous:first-child { margin-top: 0; }
-.ko__marques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ko__marques i { --h: clamp(11px, 22px - var(--ratio, 1) * 4px, 16px); flex: none; width: calc(var(--h) * var(--ratio, 1)); height: var(--h); background: currentColor; mask: var(--signe) center / contain no-repeat; }
-.ko__marques button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 4px; border-radius: var(--ko-rayon); background: var(--ko-pose); font-weight: 500; font-size: 14px; line-height: 1; white-space: nowrap; }
 /* Une réponse : sa photo, son nom, ce que ça veut dire. Prise, elle porte le quart de bulle. */
 .ko__reponses { display: grid; gap: 8px; }
-.ko__reponses button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 66px; padding: 6px 16px 6px 6px; border-radius: var(--ko-rayon); background: var(--ko-pose); text-align: left; transition: background-color .2s; }
+.ko__reponses button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 66px; padding: 6px 16px 6px 6px; border-radius: var(--ko-rayon); background: var(--ko-carte); text-align: left; transition: background-color .2s; }
 .ko__reponses button:not(:has(img)) { grid-template-columns: minmax(0, 1fr) auto; padding-left: 20px; }
 .ko__reponses img { width: 72px; height: 54px; border-radius: 3px; object-fit: cover; }
 .ko__reponses span { display: grid; }
-.ko__reponses strong { font-family: var(--ko-titre); font-weight: 500; font-size: 16px; line-height: 22px; }
+.ko__reponses strong { font-family: var(--ko-titre); font-weight: 500; font-size: 15px; line-height: 20px; }
 .ko__reponses small { color: var(--ko-doux); font-size: 13px; line-height: 18px; }
 .ko__reponses i { color: var(--ko-doux); font-style: normal; font-variant-numeric: tabular-nums; }
 .ko__reponses--pannes { gap: 6px; }

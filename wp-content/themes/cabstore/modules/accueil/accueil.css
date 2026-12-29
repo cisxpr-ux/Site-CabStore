@@ -16,6 +16,6 @@
 /* Quatre raisons : le dessin, le mot, la précision, au même bord. */
 .preuves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
 .preuves a { display: grid; align-content: start; height: 100%; padding: 16px; border-radius: var(--rayon); background: var(--carte); line-height: 20px; }
-.preuves .icone { width: 24px; height: 24px; margin-bottom: 12px; color: var(--violet); }
+.preuves .icone { width: 24px; height: 24px; margin-bottom: 12px; color: var(--maison); }
 .preuves strong { font: 500 15px/20px var(--titre); white-space: nowrap; }
 @media (min-width: 861px) { .preuves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .preuves a { padding: 24px; } .preuves strong { font-size: 17px; line-height: 24px; } }

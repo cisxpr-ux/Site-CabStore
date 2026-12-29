@@ -74,10 +74,10 @@ window.CabEveil = (boite, { nom: adresse, decor: fond, ouvre = () => {} }) => {
 			debut ||= t;
 			const s = depart ? Math.max(0, (t - depart) / 1000) : 0, eclat = -.3 + 1.8 * entre(s, TEMPS.eclat, TEMPS.eclat + TEMPS.passe), defait = doux(entre(s, TEMPS.defait, TEMPS.part + .1)), part = entre(s, TEMPS.part, TEMPS.fin), ou = (n) => `${((eclat - n) * 100).toFixed(1)}%`;
 			doigt.suivre(); g.uniform3f(u.doigt, doigt.x, doigt.y, depart ? 0 : doigt.k);
-			for (const [n, v] of Object.entries({ t: (t - debut) / 1000, ne: entre(t - debut, 0, 1500), forme: s / TEMPS.forme, eclat, satin: defait, part })) g.uniform1f(u[n], v);
+			for (const [n, v] of Object.entries({ t: (t - debut) / 1000, ne: entre(t - debut, 0, 600), forme: s / TEMPS.forme, eclat, satin: defait, part })) g.uniform1f(u[n], v);
 			l.dessiner();
 			image.style.maskImage = `linear-gradient(105deg, #000 ${ou(.1)}, transparent ${ou(0)})`; image.style.opacity = 1 - defait; image.style.scale = 1 + .02 * Math.sin(Math.PI * entre(s, TEMPS.eclat, TEMPS.defait));
-			play.style.opacity = doux(entre(t - debut, 700, 1200));
+			play.style.opacity = doux(entre(t - debut, 300, 700));
 			/* Le noir s'en va avec les lettres : le menu est derrière. */
 			if (part) { if (!ouvert) { ouvert = true; ouvre(); } boite.style.backgroundColor = `rgb(8 7 13 / ${(1 - doux(part * 1.25)).toFixed(3)})`; }
 			return s < TEMPS.fin;
