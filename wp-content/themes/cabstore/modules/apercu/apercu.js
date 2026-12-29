@@ -14,7 +14,7 @@
 	const attente = fenetre.querySelector('template');
 	const retour = fenetre.querySelector('.apercu__retour');
 	/* Ce que la fiche demande à WooCommerce, et la fiche elle-même : pris sur la page du produit, chacun une seule fois. */
-	const UTILES = /^(jquery-core|jquery-migrate|wc-jquery-blockui|underscore|wp-util|wc-single-product|wc-add-to-cart-variation|cab-galerie|cab-livraison|cab-fiche|ko-tunnel|ko|cab-controle)-js$/;
+	const UTILES = /^(jquery-core|jquery-migrate|wc-jquery-blockui|underscore|wp-util|wc-single-product|wc-add-to-cart-variation|cab-galerie|cab-livraison|cab-fiche|ko-tunnel|ko|cab-essayer|cab-controle)-js$/;
 	const pages = new Map();
 	/* Les fiches déjà montées, par adresse : une fois chargée, une fiche reste, avec ce qu'on y avait choisi ; la rouvrir ne charge plus rien (Clément, 23 h 11). */
 	const montees = new Map(), SQUELETTE = 450;

@@ -7,8 +7,13 @@
  *   o.ouvrir(k)                 de 0, refermé, à 1 : les étages s'écartent, chacun à son tour
  *   o.ecran, o.vitre, o.vitreDos   les matières que la casse change (verre.js) ; o.teindre(couleur)
  */
-window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'bloc', finesse = 1, dos: D = null, signe = null } = {}) => {
+window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'bloc', finesse = 1, dos: releve = null, signe = null } = {}) => {
+	/* « large » : la vraie largeur du modèle, sa fiche officielle en millimètres. Le relevé vient d'une photo, un peu trop large : tout ce qu'il place se resserre d'autant. */
+	const etroit = (d) => { const k = d.large / d.l, x = (q) => q && [q[0] * k, q[1], q[2], ...q.slice(3)], zone = (q) => q && [q[0] * k, q[1], q[2] * k, ...q.slice(3)]; return { ...d, l: d.large, yeux: d.yeux.map(x), eclair: [d.eclair[0] * k, d.eclair[1]], plateau: zone(d.plateau), pilule: zone(d.pilule) }; };
+	const D = releve?.large ? etroit(releve) : releve;
 	const { rond, dalle, face, tour, balayage, unir, percee } = CabVolumes, Q = Math.PI / 2, L = D?.l ?? .486, H = 1, E = .05, R = D?.coin ?? .08, coin = (d) => Math.max(.004, R - d);
+	/* Le métal d'un téléphone clair est argenté, jamais blanc pur : sa tranche se détache de sa vitre et du fond. */
+	const metal = (c) => { const t = new THREE.Color(c), s = {}; t.getHSL(s); return s.l > .7 ? t.setHSL(s.h, s.s * .7, .64 - (s.l - .7) * .2) : t; };
 	const std = (o) => new THREE.MeshStandardMaterial(o);
 	/* --- Les dessins : circuit imprimé, étiquettes, gravures. --- */
 	const toile = (l, h, dessin) => { const c = Object.assign(document.createElement('canvas'), { width: Math.round(l * finesse), height: Math.round(h * finesse) }), p = c.getContext('2d'); p.scale(finesse, finesse); dessin(p, l, h); return c; };
@@ -32,7 +37,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 
 	/* --- Les matières. --- */
 	const M = {
-		coque: std({ color: teinte, roughness: .34, metalness: .92 }), bouton: std({ color: teinte, roughness: .26, metalness: .95 }), dos: std({ color: teinte, roughness: .2, metalness: .1 }), bloc: std({ color: teinte, roughness: .12, metalness: .15 }),
+		coque: std({ color: metal(teinte), roughness: .46, metalness: .85, envMapIntensity: .62 }), bouton: std({ color: metal(teinte), roughness: .26, metalness: .95 }), dos: std({ color: teinte, roughness: .2, metalness: .1 }), bloc: std({ color: teinte, roughness: .12, metalness: .15 }),
 		antenne: std({ color: '#b9bec9', roughness: .6 }), noir: std({ color: '#06070a', roughness: .22, metalness: .2, envMapIntensity: .6 }), mat: std({ color: '#15171c', roughness: .72 }), creux: std({ color: '#020203', roughness: .9 }),
 		acier: std({ color: '#cfd3da', roughness: .26, metalness: 1 }), tole: std({ color: '#aeb3bd', roughness: .42, metalness: .95 }), or: std({ color: '#e7b85a', roughness: .28, metalness: 1 }), cuivre: std({ color: '#e08a55', roughness: .3, metalness: 1 }),
 		nappe: std({ color: '#1b1a1f', roughness: .5, metalness: .2 }), orange: std({ color: '#c8632a', roughness: .45, metalness: .3 }), carte: std({ map: texture(circuit(320, 900, 7)), roughness: .5, metalness: .25 }), carte2: std({ map: texture(circuit(560, 420, 23)), roughness: .5, metalness: .25 }),
@@ -55,8 +60,9 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	const connecteur = (x, y, l = .05, h = .016, z = .006) => [mesh(plaque(l, h, .003, .007, .001), M.mat, x, y, z), mesh(unir(Array.from({ length: Math.round(l / .0062) }, (_, i) => en(plaque(.0026, h * .82, .0005, .008, .0004, 1), x - l / 2 + .004 + i * .0062, y, z))), M.or)];
 
 	/* === L'écran : la vitre bombée au bord, la dalle, sa tôle, sa nappe. === */
-	const LE = L - .016, HE = H - .016, RE = coin(.008), ecranG = [];
-	const BORD = .0145, plate = face(rond(LE - 2 * BORD, HE - 2 * BORD, coin(.008 + BORD), 18)), dalleE = mesh(plate, ecran, 0, 0, .0052), HAUT = HE / 2 - BORD;
+	const LE = L - .0066, HE = H - .0066, RE = coin(.0033), ecranG = [];
+	/* La vitre va jusqu'au bord : il ne reste du métal que son arête, comme sur le vrai. */
+	const BORD = haut === 'encoche' ? .0165 : .0105, plate = face(rond(LE - 2 * BORD, HE - 2 * BORD, coin(.0033 + BORD), 24)), dalleE = mesh(plate, ecran, 0, 0, .0052), HAUT = HE / 2 - BORD;
 	/* L'image se pose à plat sur toute la façade : l'écran en montre sa part, une fissure passe de l'un à l'autre. */
 	{ const q = plate.attributes.position, u = plate.attributes.uv; for (let i = 0; i < q.count; i += 1) u.setXY(i, q.getX(i) / LE + .5, q.getY(i) / HE + .5); }
 	ecranG.push(mesh(plaque(LE, HE, RE, .009, .003, 5), M.noir), dalleE, mesh(plaque(LE - .03, HE - .03, coin(.023), .003, .001), M.tole, 0, 0, -.0062), mesh(plaque(LE, HE, RE, .0025, .0012, 4), vitre, 0, 0, .0068));
@@ -69,7 +75,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	if (haut === 'encoche') ecranG.push(mesh(face(rond(.183, .042, [.003, .003, .0165, .0165], 12)), encre(), 0, HAUT - .0185, .0056), mesh(plaque(.052, .0052, .0026, .001, .0003), M.mat, 0, HE / 2 - BORD * .55, .0052), oeilAvant(-.056, HAUT - .017, .0072));
 
 	/* === Le châssis : l'anneau de métal, ses lignes d'antenne, ses touches, ses trous, la tôle du milieu. === */
-	const chassis = [], PROFIL = [[0, -E / 2 + .008], [.0016, -E / 2 + .0032], [.0052, -E / 2], [.013, -E / 2], [.013, E / 2], [.0052, E / 2], [.0016, E / 2 - .0032], [0, E / 2 - .008]];
+	const chassis = [], ARETE = .0034, arc = Array.from({ length: 6 }, (_, i) => { const a = i / 5 * Q; return [ARETE * (1 - Math.cos(a)), ARETE * (1 - Math.sin(a))]; }), PROFIL = [...arc.map(([d, z]) => [d, -E / 2 + z]), [.013, -E / 2], [.013, E / 2], ...arc.map(([d, z]) => [d, E / 2 - z]).reverse()];
 	/* Une bande arrondie qui suit un contour, entier ou un morceau ; sortie : de combien elle dépasse. */
 	const bande = (contour, ferme, sortie = 0) => {
 		const N = contour.length, K = PROFIL.length, p = [], n = [], uv = [], ix = [];
@@ -79,10 +85,10 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	};
 	/* Les lignes d'antenne : un morceau de la même bande, à fleur du métal. */
 	const antenne = (x, y, nx, ny) => bande([-1, 1].map((s) => ({ x: x - s * ny * .0024, y: y + s * nx * .0024, nx, ny })), false, .0002);
-	chassis.push(mesh(bande(rond(L, H, R, 18), true), M.coque), mesh(unir([antenne(L / 2, H / 2 - .115, 1, 0), antenne(-L / 2, H / 2 - .115, -1, 0), antenne(L / 2, .115 - H / 2, 1, 0), antenne(-L / 2, .115 - H / 2, -1, 0), antenne(.14, H / 2, 0, 1), antenne(-.14, -H / 2, 0, -1)]), M.antenne));
-	const touche = (cote, y, l) => en(plaque(.0065, l, .0032, .02, .003, 4), cote * (L / 2 + .0012), y); chassis.push(mesh(unir([touche(1, .17, .12), touche(-1, .265, .042), touche(-1, .17, .075), touche(-1, .078, .075)]), M.bouton));
+	chassis.push(mesh(bande(rond(L, H, R, 40), true), M.coque), mesh(unir([antenne(L / 2, H / 2 - .115, 1, 0), antenne(-L / 2, H / 2 - .115, -1, 0), antenne(L / 2, .115 - H / 2, 1, 0), antenne(-L / 2, .115 - H / 2, -1, 0), antenne(.14, H / 2, 0, 1), antenne(-.14, -H / 2, 0, -1)]), M.antenne));
+	const touche = (cote, y, l) => en(plaque(.0065, l, .0032, .02, .003, 4), cote * (L / 2 - .0008), y); chassis.push(mesh(unir([touche(1, .17, .12), touche(-1, .265, .042), touche(-1, .17, .075), touche(-1, .078, .075)]), M.bouton));
 	/* Le bas : la prise, deux vis, les trous du haut-parleur et du micro. */
-	const trous = [...[-.155, -.137, -.119, -.101, -.083].map((x) => [x, .0042]), ...[.083, .101, .119, .137, .155].map((x) => [x, .0042])]; chassis.push(mesh(unir(trous.map(([x, r]) => en(tour([[0, -.003], [r, -.003], [r, .003], [0, .003]], 14), x, -H / 2 + .0012, 0))), M.creux), mesh(en(plaque(.052, .017, .0084, .006, .001).rotateX(Q), 0, -H / 2 + .0012, 0), M.creux), mesh(en(plaque(.034, .0036, .0015, .007, .0006).rotateX(Q), 0, -H / 2 + .0022, 0), M.or), mesh(unir([-.046, .046].map((x) => en(tour([[0, -.003], [.005, -.003], [.005, .003], [0, .003]], 16), x, -H / 2 + .0008, 0))), M.acier));
+	const trous = [...[-.155, -.137, -.119, -.101, -.083].map((x) => [x, .0042]), ...[.083, .101, .119, .137, .155].map((x) => [x, .0042])]; chassis.push(mesh(unir(trous.map(([x, r]) => en(tour([[0, -.003], [r, -.003], [r, .003], [0, .003]], 20), x, -H / 2 + .0028, 0))), M.creux), mesh(en(plaque(.052, .017, .0084, .006, .001).rotateX(Q), 0, -H / 2 + .0028, 0), M.creux), mesh(en(plaque(.034, .0036, .0015, .007, .0006).rotateX(Q), 0, -H / 2 + .0032, 0), M.or), mesh(unir([-.046, .046].map((x) => en(tour([[0, -.003], [.005, -.003], [.005, .003], [0, .003]], 20), x, -H / 2 + .0028, 0))), M.acier));
 	/* La tôle du milieu, ajourée, qui porte tout. */
 	const creuse = percee(rond(L - .028, H - .028, coin(.014), 12), rond(.232, .48, .02, 6).map((c) => ({ ...c, x: c.x + .085, y: c.y - .118 })), .0022); chassis.push(mesh(creuse, M.tole, 0, 0, .008), ...vis([[-.2, .44], [.2, .44], [-.2, -.44], [.2, -.44], [-.205, .1], [-.205, -.2], [.205, .24]], .012));
 
@@ -99,7 +105,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 	carte.push(mesh(unir([en(plaque(.094, .082, .006, .002, .0008), 0, .314), en(plaque(.09, .142, .006, .002, .0008), 0, -.112), en(plaque(.102, .042, .006, .002, .0008), .16, .184)]), M.acier, 0, 0, .0162));
 
 	/* === L'appareil photo : les objectifs, leur berceau, la nappe. === */
-	const LD = L - .016, HD = H - .016, photo = [];
+	const LD = L - .0066, HD = H - .0066, photo = [];
 	/* Un point relevé au dos, dans notre repère : le dos se lit retourné. Sans relevé, une allure. Les petits ronds (sous .03) ne sont pas des objectifs, mais des capteurs. */
 	const la = ([x, y, r]) => [L / 2 - x, H / 2 - y, r], bords = (c) => [Math.min(...c), Math.max(...c)], vrais = D?.yeux.map(la), gros = vrais?.filter((q) => q[2] >= .03);
 	const milieu = (() => { if (!gros) return null; const [a, b] = bords(gros.map((q) => q[0])), [c, d] = bords(gros.map((q) => q[1])); return [(a + b) / 2, (c + d) / 2, 0, 0]; })();
@@ -142,7 +148,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 		dos.push(mesh(new THREE.PlaneGeometry(l, l * signe.image.height / signe.image.width).rotateY(Math.PI), M.signe, 0, (D?.signe ?? y) * H, D?.panneau ? -.0078 : -.0062));
 	}
 	/* La bobine : des tours de fil de cuivre ; autour, ses aimants. */
-	const fil = []; for (let i = 0; i < 15; i += 1) { const r = .062 + i * .0056; for (let k = 0; k <= 6; k += 1) { const a = k / 6 * Math.PI; fil.push([r - Math.cos(a) * .0025, Math.sin(a) * .0024]); } }
+	const fil = []; for (let i = 0; i < 9; i += 1) { const r = .062 + i * .0094; for (let k = 0; k <= 6; k += 1) { const a = k / 6 * Math.PI; fil.push([r - Math.cos(a) * .0043, Math.sin(a) * .0024]); } }
 	dos.push(mesh(plaque(LD - .05, .56, .02, .0016, .0005), M.mat, 0, -.06, .005), mesh(en(tour(fil, 90).rotateX(Q), 0, -.05, .006), M.cuivre), mesh(unir(Array.from({ length: 18 }, (_, i) => en(plaque(.044, .012, .002, .0036, .001, 2).rotateZ(i / 18 * 4 * Q + Q), Math.cos(i / 18 * 4 * Q) * .162, -.05 + Math.sin(i / 18 * 4 * Q) * .162, .0074))), M.acier), mesh(nappe([[.0, -.2], [.03, -.25], [.1, -.27], [.16, -.31]], .022), M.orange));
 
 	/* --- Où chaque pièce vit, refermée ; et où elle va. --- */
@@ -166,7 +172,7 @@ window.KoTelephone = ({ teinte = '#3d4f8f', yeux = 2, haut = 'ilot', dessin = 'b
 		/* L'appui d'une pièce, dehors. */
 		appui(nom, v) { const p = pieces[nom]; return tout.localToWorld(v.set(p.groupe.position.x + p.appui[0], p.groupe.position.y + p.appui[1], p.groupe.position.z)); },
 		ouvrir(k) { for (const p of Object.values(pieces)) { const loin = Math.abs(p.ouvre), t = doux(borner(k * 1.4 - (.86 - loin) * .4)); p.groupe.position.set(p.x + p.dx, p.y + p.dy, p.z + p.ouvre * t + p.avance); } },
-		teindre(c) { for (const m of ['coque', 'bouton', 'dos', 'bloc']) M[m].color.set(c); if (M.signe) CabSigne.encre(M.signe, c); },
+		teindre(c) { for (const m of ['coque', 'bouton']) M[m].color.copy(metal(c)); for (const m of ['dos', 'bloc']) M[m].color.set(c); if (M.signe) CabSigne.encre(M.signe, c); },
 		matieres: M,
 	};
 };
