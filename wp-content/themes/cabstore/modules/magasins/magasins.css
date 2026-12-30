@@ -11,30 +11,30 @@
 .plan-source { position: absolute; z-index: 1; right: 8px; bottom: 6px; color: var(--doux); font-size: 12px; line-height: 16px; }
 .magasin__repere { position: absolute; top: 31%; left: 50%; width: 40px; translate: -50% -100%; }
 .magasin__repere svg { display: block; width: 100%; height: auto; }
-.magasin__bas { display: grid; justify-items: start; padding: var(--air-magasin); }
+.magasin__bas { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 20px; padding: var(--air-magasin); }
+.magasin__bas > :is(h3, p:not(.pancarte)) { grid-column: 1 / -1; }
 .magasin__bas h3 { font: 400 clamp(22px, 7.2vw, 28px)/40px var(--main); letter-spacing: 0; white-space: nowrap; }
 .magasin__bas p { font-size: 15px; line-height: 24px; }
 /* La pancarte pend à son clou : elle se balance une fois en arrivant, puis se pose. */
-.pancarte { width: 208px; margin-top: 16px; aspect-ratio: 960 / 874; }
+.pancarte { width: 148px; margin-top: 16px; aspect-ratio: 960 / 874; }
 .pancarte img { display: block; width: 100%; height: auto; transform-origin: 50% 4%; }
 @media (prefers-reduced-motion: no-preference) { .pancarte img { animation: pancarte-balance 3.2s ease-in-out both; animation-timeline: view(); animation-range: entry 0% contain 60%; } }
 @keyframes pancarte-balance { 0% { rotate: 9deg; } 25% { rotate: -7deg; } 50% { rotate: 5deg; } 75% { rotate: -2.5deg; } 100% { rotate: 0deg; } }
-.magasin__liens { display: flex; gap: var(--ecart); width: 100%; margin-top: 20px; }
-.magasin__liens .bouton { flex: 1; }
+.magasin__liens { display: grid; gap: var(--ecart); }
 
-/* L'agenda : un bloc par ouverture, aussi long que l'ouverture ; ses deux heures à ses deux bouts. */
-.semaine { display: grid; gap: 4px; margin: 0; padding: 16px calc(var(--air-magasin) - 8px); border-top: 1px solid var(--trait); list-style: none; }
-.semaine li { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--rayon); }
-.semaine strong { flex: none; width: 92px; font: 500 13px/20px var(--titre); letter-spacing: .04em; text-transform: uppercase; }
-/* « à », pour qui n'y voit pas, reste dans son bloc : libre, il allonge la page que le héros retient. */
-.semaine li > span { position: relative; flex: var(--dure, 1) 1 auto; display: flex; align-items: center; gap: 6px; min-width: max-content; height: 40px; padding: 0 10px; border-radius: 6px; background: var(--bloc-gain); color: var(--action); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.semaine b { font: 500 14px/20px var(--titre); }
-.semaine i { flex: 1; min-width: 6px; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--choix) 45%, transparent); }
-.semaine li > .est-ferme { justify-content: center; background: repeating-linear-gradient(135deg, var(--touche) 0 6px, var(--fond) 6px 12px); color: var(--doux); font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
-.semaine .est-ce-jour { background: var(--choisi); }
-.semaine .est-ce-jour strong { color: var(--choix); }
-.semaine .est-ce-jour > span:not(.est-ferme) { color-scheme: dark; background: var(--choix); color: var(--texte); }
-.semaine .est-ce-jour i { background: currentColor; }
+/* Les horaires : le jour, la date au milieu, les heures au bout. Les heures du matin et du soir tombent sous celles d'hier. Aujourd'hui est une capsule pleine. */
+.magasin__heures { padding: 20px calc(var(--air-magasin) - 12px); border-top: 1px solid var(--trait); }
+.magasin__heures h4 { padding: 0 12px 8px; font: 500 20px/28px var(--titre); }
+.semaine { --mots: clamp(12px, 3.2vw, 15px); display: grid; grid-template-columns: auto minmax(max-content, 1fr) auto auto; gap: 0 12px; margin: 0; list-style: none; }
+.semaine li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 48px; padding: 0 12px; border-radius: var(--rayon); font: 500 var(--mots)/20px var(--titre); text-transform: uppercase; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.semaine strong { font-weight: 500; }
+.semaine time { color: var(--doux); text-align: center; }
+/* « à », pour qui n'y voit pas, reste dans sa ligne : libre, il allonge la page que le héros retient. */
+.semaine li > span { position: relative; text-align: right; }
+.semaine li > span:nth-child(3):last-child { grid-column: 3 / -1; }
+.semaine i { margin-inline: .3em; font-style: normal; }
+.semaine .est-ce-jour { color-scheme: dark; background: var(--choix); color: var(--texte); }
+.semaine .est-ce-jour :is(time, .doux) { color: inherit; }
 
 /* La livraison : qui, quand, combien. Au téléphone, une ligne par mode ; sur un grand écran, une colonne. */
 .livre { padding: var(--air-magasin) var(--air-magasin) 8px; border-top: 1px solid var(--trait); }
@@ -53,23 +53,16 @@
 .magasins { display: grid; gap: 16px; }
 .sur-place { margin-top: var(--entre); }
 @media (min-width: 861px) {
-	.magasin { --air-magasin: 40px; grid-template-columns: minmax(340px, 5fr) 7fr; }
-	.magasin__photo { grid-area: 1 / 2; height: auto; min-height: 400px; }
-	.magasin__bas { grid-area: 1 / 1; align-content: center; }
+	.magasin { --air-magasin: 32px; grid-template: minmax(260px, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); }
+	.magasin__photo { height: auto; }
 	.magasin__bas h3 { font-size: 36px; line-height: 52px; }
 	.magasin__bas p { font-size: 17px; line-height: 28px; }
-	.pancarte { width: 264px; margin-top: 20px; }
+	.magasin__bas .pancarte { width: 184px; }
+	.magasin__liens { justify-self: end; width: min(220px, 100%); }
 	.magasin__adresse { height: 48px; padding: 0 20px; font-size: 15px; }
-	.magasin__liens { width: auto; margin-top: 28px; }
-	.magasin__liens .bouton { flex: none; min-width: 132px; }
-	/* Sept colonnes : les blocs se dressent, l'ouverture en haut, la fermeture en bas. */
-	.semaine { grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ecart); padding: 24px calc(var(--air-magasin) - 8px); }
-	.semaine li { flex-direction: column; align-items: stretch; height: 264px; padding: 12px 8px 8px; }
-	.semaine strong { width: auto; margin-bottom: 4px; text-align: center; }
-	.semaine li > span { flex: var(--dure, 1) 1 0; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; height: auto; min-height: 76px; padding: 10px 8px; }
-	.semaine li > .est-ferme { justify-content: center; }
-	.semaine b { font-size: 17px; }
-	.semaine i { width: 2px; min-width: 0; height: auto; min-height: 6px; }
+	.magasin__heures { grid-area: 1 / 2 / 3; display: grid; grid-template-rows: auto 1fr; padding-block: 28px; border: 0; }
+	.semaine { --mots: 17px; gap: 0 24px; }
+	.semaine li { min-height: 60px; }
 	.livre { grid-column: 1 / -1; padding: 32px var(--air-magasin); }
 	.livre ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
 	.livre li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; }
@@ -77,7 +70,7 @@
 	.livre li > :nth-child(n) { grid-area: auto; }
 	.livre li > :nth-child(3) { margin-top: 4px; }
 	.livre img { max-width: 100%; }
-	.magasins--plusieurs .magasin { grid-template-columns: minmax(0, 1fr); }
+	.magasins--plusieurs .magasin { grid-template: none / minmax(0, 1fr); }
 	.magasins--plusieurs .magasin > * { grid-area: auto; }
 	.page-magasins { margin-top: 32px; }
 	.magasins--plusieurs { grid-template-columns: 1fr 1fr; }

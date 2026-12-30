@@ -17,7 +17,17 @@
 		p.replaceChildren(Object.assign(new Image(960, 874), { src: image, alt: mot }));
 	});
 
-	document.querySelectorAll(`.semaine [data-jour=${JOURS[ici.getDay()].toLowerCase()}]`).forEach((j) => { j.classList.add('est-ce-jour'); j.ariaCurrent = 'date'; });
+	/* Les horaires partent d'aujourd'hui, chaque jour à sa date ; un jour férié, on appelle avant de venir. */
+	document.querySelectorAll('.semaine').forEach((liste) => {
+		for (let n = 0; n < 7; n += 1) {
+			const jour = new Date(ici.getFullYear(), ici.getMonth(), ici.getDate() + n), l = liste.querySelector(`[data-jour=${JOURS[jour.getDay()].toLowerCase()}]`);
+			if (!l) continue;
+			liste.append(l);
+			l.querySelector('time').textContent = `${jour.getDate()} ${CabDate(jour, { month: 'short' }).replace('.', '')}`;
+			if (!n) { l.classList.add('est-ce-jour'); l.ariaCurrent = 'date'; l.firstElementChild.textContent = 'Aujourd\'hui'; }
+			if (CabFerie(jour) && l.querySelector('i')) { l.querySelectorAll(':scope > span').forEach((s) => s.remove()); l.append(Object.assign(document.createElement('span'), { className: 'doux', textContent: 'Férié, appelez' })); }
+		}
+	});
 
 	const page = document.querySelector('[data-magasins]');
 	const mots = page?.querySelector('[type=search]');
