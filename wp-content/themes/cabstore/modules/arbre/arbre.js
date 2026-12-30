@@ -1,10 +1,10 @@
 /*
- * L'arbre sur son QR (module.php), en cubes, avec trois.js. La scène vient à l'approche, sur grand écran, et ne tourne que lorsqu'elle se voit.
+ * L'arbre sur son QR (module.php), en cubes, avec trois.js. La scène vient à l'approche, au téléphone aussi (Clément, 30/12/2026, 13 h 44), et ne tourne que lorsqu'elle se voit.
  * Glisser fait tourner l'île ; un appui montre le QR, un autre fait repousser l'arbre. Le dessin de l'arbre vient de Cisup.
  */
 (() => {
 	const bouton = document.querySelector('[data-arbre]');
-	if (!bouton || !matchMedia('(min-width: 861px)').matches) return;
+	if (!bouton) return;
 	/* Les quatre couleurs de Google. Les cases du QR en prennent les tons foncés : il se lit sur le sol blanc. Un œil bleu, un rouge, un vert. */
 	const COURONNE = ['#4285f4', '#ea4335', '#fbbc04', '#34a853', '#5b95f6', '#ee5f52', '#fcc934', '#4cb869'];
 	const CASES = ['#1a56c4', '#c5221f', '#a85b00', '#137333'];

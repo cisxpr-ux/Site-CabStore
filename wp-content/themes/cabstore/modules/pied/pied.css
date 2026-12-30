@@ -24,11 +24,12 @@
 .lettre p { color: var(--doux); }
 .lettre__piege { position: absolute; left: -9999px; }
 .lettre__dessin { position: absolute; right: var(--marge); bottom: 0; width: 144px; }
-.pied-plan { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 8px; min-height: 264px; padding: 32px var(--marge); background: var(--carte-sol); overflow: hidden; }
+/* Au téléphone : « Itinéraire », puis l'île, au milieu du plan. */
+.pied-plan { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 8px; padding: 32px var(--marge); background: var(--carte-sol); overflow: hidden; }
 .pied-plan__plan { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pied-plan__aller { position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: var(--rayon); background: #ffffff; font-size: 14px; font-weight: 500; line-height: 1; }
 .pied-plan__goutte { width: 15px; height: 20px; }
-.pied-plan .arbre { position: absolute; right: 0; bottom: 0; width: 184px; }
+.pied-plan .arbre { width: min(280px, 100%); }
 /* Trois colonnes, et rien d'autre : les rayons sont dans le menu. */
 .pied__liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-top: 48px; }
 .pied__liens h2 { padding-bottom: 8px; font: 500 14px/20px var(--titre); }
@@ -66,8 +67,8 @@
 	.lettre > :not(.lettre__dessin, .lettre__piege) { max-width: 380px; }
 	.lettre label { font-size: 28px; line-height: 32px; white-space: nowrap; }
 	.lettre__dessin { right: 32px; width: 184px; }
-	.pied-plan { align-content: center; min-height: 0; padding: 32px var(--cote) 32px 40px; }
-	.pied-plan .arbre { right: max(24px, var(--cote) - 24px); width: 272px; }
+	.pied-plan { align-content: center; justify-items: start; padding: 32px var(--cote) 32px 40px; }
+	.pied-plan .arbre { position: absolute; right: max(24px, var(--cote) - 24px); bottom: 0; width: 272px; }
 	.pied__liens { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 64px; }
 	.pied__bas nav { order: 0; flex-basis: auto; margin-left: auto; }
 }
