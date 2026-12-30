@@ -124,7 +124,7 @@
 .choix__bouton:is([aria-checked=true], :has(> :checked)) { border-color: var(--choix); }
 .choix__bouton:disabled { opacity: .35; }
 .choix__bouton.est-absent > * { opacity: .5; }
-.choix__bouton.est-ailleurs > * { opacity: .65; }
+.choix__bouton.est-ailleurs > * { opacity: .86; }
 .reponses:not(.choix--photos) .choix__bouton { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 56px; padding: 0 20px; line-height: 20px; text-align: left; white-space: nowrap; }
 .reponses:not(.choix--photos) .choix__bouton:has(> :is(.icone, .sceau)) { grid-template-columns: minmax(0, 1fr) auto 32px; }
 .choix__bouton > .icone { justify-self: end; }

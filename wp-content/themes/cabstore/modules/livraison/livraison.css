@@ -8,8 +8,10 @@
 .transporteurs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ecart); }
 .transporteurs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 16px; border-radius: var(--rayon); background: var(--pose); }
 .transporteurs img { width: auto; max-width: 200px; height: 32px; object-fit: contain; object-position: 0 50%; }
-.transporteurs b { font-size: 17px; }
-.transporteurs :is(.transporteurs__delai, .transporteurs__date, .frise) { grid-column: 1 / -1; }
+.transporteurs b { grid-area: 2 / 2; font-size: 17px; }
+/* Le délai et le prix, sur la même ligne, sous le transporteur. */
+.transporteurs li > .transporteurs__delai { grid-area: 2 / 1; }
+.transporteurs :is(.transporteurs__date, .frise) { grid-column: 1 / -1; }
 /* Le jour d'arrivée se lit comme le prix : en Pacifico, en vert (Clément, 28/12/2026, 11 h 26). */
 .transporteurs__date { font: 500 17px/28px var(--titre); }
 /* La frise : un carré par jour, d'aujourd'hui au dernier jour possible, la même pour tous : on les compare d'un coup d'œil. Un jour sans livraison est plus pâle ; ceux où le colis arrive sont en violet. */

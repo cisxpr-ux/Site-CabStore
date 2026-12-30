@@ -46,7 +46,10 @@
 .livre b { font-weight: 500; line-height: 22px; white-space: nowrap; }
 .livre li > :first-child { grid-column: 1; }
 .livre li > :nth-child(2) { grid-area: 2 / 1; line-height: 20px; }
-.livre li > :nth-child(3) { grid-area: 1 / 2 / 3; line-height: 20px; white-space: nowrap; }
+/* Le prix est sur la ligne du délai, jamais entre les deux (Clément, 30/12/2026, 4 h 22). */
+.livre li > :nth-child(3) { grid-area: 2 / 2; line-height: 20px; white-space: nowrap; }
+/* Ce qui revient chez nous : à la main, en rouge (Clément, 30/12/2026, 4 h 27). */
+.livre__retour { color: var(--promo); font: 400 15px/20px var(--main); }
 .livre strong { font: 500 17px/20px var(--titre); font-variant-numeric: tabular-nums; }
 .page-magasins { display: grid; gap: 16px; margin-top: 24px; }
 .chercher-magasin { display: grid; gap: var(--ecart); }
@@ -63,13 +66,11 @@
 	.magasin__heures { grid-area: 1 / 2 / 3; display: grid; grid-template-rows: auto 1fr; padding-block: 28px; border: 0; }
 	.semaine { --mots: 17px; gap: 0 24px; }
 	.semaine li { min-height: 60px; }
-	.livre { grid-column: 1 / -1; padding: 32px var(--air-magasin); }
-	.livre ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
-	.livre li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; }
+	/* Trois par ligne : le délai et le prix gardent la même ligne qu'au téléphone. */
+	.livre { grid-column: 1 / -1; padding: 32px var(--air-magasin); border: 0; }
+	.livre ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 64px; margin-top: 20px; }
+	.livre li { align-content: start; padding: 0; }
 	.livre li + li { border: 0; }
-	.livre li > :nth-child(n) { grid-area: auto; }
-	.livre li > :nth-child(3) { margin-top: 4px; }
-	.livre img { max-width: 100%; }
 	.magasins--plusieurs .magasin { grid-template: none / minmax(0, 1fr); }
 	.magasins--plusieurs .magasin > * { grid-area: auto; }
 	.page-magasins { margin-top: 32px; }

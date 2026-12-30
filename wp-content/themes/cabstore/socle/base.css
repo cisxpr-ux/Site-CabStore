@@ -118,9 +118,9 @@ a.cache:focus { position: static; width: auto; height: auto; clip-path: none; }
 /* Le signe d'une marque, à l'encre du texte. */
 .signe-marque { --h: clamp(12px, 24px - var(--ratio, 1) * 4px, 18px); display: inline-block; flex: none; width: calc(var(--h) * var(--ratio, 1)); height: var(--h); margin-right: 8px; vertical-align: -3px; background: currentColor; mask: var(--signe) center / contain no-repeat; }
 .signe-marque:has(+ .cache) { margin-right: 0; vertical-align: -1px; }
-/* Un délai ou un jour (« 3 À 5 JOURS OUVRÉS ») : en capitales, en vert, jamais une phrase. Un pas (« 1 sur 4 ») : à la main, en Pacifico, en vert (Clément, 30/12/2026, 0 h 53). */
-.promesse { color: var(--maison); font-weight: 500; letter-spacing: .03em; text-transform: uppercase; }
-.pas-dit { color: var(--maison); font: 400 17px/24px var(--main); letter-spacing: 0; white-space: nowrap; }
+/* Ce qu'on promet (« 3 À 6 JOURS OUVRÉS », « 12 À 24 MOIS ») : en Pacifico, en capitales, en vert (Clément, 30/12/2026, 4 h 18). Un pas (« 1 sur 4 ») : pareil, en minuscules. Jamais une phrase. */
+.promesse { color: var(--prix); font-family: var(--main); font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
+.pas-dit { color: var(--prix); font: 400 17px/24px var(--main); letter-spacing: 0; white-space: nowrap; }
 /* L'étiquette du prix : la pointe et son œillet à gauche (socle/etiquette.svg), le prix à droite. Tout suit sa hauteur. */
 .prix-etiquette { --h: 28px; --pointe: calc(var(--h) * 15 / 26); display: inline-flex; align-items: center; height: var(--h); padding: 0 calc(var(--h) * .36) 0 calc(var(--h) * .66); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--prix-fond); color: var(--prix); font: 500 14px/1 var(--chiffres); white-space: nowrap; mask: url(etiquette.svg) left / var(--pointe) 100% no-repeat, linear-gradient(black 0 0) right / calc(100% - var(--pointe) + .5px) 100% no-repeat; }
 /* Le prix et le grade, emboîtés : l'étiquette, une vague, la plaque du grade (cab_prix_grade). Aucun arrondi là où ils se touchent. --h : la hauteur des deux. */

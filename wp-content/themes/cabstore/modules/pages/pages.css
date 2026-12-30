@@ -23,7 +23,7 @@
 .mots-lignes > div, .mots-lignes > li:not(:has(a)), .mots-lignes a { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 4px 16px; min-height: 56px; padding-block: 12px; }
 .mots-lignes > div { align-items: baseline; }
 .mots-lignes > * + * { border-top: 1px solid var(--trait); }
-.mots-lignes--prix > li:not(:has(a)) { grid-template-columns: 1fr auto; }
+.mots-lignes--prix > li:not(:has(a)) { grid-template-columns: 1fr auto; align-items: baseline; }
 /* Au téléphone : le nom en haut, le délai et le prix sur la même ligne dessous (Clément, 28/12/2026, 3 h 39). */
 .mots-lignes--prix :is(.doux, .promesse, .promesse + strong) { grid-row: 2; }
 .mots-lignes--prix .prix-etiquette { grid-column: -2; justify-self: end; }

@@ -87,6 +87,7 @@ wc-order-attribution-inputs { display: none; }
 .prise input { position: absolute; opacity: 0; pointer-events: none; }
 .prise:has(:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .prise__dit { display: grid; }
+.prise:has(.promesse) .prise__bout { align-self: end; }
 .prise__bout { font-weight: 500; font-variant-numeric: tabular-nums; }
 .prise__bout img { display: inline-block; max-height: 24px; }
 .payment_box { padding: 16px; background: var(--fond); color: var(--doux); font-size: 13px; }
