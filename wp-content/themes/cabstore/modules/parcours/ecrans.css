@@ -73,7 +73,9 @@
 .montreur--android .montreur__icone { width: 24px; height: 24px; border-radius: 12px; }
 .montreur--android .montreur__accueil i { border-radius: 20px; }
 .montreur--android .montreur__titre { font-size: 17px; white-space: nowrap; }
-.montreur--android .montreur__accueil > div { gap: 16px 0; padding-inline: 8px; }
+/* Trois par ligne : « Paramètres » a sa place, loin des bords (Clément, 30/12/2026, 0 h 53). */
+.montreur--android .montreur__accueil > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 0; }
+.montreur--android .montreur__accueil + .montreur__ecran.est-apres { transform-origin: 50% 50%; }
 .montreur--android li > :has(> b) { display: grid; align-content: center; gap: 0; min-height: 44px; }
 .montreur--android li b { text-align: left; }
 .montreur--android .montreur__glisse.est-oui { background: var(--choix); }

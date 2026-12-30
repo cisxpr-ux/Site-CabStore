@@ -16,7 +16,6 @@
 .bloc__image { position: relative; aspect-ratio: 1.6; border-radius: var(--rayon); background: var(--touche); overflow: hidden; }
 .bloc__image > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bloc__image img { width: 100%; height: 100%; object-fit: cover; }
-.bloc__image:has(.couches) { background: var(--carte); }
 .bloc__long { font: 400 17px/1.5 var(--titre); letter-spacing: -.01em; }
 
 /* Une carte de lignes, un filet entre deux : le mot à gauche, le reste toujours sur la même colonne. */
@@ -70,10 +69,6 @@
 .compare tbody tr > * { border-top: 1px solid var(--trait); }
 .compare .icone { margin-inline: auto; }
 .compare p { padding-top: 16px; border-top: 1px solid var(--trait); }
-/* Le dessin des couches. Au téléphone il rétrécit : ses mots grandissent, et il leur laisse la place à droite. */
-.couches__mots text { fill: var(--texte); stroke: none; font: 400 28px/1 var(--courant); }
-.couches__tout { transform: translateX(-70px); }
-.couches__mots path { stroke: var(--pale); }
 /* Le repli : sous la chose à faire, une ligne par sujet. Fermé, la page s'arrête là. */
 .repli > .depliant { background: var(--carte); }
 .repli > .depliant > summary { min-height: 64px; font: 500 17px/24px var(--titre); }
@@ -113,8 +108,6 @@
 	.alerte { padding: 24px; }
 	.compare { padding: 8px 24px 24px; }
 	.compare :is(th, td), .compare thead th { font-size: 15px; }
-	.couches__mots text { font-size: 17px; }
-	.couches__tout { transform: none; }
 	.bloc--appel > .cadre > div { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 24px; }
 	/* Toute la largeur : les cartes par trois. */
 	.bloc--pleine :is(.cartes, .cases) { grid-template-columns: repeat(3, minmax(0, 1fr)); }

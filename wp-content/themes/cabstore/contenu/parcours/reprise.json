@@ -75,7 +75,7 @@
   {
    "id": "Allure",
    "court": "État",
-   "phase": "État",
+   "phase": "Son état",
    "si": [
     "Autre"
    ],
@@ -101,7 +101,7 @@
   },
   {
    "id": "Marche",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "si": [
     "Autre"
    ],
@@ -126,7 +126,7 @@
   },
   {
    "id": "Accessoires",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "si": [
     "Autre"
    ],
@@ -208,7 +208,7 @@
   },
   {
    "id": "Écran",
-   "phase": "État",
+   "phase": "Son état",
    "question": "Et l'écran ?",
    "texte": "Sans protection, face à la lumière.",
    "si": [
@@ -301,7 +301,7 @@
   },
   {
    "id": "Dos et contours",
-   "phase": "État",
+   "phase": "Son état",
    "question": "Et le dos ?",
    "texte": "Sans la coque, contours compris.",
    "photos": true,
@@ -389,7 +389,7 @@
   },
   {
    "id": "Pièces changées",
-   "phase": "Pièces",
+   "phase": "Ses pièces",
    "question": "Pièces changées ?",
    "texte": "Celles qui ne sont pas d'origine.",
    "plusieurs": true,
@@ -434,7 +434,7 @@
   },
   {
    "id": "Pannes",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "question": "Un problème ?",
    "texte": "Même s'il n'arrive que parfois.",
    "plusieurs": true,
@@ -527,7 +527,7 @@
   },
   {
    "id": "Démarrage",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "question": "Il démarre et se charge ?",
    "texte": "Branchez-le une minute pour voir.",
    "dessin": "Connecteur de charge",
@@ -543,7 +543,7 @@
   },
   {
    "id": "Applications",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "question": "Une appli vous bloque ?",
    "texte": "Snapchat ou Vinted refuse la connexion.",
    "dessin": "Applications",
@@ -566,7 +566,7 @@
   },
   {
    "id": "Liquide",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "question": "Il a pris l'eau ?",
    "texte": "Une chute, une averse, un verre.",
    "dessin": "Eau",
@@ -585,7 +585,7 @@
   },
   {
    "id": "Batterie",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "question": "Et la batterie ?",
    "texte": "Sa capacité maximale, dans les réglages.",
    "si": [
@@ -600,7 +600,7 @@
   },
   {
    "id": "Compte",
-   "phase": "Fonctions",
+   "phase": "Ce qui marche",
    "question": "Votre compte est retiré ?",
    "texte": "Apple, Google, Samsung ou autre.",
    "dessin": "Compte",
@@ -625,19 +625,19 @@
   },
   {
    "id": "offre",
-   "phase": "Offre",
+   "phase": "Votre prix",
    "question": "",
    "offre": true
   },
   {
    "id": "Venue",
-   "phase": "Venue",
+   "phase": "Quand venir",
    "question": "Quand venir ?",
    "venue": true
   },
   {
    "id": "contact",
-   "phase": "Venue",
+   "phase": "Quand venir",
    "question": "Où vous joindre ?",
    "formulaire": true
   }

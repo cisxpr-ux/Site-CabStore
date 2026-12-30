@@ -1,5 +1,6 @@
 /* L'établi (etabli.js) : à gauche l'appareil, sur la couleur profonde du parcours ; à droite la question. Sa scène est celle de nos outils (extension/ko.css). */
-.etabli { --ko-haut: 232px; margin-bottom: 24px; border-radius: 10px; }
+/* Au téléphone, la case est assez haute pour trois rangs : le nom, l'appareil entier, le geste ; aucun ne mord sur l'autre. */
+.etabli { --ko-haut: 360px; margin-bottom: 24px; border-radius: 10px; }
 .etabli:not(.est-connu) { display: none; }
 .etabli__vue { display: contents; }
 .etabli__vue[hidden] { display: none; }

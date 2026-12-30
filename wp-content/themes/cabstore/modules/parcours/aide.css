@@ -1,6 +1,6 @@
 /* Les aides en image (aide.js) : l'appareil qui rejoue le chemin, puis la loupe qui compare les états. */
 /* Le titre d'une aide : à la main, un petit point d'interrogation à sa droite (Clément, 28/12/2026, 11 h 33 et 11 h 38). */
-:is(.fenetre--parcours .aide__titre, .parcours__aide) { display: flex; align-items: center; gap: 4px; font: 400 20px/40px var(--main); letter-spacing: 0; }
+.fenetre--parcours .aide__titre { display: flex; align-items: center; gap: 4px; font: 400 20px/40px var(--main); letter-spacing: 0; }
 :is(.aide__titre, .parcours__aide) img { width: 24px; height: 24px; }
 .fenetre--parcours { width: min(760px, calc(100% - 32px)); }
 .fenetre--parcours .fenetre__tete h2 { font-size: 20px; }

@@ -1,0 +1,23 @@
+/* L'ouverture (ouverture.js) : la page kaki, les yeux d'Ory, la déchirure. Elle n'existe que si la page a dit « s-ouvre » (module.php). */
+.ouverture { --page: var(--maison-vague); --yeux: var(--bloc-arrivee); --code: var(--bloc-gain); display: none; position: fixed; z-index: 2000; inset: 0; place-items: center; background: var(--page); touch-action: none; }
+.s-ouvre .ouverture { display: grid; animation: ouverture-secours 0s 5s forwards; }
+/* Quoi qu'il arrive, le site ne reste jamais caché. */
+@keyframes ouverture-secours { to { visibility: hidden; } }
+.ouverture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ouverture__yeux { --oeil: clamp(32px, 9vmin, 64px); position: relative; display: flex; gap: calc(var(--oeil) * 1.667); transform-origin: 50% 100%; animation: yeux-sautent .62s infinite; }
+.ouverture__yeux i { width: var(--oeil); height: calc(var(--oeil) * 2); border-radius: calc(var(--oeil) * .4); background: var(--yeux); animation: yeux-clignent 1.24s infinite; }
+/* Ils s'écrasent, sautent, retombent. */
+@keyframes yeux-sautent {
+	0%, 100% { transform: none; animation-timing-function: ease-out; }
+	16% { transform: scale(1.14, .78); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+	50% { transform: translateY(-90%) scale(.94, 1.1); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+	80% { transform: scale(1.16, .76); animation-timing-function: ease-out; }
+}
+@keyframes yeux-clignent { 0%, 62%, 78%, 100% { scale: 1 1; } 70% { scale: 1 .08; } }
+/* La page cède : elle n'est plus qu'une toile, et chaque œil part de son côté. */
+.ouverture.se-dechire { background: none; pointer-events: none; animation: none; }
+.se-dechire .ouverture__yeux { animation: none; }
+.se-dechire .ouverture__yeux i { animation: oeil-part .7s cubic-bezier(.5, 0, .9, .4) forwards; }
+.se-dechire .ouverture__yeux i:first-child { --vers: -70vw; }
+.se-dechire .ouverture__yeux i:last-child { --vers: 70vw; }
+@keyframes oeil-part { 20% { translate: 0 0; scale: 1 1.25; } to { translate: var(--vers) 0; scale: 1 1; } }

@@ -1,0 +1,24 @@
+/* Les protections, posées sur un vrai téléphone (protections.js) : la scène, puis les quatre situations et ce qu'on conseille. */
+.protections { --protections-fond: var(--maison-vague); --protections-coque: var(--prix-fond); display: grid; border-radius: var(--rayon-grand); background: var(--carte); overflow: hidden; }
+.protections__scene { position: relative; height: 340px; background: var(--protections-fond); touch-action: pan-y; isolation: isolate; }
+.protections__scene .ko__plateau { color: var(--choix); }
+.protections:not(.est-3d) .protections__scene { display: none; }
+.protections__choix { display: grid; align-content: start; gap: 12px; padding: 20px 16px 16px; }
+.protections__choix > strong { font-weight: 500; }
+.protections__cas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
+.protections__cas button { display: grid; align-content: center; gap: 2px; min-height: 72px; padding: 10px 14px; border: var(--contour); border-radius: var(--rayon); background: var(--carte); text-align: left; }
+.protections__cas strong { font: 500 15px/20px var(--titre); }
+.protections__cas span { font-size: 14px; line-height: 20px; }
+.protections__cas [aria-pressed=true] { border-color: var(--choix); background: var(--choisi); }
+.protections__dit > div { display: grid; justify-items: start; gap: 4px; padding-top: 12px; }
+.protections__dit > [hidden] { display: none; }
+.protections__dit p { min-height: 48px; line-height: 24px; }
+.protections__dit .bouton { width: 100%; margin-top: 12px; }
+@media (min-width: 861px) {
+	.protections.est-3d { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+	.protections__scene { height: auto; min-height: 540px; }
+	.protections__choix { align-content: center; gap: 16px; padding: 40px; }
+	.protections__cas button { min-height: 88px; padding: 12px 20px; }
+	.protections__cas strong { font-size: 17px; line-height: 24px; }
+	.protections__dit .bouton { width: auto; min-width: 200px; }
+}

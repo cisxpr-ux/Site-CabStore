@@ -6,7 +6,7 @@ window.CabVenue = ({ horaires, quand = '', change = () => {}, rappel = false, de
 	const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], PAS = 30, minutes = (h) => +h.split(':')[0] * 60 + +h.split(':')[1];
 	const creer = (balise, reglages = {}, ...enfants) => { const e = Object.assign(document.createElement(balise), reglages); e.append(...enfants.filter(Boolean)); return e; };
 	const semaine = Object.fromEntries(horaires.split('\n').map((l) => [l.split(':')[0].trim().toLowerCase(), [...l.matchAll(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g)].map((p) => [minutes(p[1]), minutes(p[2])])]));
-	const dire = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`, deux = (n) => String(n).padStart(2, '0');
+	const dire = (m) => `${Math.floor(m / 60)} H${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`, deux = (n) => String(n).padStart(2, '0');
 	/* L'heure qu'il est à Paris, lue comme une date ordinaire. */
 	const ici = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Paris' })), la = ici.getHours() * 60 + ici.getMinutes();
 	const jours = [];

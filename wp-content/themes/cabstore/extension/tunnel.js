@@ -4,14 +4,14 @@
  *   etapes   [{ titre, dit, corps (un élément), pret() → on peut continuer, suite : le mot du bouton }]
  *   fin      le bouton de la dernière étape, à la place de « Continuer »
  *   haut     ce qui remonte à l'écran quand la nouvelle question n'y est pas (un petit écran) ; sinon, le tunnel
- *   promesse ce que l'outil promet (« Quatre questions, un prix ») : en tête, avec le rang en face, en vert, comme un prix ; dessous, un trait par question (Clément, 28/12/2026, 13 h 04). À la dernière étape : « C'est prêt »
+ *   promesse ce que l'outil promet (« Quatre questions, un prix ») : en tête, avec le rang en face, en Pacifico, en vert comme un prix ; dessous, un trait par question (Clément, 28/12/2026, 13 h 04). À la dernière étape : « C'est prêt »
  *   t.i ; t.aller(i) ; t.regler() après chaque réponse
  */
 window.KoTunnel = (boite, etapes, { change = () => {}, fin = null, haut = null, promesse = '' } = {}) => {
 	const faire = (nom, reglages = {}, ...dedans) => { const e = Object.assign(document.createElement(nom), reglages); e.append(...dedans.filter(Boolean)); return e; };
 	const trait = (d) => `<svg class="ko-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 	const crans = etapes.slice(0, -1).map((e, n) => { const b = faire('button', { type: 'button', ariaLabel: `Étape ${n + 1} : ${e.titre}` }); b.addEventListener('click', () => aller(n)); return b; });
-	const ou = faire('span', { className: 'tunnel__ou' }), promis = faire('p', { className: 'tunnel__promesse', textContent: promesse }), titre = faire('h4', { tabIndex: -1 }), dit = faire('p', { className: 'tunnel__dit' }), page = faire('div', { className: 'tunnel__page' });
+	const ou = faire('span', { className: 'tunnel__ou pas-dit' }), promis = faire('p', { className: 'tunnel__promesse', textContent: promesse }), titre = faire('h4', { tabIndex: -1 }), dit = faire('p', { className: 'tunnel__dit' }), page = faire('div', { className: 'tunnel__page' });
 	const retour = faire('button', { type: 'button', className: 'tunnel__retour', ariaLabel: 'Question précédente', innerHTML: trait('m15 6-6 6 6 6') }), continuer = faire('button', { type: 'button', className: 'ko__bouton' });
 	let i = 0;
 	retour.addEventListener('click', () => aller(i - 1));

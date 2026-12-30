@@ -1,6 +1,6 @@
 /* Le magasin : un jour, une heure ; l'en-tête dit si c'est ouvert. Les horaires se lisent dans magasins.js (CabHoraires). Tout est à l'heure du magasin. */
 document.querySelectorAll('[data-venir]').forEach((ici) => {
-	const carte = ici.closest('.outil'), $ = (q) => carte.querySelector(q), heure = $('.lieu__moment input'), jours = $('[data-jours]'), H = CabHoraires, semaine = H.lire(ici.dataset.horairesLieu), dire = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+	const carte = ici.closest('.outil'), $ = (q) => carte.querySelector(q), heure = $('.lieu__moment input'), jours = $('[data-jours]'), H = CabHoraires, semaine = H.lire(ici.dataset.horairesLieu), dire = (m) => `${Math.floor(m / 60)} H${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
 	const debut = H.maintenant(), sept = Array.from({ length: 7 }, (_, n) => new Date(debut.getFullYear(), debut.getMonth(), debut.getDate() + n));
 	let jour = sept[0], raison = $('[data-raisons] [aria-pressed=true]');
 	const plages = (d) => semaine[d.getDay()] ?? [], ouvert = (d, m) => plages(d).some(([a, b]) => m >= a && m < b), moment = () => new Date(jour.getFullYear(), jour.getMonth(), jour.getDate(), Math.floor(heure.value / 60), heure.value % 60);

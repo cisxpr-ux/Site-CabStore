@@ -10,17 +10,17 @@
  "etapes": [
   { "id": "Appareil", "phase": "Appareil", "question": "Quel appareil ?", "source": "types" },
   { "id": "Marque", "phase": "Appareil", "question": "Quelle marque ?", "source": "marques" },
-  { "id": "Modèle", "phase": "Modèle", "question": "Quel modèle ?", "source": "modeles", "aide": "modele" },
-  { "id": "Face", "phase": "Film", "question": "Quelle face ?", "objets": true, "choix": [
+  { "id": "Modèle", "phase": "Son modèle", "question": "Quel modèle ?", "source": "modeles", "aide": "modele" },
+  { "id": "Face", "phase": "Le film", "question": "Quelle face ?", "objets": true, "choix": [
    { "nom": "Écran", "pour": ["Smartphone", "Tablette", "Montre", "Ordinateur"] },
    { "nom": "Dos", "pour": ["Smartphone", "Tablette", "Ordinateur"] },
    { "nom": "Les deux", "pour": ["Smartphone", "Tablette", "Ordinateur"] }
   ] },
-  { "id": "Film écran", "phase": "Film", "question": "Quel film sur l'écran ?", "piece": "film", "face": "Écran", "selon": { "Face": ["Écran", "Les deux"] }, "choix": [] },
-  { "id": "Film dos", "phase": "Film", "question": "Quel film au dos ?", "piece": "film", "face": "Dos", "selon": { "Face": ["Dos", "Les deux"] }, "choix": [] },
-  { "id": "offre", "phase": "Résumé", "question": "", "offre": true },
-  { "id": "Venue", "phase": "Venue", "question": "Quand venir ?", "venue": true },
-  { "id": "contact", "phase": "Venue", "question": "Où vous joindre ?", "formulaire": true }
+  { "id": "Film écran", "phase": "Le film", "question": "Quel film sur l'écran ?", "piece": "film", "face": "Écran", "selon": { "Face": ["Écran", "Les deux"] }, "choix": [] },
+  { "id": "Film dos", "phase": "Le film", "question": "Quel film au dos ?", "piece": "film", "face": "Dos", "selon": { "Face": ["Dos", "Les deux"] }, "choix": [] },
+  { "id": "offre", "phase": "Le résumé", "question": "", "offre": true },
+  { "id": "Venue", "phase": "Quand venir", "question": "Quand venir ?", "venue": true },
+  { "id": "contact", "phase": "Quand venir", "question": "Où vous joindre ?", "formulaire": true }
  ],
  "confiance": [
   { "icone": "mobile", "nom": "Découpé pour lui", "dit": "La machine suit la forme de votre modèle." },

@@ -1,95 +1,91 @@
 [
 	{
-	 "bloc": "repli",
-	 "sujets": [
-	  {
-	   "nom": "Le guide des pannes",
-	   "blocs": [
-	    {
-	     "bloc": "pannes"
-	    }
-	   ]
-	  },
-	  {
-	   "nom": "Une console, une manette",
-	   "blocs": [
-	    {
-	     "bloc": "services",
-	     "liste": [
-	      {
-	       "dessin": "hdmi",
-	       "titre": "Trouver ma panne",
-	       "page": "reparation/consoles"
-	      },
-	      {
-	       "dessin": "stick",
-	       "titre": "Mon stick bouge seul",
-	       "page": "reparation/consoles",
-	       "ancre": "manette/stick"
-	      },
-	      {
-	       "dessin": "manette",
-	       "titre": "Tester ma manette",
-	       "page": "reparation/consoles",
-	       "ancre": "test"
-	      }
-	     ]
-	    }
-	   ]
-	  },
-	  {
-	   "nom": "Nos autres services",
-	   "blocs": [
-	    {
-	     "bloc": "services",
-	     "liste": [
-	      {
-	       "dessin": "diagnostic",
-	       "titre": "Diagnostic",
-	       "page": "contact"
-	      },
-	      {
-	       "dessin": "données",
-	       "titre": "Vos données",
-	       "page": "guides/transferer-ses-donnees"
-	      },
-	      {
-	       "dessin": "nettoyage",
-	       "titre": "Nettoyage",
-	       "page": "contact"
-	      }
-	     ]
-	    }
-	   ]
-	  },
-	  {
-	   "nom": "Bon à savoir",
-	   "blocs": [
-	    {
-	     "bloc": "renvois",
-	     "liste": [
-	      {
-	       "icone": "etiquette",
-	       "titre": "Le bonus réparation",
-	       "texte": "Chez un réparateur labellisé.",
-	       "page": "reparation/bonus-reparation"
-	      },
-	      {
-	       "icone": "bouclier",
-	       "titre": "Protéger son écran",
-	       "texte": "Film, verre, filtre ou coque.",
-	       "page": "proteger"
-	      },
-	      {
-	       "icone": "reprise",
-	       "titre": "Trop abîmé ?",
-	       "texte": "Cassé, il peut encore se revendre.",
-	       "page": "reprise"
-	      }
-	     ]
-	    }
-	   ]
-	  }
-	 ]
+		"bloc": "repli",
+		"sujets": [
+			{
+				"nom": "Nos autres services",
+				"blocs": [
+					{
+						"bloc": "services",
+						"liste": [
+							{
+								"dessin": "diagnostic",
+								"titre": "Diagnostic",
+								"page": "contact"
+							},
+							{
+								"dessin": "données",
+								"titre": "Vos données",
+								"page": "guides/transferer-ses-donnees"
+							},
+							{
+								"dessin": "nettoyage",
+								"titre": "Nettoyage",
+								"page": "contact"
+							}
+						]
+					},
+					{
+						"bloc": "pannes",
+						"titre": "Le guide des pannes"
+					}
+				]
+			},
+			{
+				"nom": "Une console, une manette",
+				"blocs": [
+					{
+						"bloc": "services",
+						"liste": [
+							{
+								"dessin": "hdmi",
+								"titre": "Trouver ma panne",
+								"page": "reparation/consoles"
+							},
+							{
+								"dessin": "stick",
+								"titre": "Mon stick bouge seul",
+								"page": "reparation/consoles",
+								"ancre": "manette/stick"
+							},
+							{
+								"dessin": "manette",
+								"titre": "Tester ma manette",
+								"page": "reparation/consoles",
+								"ancre": "test"
+							}
+						]
+					}
+				]
+			},
+			{
+				"nom": "Bon à savoir",
+				"blocs": [
+					{
+						"bloc": "renvois",
+						"liste": [
+							{
+								"icone": "etiquette",
+								"titre": "Le bonus réparation",
+								"texte": "Chez un réparateur labellisé.",
+								"page": "reparation/bonus-reparation"
+							},
+							{
+								"icone": "bouclier",
+								"titre": "Protéger son écran",
+								"texte": "Film, verre, filtre ou coque.",
+								"page": "proteger"
+							},
+							{
+								"icone": "reprise",
+								"titre": "Trop abîmé ?",
+								"texte": "Cassé, il peut encore se revendre.",
+								"page": "reprise"
+							}
+						]
+					}
+				]
+			}
+		]
 	}
 ]

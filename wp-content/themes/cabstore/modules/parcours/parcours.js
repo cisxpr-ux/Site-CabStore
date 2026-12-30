@@ -348,16 +348,17 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 	}
 
 	/* Où l'on en est, comme dans les outils (extension/tunnel.js) : la partie, son rang en vert, et un trait par partie, qui se remplit question après question. Une partie faite se retouche. */
-	const fil = creer('ol'), partie = creer('strong'), rang = creer('span', { className: 'promesse' }), avance = creer('nav', { className: 'parcours__avance', ariaLabel: 'Étapes' }, partie, rang, fil);
+	const VOTRE = { Smartphone: 'téléphone', Tablette: 'tablette', Montre: 'montre', Ordinateur: 'ordinateur', Console: 'console', Manette: 'manette' }, dire = (n) => (n === 'Appareil' ? `Votre ${VOTRE[reponses.Appareil] ?? 'appareil'}` : n);
+	const fil = creer('ol'), partie = creer('strong'), rang = creer('span', { className: 'pas-dit' }), avance = creer('nav', { className: 'parcours__avance', ariaLabel: 'Étapes' }, partie, rang, fil);
 	function avancer() {
 		const suite = visibles(), noms = [...new Set(suite.map((e) => e.phase).filter(Boolean))], ici = noms.indexOf(etape.phase), miennes = suite.filter((e) => e.phase === etape.phase);
 		if (fil.children.length !== noms.length || [...fil.children].some((l, i) => l.dataset.nom !== noms[i])) fil.replaceChildren(...noms.map((n) => {
-			const l = creer('li', {}, bouton({ ariaLabel: n }));
+			const l = creer('li', {}, bouton({ ariaLabel: dire(n) }));
 			l.dataset.nom = n;
 			l.firstChild.addEventListener('click', () => aller(visibles().find((e) => e.phase === n)));
 			return l;
 		}));
-		partie.textContent = noms[ici]; rang.textContent = `${ici + 1} sur ${noms.length}`;
+		partie.textContent = dire(noms[ici]); rang.textContent = `${ici + 1} sur ${noms.length}`;
 		[...fil.children].forEach((l, i) => {
 			l.firstChild.disabled = i >= ici;
 			l.firstChild.toggleAttribute('aria-current', i === ici);
@@ -526,9 +527,9 @@ document.querySelectorAll('[data-parcours]').forEach((page) => {
 		const contenu = etape.formulaire ? finir() : etape.offre ? offrir() : etape.venue ? venir(etape) : etape.pourcent ? pourcent(etape) : etape.ecrire ? ecrit(etape) : etape.piece ? piece(etape) : question(etape);
 		const titre = etape.question && nom !== 'contact' && creer('h2', { className: premiere ? 'titre-2' : 'parcours__affiche parcours__question', textContent: etape.question });
 		const texte = etape.photos && reponses.Appareil !== 'Smartphone' ? `${etape.texte} Exemple sur un téléphone.` : etape.source === 'modeles' && listes.modeles().length > 1 ? 'Du plus récent au plus ancien.' : etape.texte;
-		const lien = etape.aide && aides[etape.aide].onglets.some((o) => o.pour.includes(reponses.Appareil)) && bouton({ className: 'parcours__aide' }, aides[etape.aide].titre, creer('img', { src: point, width: 24, height: 24, alt: '' }));
+		const lien = etape.aide && aides[etape.aide].onglets.some((o) => o.pour.includes(reponses.Appareil)) && bouton({ className: 'parcours__aide', ariaLabel: aides[etape.aide].titre }, 'Aide', creer('img', { src: point, width: 24, height: 24, alt: '' }));
 		if (lien) lien.addEventListener('click', () => aider(etape.aide));
-		const tete = titre && creer('div', { className: 'parcours__tete' }, etape.dessin && dessin(pannes[etape.dessin], 'parcours__signe'), titre, texte && creer('p', { className: 'doux' }, ...phrases(texte)), lien);
+		const tete = titre && creer('div', { className: 'parcours__tete' }, etape.dessin && dessin(pannes[etape.dessin], 'parcours__signe'), lien ? creer('div', { className: 'parcours__titre' }, titre, lien) : titre, texte && creer('p', { className: 'doux' }, ...phrases(texte)));
 		const zone = creer('section', { className: 'parcours__etape', tabIndex: -1 }, premiere && laissee(), tete, ...contenu.filter(Boolean));
 		scene.replaceChildren(zone);
 		const pose = etabli && !premiere;

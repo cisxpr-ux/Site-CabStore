@@ -28,7 +28,8 @@ CabParcours.etabli = ({ couleurs, etapes, teintes, icones, toucher }) => {
 			if (large.matches) racine.append(creer('div', { className: 'ko__pieces', role: 'group', ariaLabel: 'Les pièces' }, ...Object.entries(D.pieces).map(([cle, mot]) => { const b = bouton({ textContent: mot, ariaPressed: 'false' }); b.dataset.piece = cle; b.addEventListener('click', () => o.basculer(cle)); return b; })));
 		} else racine.append(creer('div', { className: 'ko__gestes' }, retourner));
 		const o = {
-			racine, doigt: matchMedia('(pointer: coarse)').matches, choix: {}, sur: (f) => suivis.push(f),
+			/* Le nom en haut, le geste en bas : l'appareil se tient entre les deux (Clément, 30/12/2026, 0 h 53). */
+			mots: !ouvert, racine, doigt: matchMedia('(pointer: coarse)').matches, choix: {}, sur: (f) => suivis.push(f),
 			get modele() { return modele; },
 			/* On n'abîme que ce dont on parle. */
 			permis: (face) => ici.etape === FACES[face],

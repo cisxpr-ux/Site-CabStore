@@ -85,8 +85,7 @@ div.ko__ligne button { height: 44px; padding: 0; background: none; color: var(--
 .tunnel__promesse { margin: 0; color: var(--ko-doux); font-size: 14px; line-height: 24px; }
 .tunnel__fil { grid-column: 1 / -1; display: flex; gap: 4px; }
 .tunnel__fil button { flex: 1; height: 20px; padding: 0; background: linear-gradient(var(--ko-trait) 0 0) center / 100% 4px no-repeat; }
-.tunnel__fil :is(.est-fait, .est-la) { background-image: linear-gradient(var(--ko-prix) 0 0); }
-.tunnel__ou { font-weight: 500; line-height: 24px; white-space: nowrap; }
+.tunnel__fil :is(.est-fait, .est-la) { background-image: linear-gradient(var(--ko-choix) 0 0); }
 .tunnel__page { display: grid; align-content: start; gap: 4px; min-width: 0; animation: tunnel .35s var(--ko-elan); }
 .tunnel__page[data-sens=avant] { --d: -20px; }
 @keyframes tunnel { from { opacity: 0; translate: var(--d, 20px) 0; } }

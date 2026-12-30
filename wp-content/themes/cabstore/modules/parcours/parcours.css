@@ -21,16 +21,19 @@
 /* Où l'on en est : la partie à gauche, son rang à droite en vert, un trait par partie dessous. Le même dessin que les outils. */
 .parcours__avance { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin-bottom: 24px; line-height: 24px; }
 .parcours__avance strong { font-weight: 500; }
-.parcours__avance .promesse { font-size: 17px; }
 .parcours__avance ol { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.parcours__avance button { display: block; width: 100%; height: 24px; background: linear-gradient(var(--prix) 0 0) 0 50% / calc(var(--part, 0) * 100%) 4px no-repeat, linear-gradient(var(--rail) 0 0) 0 50% / 100% 4px no-repeat; transition: background-size .5s var(--elan); }
+.parcours__avance button { display: block; width: 100%; height: 24px; background: linear-gradient(var(--maison) 0 0) 0 50% / calc(var(--part, 0) * 100%) 4px no-repeat, linear-gradient(var(--rail) 0 0) 0 50% / 100% 4px no-repeat; transition: background-size .5s var(--elan); }
 .parcours__etape:focus { background: none; text-decoration: none; }
 /* Le dessin au-dessus, puis la question, puis une phrase par ligne, puis l'aide : tout au même bord. */
 .parcours__tete { justify-items: start; }
 .parcours__tete p { margin-top: 4px; }
 .parcours__signe { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 16px; border-radius: var(--rayon); background: var(--dessin-case); }
 .parcours__signe .dessin { width: 44px; height: 44px; }
-.parcours__aide { margin-top: 4px; color: var(--texte); }
+/* L'aide : une capsule au bout de la question, jamais dessous (Clément, 30/12/2026, 0 h 53). */
+.parcours__titre { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+/* À côté de l'aide, une longue question passe à la ligne. */
+.parcours__titre > .parcours__affiche { min-width: 0; white-space: normal; text-wrap: balance; }
+.parcours__aide { flex: none; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px 0 8px; border-radius: var(--rayon); background: var(--carte); font-weight: 500; flex-direction: row-reverse; }
 /* Le champ d'une longue liste de modèles, au-dessus d'elle. */
 .parcours__chercher { position: relative; }
 .parcours__chercher .parcours__icone { position: absolute; top: 12px; left: 16px; color: var(--doux); }

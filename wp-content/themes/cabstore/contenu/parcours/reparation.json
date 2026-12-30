@@ -49,14 +49,14 @@
   },
   {
    "id": "Modèle",
-   "phase": "Modèle",
+   "phase": "Son modèle",
    "question": "Quel modèle ?",
    "source": "modeles",
    "aide": "modele"
   },
   {
    "id": "Réparations",
-   "phase": "Panne",
+   "phase": "La panne",
    "question": "Quelle panne ?",
    "texte": "Une ou plusieurs réponses.",
    "plusieurs": true,
@@ -218,19 +218,19 @@
   },
   {
    "id": "offre",
-   "phase": "Estimation",
+   "phase": "Le prix",
    "question": "",
    "offre": true
   },
   {
    "id": "Venue",
-   "phase": "Venue",
+   "phase": "Quand venir",
    "question": "Quand venir ?",
    "venue": true
   },
   {
    "id": "contact",
-   "phase": "Venue",
+   "phase": "Quand venir",
    "question": "Où vous joindre ?",
    "formulaire": true
   }

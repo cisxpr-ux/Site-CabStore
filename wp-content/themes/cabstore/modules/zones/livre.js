@@ -23,7 +23,7 @@ export default async function (porte) {
 	const bouton = (mot, faire, { fort = false, dessin = '', classe = '' } = {}) => { const b = creer('button', { type: 'button', className: classe || `bouton${fort ? '' : ' bouton--doux'}` }); if (dessin) { b.ariaLabel = mot; b.append(signe(dessin)); } else b.textContent = mot; b.addEventListener('click', faire); return b; };
 	document.head.append(creer('link', { rel: 'stylesheet', href: porte.css }));
 
-	const parole = creer('p', { className: 'zones-parole promesse', role: 'status' });
+	const parole = creer('p', { className: 'zones-parole', role: 'status' });
 	let silence; const dire = (mots) => { parole.textContent = mots; clearTimeout(silence); silence = setTimeout(() => { parole.textContent = ''; }, 2600); };
 	let vue = page.mobile ? 0 : 1, volet = 0, prise = null, mots = [];
 	await import(porte.ecoute).catch(() => {});

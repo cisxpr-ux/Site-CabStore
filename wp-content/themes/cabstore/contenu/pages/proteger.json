@@ -2,8 +2,44 @@
  {
   "bloc": "hero",
   "titre": "Protéger son écran.",
-  "texte": "Quatre protections, quatre usages. Voici laquelle vous va.",
-  "image": "couches"
+  "texte": "Quatre cas, la bonne protection."
+ },
+ {
+  "bloc": "protections",
+  "liste": [
+   {
+    "cle": "verre",
+    "usage": "Je le fais tomber",
+    "nom": "Verre trempé",
+    "texte": "Il prend le choc et casse à la place de l'écran.",
+    "lien": "Voir les protections",
+    "page": "rayon:protections"
+   },
+   {
+    "cle": "hydrogel",
+    "usage": "Je veux du fin",
+    "nom": "Film hydrogel",
+    "texte": "Fin et souple, il épouse les bords, même courbes. On le découpe au magasin.",
+    "lien": "Choisir mon film",
+    "page": "film-hydrogel"
+   },
+   {
+    "cle": "filtre",
+    "usage": "On lit sur moi",
+    "nom": "Filtre anti-regards",
+    "texte": "De face, vous voyez tout. De côté, l'écran est noir.",
+    "lien": "Voir les protections",
+    "page": "rayon:protections"
+   },
+   {
+    "cle": "coque",
+    "usage": "Le dos se raye",
+    "nom": "Coque",
+    "texte": "Son bord dépasse : ni l'écran ni le dos ne touchent la table.",
+    "lien": "Voir les coques",
+    "page": "rayon:protections"
+   }
+  ]
  },
  {
   "bloc": "compare",
@@ -53,29 +89,6 @@
    ]
   ],
   "note": "« Selon » : cela change d'un modèle à l'autre. Dites-nous le vôtre."
- },
- {
-  "bloc": "points",
-  "titre": "Laquelle pour vous ?",
-  "texte": "Partez de ce qui vous arrive.",
-  "cartes": [
-   {
-    "titre": "Je le fais tomber",
-    "texte": "Verre trempé et coque à bords relevés. Le verre casse à la place de l'écran."
-   },
-   {
-    "titre": "Rien sentir",
-    "texte": "Film hydrogel : fin, souple, il épouse les bords."
-   },
-   {
-    "titre": "Dans le métro",
-    "texte": "Filtre de confidentialité : de côté, l'écran paraît noir."
-   },
-   {
-    "titre": "Écran courbe",
-    "texte": "Film hydrogel d'abord. Un verre plat s'y décolle."
-   }
-  ]
  },
  {
   "bloc": "cartes",
