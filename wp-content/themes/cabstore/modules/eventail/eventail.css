@@ -1,0 +1,44 @@
+/* L'éventail (module.php). Sans la roue : quatre cartes de métal, leur phrase dessous. Avec elle (.est-en-roue) : les cartes sont dans la toile, et la phrase au creux de la roue. */
+.eventail { position: relative; }
+.eventail__titre { font-size: 28px; line-height: 32px; margin-bottom: 24px; }
+.eventail__toile { display: block; width: 100%; height: 100%; }
+.eventail__cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 16px; list-style: none; }
+.eventail__cartes li { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.eventail__carte { display: grid; place-items: center; width: 120px; aspect-ratio: 1 / 1.6; padding: 0; border: 0; border-radius: var(--rayon-carte); background: var(--metal); }
+.eventail__carte img { width: 100%; height: auto; }
+.eventail__texte { display: grid; justify-items: center; gap: 20px; }
+/* Deux voix : la question du client dans la police des titres, la réponse du magasin écrite à la main. */
+.eventail__texte p { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .28em; font: 500 28px/1.3 var(--titre); letter-spacing: -.02em; white-space: nowrap; }
+.eventail__texte em { font: 400 1em/1.5 var(--main); letter-spacing: 0; color: var(--choix); }
+
+.est-en-roue { height: 424px; padding: 0; }
+.est-en-roue .eventail__toile { position: absolute; inset: 0; }
+.est-en-roue .eventail__cartes { position: static; display: block; }
+/* Le bouton est transparent, posé sur sa carte par roue.js. */
+.est-en-roue .eventail__carte { position: absolute; top: 0; left: 0; background: none; outline: 0; -webkit-tap-highlight-color: transparent; }
+.est-en-roue .eventail__carte:focus-visible::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--choix); border-radius: var(--rayon-grand); transform: rotate(var(--penche)); }
+.est-en-roue .eventail__carte img { visibility: hidden; }
+.est-en-roue .eventail__titre, .est-en-roue .eventail__texte { position: absolute; inset: auto 0 24px; }
+.est-en-roue .eventail__titre { bottom: 76px; margin: 0; text-align: center; transition: opacity .25s, transform .5s var(--elan); }
+.est-en-roue.est-pris .eventail__titre { opacity: 0; transform: translateY(-12px); }
+.est-en-roue .eventail__texte { visibility: hidden; transition: visibility 0s .2s; }
+.est-en-roue .est-la .eventail__texte { visibility: visible; transition-delay: 0s; }
+/* Le texte se dévoile de gauche à droite, le début puis la fin, puis le bouton. */
+.est-en-roue .eventail__texte :is(span, em) { clip-path: inset(-20% 100% -30% 0); opacity: 0; transition: clip-path .2s, opacity .2s; }
+.est-en-roue .est-la .eventail__texte :is(span, em) { clip-path: inset(-20% -6% -30% -6%); opacity: 1; transition: clip-path .7s var(--elan) .12s, opacity .2s .12s; }
+.est-en-roue .est-la .eventail__texte em { transition: clip-path .9s var(--elan) .38s, opacity .2s .38s; }
+.est-en-roue .eventail__texte .bouton { opacity: 0; transform: translateY(8px); transition: opacity .15s, transform .15s; }
+.est-en-roue .est-la .eventail__texte .bouton { opacity: 1; transform: none; transition: opacity .3s .6s, transform .5s var(--elan) .6s; }
+.est-en-roue .est-la .eventail__texte .bouton:active { transform: scale(.98); transition: transform .1s; }
+
+@media (min-width: 861px) {
+	.est-en-roue { height: 620px; }
+	.eventail__titre, .eventail__texte p { font-size: 36px; line-height: 1.3; }
+	.est-en-roue .eventail__titre { bottom: 132px; }
+	.est-en-roue .eventail__texte { bottom: 56px; gap: 28px; }
+	.est-en-roue .eventail__texte p { font-size: 28px; }
+}
+/* La phrase grossit quand le creux de la roue la contient. */
+@media (min-width: 1100px) { .est-en-roue .eventail__texte p { font-size: 40px; } }
+@media (prefers-reduced-motion: reduce) { .est-en-roue :is(.eventail__titre, .eventail__texte, .eventail__texte *) { transition: none; } }
+@media (max-width: 359px) { .eventail__texte p { font-size: 20px; } }

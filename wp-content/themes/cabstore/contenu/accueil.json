@@ -18,12 +18,12 @@
   "boutons": [["Acheter", "boutique"], ["Vendre", "reprise"], ["Réparer", "reparation"]]
  },
  "portes": {
-  "titre": "Je viens pour",
+  "titre": "Vous venez pour quoi ?",
   "liste": [
-   { "titre": "Acheter", "texte": "Contrôlé et garanti", "image": "acheter", "fond": "bloc-arrivee", "page": "boutique" },
-   { "titre": "Vendre", "texte": "Le prix en ligne", "image": "vendre", "fond": "bloc-gain", "page": "reprise" },
-   { "titre": "Réparer", "texte": "Le prix d'abord", "image": "reparer", "fond": "bloc-ancien", "page": "reparation" },
-   { "titre": "Venir", "texte": "À Wambrechies", "image": "magasin", "fond": "prix-fond", "page": "magasins" }
+   { "nom": "Acheter", "debut": "Trop cher ?", "fin": "Pas ici.", "geste": "Voir la boutique", "image": "acheter", "metal": "kaki", "page": "boutique" },
+   { "nom": "Vendre", "debut": "Vos tiroirs ?", "fin": "De l'or.", "geste": "Estimer mon appareil", "image": "vendre", "metal": "laiton", "page": "reprise" },
+   { "nom": "Réparer", "debut": "Cassé ?", "fin": "Pas pour longtemps.", "geste": "Voir le prix", "image": "reparer", "metal": "acier", "page": "reparation" },
+   { "nom": "Venir au magasin", "debut": "Un doute ?", "fin": "Poussez la porte.", "geste": "Voir les horaires", "image": "venir", "metal": "encre", "page": "magasins" }
   ]
  },
  "preuves": {

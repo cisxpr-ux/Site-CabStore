@@ -109,6 +109,8 @@
 	--ecran-lien: #2b7cf0; --ecran-oui: #2fae57; --ecran-alerte: #d92d33; --ecran-alerte-clair: #ff9c9f; --ecran-veille: #3b2a63; --ecran-eau: #2f9fd6; --ecran-onde: #5b7bea; --ecran-dune: #7a5be0; --ecran-aube: #a48cf2; --ecran-nuit: #5a35d0;
 	/* Le carré d'une personne dans la messagerie : huit teintes adoucies, qui se distinguent entre elles. Le blanc s'y lit (AA). */
 	--visage-0: #3a6a9f; --visage-1: #985c34; --visage-2: #2f7562; --visage-3: #94487a; --visage-4: #746b22; --visage-5: #a04c43; --visage-6: #5860a6; --visage-7: #656b76;
+	/* Les quatre métaux de l'éventail (modules/eventail) : la palette de la maison, en métal. */
+	--metal-kaki: #5d6442; --metal-laiton: #d9b25a; --metal-encre: #33353b; --metal-acier: #b4b8bd;
 	/* Le fond des photos d'état, celui de leur prise de vue. */
 	--jaune: #fedd02;
 	/* Les essais plein écran de la réparation (réussi, raté, la force du son et la case peinte). */
